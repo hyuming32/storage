@@ -9,6 +9,8 @@
   --line:#41536a;--accent:#087078;--on-accent:#fff;--muted:#ccdae7;
   --hero:#192139;--hero-accent:#ffdc93;--card-radius:16px;
   --highlight:#ffb703;--highlight-bg:#ffb70328;--danger:#c94a4a;--danger-ink:#fff;
+  --accent-warm:#e07a22;--elev-board-bg:color-mix(in srgb,#e07a22 38%,var(--panel));--elev-board-line:#e07a22;
+  --elev-top-bg:color-mix(in srgb,var(--accent) 18%,var(--surface));--elev-mid-a:color-mix(in srgb,#5b8fb9 16%,var(--surface));--elev-mid-b:color-mix(in srgb,var(--accent) 14%,var(--surface));--elev-bottom-bg:color-mix(in srgb,#e07a22 20%,var(--surface));
   color-scheme:dark;font-family:system-ui,-apple-system,"PingFang TC",sans-serif;
   background:var(--page);color:var(--ink);
 }
@@ -17,14 +19,20 @@
   --panel:#fffaf1;--line:#252b30;--accent:#a9dfc8;--on-accent:#14392e;--muted:#4c5558;
   --hero:#f5e7ca;--hero-accent:#6b4d35;--card-radius:16px;
   --highlight:#e07a22;--highlight-bg:#ffe5b4;--danger:#c94a4a;--danger-ink:#fff;
+  --accent-warm:#e07a22;--elev-board-bg:color-mix(in srgb,#e07a22 26%,#fff5e6);--elev-board-line:#e07a22;
+  --elev-top-bg:color-mix(in srgb,var(--accent) 24%,#fff8ec);--elev-mid-a:color-mix(in srgb,#7ea8c4 15%,#fff8ec);--elev-mid-b:color-mix(in srgb,var(--accent) 18%,#fff8ec);--elev-bottom-bg:color-mix(in srgb,#e07a22 18%,#fff7ec);
 }
 :root[data-theme=pixel]{
   --page:#111638;--surface:#1a274d;--soft:#303e6a;--panel:#212c57;--line:#62739d;
   --accent:#2f5b93;--on-accent:#fff;--muted:#d9deff;--hero:#1c2859;--hero-accent:#fff19b;--card-radius:3px;
+  --accent-warm:#e89b3c;--elev-board-bg:color-mix(in srgb,#e89b3c 36%,var(--panel));--elev-board-line:#e89b3c;
+  --elev-top-bg:color-mix(in srgb,#4ea8de 20%,var(--surface));--elev-mid-a:color-mix(in srgb,#5b6db8 22%,var(--surface));--elev-mid-b:color-mix(in srgb,#3a8f88 20%,var(--surface));--elev-bottom-bg:color-mix(in srgb,#e89b3c 22%,var(--surface));
 }
 :root[data-theme=blueprint]{
   --page:#031523;--surface:#08263c;--soft:#12344b;--panel:#092334;--line:#416d84;
   --accent:#135971;--on-accent:#fff;--muted:#bde2f2;--hero:#0b2c45;--hero-accent:#96eaff;--card-radius:9px;
+  --accent-warm:#38bdf8;--elev-board-bg:color-mix(in srgb,#38bdf8 26%,var(--panel));--elev-board-line:#55c4ec;
+  --elev-top-bg:color-mix(in srgb,#1b7ea3 24%,var(--surface));--elev-mid-a:color-mix(in srgb,#145a78 24%,var(--surface));--elev-mid-b:color-mix(in srgb,#23708e 20%,var(--surface));--elev-bottom-bg:color-mix(in srgb,#e08a3c 18%,var(--surface));
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink)}
@@ -143,50 +151,65 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 .resize-handle{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;min-width:28px;min-height:28px;border-radius:8px;border:2px solid var(--ink);background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:13px;font-weight:900;line-height:1;padding:0;cursor:nwse-resize;touch-action:none;z-index:8;box-shadow:0 2px 6px #0004}
 .edit-action-bar .edit-steppers{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 8px}
 
-/* 正面層架與箱堆立面圖 */
-.rack-frame{border:2.5px solid var(--line);border-radius:12px;background:var(--soft);padding:8px;display:grid;gap:8px;min-width:0;max-width:100%}
+/* 正面層架與箱堆立面圖（無外框色塊版） */
+.elev-panel{padding:8px 0 12px;margin-bottom:12px;min-width:0;max-width:100%;overflow-x:clip;border:0;background:transparent}
+.elev-canvas{display:flex;flex-direction:column;gap:0;min-width:0;max-width:100%;border:0;padding:0;background:transparent}
 .rack-meta-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:12px}
 .rack-warn-banner{background:color-mix(in srgb,var(--highlight) 24%,var(--panel));border:1.5px solid var(--highlight);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:750;margin-bottom:8px}
 .rack-move-banner{background:color-mix(in srgb,var(--accent) 24%,var(--panel));border:1.5px solid var(--accent);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:750;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .rack-move-banner .btn-row{margin-top:0}
-.rack-layer{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:8px;min-width:0}
-.rack-layer-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;margin-bottom:6px;font-size:12px;font-weight:750}
-.rack-layer-title{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.elev-level{border:0;border-radius:0;padding:6px 8px;min-width:0;max-width:100%;transition:background .12s ease}
+.elev-level-top{background:var(--elev-top-bg);border-radius:8px 8px 0 0}
+.elev-level-mid-a{background:var(--elev-mid-a)}
+.elev-level-mid-b{background:var(--elev-mid-b)}
+.elev-level-bottom{background:var(--elev-bottom-bg)}
+.elev-bottom-zone{background:var(--elev-bottom-bg);border-radius:0 0 8px 8px;padding-bottom:4px;min-width:0;max-width:100%}
+.elev-canvas.single-level .elev-level-bottom,.elev-canvas.single-level .elev-bottom-zone{border-radius:8px}
+.elev-ground-line{border-top:1px solid color-mix(in srgb,var(--line) 48%,transparent);margin:2px 8px 0;padding-top:4px;text-align:center;font-size:11px;color:var(--muted);font-weight:650}
+.elev-level-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;margin-bottom:4px;font-size:12px;font-weight:750}
+.elev-level-title{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .level-edit-ctrl{display:inline-flex;align-items:center;gap:3px}
 .level-edit-ctrl button{min-width:34px;min-height:28px;padding:2px 6px;font-size:12px;border:1.5px solid var(--line);background:var(--surface);border-radius:7px}
-.rack-layer.drag-blocked{border-color:var(--danger)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 8%,var(--panel))}
+.elev-level.drag-blocked{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--danger) 55%,transparent);background:color-mix(in srgb,var(--danger) 14%,var(--panel))}
 .layer-drag-warn{margin-bottom:6px;padding:4px 8px;border-radius:7px;background:color-mix(in srgb,var(--danger) 24%,var(--panel));border:1.5px solid var(--danger);color:var(--ink);font-size:11px;font-weight:800}
-.shelf-board-handle{min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 8px;border-radius:8px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--accent) 16%,var(--soft));cursor:ns-resize;touch-action:none;user-select:none;font-size:11px;font-weight:750;min-width:0;max-width:100%}
-.shelf-board-handle.dragging{background:color-mix(in srgb,var(--accent) 34%,var(--panel));border-color:var(--accent);box-shadow:0 2px 8px #0003}
-.shelf-board-handle.over-height{border-color:var(--highlight);background:color-mix(in srgb,var(--highlight) 22%,var(--panel))}
+.shelf-board-handle{min-height:26px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 8px;border:0;border-top:2px solid var(--elev-board-line);border-bottom:1px solid color-mix(in srgb,var(--elev-board-line) 55%,transparent);border-radius:2px;background:var(--elev-board-bg);cursor:ns-resize;touch-action:none;user-select:none;font-size:11px;font-weight:800;color:var(--ink);min-width:0;max-width:100%}
+.shelf-board-handle.dragging{background:color-mix(in srgb,var(--elev-board-line) 46%,var(--panel));box-shadow:0 2px 8px #0003}
+.shelf-board-handle.over-height{border-top-color:var(--danger);background:color-mix(in srgb,var(--danger) 22%,var(--panel))}
 .shelf-board-grip{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden}
 .shelf-board-icon{flex-shrink:0;font-size:14px;line-height:1}
 .shelf-board-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shelf-board-del{min-width:28px;min-height:24px;padding:0 6px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:900;line-height:1;flex-shrink:0;display:grid;place-items:center}
+.shelf-board-del{min-width:28px;min-height:24px;padding:0 6px;border-radius:6px;border:1px solid color-mix(in srgb,var(--line) 45%,transparent);background:var(--surface);color:var(--ink);font-size:13px;font-weight:900;line-height:1;flex-shrink:0;display:grid;place-items:center}
 .shelf-board-del:hover{background:var(--danger);color:var(--danger-ink);border-color:var(--danger)}
-.layer-split-btn{width:100%;min-height:26px;padding:3px 8px;margin-bottom:6px;border-radius:7px;border:1.5px dashed var(--line);background:var(--surface);color:var(--muted);font-size:11px;font-weight:750;text-align:center}
-.layer-split-btn:hover{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.layer-split-btn{width:auto;align-self:flex-start;min-height:24px;padding:2px 6px;margin-bottom:4px;border-radius:6px;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:700;text-align:left}
+.layer-split-btn:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
 body.dragging-shelf-board{overscroll-behavior:contain;touch-action:none}
-.rack-slots,.rack-lanes{display:flex;align-items:stretch;gap:6px;min-width:0;width:100%;overflow:hidden}
-.rack-slots.single-slot{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.rack-slot,.rack-lane{border:1.5px dashed var(--line);border-radius:8px;padding:6px;background:var(--surface);display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-width:0;position:relative}
-.rack-lane-empty{justify-content:center;align-items:center;text-align:center;border-style:dashed;background:color-mix(in srgb,var(--soft) 45%,var(--surface));min-height:48px}
-.lane-empty-label{font-size:11px;font-weight:750;color:var(--muted);line-height:1.25}
+.elev-cols{display:flex;align-items:stretch;gap:4px;min-width:0;width:100%;overflow:visible}
+.elev-cols.single-col{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.elev-col{border:0;border-radius:6px;padding:2px 2px 0;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-width:0;position:relative;transition:background .12s ease}
+.elev-col-empty{justify-content:center;align-items:center;text-align:center;border:0;background:transparent;min-height:40px}
+.lane-empty-label{font-size:10.5px;font-weight:700;color:var(--muted);opacity:.82;line-height:1.25}
 .lane-rem-badge{font-size:10px;color:var(--muted);font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rack-slot.drop-valid,.rack-lane.drop-valid{border-color:var(--accent);border-style:solid;background:color-mix(in srgb,var(--accent) 14%,var(--surface));cursor:pointer}
-.rack-slot.drop-invalid,.rack-lane.drop-invalid{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface));cursor:not-allowed}
-.rack-slot.drag-hover-valid,.rack-lane.drag-hover-valid{box-shadow:0 0 0 2px var(--accent)}
-.rack-slot.drag-hover-invalid,.rack-lane.drag-hover-invalid{box-shadow:0 0 0 2px var(--danger)}
-.slot-head{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;color:var(--muted);white-space:nowrap}
-.slot-head span{overflow:hidden;text-overflow:ellipsis}
-.slot-area{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:flex-start;gap:0;width:100%;min-width:0;border-bottom:2px solid color-mix(in srgb,var(--line) 65%,transparent);padding-bottom:1px}
+.elev-col.drop-valid{background:color-mix(in srgb,var(--accent) 22%,transparent);cursor:pointer}
+.elev-col.drop-invalid{background:color-mix(in srgb,var(--danger) 14%,transparent);cursor:not-allowed}
+.elev-col.drag-hover-valid{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.elev-col.drag-hover-swap{background:color-mix(in srgb,var(--highlight) 28%,transparent)}
+.elev-col.drag-hover-invalid{background:color-mix(in srgb,var(--danger) 20%,transparent)}
+.box-chip.drag-hover-target,.furn-chip.drag-hover-target{position:relative;overflow:visible;background:color-mix(in srgb,var(--accent) 32%,var(--panel))!important;box-shadow:0 0 0 2px var(--accent);z-index:6}
+.box-chip.drag-hover-swap,.furn-chip.drag-hover-swap{position:relative;overflow:visible;background:var(--highlight-bg)!important;box-shadow:0 0 0 2px var(--highlight);z-index:6}
+.box-chip.drag-hover-invalid,.furn-chip.drag-hover-invalid{position:relative;overflow:visible;background:color-mix(in srgb,var(--danger) 24%,var(--panel))!important;box-shadow:0 0 0 2px var(--danger);z-index:6}
+.drag-action-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:20;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:850;white-space:nowrap;pointer-events:none;background:var(--accent);color:var(--on-accent);box-shadow:0 2px 6px #0004}
+.drag-action-badge.swap{background:var(--highlight);color:#111}
+.drag-action-badge.invalid{background:var(--danger);color:var(--danger-ink)}
+.elev-col-head{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);opacity:.88;white-space:nowrap;padding:0 2px}
+.elev-col-head span{overflow:hidden;text-overflow:ellipsis}
+.slot-area{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:flex-start;gap:0;width:100%;min-width:0;border-bottom:0;padding-bottom:0}
 .slot-area.stack-area{align-items:center}
 .box-chip{border:1.5px solid var(--line);border-radius:7px;padding:3px 6px;background:var(--panel);text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;max-width:100%;overflow:hidden;font-weight:650;font-size:11px;line-height:1.15;box-sizing:border-box;flex-shrink:0}
 .box-chip.size-S{border-left:5px solid #4ea8de}
 .box-chip.size-M{border-left:5px solid #52b788}
 .box-chip.size-L{border-left:5px solid #e07a22}
 .box-chip.over-limit{border-color:var(--danger)!important;background:color-mix(in srgb,var(--danger) 18%,var(--panel))!important}
-.box-chip.moving-source{outline:2px dashed var(--highlight);opacity:.72}
+.box-chip.moving-source{outline:2px solid var(--highlight);opacity:.72}
 .box-chip.draggable-box{touch-action:none;cursor:grab}
 .box-chip.dragging-box{opacity:.4;cursor:grabbing;pointer-events:none}
 .box-top{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:4px;font-size:11px;font-weight:800;min-width:0;width:100%}
@@ -200,8 +223,8 @@ body.dragging-shelf-board{overscroll-behavior:contain;touch-action:none}
 .box-chip.chip-code-only{padding:1px 4px;align-items:flex-start}
 .box-chip.chip-code-only .box-top{justify-content:flex-start}
 .box-chip.chip-code-only .box-code{overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.slot-add-btn{width:100%;font-size:12px;padding:5px;min-height:30px;border:1px dashed var(--line);background:transparent;color:var(--muted)}
-.slot-add-btn:hover{background:var(--soft);color:var(--ink)}
+.slot-add-btn{width:auto;font-size:11.5px;padding:4px 8px;min-height:28px;border:0;border-radius:6px;background:transparent;color:var(--muted);font-weight:700}
+.slot-add-btn:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
 .fit-status{font-size:12.5px;font-weight:750;padding:8px 10px;border-radius:9px;margin:4px 0 8px}
 .fit-status.ok{background:color-mix(in srgb,var(--accent) 22%,var(--surface));border:1px solid var(--accent)}
 .fit-status.err{background:color-mix(in srgb,var(--danger) 20%,var(--surface));border:1px solid var(--danger);color:var(--ink)}
@@ -463,8 +486,8 @@ input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid va
 .rack-board-settings label{display:inline-flex;align-items:center;gap:6px;font-weight:750;min-width:0}
 .rack-board-settings input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .rack-board-settings input[type=number]{width:62px;padding:4px 6px;min-height:30px;font-size:12.5px;font-weight:750;text-align:center}
-.shelf-board-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--line) 24%,var(--soft));border:1px solid var(--line);font-size:11px;font-weight:750;color:var(--ink);min-height:20px}
-.shelf-board-handle{flex-wrap:wrap;gap:4px 6px;padding:4px 8px}
+.shelf-board-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 10px;border:0;border-top:2px solid var(--elev-board-line);border-bottom:1px solid color-mix(in srgb,var(--elev-board-line) 50%,transparent);border-radius:2px;background:var(--elev-board-bg);font-size:11px;font-weight:800;color:var(--ink);min-height:18px;width:100%}
+.shelf-board-handle{flex-wrap:wrap;gap:4px 6px;padding:3px 8px}
 .board-cm-ctrl{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;flex-wrap:wrap}
 .board-cm-input{width:56px;min-height:26px;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--surface);text-align:center;font-size:12px;font-weight:800}
 .board-step-btn{min-width:28px;min-height:26px;padding:0 5px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-size:11.5px;font-weight:800;line-height:1}
@@ -5196,83 +5219,45 @@ function fitsInLevel(space, shelf, level, size, slot, ignoreId = null) {
     }
   }
 
-  const summary = getLevelWidthSummary(space, shelfObj, spec.level, ignoreId);
-  const levelW = summary.levelW;
-  const shelfD = summary.levelD;
-  const remainingW = summary.remainingWidth;
-  const lanes = summary.lanes;
-
-  // 若明確指定既有欄位（例如立面圖拖放到特定欄 col-N，或在原欄旋轉）
+  // 若明確指定既有欄位（例如 col-N 或 targetCompId），必須在排除 ignoreId 之前先查完整列表，避免欄位重新編號導致錯位
   const colMatch = typeof slot === 'string' ? slot.match(/^col-(\d+)$/) : null;
-  if (colMatch && !desiredPos) {
-    const reqCol = Number(colMatch[1]);
-    const targetLane = lanes.find(ln => ln.col === reqCol);
-    if (targetLane) {
-      const candObj = { ...boxSize, stackable: candStackable, presetId: candPresetId, kind: candKind, isBox: candIsBox };
-      if (!canStackOnLane(targetLane, candObj, space)) {
+  const targetCompId = size && typeof size === 'object' ? (size.targetCompId || null) : null;
+  if ((colMatch || targetCompId) && !desiredPos) {
+    const fullLanes = getLevelStacks2D(space, shelfObj.id, spec.level, null);
+    const targetLaneFull = targetCompId
+      ? fullLanes.find(ln => ln.items.some(it => it.id === targetCompId))
+      : fullLanes.find(ln => ln.col === Number(colMatch[1]));
+    if (targetLaneFull) {
+      const isOwnSoloLane = Boolean(
+        ignoreId &&
+        targetLaneFull.items.length === 1 &&
+        targetLaneFull.items[0]?.id === ignoreId
+      );
+      if (isOwnSoloLane) {
+        const sumFull = getLevelWidthSummary(space, shelfObj, spec.level, null);
         return {
           ok: false,
           canOverride: false,
-          reason: !candStackable || !targetLane.stackable
-            ? '這欄已有不可疊放的物件，請改放旁邊空位開新欄'
-            : '上方箱子底面大於下方箱子（超過 1 cm 容許值），無法疊在此欄',
-          widthOk: false,
+          noMove: true,
+          reason: candIsBox ? '箱子已在這一欄' : '物件已在這一欄',
+          widthOk: true,
           depthOk: true,
           heightOk: true,
-          remainingW,
-          remainingH: Math.max(0, Math.round((levelH - targetLane.totalHeight) * 10) / 10),
-          levelW,
+          remainingW: sumFull.remainingWidth,
+          remainingH: Math.max(0, Math.round((levelH - targetLaneFull.totalHeight) * 10) / 10),
+          levelW: sumFull.levelW,
           levelH,
-          slotW: levelW,
-          shelfD
+          slotW: sumFull.levelW,
+          shelfD: sumFull.levelD
         };
       }
-      const remH = Math.round((levelH - targetLane.totalHeight) * 10) / 10;
-      const stackOverH = Math.max(0, Math.round((boxSize.h - remH) * 10) / 10);
-      const snapRect = { x: targetLane.x, y: targetLane.y, w: boxSize.w, d: boxSize.d };
-      const collidesOther = lanes.some(st => st !== targetLane && rectsOverlap2D(snapRect, st));
-      if (collidesOther) {
-        return {
-          ok: false,
-          canOverride: false,
-          reason: '與旁邊物件重疊',
-          widthOk: false,
-          depthOk: true,
-          heightOk: stackOverH <= 1e-6,
-          remainingW,
-          remainingH: remH,
-          levelW,
-          levelH,
-          slotW: levelW,
-          shelfD
-        };
-      }
-      const exc = measureHostRectExcess(targetLane.x, targetLane.y, boxSize.w, boxSize.d, levelW, shelfD);
-      return evaluateFitWithOverride({
-        overW: exc.overW,
-        overD: exc.overD,
-        overH: stackOverH,
-        centerOk: exc.centerOk,
-        allowFitOverride,
-        level: spec.level,
-        levelH,
-        hostW: levelW,
-        hostD: shelfD,
-        remH,
-        remainingW,
-        eff: boxSize,
-        pos: { x: targetLane.x, y: targetLane.y },
-        stacked: true,
-        stackTarget: targetLane,
-        targetCol: targetLane.col,
-        targetSlot: `col-${targetLane.col}`,
-        stackOrder: targetLane.items.length,
-        pushed: false
-      });
+      desiredPos = { x: targetLaneFull.x, y: targetLaneFull.y };
+      exactPos = true;
+    } else {
+      const existingPos = ignoreId ? getComponentPosition(getComponent(space, ignoreId)) : null;
+      desiredPos = existingPos || { x: 0, y: 0 };
+      exactPos = false;
     }
-    const existingPos = ignoreId ? getComponentPosition(getComponent(space, ignoreId)) : null;
-    desiredPos = existingPos || { x: 0, y: 0 };
-    exactPos = false;
   }
 
   return resolvePlacementOnLevel(space, shelfObj, spec.level, {
@@ -5286,6 +5271,384 @@ function fitsInLevel(space, shelf, level, size, slot, ignoreId = null) {
     exactPos,
     allowFitOverride
   }, desiredPos, ignoreId);
+}
+
+function getComponentShortLabel(comp) {
+  if (!comp) return '';
+  return isBoxComponent(comp) ? (comp.code || comp.name || '箱子') : (comp.name || '物件');
+}
+
+function getStackGroupShortLabel(stack) {
+  if (!stack || !stack.items || !stack.items.length) return '';
+  const base = getComponentShortLabel(stack.items[0]);
+  return stack.items.length > 1 ? `${base}（${stack.items.length}疊）` : base;
+}
+
+function canComponentsStackMutually(space, dragComp, targetStack) {
+  if (!space || !dragComp || !targetStack) return false;
+  const dragEff = getComponentEffectiveDimensions(space, dragComp);
+  const dragCand = {
+    ...dragEff,
+    stackable: isStackableComponent(dragComp),
+    presetId: dragComp.presetId || null,
+    kind: dragComp.kind,
+    isBox: isBoxComponent(dragComp)
+  };
+  if (canStackOnLane(targetStack, dragCand, space)) return true;
+  const topTarget = targetStack.items?.[targetStack.items.length - 1];
+  if (!topTarget || !dragCand.stackable || !isStackableComponent(topTarget)) return false;
+  const topEff = getComponentEffectiveDimensions(space, topTarget);
+  const topCand = {
+    ...topEff,
+    stackable: true,
+    presetId: topTarget.presetId || null,
+    kind: topTarget.kind,
+    isBox: isBoxComponent(topTarget)
+  };
+  const dragAsLane = {
+    stackable: true,
+    w: dragEff.w,
+    d: dragEff.d,
+    items: [dragComp]
+  };
+  return canStackOnLane(dragAsLane, topCand, space);
+}
+
+function swapSameLevelGroups(space, hostObj, levelNum, compIdA, compIdB, opts = {}) {
+  if (!space || !hostObj) return { ok: false, canOverride: false, reason: '找不到宿主家具' };
+  const spec = getSlotSpec(space, hostObj, levelNum, 'auto');
+  if (!spec || !Number.isFinite(spec.level)) return { ok: false, canOverride: false, reason: '找不到對應層位' };
+  const effLevel = spec.level;
+  const hostW = Number(spec.w) || 0;
+  const hostD = Number(spec.d) || 0;
+  const levelH = Number(spec.h) || 0;
+  const allowFitOverride = Boolean(opts?.allowFitOverride);
+  const dryRun = Boolean(opts?.dryRun);
+
+  const origStacks = getLevelStacks2D(space, hostObj.id, effLevel, null);
+  const idxA = origStacks.findIndex(st => st.items.some(it => it.id === compIdA));
+  const idxB = origStacks.findIndex(st => st.items.some(it => it.id === compIdB));
+  if (idxA < 0 || idxB < 0) return { ok: false, canOverride: false, reason: '找不到同層可互換的物件' };
+  if (idxA === idxB) return { ok: false, canOverride: false, noMove: true, reason: '無法與同一欄的物件互換' };
+
+  const stackA = origStacks[idxA];
+  const stackB = origStacks[idxB];
+  const reordered = [...origStacks];
+  reordered[idxA] = stackB;
+  reordered[idxB] = stackA;
+
+  let curX = 0;
+  let maxOverW = 0;
+  let maxOverD = 0;
+  let maxOverH = 0;
+  let maxUncoveredOver = 0;
+  let uncoveredAxis = 'w';
+  let allCenterOk = true;
+  const placements = [];
+
+  for (const st of reordered) {
+    const nextX = Math.round(curX * 10) / 10;
+    const nextY = Math.round((Number.isFinite(st.y) ? st.y : 0) * 10) / 10;
+    const exc = measureHostRectExcess(nextX, nextY, st.w, st.d, hostW, hostD);
+    const overH = Math.max(0, Math.round((st.totalH - levelH) * 10) / 10);
+    if (!exc.centerOk) allCenterOk = false;
+    if (exc.overW > maxOverW) maxOverW = exc.overW;
+    if (exc.overD > maxOverD) maxOverD = exc.overD;
+    if (overH > maxOverH) maxOverH = overH;
+
+    const groupOver = Math.round(Math.max(exc.overW, exc.overD, overH) * 10) / 10;
+    const alreadyAcknowledged = groupOver > 1e-6 && exc.overW <= 1e-6 && exc.overD <= 1e-6 &&
+      st.items.every(it => it.parent?.fitOverride && Number(it.parent.fitOverride.over || 0) >= groupOver - 1e-6);
+    if (groupOver > maxUncoveredOver && !alreadyAcknowledged) {
+      maxUncoveredOver = groupOver;
+      uncoveredAxis = overH >= exc.overW && overH >= exc.overD ? 'h' : (exc.overD >= exc.overW ? 'd' : 'w');
+    }
+
+    placements.push({ st, nextX, nextY, overW: exc.overW, overD: exc.overD, overH, groupOver, alreadyAcknowledged });
+    curX = Math.round((nextX + st.w + 1) * 10) / 10;
+  }
+
+  const maxOver = Math.round(Math.max(maxOverW, maxOverD, maxOverH) * 10) / 10;
+  const labelA = getStackGroupShortLabel(stackA);
+  const labelB = getStackGroupShortLabel(stackB);
+
+  if (!allCenterOk || maxOver > 10 + 1e-6) {
+    const totalNeedW = placements.length
+      ? Math.round((placements[placements.length - 1].nextX + placements[placements.length - 1].st.w) * 10) / 10
+      : 0;
+    const parts = [];
+    if (!allCenterOk || maxOverW > 1e-6) {
+      parts.push(`重排總寬 ${formatCmValue(totalNeedW)} cm 超過這層寬 ${formatCmValue(hostW)} cm`);
+    }
+    if (maxOverD > 1e-6) parts.push(`深度超出 ${formatCmValue(maxOverD)} cm`);
+    if (maxOverH > 1e-6) parts.push(`高度超出 ${formatCmValue(maxOverH)} cm`);
+    return {
+      ok: false,
+      canOverride: false,
+      reason: `無法互換 ${labelA} 與 ${labelB}：${parts.join('；') || '空間放不下'}`,
+      labelA,
+      labelB
+    };
+  }
+
+  if (maxUncoveredOver > 1e-6 && !allowFitOverride) {
+    const parts = [];
+    if (maxOverW > 1e-6) parts.push(`寬度超出 ${formatCmValue(maxOverW)} cm`);
+    if (maxOverD > 1e-6) parts.push(`深度超出 ${formatCmValue(maxOverD)} cm`);
+    if (maxOverH > 1e-6) parts.push(`高度超出 ${formatCmValue(maxOverH)} cm`);
+    return {
+      ok: false,
+      canOverride: true,
+      fitOverrideInfo: { axis: uncoveredAxis, over: maxUncoveredOver },
+      reason: `互換後${parts.join('；')}`,
+      labelA,
+      labelB
+    };
+  }
+
+  if (dryRun) {
+    return { ok: true, labelA, labelB, level: effLevel };
+  }
+
+  const nowIso = new Date().toISOString();
+  for (const p of placements) {
+    let groupAxis = 'w';
+    if (p.overH >= p.overW && p.overH >= p.overD) groupAxis = 'h';
+    else if (p.overD >= p.overW) groupAxis = 'd';
+    p.st.items.forEach((item, orderIdx) => {
+      if (item.parent && item.parent.type === 'slot') {
+        item.parent.pos = { x: p.nextX, y: p.nextY };
+        item.parent.stackOrder = orderIdx;
+        if (p.groupOver > 1e-6) {
+          if (allowFitOverride || !p.alreadyAcknowledged) {
+            item.parent.fitOverride = { axis: groupAxis, over: p.groupOver, at: nowIso };
+          }
+        } else if (item.parent.fitOverride) {
+          delete item.parent.fitOverride;
+        }
+      }
+      if (isBoxComponent(item)) item.stackOrder = orderIdx;
+    });
+  }
+  syncLevelDerivedLanes(space, hostObj.id, effLevel);
+  return { ok: true, labelA, labelB, level: effLevel };
+}
+
+function isPointerInTargetCenterZone(ev, targetEl) {
+  if (!ev || !targetEl || typeof targetEl.getBoundingClientRect !== 'function') return true;
+  const r = targetEl.getBoundingClientRect();
+  if (!r || !Number.isFinite(r.width) || !Number.isFinite(r.height) || r.width <= 0 || r.height <= 0) return true;
+  const rx = (ev.clientX - r.left) / r.width;
+  const ry = (ev.clientY - r.top) / r.height;
+  return rx >= 0.15 && rx <= 0.85 && ry >= 0.1 && ry <= 0.9;
+}
+
+function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetEl, ev = null, chipEl = null) {
+  if (!space || !dragComp || !targetEl || !targetEl.dataset?.rackId) return null;
+  const targetRack = getComponent(space, targetEl.dataset.rackId) || srcRack;
+  const tLevel = targetEl.dataset.level ? Number(targetEl.dataset.level) : null;
+  const tSlot = targetEl.dataset.slot || 'auto';
+  const isBox = isBoxComponent(dragComp);
+  const rawDim = isBox ? getBoxDimensions(dragComp) : getShelfDimensions(space, dragComp);
+  const rot = normalizeRotation(dragComp.rotation);
+  const tCompId = chipEl
+    ? (chipEl.dataset.boxId || chipEl.dataset.furnId || null)
+    : (targetEl.dataset.targetId || null);
+
+  if (tSlot === 'floor' || tSlot === 'new') {
+    const fit = checkComponentFitInLevel(space, dragComp, targetRack, tLevel, tSlot, null, {});
+    const label = fit.ok ? (fit.stacked ? '疊上去' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
+    return { mode: 'place', fit, targetRack, tLevel, tSlot, targetCompId: null, badgeText: label };
+  }
+
+  const fullLanes = getLevelStacks2D(space, targetRack.id, tLevel, null);
+  const cm = typeof tSlot === 'string' ? tSlot.match(/^col-(\d+)$/) : null;
+  const targetStack = tCompId
+    ? fullLanes.find(ln => ln.items.some(it => it.id === tCompId))
+    : (cm ? fullLanes.find(ln => ln.col === Number(cm[1])) : null);
+
+  if (targetStack && targetStack.items.some(it => it.id === dragComp.id)) {
+    return {
+      mode: 'none',
+      fit: { ok: false, noMove: true, reason: isBox ? '箱子已在這一欄' : '物件已在這一欄' },
+      targetRack,
+      tLevel,
+      tSlot,
+      targetCompId: null,
+      badgeText: ''
+    };
+  }
+
+  const effectiveTargetId = targetStack?.items?.[0]?.id || tCompId;
+  const fit = fitsInLevel(space, targetRack, tLevel, {
+    ...rawDim,
+    rotation: rot,
+    stackable: isStackableComponent(dragComp),
+    presetId: dragComp.presetId || null,
+    kind: dragComp.kind,
+    isBox,
+    ...(effectiveTargetId ? { targetCompId: effectiveTargetId } : {})
+  }, tSlot, dragComp.id);
+
+  if (fit.stacked && (fit.ok || fit.canOverride)) {
+    return {
+      mode: 'stack',
+      fit,
+      targetRack,
+      tLevel,
+      tSlot,
+      targetCompId: effectiveTargetId,
+      badgeText: fit.ok ? '疊上去' : '≈ 疊上去'
+    };
+  }
+
+  const sameLevel = Boolean(
+    srcRack &&
+    targetRack.id === srcRack.id &&
+    tLevel !== null &&
+    Number(tLevel) === Number(srcLevel)
+  );
+  if (sameLevel && targetStack && !canComponentsStackMutually(space, dragComp, targetStack)) {
+    const anchorEl = chipEl || targetEl;
+    if (isPointerInTargetCenterZone(ev, anchorEl)) {
+      const swapCheck = swapSameLevelGroups(space, targetRack, tLevel, dragComp.id, targetStack.items[0].id, { dryRun: true });
+      return {
+        mode: 'swap',
+        fit: swapCheck,
+        targetRack,
+        tLevel,
+        tSlot,
+        targetCompId: targetStack.items[0].id,
+        badgeText: swapCheck.ok ? '互換' : (swapCheck.canOverride ? '≈ 互換' : '放不下')
+      };
+    }
+  }
+
+  return {
+    mode: 'place',
+    fit,
+    targetRack,
+    tLevel,
+    tSlot,
+    targetCompId: effectiveTargetId,
+    badgeText: fit.ok ? (fit.stacked ? '疊上去' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下')
+  };
+}
+
+function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {}) {
+  if (!space || !dragComp || !evalRes) return { ok: false, reason: '找不到目標位置' };
+  const isBox = isBoxComponent(dragComp);
+  const compLabel = isBox ? dragComp.code : `「${dragComp.name}」`;
+
+  if (evalRes.mode === 'none') {
+    const r = evalRes.fit?.reason || '沒有移動';
+    showToast(r, true);
+    return evalRes.fit || { ok: false, noMove: true, reason: r };
+  }
+
+  if (evalRes.mode === 'swap') {
+    const attemptSwap = (allowOv = false) => swapSameLevelGroups(
+      space,
+      evalRes.targetRack,
+      evalRes.tLevel,
+      dragComp.id,
+      evalRes.targetCompId,
+      { allowFitOverride: allowOv }
+    );
+    const finishSwap = sRes => {
+      saveState();
+      render();
+      showToast(`已互換 ${sRes.labelA} 與 ${sRes.labelB}`);
+    };
+    const res = attemptSwap(Boolean(opts.allowFitOverride));
+    if (res.ok) { finishSwap(res); return res; }
+    if (res.canOverride) {
+      promptFitOverrideConfirm(res, () => {
+        const ovRes = attemptSwap(true);
+        if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
+        finishSwap(ovRes);
+      });
+      return res;
+    }
+    showToast(res.reason || '無法互換', true);
+    return res;
+  }
+
+  const finishPlace = pRes => {
+    saveState();
+    render();
+    const whereText = isBedFurniture(evalRes.targetRack)
+      ? '床下'
+      : `第 ${evalRes.tLevel} 層 ${getShelfSlotLabel(evalRes.targetRack, pRes.slot, evalRes.tLevel)}`;
+    const verb = pRes.stacked ? '疊放至' : '移至';
+    showToast(`已將 ${compLabel} ${verb}${whereText}`);
+  };
+  const attemptPlace = (allowOv = false) => moveAnyComponentToSlot(
+    space,
+    dragComp,
+    evalRes.targetRack.id,
+    evalRes.tLevel,
+    evalRes.tSlot,
+    null,
+    {
+      allowFitOverride: allowOv,
+      ...(evalRes.targetCompId ? { targetCompId: evalRes.targetCompId } : {})
+    }
+  );
+  const res = attemptPlace(Boolean(opts.allowFitOverride));
+  if (res.ok) { finishPlace(res); return res; }
+  if (res.canOverride) {
+    promptFitOverrideConfirm(res, () => {
+      const ovRes = attemptPlace(true);
+      if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
+      finishPlace(ovRes);
+    });
+    return res;
+  }
+  showToast(res.reason || '沒有移動', true);
+  return res;
+}
+
+let activeElevHoverState = null;
+
+function clearElevDropHover() {
+  if (!activeElevHoverState) return;
+  const { slotEl, chipEl, badgeEl, pullEl } = activeElevHoverState;
+  if (slotEl) {
+    slotEl.classList.remove('drag-hover-valid', 'drag-hover-swap', 'drag-hover-invalid');
+    delete slotEl.dataset.dropAction;
+  }
+  if (chipEl) {
+    chipEl.classList.remove('drag-hover-target', 'drag-hover-swap', 'drag-hover-invalid');
+    delete chipEl.dataset.dropAction;
+  }
+  if (badgeEl && badgeEl.parentNode) badgeEl.remove();
+  if (pullEl) pullEl.classList.remove('drag-hover-valid');
+  activeElevHoverState = null;
+}
+
+function applyElevDropHover(evalRes, slotEl, chipEl = null) {
+  clearElevDropHover();
+  if (!evalRes || !slotEl) return;
+  const valid = Boolean(evalRes.fit?.ok || evalRes.fit?.canOverride);
+  const isSwap = evalRes.mode === 'swap';
+  const targetVisual = ((evalRes.mode === 'stack' || isSwap) && chipEl) ? chipEl : slotEl;
+  if (valid) {
+    slotEl.classList.add(isSwap ? 'drag-hover-swap' : 'drag-hover-valid');
+    if (chipEl) chipEl.classList.add(isSwap ? 'drag-hover-swap' : 'drag-hover-target');
+  } else if (evalRes.mode !== 'none') {
+    slotEl.classList.add('drag-hover-invalid');
+    if (chipEl) chipEl.classList.add('drag-hover-invalid');
+  }
+  slotEl.dataset.dropAction = evalRes.badgeText || '';
+  if (chipEl) chipEl.dataset.dropAction = evalRes.badgeText || '';
+
+  let badgeEl = null;
+  if (evalRes.badgeText) {
+    badgeEl = el('span', evalRes.badgeText, 'drag-action-badge' + (!valid ? ' invalid' : (isSwap ? ' swap' : '')));
+    targetVisual.append(badgeEl);
+  }
+  activeElevHoverState = { slotEl, chipEl, badgeEl, pullEl: null };
 }
 
 function tidyHostLevel(space, host, levelNum) {
@@ -5696,21 +6059,27 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
   const reqSlot = spec ? spec.slot : targetSlot;
 
   const oldLoc = getBoxSlotLocation(box);
-  const oldLane = getComponentLaneIndex(box);
   if (!targetPos && oldLoc.componentId === targetComponentId) {
     if (reqSlot === 'floor' && oldLoc.slot === 'floor') {
-      return { ok: false, reason: '箱子已在這個槽位' };
+      return { ok: false, noMove: true, reason: '箱子已在這個槽位' };
     }
     if (reqSlot !== 'floor' && oldLoc.level === effLevel) {
       if (!reqSlot || reqSlot === 'auto') {
-        return { ok: false, reason: '箱子已在這一層' };
+        return { ok: false, noMove: true, reason: '箱子已在這一層' };
       }
-      if (reqSlot === 'new' && getSlotComponents(space, targetComponentId, effLevel, `col-${oldLane}`).length <= 1) {
-        return { ok: false, reason: '箱子已在獨立欄中' };
+      const fullLanes = getLevelStacks2D(space, targetComponentId, effLevel, null);
+      if (reqSlot === 'new') {
+        const selfLane = fullLanes.find(ln => ln.items.some(it => it.id === box.id));
+        if (!selfLane || selfLane.items.length <= 1) {
+          return { ok: false, noMove: true, reason: '箱子已在獨立欄中' };
+        }
       }
       const cm = typeof reqSlot === 'string' && reqSlot.match(/^col-(\d+)$/);
-      if (cm && Number(cm[1]) === oldLane) {
-        return { ok: false, reason: '箱子已在這一欄' };
+      if (cm && !opts?.targetCompId) {
+        const targetLane = fullLanes.find(ln => ln.col === Number(cm[1]));
+        if (targetLane && targetLane.items.length === 1 && targetLane.items[0]?.id === box.id) {
+          return { ok: false, noMove: true, reason: '箱子已在這一欄' };
+        }
       }
     }
   }
@@ -5724,6 +6093,7 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
     kind: box.kind,
     isBox: true,
     allowFitOverride: Boolean(opts?.allowFitOverride),
+    ...(opts?.targetCompId ? { targetCompId: opts.targetCompId } : {}),
     ...(targetPos ? { pos: targetPos, exactPos: false } : {})
   }, reqSlot, box.id);
   if (!fit.ok) return fit;
@@ -5860,6 +6230,7 @@ function canMoveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel
     kind: childFurn.kind,
     isBox: false,
     allowFitOverride: Boolean(opts?.allowFitOverride),
+    ...(opts?.targetCompId ? { targetCompId: opts.targetCompId } : {}),
     ...(targetPos ? { pos: targetPos, exactPos: false } : {})
   }, spec.slot, childFurn.id);
 }
@@ -5948,14 +6319,17 @@ function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, t
   const reqSlot = spec.slot;
 
   const oldLoc = getComponentSlotLocation(childFurn);
-  const oldLane = getComponentLaneIndex(childFurn);
   if (!targetPos && oldLoc.componentId === targetComponentId && oldLoc.level === effLevel) {
     if (!reqSlot || reqSlot === 'auto' || reqSlot === 'new') {
-      return { ok: false, reason: '家具已在這一層' };
+      return { ok: false, noMove: true, reason: '家具已在這一層' };
     }
     const cm = typeof reqSlot === 'string' && reqSlot.match(/^col-(\d+)$/);
-    if (cm && Number(cm[1]) === oldLane) {
-      return { ok: false, reason: '家具已在這一欄' };
+    if (cm && !opts?.targetCompId) {
+      const fullLanes = getLevelStacks2D(space, targetComponentId, effLevel, null);
+      const targetLane = fullLanes.find(ln => ln.col === Number(cm[1]));
+      if (targetLane && targetLane.items.length === 1 && targetLane.items[0]?.id === childFurn.id) {
+        return { ok: false, noMove: true, reason: '家具已在這一欄' };
+      }
     }
   }
 
@@ -6035,6 +6409,7 @@ function checkComponentFitInLevel(space, comp, targetFurn, level, targetSlot = '
     kind: comp.kind,
     isBox: true,
     allowFitOverride: Boolean(opts?.allowFitOverride),
+    ...(opts?.targetCompId ? { targetCompId: opts.targetCompId } : {}),
     ...(targetPos ? { pos: targetPos, exactPos: false } : {})
   }, targetSlot, comp.id);
 }
@@ -9347,6 +9722,87 @@ function createRotationControls(space, comp, isBox, opts = {}) {
   return wrap;
 }
 
+function performSwapWithConfirm(space, host, level, compIdA, compIdB, onDone = null) {
+  const attempt = (allowOv = false) => swapSameLevelGroups(space, host, level, compIdA, compIdB, { allowFitOverride: allowOv });
+  const finish = res => {
+    if (typeof onDone === 'function') onDone(res);
+    saveState();
+    render();
+    showToast(`已互換 ${res.labelA} 與 ${res.labelB}`);
+  };
+  const res = attempt(false);
+  if (res.ok) { finish(res); return; }
+  if (res.canOverride) {
+    promptFitOverrideConfirm(res, () => {
+      const ovRes = attempt(true);
+      if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
+      finish(ovRes);
+    });
+    return;
+  }
+  showToast(res.reason || '無法互換', true);
+}
+
+function createSameLevelSwapButton(space, comp, opts = {}) {
+  if (!space || !comp || comp.parent?.type !== 'slot') return null;
+  const loc = getComponentSlotLocation(comp);
+  if (!loc?.componentId || !loc?.level || loc.slot === 'floor') return null;
+  const host = getComponent(space, loc.componentId);
+  if (!host) return null;
+  const stacks = getLevelStacks2D(space, host.id, loc.level, null);
+  const others = stacks.filter(st => !st.items.some(it => it.id === comp.id));
+  if (!others.length) return null;
+
+  const btnText = others.length === 1
+    ? `⇄ 與「${getStackGroupShortLabel(others[0])}」互換`
+    : '⇄ 與…互換';
+  const swapBtn = el('button', btnText);
+  swapBtn.type = 'button';
+  swapBtn.onclick = e => {
+    e.stopPropagation();
+    if (others.length === 1) {
+      if (typeof opts.onBeforeAction === 'function') opts.onBeforeAction();
+      performSwapWithConfirm(space, host, loc.level, comp.id, others[0].items[0].id, opts.onDone);
+      return;
+    }
+    const existingPicker = byId('same-level-swap-picker');
+    if (existingPicker) existingPicker.remove();
+    const picker = el('div', '', 'overlap-picker-popup');
+    picker.id = 'same-level-swap-picker';
+    picker.append(el('div', '選擇同層要互換的物件', 'overlap-picker-head'));
+    for (const st of others) {
+      const lead = st.items[0];
+      const row = el('button', '', 'overlap-picker-row');
+      row.type = 'button';
+      row.append(
+        createComponentArtNode(lead, ''),
+        el('span', `${getStackGroupShortLabel(st)}（${formatCmValue(st.w)} cm）`)
+      );
+      row.onclick = () => {
+        picker.remove();
+        if (typeof opts.onBeforeAction === 'function') opts.onBeforeAction();
+        performSwapWithConfirm(space, host, loc.level, comp.id, lead.id, opts.onDone);
+      };
+      picker.append(row);
+    }
+    document.body.append(picker);
+    const rect = swapBtn.getBoundingClientRect ? swapBtn.getBoundingClientRect() : null;
+    const vw = window.innerWidth || 375;
+    const left = rect ? Math.max(8, Math.min(vw - 230, rect.left)) : 16;
+    const top = rect ? Math.max(8, rect.bottom + 4) : 80;
+    picker.style.left = `${Math.round(left)}px`;
+    picker.style.top = `${Math.round(top)}px`;
+    const onOutside = ev => {
+      if (!picker.contains(ev.target)) {
+        picker.remove();
+        window.removeEventListener('pointerdown', onOutside);
+      }
+    };
+    setTimeout(() => window.addEventListener('pointerdown', onOutside), 0);
+  };
+  return swapBtn;
+}
+
 function showLongQuickMenu(space, room, comp, isBox) {
   const existing = byId('long-quick-menu');
   if (existing) existing.remove();
@@ -9418,6 +9874,11 @@ function showLongQuickMenu(space, room, comp, isBox) {
     };
     btns.append(layerBtn);
   }
+
+  const swapBtn = createSameLevelSwapButton(space, comp, {
+    onDone: () => { ui.longSelected = null; }
+  });
+  if (swapBtn) btns.append(swapBtn);
 
   const inboxBtn = el('button', '📥 放回待整理');
   inboxBtn.type = 'button';
@@ -10666,87 +11127,69 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
       const startX = e.clientX;
       const startY = e.clientY;
       let dragging = false;
-      let hoverSlot = null;
+      let longPressFired = false;
+      const srcLevel = getBoxSlotLocation(box).level;
+      let lastEval = null;
 
-      const clearHover = () => {
-        if (hoverSlot) {
-          hoverSlot.classList.remove('drag-hover-valid', 'drag-hover-invalid');
-          hoverSlot = null;
+      const longTimer = setTimeout(() => {
+        if (!dragging) {
+          longPressFired = true;
+          clearElevDropHover();
+          const roomObj = space.rooms.find(r => r.id === (getFurnitureRoomId(space, getRootFurniture(space, rack)) || ui.roomId)) || null;
+          showLongQuickMenu(space, roomObj, box, true);
         }
-      };
+      }, 450);
 
       const onMove = ev => {
         if (ev.pointerId !== pid) return;
         if (!dragging) {
           if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
+          clearTimeout(longTimer);
           dragging = true;
           chip.classList.add('dragging-box');
         }
-        clearHover();
-        const target = typeof document.elementFromPoint === 'function'
-          ? document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.rack-slot, .rack-lane')
+        clearElevDropHover();
+        const elUnder = typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(ev.clientX, ev.clientY)
           : null;
+        const target = elUnder?.closest('[data-rack-id][data-slot]');
+        const hitChip = elUnder?.closest('.box-chip, .furn-chip');
         if (target && target.dataset.rackId) {
-          hoverSlot = target;
-          const targetRack = getComponent(space, target.dataset.rackId) || rack;
-          const tLevel = target.dataset.level ? Number(target.dataset.level) : null;
-          const tSlot = target.dataset.slot;
-          const fit = fitsInLevel(space, targetRack, tLevel, {
-            ...rawDim,
-            rotation: rot,
-            stackable: isStackableComponent(box),
-            presetId: box.presetId || null,
-            kind: box.kind
-          }, tSlot, box.id);
-          target.classList.add(fit.ok || fit.canOverride ? 'drag-hover-valid' : 'drag-hover-invalid');
+          lastEval = evaluateElevationDropAction(space, box, rack, srcLevel, target, ev, hitChip);
+          applyElevDropHover(lastEval, target, hitChip);
+        } else {
+          lastEval = null;
         }
       };
 
       const cleanup = () => {
+        clearTimeout(longTimer);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onEnd);
         window.removeEventListener('pointercancel', onEnd);
         try { chip.releasePointerCapture(pid); } catch {}
         chip.classList.remove('dragging-box');
-        clearHover();
+        clearElevDropHover();
       };
 
       const onEnd = ev => {
         if (ev.pointerId !== pid) return;
-        const dropTarget = dragging && typeof document.elementFromPoint === 'function'
-          ? document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.rack-slot, .rack-lane')
+        const elUnder = dragging && typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(ev.clientX, ev.clientY)
+          : null;
+        const dropTarget = elUnder?.closest('[data-rack-id][data-slot]');
+        const hitChip = elUnder?.closest('.box-chip, .furn-chip');
+        const evalRes = (dragging && ev.type === 'pointerup' && dropTarget && dropTarget.dataset.rackId)
+          ? evaluateElevationDropAction(space, box, rack, srcLevel, dropTarget, ev, hitChip)
           : null;
         cleanup();
+        if (longPressFired) return;
         if (!dragging) {
           if (ev.type === 'pointerup') openBoxDetail(box.id);
           return;
         }
-        if (ev.type === 'pointerup' && dropTarget && dropTarget.dataset.rackId) {
-          const targetRack = getComponent(space, dropTarget.dataset.rackId) || rack;
-          const tLevel = dropTarget.dataset.level ? Number(dropTarget.dataset.level) : null;
-          const tSlot = dropTarget.dataset.slot;
-          const finishSlotMove = res => {
-            saveState();
-            render();
-            const whereText = isBedFurniture(targetRack)
-              ? '床下'
-              : `第 ${tLevel} 層 ${getShelfSlotLabel(targetRack, res.slot, tLevel)}`;
-            showToast(`已將 ${box.code} 移至${whereText}`);
-          };
-          const attemptSlotMove = (allowOv = false) => moveBoxToSlot(space, box, dropTarget.dataset.rackId, tLevel, tSlot, null, { allowFitOverride: allowOv });
-          const res = attemptSlotMove(false);
-          if (res.ok) { finishSlotMove(res); return; }
-          if (res.canOverride) {
-            promptFitOverrideConfirm(res, () => {
-              const ovRes = attemptSlotMove(true);
-              if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
-              finishSlotMove(ovRes);
-            });
-            return;
-          }
-          if (!['箱子已在這個槽位', '箱子已在這一層', '箱子已在這一欄', '箱子已在獨立欄中'].includes(res.reason)) {
-            showToast(res.reason, true);
-          }
+        if (evalRes) {
+          commitElevationDropAction(space, box, rack, evalRes);
         }
       };
 
@@ -10755,11 +11198,39 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
       window.addEventListener('pointercancel', onEnd);
     });
   } else {
-    chip.onclick = e => {
-      if (ui.movingBoxId) return;
-      e.stopPropagation();
-      openBoxDetail(box.id);
-    };
+    chip.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const pid = e.pointerId;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let longPressFired = false;
+      const timer = setTimeout(() => {
+        longPressFired = true;
+        const roomObj = space.rooms.find(r => r.id === (getFurnitureRoomId(space, getRootFurniture(space, rack)) || ui.roomId)) || null;
+        showLongQuickMenu(space, roomObj, box, true);
+      }, 450);
+      const cancel = ev => {
+        if (ev.pointerId !== pid) return;
+        if (ev.type === 'pointermove' && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
+        clearTimeout(timer);
+        window.removeEventListener('pointermove', cancel);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', cancel);
+      };
+      const onUp = ev => {
+        if (ev.pointerId !== pid) return;
+        clearTimeout(timer);
+        window.removeEventListener('pointermove', cancel);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        if (!longPressFired && ev.type === 'pointerup' && !ui.movingBoxId) {
+          openBoxDetail(box.id);
+        }
+      };
+      window.addEventListener('pointermove', cancel);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
   }
 
   return chip;
@@ -10881,27 +11352,15 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
       const startY = e.clientY;
       let dragging = false;
       let longPressFired = false;
-      let hoverSlot = null;
-      let hoverPullout = false;
+      const srcLevel = getComponentSlotLocation(childFurn).level;
 
       const longTimer = setTimeout(() => {
         if (!dragging) {
           longPressFired = true;
+          clearElevDropHover();
           openNestedFurnDialog(childFurn);
         }
       }, 450);
-
-      const clearHover = () => {
-        if (hoverSlot) {
-          hoverSlot.classList.remove('drag-hover-valid', 'drag-hover-invalid');
-          hoverSlot = null;
-        }
-        if (hoverPullout) {
-          const pz = byId('rack-pullout-zone');
-          if (pz) pz.classList.remove('drag-hover-valid');
-          hoverPullout = false;
-        }
-      };
 
       const onMove = ev => {
         if (ev.pointerId !== pid) return;
@@ -10911,23 +11370,21 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
           dragging = true;
           chip.classList.add('dragging-box');
         }
-        clearHover();
+        clearElevDropHover();
         const elUnder = typeof document.elementFromPoint === 'function'
           ? document.elementFromPoint(ev.clientX, ev.clientY)
           : null;
         const pullTarget = elUnder?.closest('#rack-pullout-zone');
         if (pullTarget) {
-          hoverPullout = true;
           pullTarget.classList.add('drag-hover-valid');
+          activeHoverState = { slotEl: null, chipEl: null, badgeEl: null, pullEl: pullTarget };
           return;
         }
-        const target = elUnder?.closest('.rack-slot, .rack-lane');
+        const target = elUnder?.closest('[data-rack-id][data-slot]');
+        const hitChip = elUnder?.closest('.box-chip, .furn-chip');
         if (target && target.dataset.rackId) {
-          hoverSlot = target;
-          const tLevel = target.dataset.level ? Number(target.dataset.level) : null;
-          const tSlot = target.dataset.slot;
-          const fit = canMoveFurnitureToSlot(space, childFurn, target.dataset.rackId, tLevel, tSlot);
-          target.classList.add(fit.ok || fit.canOverride ? 'drag-hover-valid' : 'drag-hover-invalid');
+          const evalRes = evaluateElevationDropAction(space, childFurn, rack, srcLevel, target, ev, hitChip);
+          applyElevDropHover(evalRes, target, hitChip);
         }
       };
 
@@ -10938,7 +11395,7 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
         window.removeEventListener('pointercancel', onEnd);
         try { chip.releasePointerCapture(pid); } catch {}
         chip.classList.remove('dragging-box');
-        clearHover();
+        clearElevDropHover();
       };
 
       const onEnd = ev => {
@@ -10947,7 +11404,11 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
           ? document.elementFromPoint(ev.clientX, ev.clientY)
           : null;
         const dropPull = elUnder?.closest('#rack-pullout-zone');
-        const dropSlot = elUnder?.closest('.rack-slot, .rack-lane');
+        const dropSlot = elUnder?.closest('[data-rack-id][data-slot]');
+        const hitChip = elUnder?.closest('.box-chip, .furn-chip');
+        const evalRes = (dragging && ev.type === 'pointerup' && !dropPull && dropSlot && dropSlot.dataset.rackId)
+          ? evaluateElevationDropAction(space, childFurn, rack, srcLevel, dropSlot, ev, hitChip)
+          : null;
         cleanup();
         if (longPressFired) return;
         if (!dragging) {
@@ -10967,32 +11428,8 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
             showToast(`已將「${childFurn.name}」拿到地上`);
             return;
           }
-          if (dropSlot && dropSlot.dataset.rackId) {
-            const targetRack = getComponent(space, dropSlot.dataset.rackId) || rack;
-            const tLevel = dropSlot.dataset.level ? Number(dropSlot.dataset.level) : null;
-            const tSlot = dropSlot.dataset.slot;
-            const finishFurnMove = res => {
-              saveState();
-              render();
-              const whereText = isBedFurniture(targetRack)
-                ? '床下'
-                : `第 ${tLevel} 層 ${getShelfSlotLabel(targetRack, res.slot, tLevel)}`;
-              showToast(`已將「${childFurn.name}」移至${whereText}`);
-            };
-            const attemptFurnMove = (allowOv = false) => moveFurnitureToSlot(space, childFurn, dropSlot.dataset.rackId, tLevel, tSlot, null, { allowFitOverride: allowOv });
-            const res = attemptFurnMove(false);
-            if (res.ok) { finishFurnMove(res); return; }
-            if (res.canOverride) {
-              promptFitOverrideConfirm(res, () => {
-                const ovRes = attemptFurnMove(true);
-                if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
-                finishFurnMove(ovRes);
-              });
-              return;
-            }
-            if (!['家具已在這個槽位', '家具已在這一層', '家具已在這一欄'].includes(res.reason)) {
-              showToast(res.reason, true);
-            }
+          if (evalRes) {
+            commitElevationDropAction(space, childFurn, rack, evalRes);
           }
         }
       };
@@ -11121,6 +11558,11 @@ function openNestedFurnDialog(furn) {
     actions.append(moveBtn);
   }
 
+  const swapFurnBtn = createSameLevelSwapButton(space, furn, {
+    onBeforeAction: () => { if (byId('nested-furn-dialog').open) byId('nested-furn-dialog').close(); }
+  });
+  if (swapFurnBtn) actions.append(swapFurnBtn);
+
   if (!isFurnitureOnRoomFloor(furn)) {
     const pullBtn = el('button', '📤 拿出來放到地上');
     pullBtn.type = 'button';
@@ -11200,16 +11642,19 @@ function renderRackLevelItemsList(space, rack, levelNum, slotElTarget) {
 function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm, availW, rackDim, movingBox, isEdit) {
   const summary = getLevelWidthSummary(space, rack, levelNum);
   const levelW = summary.levelW || rackDim.w;
-  const slots = el('div', '', 'rack-lanes');
+  const slots = el('div', '', 'elev-cols');
   const slotAreaRefs = [];
 
   for (const lane of summary.lanes) {
     const colKey = lane.slot;
-    const slotEl = el('div', '', 'rack-slot rack-lane');
+    const slotEl = el('div', '', 'elev-col');
     slotEl.dataset.rackId = rack.id;
     slotEl.dataset.level = String(levelNum);
     slotEl.dataset.slot = colKey;
     slotEl.dataset.lane = String(lane.col);
+    slotEl.dataset.laneX = String(lane.x);
+    slotEl.dataset.laneY = String(lane.y);
+    slotEl.dataset.targetId = lane.items[0]?.id || '';
     slotEl.style.flex = `${Math.max(12, lane.width)} 1 0%`;
 
     const laneRemH = Math.max(0, Math.round((levelH - lane.totalHeight) * 10) / 10);
@@ -11217,18 +11662,21 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
 
     if (movingBox) {
       const mLoc = getBoxSlotLocation(movingBox);
-      const isSame = mLoc.componentId === rack.id && mLoc.level === levelNum && getComponentLaneIndex(movingBox) === lane.col;
+      const isOwnSolo = mLoc.componentId === rack.id && Number(mLoc.level) === Number(levelNum) &&
+        lane.items.length === 1 && lane.items[0]?.id === movingBox.id;
       const rawDim = getBoxDimensions(movingBox);
-      const fit = isSame
-        ? { ok: false, reason: '箱子已在這一欄' }
+      const fit = isOwnSolo
+        ? { ok: false, noMove: true, reason: '箱子已在這一欄' }
         : fitsInLevel(space, rack, levelNum, {
             ...rawDim,
             rotation: movingBox.rotation || 0,
             stackable: isStackableComponent(movingBox),
             presetId: movingBox.presetId || null,
-            kind: movingBox.kind
+            kind: movingBox.kind,
+            targetCompId: lane.items[0]?.id || null
           }, colKey, movingBox.id);
       slotEl.classList.add(fit.ok || fit.canOverride ? 'drop-valid' : 'drop-invalid');
+      slotEl.dataset.dropAction = fit.ok ? (fit.stacked ? '疊上去' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
       slotEl.onclick = () => {
         const finishLaneMove = res => {
           ui.movingBoxId = null;
@@ -11236,7 +11684,10 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
           render();
           showToast(`已將 ${movingBox.code} 移至第 ${levelNum} 層 ${getShelfSlotLabel(rack, res.slot, levelNum)}`);
         };
-        const attemptLaneMove = (allowOv = false) => moveBoxToSlot(space, movingBox, rack.id, levelNum, colKey, null, { allowFitOverride: allowOv });
+        const attemptLaneMove = (allowOv = false) => moveBoxToSlot(
+          space, movingBox, rack.id, levelNum, colKey, null,
+          { allowFitOverride: allowOv, targetCompId: lane.items[0]?.id || null }
+        );
         const res = attemptLaneMove(false);
         if (res.ok) { finishLaneMove(res); return; }
         if (res.canOverride) {
@@ -11251,7 +11702,7 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
       };
     }
 
-    const sHead = el('div', '', 'slot-head');
+    const sHead = el('div', '', 'elev-col-head');
     const slotHeadRem = el('span', lane.stackable ? `高剩 ${formatCmValue(laneRemH)} cm` : `${formatCmValue(lane.totalHeight)} cm`);
     sHead.append(el('span', `${formatCmValue(lane.width)} cm`), slotHeadRem);
     slotEl.append(sHead);
@@ -11278,17 +11729,19 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
 
   const remW = summary.remainingWidth;
   if (remW > 0.05 || summary.lanes.length === 0) {
-    const emptyLane = el('div', '', 'rack-slot rack-lane rack-lane-empty');
+    const emptyLane = el('div', '', 'elev-col elev-col-empty');
     emptyLane.dataset.rackId = rack.id;
     emptyLane.dataset.level = String(levelNum);
     emptyLane.dataset.slot = 'new';
     emptyLane.style.flex = summary.lanes.length === 0 ? '1 1 100%' : `${Math.max(18, remW)} 1 0%`;
-    emptyLane.style.minHeight = `${Math.max(54, levelPx)}px`;
+    emptyLane.style.minHeight = `${Math.max(48, levelPx)}px`;
 
     if (movingBox) {
       const mLoc = getBoxSlotLocation(movingBox);
-      const isAlreadySolo = mLoc.componentId === rack.id && mLoc.level === levelNum &&
-        getSlotComponents(space, rack.id, levelNum, `col-${getComponentLaneIndex(movingBox)}`).length <= 1;
+      const fullLanesNow = getLevelStacks2D(space, rack.id, levelNum, null);
+      const selfLaneNow = fullLanesNow.find(ln => ln.items.some(it => it.id === movingBox.id));
+      const isAlreadySolo = mLoc.componentId === rack.id && Number(mLoc.level) === Number(levelNum) &&
+        (!selfLaneNow || selfLaneNow.items.length <= 1);
       const rawDim = getBoxDimensions(movingBox);
       const fit = isAlreadySolo
         ? { ok: false, reason: '箱子已在獨立欄中' }
@@ -11300,6 +11753,7 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
             kind: movingBox.kind
           }, 'new', movingBox.id);
       emptyLane.classList.add(fit.ok || fit.canOverride ? 'drop-valid' : 'drop-invalid');
+      emptyLane.dataset.dropAction = fit.ok ? '放入' : (fit.canOverride ? '≈ 放入' : '放不下');
       emptyLane.onclick = () => {
         const finishNewLane = res => {
           ui.movingBoxId = null;
@@ -11345,7 +11799,7 @@ function renderRackPanel(root, space, rack) {
   const rackDim = getShelfDimensions(space, rack);
   const isEdit = Boolean(ui.roomEdit || ui.rackEdit);
 
-  const panel = el('section', '', 'card');
+  const panel = el('section', '', 'elev-panel');
   panel.id = 'rack-panel';
   panel.dataset.rackId = rack.id;
 
@@ -11611,20 +12065,21 @@ function renderRackPanel(root, space, rack) {
     panel.append(moveBanner);
   }
 
-  const frame = el('div', '', 'rack-frame');
+  const frame = el('div', '', `elev-canvas${(isStack || isBed) ? ' single-level' : ''}`);
 
   if (isStack) {
-    const layerBox = el('div', '', 'rack-layer');
+    const bottomZone = el('div', '', 'elev-bottom-zone');
+    const layerBox = el('div', '', 'elev-level elev-level-bottom');
     const stack = getSlotStack(space, rack.id, null, 'floor');
     const totalH = Math.round(stack.reduce((sum, b) => sum + getBoxDimensions(b).h, 0) * 10) / 10;
     const areaH = Math.max(80, Math.round(Math.max(40, totalH) * pxPerCm));
 
-    const lHead = el('div', '', 'rack-layer-head');
+    const lHead = el('div', '', 'elev-level-head');
     lHead.append(el('span', '由下往上堆疊'), el('span', `總高 ${formatCmValue(totalH)} cm｜${stack.length} 箱`, 'badge'));
     layerBox.append(lHead);
 
-    const slots = el('div', '', 'rack-slots single-slot');
-    const slotEl = el('div', '', 'rack-slot');
+    const slots = el('div', '', 'elev-cols single-col');
+    const slotEl = el('div', '', 'elev-col');
     slotEl.dataset.rackId = rack.id;
     slotEl.dataset.slot = 'floor';
 
@@ -11632,6 +12087,7 @@ function renderRackPanel(root, space, rack) {
       const mLoc = getBoxSlotLocation(movingBox);
       const isSame = mLoc.componentId === rack.id && mLoc.slot === 'floor';
       slotEl.classList.add(isSame ? 'drop-invalid' : 'drop-valid');
+      slotEl.dataset.dropAction = isSame ? '放不下' : '放入';
       slotEl.onclick = () => {
         if (isSame) { showToast('箱子已在此箱堆中', true); return; }
         const res = moveBoxToSlot(space, movingBox, rack.id, null, 'floor');
@@ -11666,17 +12122,20 @@ function renderRackPanel(root, space, rack) {
     slotEl.append(addBoxBtn);
     slots.append(slotEl);
     layerBox.append(slots);
-    frame.append(layerBox);
+    bottomZone.append(layerBox);
+    bottomZone.append(el('div', '地面 0 cm（箱堆直放地面）', 'elev-ground-line'));
+    frame.append(bottomZone);
   } else if (isBed) {
     const levelH = Number(rack.levels?.[0]?.height) || 25;
     const levelPx = Math.round(levelH * pxPerCm);
     const { slots, summary } = renderLevelLanesSection(space, rack, 1, levelH, levelPx, pxPerCm, availW, rackDim, movingBox, isEdit);
 
-    const layerBox = el('div', '', 'rack-layer');
+    const bottomZone = el('div', '', 'elev-bottom-zone');
+    const layerBox = el('div', '', 'elev-level elev-level-bottom');
     layerBox.dataset.level = '1';
     layerBox.dataset.levelCm = String(levelH);
 
-    const lHead = el('div', '', 'rack-layer-head');
+    const lHead = el('div', '', 'elev-level-head');
     lHead.append(el('span', '床下'), el('span', `高上限 ${formatCmValue(levelH)} cm｜剩 ${formatCmValue(summary.remainingWidth)} cm 寬`, 'badge'));
     layerBox.append(lHead, slots);
     if (summary.remainingWidth <= 0.05 && summary.lanes.length > 0) {
@@ -11689,7 +12148,8 @@ function renderRackPanel(root, space, rack) {
       layerBox.append(addBoxBtn);
     }
     renderRackLevelItemsList(space, rack, 1, layerBox);
-    frame.append(layerBox);
+    bottomZone.append(layerBox, el('div', '地面 0 cm（床下地面）', 'elev-ground-line'));
+    frame.append(bottomZone);
   } else {
     const levels = ensureShelfLevels(rack);
     const hasBottom = Boolean(rack.hasBottomBoard);
@@ -11880,12 +12340,15 @@ function renderRackPanel(root, space, rack) {
       const levelPx = Math.max(24, Math.round(levelH * pxPerCm));
       const { slots, summary, slotAreaRefs } = renderLevelLanesSection(space, rack, l, levelH, levelPx, pxPerCm, availW, rackDim, movingBox, isEdit);
 
-      const layerBox = el('div', '', 'rack-layer');
+      const bandClass = l === 1
+        ? 'elev-level-bottom'
+        : (l === levels.length ? 'elev-level-top' : (l % 2 === 0 ? 'elev-level-mid-a' : 'elev-level-mid-b'));
+      const layerBox = el('div', '', `elev-level ${bandClass}`);
       layerBox.dataset.level = String(l);
       layerBox.dataset.levelCm = String(levelH);
 
-      const lHead = el('div', '', 'rack-layer-head');
-      const titleGroup = el('div', '', 'rack-layer-title');
+      const lHead = el('div', '', 'elev-level-head');
+      const titleGroup = el('div', '', 'elev-level-title');
       const lvTag = lv.label ? `（${lv.label}）` : (lv.isTop ? '（頂層）' : '');
       titleGroup.append(el('span', `第 ${l} 層${lvTag}`));
       const headBadge = el('span', `高 ${formatCmValue(levelH)} cm｜剩 ${formatCmValue(summary.remainingWidth)} cm 寬`, 'badge');
@@ -11925,17 +12388,23 @@ function renderRackPanel(root, space, rack) {
         layerBox.append(addBoxBtn);
       }
       renderRackLevelItemsList(space, rack, l, layerBox);
-      frame.append(layerBox);
       layerRefs.set(l, { layerBox, headBadge, maxUsedH: summary.maxLaneHeight, remW: summary.remainingWidth, slotAreas: slotAreaRefs, warnEl });
 
       const belowBoardIdx = hasBottom ? l - 1 : l - 2;
-      if (belowBoardIdx >= 0 && belowBoardIdx < rack.boards.length) {
-        frame.append(createBoardNode(belowBoardIdx));
-      } else if (!hasBottom && l === 1) {
-        const floorNote = el('div', '地面 0 cm（無底板）', 'muted');
-        floorNote.style.textAlign = 'center';
-        floorNote.style.fontSize = '11px';
-        frame.append(floorNote);
+      if (l === 1) {
+        const bottomZone = el('div', '', 'elev-bottom-zone');
+        bottomZone.append(layerBox);
+        if (belowBoardIdx >= 0 && belowBoardIdx < rack.boards.length) {
+          bottomZone.append(createBoardNode(belowBoardIdx));
+        } else if (!hasBottom) {
+          bottomZone.append(el('div', '地面 0 cm（無底板）', 'elev-ground-line'));
+        }
+        frame.append(bottomZone);
+      } else {
+        frame.append(layerBox);
+        if (belowBoardIdx >= 0 && belowBoardIdx < rack.boards.length) {
+          frame.append(createBoardNode(belowBoardIdx));
+        }
       }
     }
   }
@@ -13239,6 +13708,10 @@ function openBoxDetail(boxId) {
     openEditComponentDialog(box, true);
   };
   actions.append(addItemBtn, editBtn, moveBtn);
+  const swapBoxBtn = createSameLevelSwapButton(space, box, {
+    onBeforeAction: () => { if (byId('box-detail-dialog').open) byId('box-detail-dialog').close(); }
+  });
+  if (swapBoxBtn) actions.append(swapBoxBtn);
 
   if (isBoxOnRoomFloor(box) || !isComponentInInbox(box)) {
     actions.append(createRotationControls(space, box, true, {
