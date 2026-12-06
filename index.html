@@ -1024,6 +1024,68 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .cab-drawers-grid{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .cab-drawer-chip{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-size:11.5px}
 .cab-drawer-chip input{width:48px;min-height:26px;padding:2px 4px;font-size:11.5px;text-align:center}
+/* v21：吊掛家具、高度感知平面圖、系統櫃群組、整面櫃牆與系統櫃設計頁 */
+.grid-block.wall-mounted{border-style:dashed;background:color-mix(in srgb,var(--panel) 54%,transparent);opacity:.86;z-index:6}
+.grid-block.wall-mounted.selected{z-index:7}
+.grid-block.group-block{background:color-mix(in srgb,var(--surface) 18%,transparent);border:2px solid var(--accent);z-index:5;overflow:visible}
+.grid-block.group-block.selected{z-index:7}
+.grid-block.group-block .grid-block-inner{padding:0;position:relative}
+.group-plan-stage{position:relative;width:100%;height:100%;pointer-events:none;overflow:hidden;border-radius:6px}
+.group-mod-cell{position:absolute;box-sizing:border-box;border:1px solid color-mix(in srgb,var(--line) 48%,transparent);background:color-mix(in srgb,var(--surface) 88%,var(--panel));display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1px 2px;font-size:9.5px;font-weight:750;overflow:hidden;text-align:center;line-height:1.1}
+.group-mod-cell.is-wall{border:1.5px dashed color-mix(in srgb,var(--accent) 85%,var(--ink));background:color-mix(in srgb,var(--panel) 48%,transparent);z-index:3}
+.group-mod-cell-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.group-plan-badge{position:absolute;left:3px;bottom:2px;z-index:4;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);font-size:9.5px;font-weight:850;pointer-events:none;max-width:calc(100% - 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid-block.tiny .group-plan-badge,.grid-block.tiny .group-mod-cell-label{display:none}
+.grid-block.multi-selected{outline:3px solid #2a9d8f!important;outline-offset:-1px;box-shadow:0 0 0 3px color-mix(in srgb,#2a9d8f 35%,transparent)!important;z-index:8}
+.map-marquee-box{position:absolute;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);pointer-events:none;z-index:20;border-radius:4px}
+.multi-select-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1.5px solid #2a9d8f;border-radius:10px;background:color-mix(in srgb,#2a9d8f 12%,var(--surface));margin:8px 0;font-size:12.5px;font-weight:800}
+.wall-mount-badge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:5px;border:1px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-size:10px;font-weight:800;margin-top:2px}
+/* 整面櫃牆立面頁 */
+.group-wall-panel{padding:8px 0 14px;min-width:0;max-width:100%;overflow-x:clip}
+.group-wall-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 10px;box-sizing:border-box}
+.group-wall-stage{position:relative;border:2px solid var(--line);border-radius:12px;background:linear-gradient(to bottom,color-mix(in srgb,var(--soft) 40%,var(--surface)),var(--surface));box-sizing:border-box;min-width:min-content;overflow:hidden}
+.group-wall-ceiling-line{position:absolute;left:0;right:0;top:0;border-bottom:2px dashed color-mix(in srgb,var(--danger) 55%,var(--line));font-size:10px;font-weight:800;color:var(--muted);padding:2px 6px;pointer-events:none;z-index:1;display:flex;justify-content:space-between}
+.group-wall-ground-line{display:flex;align-items:center;justify-content:space-between;padding:4px 8px;border-top:3px solid var(--line);background:color-mix(in srgb,var(--soft) 75%,var(--panel));font-size:11px;font-weight:850;color:var(--muted)}
+.group-wall-slot{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;border:2px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden;z-index:2}
+.group-wall-slot.is-wall{border-style:dashed;box-shadow:0 3px 10px #0002}
+.group-wall-slot-head{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px;background:color-mix(in srgb,var(--soft) 85%,var(--panel));border-bottom:1.5px solid var(--line);font-size:11px;font-weight:850;flex-wrap:wrap}
+.group-wall-slot-body{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding:4px;gap:4px;min-height:0}
+.group-wall-under-ghost{position:absolute;box-sizing:border-box;border:1.5px dashed color-mix(in srgb,var(--muted) 55%,transparent);border-radius:8px;background:color-mix(in srgb,var(--soft) 30%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center;color:var(--muted);font-size:11.5px;font-weight:750;z-index:1;cursor:pointer}
+.group-wall-under-ghost:hover{background:color-mix(in srgb,var(--soft) 55%,transparent);color:var(--ink)}
+/* 系統櫃設計頁 */
+.designer-page{display:grid;gap:10px;min-width:0;max-width:100%}
+.designer-top-card{border:1.5px solid var(--line);border-radius:var(--card-radius);background:var(--panel);padding:10px;display:grid;gap:8px;min-width:0}
+.designer-params-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end}
+.designer-tpl-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.designer-main-split{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;align-items:start;min-width:0}
+@media (max-width:780px){.designer-main-split{grid-template-columns:minmax(0,1fr)}}
+.designer-canvas-card{border:1.5px solid var(--line);border-radius:var(--card-radius);background:var(--panel);padding:8px;display:grid;gap:6px;min-width:0;overflow:hidden}
+.designer-canvas-scroll{width:100%;max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 8px 8px 38px;box-sizing:border-box;position:relative;touch-action:pan-x pan-y}
+.designer-stage{position:relative;box-sizing:border-box;background:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--grid-px,30px) - 1px),color-mix(in srgb,var(--line) 14%,transparent) calc(var(--grid-px,30px) - 1px),color-mix(in srgb,var(--line) 14%,transparent) var(--grid-px,30px));border-left:2px solid var(--line);border-bottom:3px solid var(--line)}
+.designer-wall-bound{position:absolute;top:0;bottom:0;border-right:2px dashed var(--accent);pointer-events:none;z-index:1}
+.designer-wall-bound.exceeded{border-right-color:var(--danger)}
+.designer-ceiling-line{position:absolute;left:0;right:0;border-top:2px dashed color-mix(in srgb,var(--danger) 65%,var(--line));pointer-events:none;z-index:1}
+.designer-ruler-y{position:absolute;left:-34px;top:0;bottom:0;width:30px;pointer-events:none;font-size:9.5px;color:var(--muted);font-weight:750}
+.designer-ruler-tick{position:absolute;right:2px;transform:translateY(50%);white-space:nowrap}
+.designer-mod{position:absolute;box-sizing:border-box;border:2px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--panel) 92%,var(--surface));cursor:grab;user-select:none;touch-action:none;display:flex;flex-direction:column;overflow:hidden;z-index:3;transition:box-shadow .12s ease}
+.designer-mod.wall{border-style:dashed;background:color-mix(in srgb,#7a9ec2 18%,var(--panel))}
+.designer-mod.selected{outline:2.5px solid var(--accent);outline-offset:-1px;z-index:5;box-shadow:0 4px 14px #0003}
+.designer-mod.conflict,.designer-mod.out-of-wall{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 16%,var(--panel))}
+.designer-mod-head{padding:2px 4px;font-size:10px;font-weight:850;background:color-mix(in srgb,var(--soft) 80%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent);display:flex;justify-content:space-between;gap:3px;white-space:nowrap;overflow:hidden}
+.designer-mod-preview{flex:1;display:flex;gap:2px;padding:2px;min-height:0;overflow:hidden}
+.designer-mod-col{flex:1;display:flex;flex-direction:column-reverse;gap:1px;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:3px;overflow:hidden;min-width:0}
+.designer-mod-seg{border-top:1px solid color-mix(in srgb,var(--line) 45%,transparent);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);overflow:hidden;min-height:8px}
+.designer-mod-seg:last-child{border-top:0}
+.designer-inspector{border:1.5px solid var(--line);border-radius:var(--card-radius);background:var(--panel);padding:10px;display:grid;gap:8px;min-width:0}
+.designer-palette-card{border:1.5px solid var(--line);border-radius:var(--card-radius);background:var(--panel);padding:10px;display:grid;gap:8px;min-width:0}
+.designer-palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+.designer-palette-item{border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:7px 8px;display:grid;gap:3px;text-align:left;cursor:grab;touch-action:none;min-width:0}
+.designer-palette-item:hover{border-color:var(--accent);background:var(--soft)}
+.designer-palette-item strong{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.designer-palette-item small{font-size:11px;color:var(--muted)}
+.designer-drag-ghost{position:fixed;z-index:120;pointer-events:none;transform:translate(-50%,-50%);padding:6px 10px;border-radius:8px;border:2px solid var(--accent);background:var(--panel);box-shadow:0 8px 20px #0004;font-size:12px;font-weight:850}
+.designer-snap-guide{position:absolute;top:0;bottom:0;border-left:1.5px dashed #2a9d8f;pointer-events:none;z-index:6}
+.designer-warn-bar{padding:6px 10px;border-radius:8px;border:1.5px solid var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger);font-size:12px;font-weight:800}
 </style>
 
 <main>
@@ -1533,6 +1595,22 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
       <div class="field">
         <label for="edit-comp-h">高 cm *</label>
         <input id="edit-comp-h" type="number" min="1" max="400" step="0.1" required>
+      </div>
+    </div>
+    <div class="field" id="edit-comp-mount-wrap" hidden>
+      <label>安裝方式與離地高度</label>
+      <div class="dim-grid-3">
+        <div class="field">
+          <label for="edit-comp-mount">安裝方式</label>
+          <select id="edit-comp-mount">
+            <option value="floor">地面放置</option>
+            <option value="wall">牆面吊掛</option>
+          </select>
+        </div>
+        <div class="field" id="edit-comp-mount-h-wrap">
+          <label for="edit-comp-mount-h">離地高度 cm</label>
+          <input id="edit-comp-mount-h" type="number" min="0" max="400" step="1" value="0">
+        </div>
       </div>
     </div>
     <div class="field" id="edit-comp-stackable-wrap">
@@ -3714,6 +3792,1975 @@ function isFurnitureOnRoomFloor(furn) {
 
 const DEFAULT_ROOM_CEILING_CM = 240;
 
+// === v21：安裝方式（floor／wall）、離地高度、高度區間與系統櫃群組 ===
+function getFurnitureMount(furn) {
+  return furn?.mount === 'wall' ? 'wall' : 'floor';
+}
+
+function getFurnitureMountHeight(furn, space = null) {
+  if (!furn) return 0;
+  if (space && (furn.stackOn || (furn.parent?.type === 'stack' && furn.parent.componentId))) {
+    const bottom = getStackBottom(space, furn);
+    if (bottom && bottom.id !== furn.id) {
+      const baseH = getFurnitureMount(bottom) === 'wall' ? Math.max(0, Number(bottom.mountHeight) || 0) : 0;
+      return Math.round((baseH + getStackHeightOffset(space, furn)) * 10) / 10;
+    }
+  }
+  return getFurnitureMount(furn) === 'wall' ? Math.max(0, Number(furn.mountHeight) || 0) : 0;
+}
+
+function getFurnitureHeightRange(space, furn, includeStack = true) {
+  if (!furn) return [0, 50];
+  if (isBoxComponent(furn)) {
+    const bh = Math.max(1, Number(getBoxDimensions(furn).h) || 30);
+    return [0, bh];
+  }
+  const bottom = space ? (getStackBottom(space, furn) || furn) : furn;
+  const baseMountH = getFurnitureMount(bottom) === 'wall' ? Math.max(0, Number(bottom.mountHeight) || 0) : 0;
+  const kind = furn.kind || furnitureTypeToKind(furn.type);
+  if (includeStack && space && bottom.id === furn.id) {
+    const stackH = getStackTotalHeight(space, bottom);
+    const totalH = stackH > 0 ? stackH : (Number(getShelfDimensions(space, furn).h) || defaultFurnitureHeight(kind));
+    return [baseMountH, Math.round((baseMountH + totalH) * 10) / 10];
+  }
+  const offset = space && bottom.id !== furn.id ? getStackHeightOffset(space, furn) : 0;
+  const selfH = Number(getShelfDimensions(space, furn).h) || defaultFurnitureHeight(kind);
+  const lo = Math.round((baseMountH + offset) * 10) / 10;
+  const hi = Math.round((lo + selfH) * 10) / 10;
+  return [lo, hi];
+}
+
+function heightRangesOverlap(r1, r2, eps = 0.05) {
+  if (!Array.isArray(r1) || !Array.isArray(r2)) return true;
+  return r1[0] < r2[1] - eps && r1[1] > r2[0] + eps;
+}
+
+function getRoomCeilingCm(space, room = null) {
+  return Number(room?.ceilingCm) || Number(space?.ceilingCm) || DEFAULT_ROOM_CEILING_CM;
+}
+
+function checkCeilingFit(mountHeight, h, ceilingCm = DEFAULT_ROOM_CEILING_CM, allowFitOverride = false) {
+  const mh = Math.max(0, Number(mountHeight) || 0);
+  const selfH = Math.max(0, Number(h) || 0);
+  const limitH = Math.max(50, Number(ceilingCm) || DEFAULT_ROOM_CEILING_CM);
+  const totalH = Math.round((mh + selfH) * 10) / 10;
+  const over = Math.round((totalH - limitH) * 10) / 10;
+  if (over <= 1e-6) {
+    return { ok: true, canOverride: false, over: 0, totalH, limitH, reason: '' };
+  }
+  if (over <= 10 + 1e-6) {
+    if (allowFitOverride) {
+      return { ok: true, canOverride: false, over, totalH, limitH, fitOverrideApplied: { axis: 'h', over }, reason: '' };
+    }
+    return {
+      ok: false,
+      canOverride: true,
+      fitOverrideInfo: { axis: 'h', over },
+      over,
+      totalH,
+      limitH,
+      reason: `吊掛頂端高度 ${formatCmValue(totalH)} cm，超過天花板 ${formatCmValue(limitH)} cm（多 ${formatCmValue(over)} cm）`
+    };
+  }
+  return {
+    ok: false,
+    canOverride: false,
+    heightExceeded: true,
+    over,
+    totalH,
+    limitH,
+    reason: `吊掛頂端高度 ${formatCmValue(totalH)} cm，超過房間天花板上限 ${formatCmValue(limitH)} cm（超出 ${formatCmValue(over)} cm > 10 cm）`
+  };
+}
+
+function getFurnitureGroupById(space, groupId) {
+  if (!space || !groupId || !Array.isArray(space.furnitureGroups)) return null;
+  return space.furnitureGroups.find(g => g && g.id === groupId) || null;
+}
+
+function getGroupMembers(space, group) {
+  if (!space || !group || !Array.isArray(space.furniture)) return [];
+  const byId = new Map(space.furniture.filter(Boolean).map(f => [f.id, f]));
+  const seen = new Set();
+  const list = [];
+  for (const mid of (group.memberIds || [])) {
+    const f = byId.get(mid);
+    if (f && !seen.has(f.id)) {
+      seen.add(f.id);
+      list.push(f);
+    }
+  }
+  for (const f of space.furniture) {
+    if (f && f.groupId === group.id && !seen.has(f.id)) {
+      seen.add(f.id);
+      list.push(f);
+    }
+  }
+  return list;
+}
+
+function computeGroupBoundsCm(space, group) {
+  const members = getGroupMembers(space, group);
+  if (!members.length) {
+    return {
+      minX: 0,
+      minY: 0,
+      totalW: Math.max(10, Number(group?.wall?.width) || 60),
+      maxD: Math.max(10, Number(group?.defaultDepth) || 58)
+    };
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const m of members) {
+    const rx = Number(m.groupRel?.x) || 0;
+    const ry = Number(m.groupRel?.y) || 0;
+    const dim = getShelfDimensions(space, m);
+    const mw = Math.max(1, Number(dim.w) || 60);
+    const md = Math.max(1, Number(dim.d) || 35);
+    if (rx < minX) minX = rx;
+    if (ry < minY) minY = ry;
+    if (rx + mw > maxX) maxX = rx + mw;
+    if (ry + md > maxY) maxY = ry + md;
+  }
+  if (!Number.isFinite(minX)) minX = 0;
+  if (!Number.isFinite(minY)) minY = 0;
+  return {
+    minX: Math.round(minX * 10) / 10,
+    minY: Math.round(minY * 10) / 10,
+    totalW: Math.max(10, Math.round((maxX - minX) * 10) / 10),
+    maxD: Math.max(10, Math.round((maxY - minY) * 10) / 10)
+  };
+}
+
+function getGroupMemberRoomRectCm(group, member, bounds, cellCm = DEFAULT_CELL_CM) {
+  const rx = (Number(member.groupRel?.x) || 0) - (bounds?.minX || 0);
+  const ry = (Number(member.groupRel?.y) || 0) - (bounds?.minY || 0);
+  const mw = Math.max(1, Number(member.size?.w) || 60);
+  const md = Math.max(1, Number(member.size?.d) || 35);
+  const totalW = Math.max(1, bounds?.totalW || mw);
+  const maxD = Math.max(1, bounds?.maxD || md);
+  const rot = normalizeRotation(group?.rotation || 0);
+  let lx = rx;
+  let ly = ry;
+  let ew = mw;
+  let ed = md;
+  if (rot === 90) {
+    lx = maxD - (ry + md);
+    ly = rx;
+    ew = md;
+    ed = mw;
+  } else if (rot === 180) {
+    lx = totalW - (rx + mw);
+    ly = maxD - (ry + md);
+  } else if (rot === 270) {
+    lx = ry;
+    ly = totalW - (rx + mw);
+    ew = md;
+    ed = mw;
+  } else if (rot !== 0) {
+    const effG = getRotatedDimensions({ w: totalW, d: maxD }, rot);
+    const rad = (rot * Math.PI) / 180;
+    const cx = rx + mw / 2 - totalW / 2;
+    const cy = ry + md / 2 - maxD / 2;
+    const rcx = cx * Math.cos(rad) - cy * Math.sin(rad) + effG.w / 2;
+    const rcy = cx * Math.sin(rad) + cy * Math.cos(rad) + effG.d / 2;
+    const effM = getRotatedDimensions({ w: mw, d: md }, rot);
+    ew = effM.w;
+    ed = effM.d;
+    lx = rcx - ew / 2;
+    ly = rcy - ed / 2;
+  }
+  const gx = Number(group?.x) || 0;
+  const gy = Number(group?.y) || 0;
+  return {
+    local: { rx: lx, ry: ly, w: ew, d: ed },
+    x: gx + lx / cellCm,
+    y: gy + ly / cellCm,
+    w: ew / cellCm,
+    h: ed / cellCm,
+    d: ed / cellCm
+  };
+}
+
+function getGroupOuterGridRect(space, group, cellCm = DEFAULT_CELL_CM) {
+  const bounds = computeGroupBoundsCm(space, group);
+  const eff = getRotatedDimensions({ w: bounds.totalW, d: bounds.maxD }, group?.rotation || 0);
+  return {
+    x: Number(group?.x) || 0,
+    y: Number(group?.y) || 0,
+    w: Math.max(1, Math.ceil(eff.w / cellCm)),
+    h: Math.max(1, Math.ceil(eff.d / cellCm)),
+    totalW: bounds.totalW,
+    maxD: bounds.maxD,
+    effW: eff.w,
+    effD: eff.d
+  };
+}
+
+function syncFurnitureGroupGeometry(space, group) {
+  if (!space || !group) return false;
+  const cellCm = getSpaceCellCm(space);
+  const members = getGroupMembers(space, group);
+  group.memberIds = members.map(m => m.id);
+  const bounds = computeGroupBoundsCm(space, group);
+  const rot = normalizeRotation(group.rotation || 0);
+  group.rotation = rot;
+  const outer = getGroupOuterGridRect(space, group, cellCm);
+  group.w = outer.w;
+  group.h = outer.h;
+  const gx = Number(group.x) || 0;
+  const gy = Number(group.y) || 0;
+  for (const m of members) {
+    m.groupId = group.id;
+    if (!m.groupRel || typeof m.groupRel !== 'object') m.groupRel = { x: 0, y: 0 };
+    const mr = getGroupMemberRoomRectCm(group, m, bounds, cellCm);
+    const isStacked = Boolean(m.stackOn || m.parent?.type === 'stack');
+    if (!isStacked) {
+      m.roomId = group.roomId || m.roomId || '';
+      if (m.roomId) m.parent = { type: 'room', roomId: m.roomId };
+    }
+    m.rotation = rot;
+    m.x = Math.max(0, Math.round(mr.x * 100) / 100);
+    m.y = Math.max(0, Math.round(mr.y * 100) / 100);
+    m.w = Math.max(1, Math.ceil((mr.w * cellCm) / cellCm));
+    m.h = Math.max(1, Math.ceil((mr.h * cellCm) / cellCm));
+    if (m.roomId) syncDescendantRoomIds(space, m, m.roomId);
+    if (!isStacked) syncFurnitureStackAlignment(space, m);
+  }
+  return true;
+}
+
+function ensureFurnitureGroups(sp) {
+  if (!sp || typeof sp !== 'object') return false;
+  let changed = false;
+  if (!Array.isArray(sp.furnitureGroups)) {
+    sp.furnitureGroups = [];
+    changed = true;
+  }
+  const furnById = new Map((sp.furniture || []).filter(Boolean).map(f => [f.id, f]));
+  const validGroupIds = new Set();
+  const nextGroups = [];
+  for (const grp of sp.furnitureGroups) {
+    if (!grp || typeof grp !== 'object' || !grp.id) { changed = true; continue; }
+    const rawMembers = Array.isArray(grp.memberIds) ? grp.memberIds.filter(id => furnById.has(id)) : [];
+    const extraMembers = (sp.furniture || []).filter(f => f && f.groupId === grp.id && !rawMembers.includes(f.id)).map(f => f.id);
+    const mergedIds = [...rawMembers, ...extraMembers];
+    if (!mergedIds.length) { changed = true; continue; }
+    if (JSON.stringify(mergedIds) !== JSON.stringify(grp.memberIds)) {
+      grp.memberIds = mergedIds;
+      changed = true;
+    }
+    if (!grp.kind) { grp.kind = 'system-cabinet'; changed = true; }
+    if (!grp.wall || typeof grp.wall !== 'object') {
+      grp.wall = { width: 180, ceiling: DEFAULT_ROOM_CEILING_CM };
+      changed = true;
+    }
+    validGroupIds.add(grp.id);
+    nextGroups.push(grp);
+  }
+  if (nextGroups.length !== sp.furnitureGroups.length) {
+    sp.furnitureGroups = nextGroups;
+    changed = true;
+  }
+  for (const f of (sp.furniture || [])) {
+    if (!f || typeof f !== 'object') continue;
+    if (f.groupId && !validGroupIds.has(f.groupId)) {
+      delete f.groupId;
+      delete f.groupRel;
+      changed = true;
+    }
+    if (f.mount !== undefined && f.mount !== 'floor' && f.mount !== 'wall') {
+      f.mount = 'floor';
+      changed = true;
+    }
+    if (f.mount === 'wall') {
+      const mh = Math.max(0, Number(f.mountHeight) || 0);
+      if (f.mountHeight !== mh) { f.mountHeight = mh; changed = true; }
+    } else if (f.mountHeight !== undefined && !Number.isFinite(Number(f.mountHeight))) {
+      f.mountHeight = 0;
+      changed = true;
+    }
+  }
+  for (const grp of sp.furnitureGroups) {
+    syncFurnitureGroupGeometry(sp, grp);
+  }
+  return changed;
+}
+
+const DEFAULT_DESIGNER_MODULES = [
+  { key: 'mod-base', name: '地櫃', kind: 'cabinet', mount: 'floor', mountHeight: 0, size: { w: 60, d: 58, h: 85 }, segPreset: 'base-2layer' },
+  { key: 'mod-tall', name: '高櫃', kind: 'wardrobe', mount: 'floor', mountHeight: 0, size: { w: 60, d: 58, h: 200 }, segPreset: 'tall-4layer' },
+  { key: 'mod-wall', name: '吊櫃', kind: 'cabinet', mount: 'wall', mountHeight: 150, size: { w: 60, d: 35, h: 70 }, segPreset: 'wall-2layer' },
+  { key: 'mod-drawers4', name: '抽屜櫃', kind: 'drawers', mount: 'floor', mountHeight: 0, size: { w: 60, d: 58, h: 85 }, segPreset: 'drawers-4' },
+  { key: 'mod-hanging', name: '吊衣櫃', kind: 'wardrobe', mount: 'floor', mountHeight: 0, size: { w: 90, d: 58, h: 200 }, segPreset: 'hanging-std' },
+  { key: 'mod-open', name: '開放層板', kind: 'shelf', mount: 'floor', mountHeight: 0, size: { w: 60, d: 35, h: 200 }, segPreset: 'open-5layer' }
+];
+
+function getRoomDisplayItems(space, roomId) {
+  const roomFloor = getRoomFloorComponents(space, roomId);
+  const groups = (space.furnitureGroups || []).filter(g => {
+    if (!g) return false;
+    if (g.roomId === roomId) return true;
+    return getGroupMembers(space, g).some(m => getFurnitureRoomId(space, m) === roomId);
+  });
+  const groupedMemberIds = new Set();
+  const proxies = [];
+  for (const grp of groups) {
+    syncFurnitureGroupGeometry(space, grp);
+    const members = getGroupMembers(space, grp);
+    if (!members.length) continue;
+    members.forEach(m => groupedMemberIds.add(m.id));
+    proxies.push({
+      id: grp.id,
+      isFurnitureGroup: true,
+      group: grp,
+      roomId: grp.roomId || roomId,
+      name: grp.name || '系統櫃',
+      x: Number(grp.x) || 0,
+      y: Number(grp.y) || 0,
+      w: Number(grp.w) || 1,
+      h: Number(grp.h) || 1,
+      rotation: normalizeRotation(grp.rotation || 0)
+    });
+  }
+  const standalone = roomFloor.filter(it => !groupedMemberIds.has(it.id));
+  return [...standalone, ...proxies];
+}
+
+function getOverlappingRoomItemsAtPoint(space, room, clientX, clientY, canvas) {
+  if (!space || !room || !canvas || typeof canvas.getBoundingClientRect !== 'function') return [];
+  const r = canvas.getBoundingClientRect();
+  if (!r || r.width <= 0 || r.height <= 0) return [];
+  const cols = room.cols || room.w || 12;
+  const rows = room.rows || room.h || 12;
+  const gx = ((clientX - r.left) / r.width) * cols;
+  const gy = ((clientY - r.top) / r.height) * rows;
+  const cellCm = getSpaceCellCm(space);
+  const floorItems = getRoomFloorComponents(space, room.id);
+  const hits = [];
+
+  for (const item of floorItems) {
+    const isBox = isBoxComponent(item);
+    let rect = getItemRects(item)[0];
+    if (!isBox && item.groupId) {
+      const grp = getFurnitureGroupById(space, item.groupId);
+      if (grp && item.groupRel) {
+        const bounds = computeGroupBoundsCm(space, grp);
+        rect = getGroupMemberRoomRectCm(grp, item, bounds, cellCm);
+      }
+    }
+    if (!rect) continue;
+    if (gx >= rect.x - 0.15 && gx <= rect.x + rect.w + 0.15 && gy >= rect.y - 0.15 && gy <= rect.y + rect.h + 0.15) {
+      const hRange = getFurnitureHeightRange(space, item, true);
+      const isWall = !isBox && getFurnitureMount(item) === 'wall';
+      const mh = isWall ? getFurnitureMountHeight(item, space) : 0;
+      const baseTitle = isBox ? `${item.code} ${item.name}` : item.name;
+      const label = isWall
+        ? `${baseTitle} · 吊櫃（離地 ${formatCmValue(mh)}）`
+        : baseTitle;
+      hits.push({
+        comp: item,
+        isBox,
+        host: item.groupId ? getFurnitureGroupById(space, item.groupId) : null,
+        level: 0,
+        stackOrder: 0,
+        isWall,
+        topH: hRange[1],
+        bottomH: hRange[0],
+        label
+      });
+    }
+  }
+  hits.sort((a, b) => (b.isWall ? 1 : 0) - (a.isWall ? 1 : 0) || b.topH - a.topH || b.bottomH - a.bottomH);
+  return hits;
+}
+
+function rotateFurnitureGroup(space, group, targetAngle) {
+  if (!space || !group) return false;
+  const nrot = normalizeRotation(targetAngle);
+  const room = space.rooms.find(r => r.id === (group.roomId || getFurnitureRoomId(space, getGroupMembers(space, group)[0])));
+  if (!room) return false;
+  const cellCm = getSpaceCellCm(space);
+  const cols = room.cols || room.w || 12;
+  const rows = room.rows || room.h || 12;
+  const localRects = getRoomLocalRects(room, cols, rows);
+  const roomFloor = getRoomFloorComponents(space, room.id);
+  const bounds = computeGroupBoundsCm(space, group);
+  const eff = getRotatedDimensions({ w: bounds.totalW, d: bounds.maxD }, nrot);
+  const nw = Math.max(1, Math.ceil(eff.w / cellCm));
+  const nh = Math.max(1, Math.ceil(eff.d / cellCm));
+  const candRect = { x: Number(group.x) || 0, y: Number(group.y) || 0, w: nw, h: nh };
+  const proxy = { id: group.id, isFurnitureGroup: true, group };
+  if (!canPlaceFurnitureInRoom(roomFloor, group.id, candRect, localRects, cols, rows, { space, cellCm, item: proxy, rotation: nrot })) {
+    showToast(`旋轉至 ${nrot}° 後會撞到別的家具或超出房間，請先移至空曠處`, true);
+    return false;
+  }
+  group.rotation = nrot;
+  syncFurnitureGroupGeometry(space, group);
+  saveState();
+  render();
+  showToast(`已將「${group.name}」整組旋轉為 ${nrot}°`);
+  return true;
+}
+
+function ungroupFurnitureGroup(space, groupId) {
+  const grp = getFurnitureGroupById(space, groupId);
+  if (!space || !grp) return { ok: false, reason: '找不到系統櫃群組' };
+  syncFurnitureGroupGeometry(space, grp);
+  const members = getGroupMembers(space, grp);
+  for (const m of members) {
+    delete m.groupId;
+    delete m.groupRel;
+  }
+  space.furnitureGroups = (space.furnitureGroups || []).filter(g => g && g.id !== grp.id);
+  if (ui.openGroupId === grp.id) ui.openGroupId = null;
+  if (ui.selectedFurnId === grp.id) ui.selectedFurnId = members[0]?.id || null;
+  return { ok: true, members, group: grp };
+}
+
+function deleteFurnitureGroup(space, group) {
+  if (!space || !group) return false;
+  const members = getGroupMembers(space, group);
+  const hasAny = members.some(m => hasChildComponents(space, m.id));
+  if (hasAny) {
+    showToast('系統櫃群組內仍有箱子或物品，請先取出或拆開群組再個別刪除', true);
+    return false;
+  }
+  openConfirmDialog('刪除系統櫃群組', `確定要刪除「${group.name}」及其內含的 ${members.length} 個模組嗎？`, () => {
+    const memberIds = new Set(members.map(m => m.id));
+    space.furniture = space.furniture.filter(f => f && !memberIds.has(f.id));
+    space.furnitureGroups = (space.furnitureGroups || []).filter(g => g && g.id !== group.id);
+    if (ui.openGroupId === group.id) ui.openGroupId = null;
+    if (ui.selectedFurnId === group.id) ui.selectedFurnId = null;
+    saveState();
+    render();
+    showToast(`已刪除群組「${group.name}」`);
+  });
+  return true;
+}
+
+function computeFurnPairGapCm(space, a, b, cellCm) {
+  const ra = getItemRects(a)[0] || { x: a.x || 0, y: a.y || 0, w: a.w || 1, h: a.h || 1 };
+  const rb = getItemRects(b)[0] || { x: b.x || 0, y: b.y || 0, w: b.w || 1, h: b.h || 1 };
+  const aEff = getRotatedDimensions(getShelfDimensions(space, a), a.rotation || 0);
+  const bEff = getRotatedDimensions(getShelfDimensions(space, b), b.rotation || 0);
+  const ax = a._cmPos ? a._cmPos.x : ra.x * cellCm;
+  const ay = a._cmPos ? a._cmPos.y : ra.y * cellCm;
+  const bx = b._cmPos ? b._cmPos.x : rb.x * cellCm;
+  const by = b._cmPos ? b._cmPos.y : rb.y * cellCm;
+  const cmGapX = Math.max(0, Math.max(ax, bx) - Math.min(ax + aEff.w, bx + bEff.w));
+  const cmGapY = Math.max(0, Math.max(ay, by) - Math.min(ay + aEff.d, by + bEff.d));
+  if (a._cmPos || b._cmPos) return Math.hypot(cmGapX, cmGapY);
+  const gGapX = Math.max(0, Math.max(ra.x, rb.x) - Math.min(ra.x + ra.w, rb.x + rb.w));
+  const gGapY = Math.max(0, Math.max(ra.y, rb.y) - Math.min(ra.y + ra.h, rb.y + rb.h));
+  if (gGapX === 0 && gGapY === 0) return 0;
+  return Math.max(Math.hypot(gGapX * cellCm, gGapY * cellCm), Math.hypot(cmGapX, cmGapY));
+}
+
+function mergeFurnitureToSystemCabinetGroup(space, room, furnIds, opts = {}) {
+  if (!space || !room) return { ok: false, reason: '找不到空間或房間' };
+  const cellCm = getSpaceCellCm(space);
+  const idSet = new Set(Array.isArray(furnIds) ? furnIds : []);
+  const targets = (space.furniture || []).filter(f =>
+    f && idSet.has(f.id) && !isBoxComponent(f) && getFurnitureRoomId(space, f) === room.id && isFurnitureOnRoomFloor(f)
+  );
+  if (targets.length < 2) {
+    return { ok: false, reason: '請至少選取 2 件房間內的相鄰家具' };
+  }
+  if (targets.some(f => Boolean(f.groupId))) {
+    return { ok: false, reason: '選取項目中包含已在其他系統櫃群組的家具，請先拆開後再合併' };
+  }
+  // 檢查連通性：任兩件透過相鄰鏈（間隙 ≤ 5 cm）連在一起
+  const visited = new Set([0]);
+  const queue = [0];
+  let maxMinGap = 0;
+  while (queue.length) {
+    const idx = queue.shift();
+    for (let j = 0; j < targets.length; j++) {
+      if (visited.has(j)) continue;
+      const gap = computeFurnPairGapCm(space, targets[idx], targets[j], cellCm);
+      if (gap <= 5 + 1e-6) {
+        visited.add(j);
+        queue.push(j);
+        if (gap > maxMinGap) maxMinGap = gap;
+      }
+    }
+  }
+  if (visited.size !== targets.length) {
+    return { ok: false, reason: '選取的家具間距超過 5 cm，需相鄰（≤ 5 cm）才能合併成系統櫃' };
+  }
+
+  // 判斷主要排列方向（水平或垂直）
+  const xs = targets.map(f => (f._cmPos ? f._cmPos.x : (Number(f.x) || 0) * cellCm));
+  const ys = targets.map(f => (f._cmPos ? f._cmPos.y : (Number(f.y) || 0) * cellCm));
+  const xEnds = targets.map((f, i) => xs[i] + getRotatedDimensions(getShelfDimensions(space, f), f.rotation || 0).w);
+  const yEnds = targets.map((f, i) => ys[i] + getRotatedDimensions(getShelfDimensions(space, f), f.rotation || 0).d);
+  const spanX = Math.max(...xEnds) - Math.min(...xs);
+  const spanY = Math.max(...yEnds) - Math.min(...ys);
+  const verticalLayout = spanY > spanX * 1.15;
+  const groupRot = verticalLayout ? 90 : 0;
+
+  // 依主要軸排序並自動貼齊（同 X 重疊且高度不重疊的吊櫃／地櫃可對齊同一 X）
+  const ordered = targets.map((f, idx) => ({
+    f,
+    pStart: verticalLayout ? ys[idx] : xs[idx],
+    pLen: verticalLayout
+      ? getRotatedDimensions(getShelfDimensions(space, f), f.rotation || 0).d
+      : getRotatedDimensions(getShelfDimensions(space, f), f.rotation || 0).w,
+    dLen: verticalLayout
+      ? getRotatedDimensions(getShelfDimensions(space, f), f.rotation || 0).w
+      : getRotatedDimensions(getShelfDimensions(space, f), f.rotation || 0).d,
+    hRange: getFurnitureHeightRange(space, f, true)
+  })).sort((a, b) => a.pStart - b.pStart || a.hRange[0] - b.hRange[0]);
+
+  const placedBands = [];
+  let curX = 0;
+  for (const entry of ordered) {
+    const dim = getShelfDimensions(space, entry.f);
+    // 若旋轉 90 度成群組，將模組尺寸保持靠牆寬／深一致
+    if (verticalLayout && normalizeRotation(entry.f.rotation) !== 90) {
+      // 保留各模組原尺寸與布局，relX 依沿牆順序展開
+    }
+    const mw = Number(dim.w) || 60;
+    // 檢查是否與前一個不高度重疊且原本 X 明顯重疊（如上方吊櫃對齊下方地櫃）
+    let alignedX = null;
+    for (const pb of placedBands) {
+      const origOverlap = Math.min(entry.pStart + entry.pLen, pb.pStart + pb.pLen) - Math.max(entry.pStart, pb.pStart);
+      if (origOverlap > Math.min(entry.pLen, pb.pLen) * 0.4 && !heightRangesOverlap(entry.hRange, pb.hRange)) {
+        alignedX = pb.relX;
+        break;
+      }
+    }
+    const relX = alignedX !== null ? alignedX : curX;
+    entry.relX = relX;
+    entry.relY = 0;
+    if (alignedX === null) curX = Math.round((relX + mw) * 10) / 10;
+    else curX = Math.max(curX, Math.round((relX + mw) * 10) / 10);
+    placedBands.push({ ...entry, relX });
+  }
+
+  const minGridX = Math.min(...targets.map(f => Number(f.x) || 0));
+  const minGridY = Math.min(...targets.map(f => Number(f.y) || 0));
+  const totalW = Math.max(10, Math.round(curX * 10) / 10);
+  const maxD = Math.max(10, ...targets.map(f => Number(getShelfDimensions(space, f).d) || 35));
+  const grp = {
+    id: uid('grp'),
+    name: opts.name || '系統櫃',
+    kind: 'system-cabinet',
+    roomId: room.id,
+    x: minGridX,
+    y: minGridY,
+    rotation: groupRot,
+    wall: { width: totalW, ceiling: getRoomCeilingCm(space, room) },
+    defaultDepth: maxD,
+    memberIds: ordered.map(e => e.f.id)
+  };
+  for (const e of ordered) {
+    e.f.groupId = grp.id;
+    e.f.groupRel = { x: e.relX, y: e.relY };
+    if (e.f.mount === undefined) e.f.mount = 'floor';
+    if (e.f.mountHeight === undefined) e.f.mountHeight = 0;
+  }
+  if (!Array.isArray(space.furnitureGroups)) space.furnitureGroups = [];
+  space.furnitureGroups.push(grp);
+  syncFurnitureGroupGeometry(space, grp);
+  return { ok: true, group: grp };
+}
+
+// === v21 系統櫃設計頁：模組建置、貼齊／對齊／碰撞邏輯、範本與存檔 ===
+function buildDesignerModuleLayout(spec, w, d, h, bt = 2) {
+  const safeBt = Number.isFinite(Number(bt)) && Number(bt) >= 0 ? Number(bt) : 2;
+  const colW = Math.max(10, Math.round(w - 2 * safeBt));
+  const segPreset = spec?.segPreset || '';
+  const makeShelves = (segH, layers, door = 'none') => ({
+    id: uid('seg'),
+    type: 'shelves',
+    height: segH,
+    door,
+    ...buildUniformSegmentBoards(segH, layers, safeBt, true)
+  });
+  const makeHanging = (segH, door = 'double', garmentLen = 100) => ({
+    id: uid('seg'),
+    type: 'hanging',
+    height: segH,
+    door,
+    rodHeight: Math.max(15, Math.round(segH - 8)),
+    garmentLen
+  });
+  const makeDrawers = (segH, count, type = 'drawers', door = 'none') => ({
+    id: uid('seg'),
+    type,
+    height: segH,
+    door,
+    drawers: buildSegmentDrawers(segH, count, type === 'baskets' ? 'bsk' : 'drw')
+  });
+
+  let segments = null;
+  if (spec?.layout && Array.isArray(spec.layout.columns) && spec.layout.columns.length) {
+    const cloned = JSON.parse(JSON.stringify(spec.layout));
+    return cloned;
+  }
+  if (segPreset === 'base-2layer') {
+    segments = [makeShelves(h, 2, 'double')];
+  } else if (segPreset === 'tall-4layer') {
+    segments = [makeShelves(h, 4, 'double')];
+  } else if (segPreset === 'wall-2layer') {
+    segments = [makeShelves(h, 2, 'double')];
+  } else if (segPreset === 'drawers-4') {
+    segments = [makeDrawers(h, 4, 'drawers', 'none')];
+  } else if (segPreset === 'hanging-std') {
+    const drawH = Math.min(54, Math.max(32, Math.round(h * 0.25)));
+    segments = [makeDrawers(drawH, 2, 'drawers', 'none'), makeHanging(Math.max(40, h - drawH), 'double', 100)];
+  } else if (segPreset === 'open-5layer') {
+    segments = [makeShelves(h, 5, 'none')];
+  } else if (spec?.kind === 'drawers') {
+    segments = [makeDrawers(h, 4, 'drawers', 'none')];
+  } else {
+    segments = [makeShelves(h, h >= 150 ? 4 : 2, spec?.mount === 'wall' ? 'double' : 'none')];
+  }
+  return {
+    sidePanels: true,
+    columns: [{ id: uid('col'), width: colW, segments }]
+  };
+}
+
+function buildDesignerModuleFromSpec(spec, overrides = {}) {
+  const size = {
+    w: Math.max(15, Number(overrides.w ?? spec?.size?.w ?? 60)),
+    d: Math.max(15, Number(overrides.d ?? spec?.size?.d ?? 58)),
+    h: Math.max(15, Number(overrides.h ?? spec?.size?.h ?? 200))
+  };
+  const mount = (overrides.mount ?? spec?.mount) === 'wall' ? 'wall' : 'floor';
+  const mountHeight = mount === 'wall'
+    ? Math.max(0, Number(overrides.mountHeight ?? spec?.mountHeight ?? 150))
+    : 0;
+  const kind = overrides.kind || spec?.kind || 'cabinet';
+  const bt = Number.isFinite(Number(spec?.boardThickness)) ? Number(spec.boardThickness) : 2;
+  const layout = buildDesignerModuleLayout(spec, size.w, size.d, size.h, bt);
+  return {
+    id: overrides.id || uid('dmod'),
+    origId: overrides.origId || null,
+    name: overrides.name || spec?.name || '模組',
+    kind,
+    presetId: spec?.id || spec?.key || null,
+    iconRef: cloneIconRef(spec?.iconRef || resolveComponentIconRef({ kind })),
+    mount,
+    mountHeight,
+    relX: Number(overrides.relX) || 0,
+    relY: Number(overrides.relY) || 0,
+    size,
+    boardThickness: bt,
+    hasBottomBoard: true,
+    layout,
+    stackOnModId: overrides.stackOnModId || null
+  };
+}
+
+function getDesignerPaletteSpecs(targetState = typeof state !== 'undefined' ? state : null) {
+  const customMods = (Array.isArray(targetState?.presets) ? targetState.presets : [])
+    .filter(p => p && p.designerModule && !p.hidden);
+  return [...DEFAULT_DESIGNER_MODULES, ...customMods];
+}
+
+function getDefaultWallWidthForRoom(space, room) {
+  if (!room) return 240;
+  const cellCm = getSpaceCellCm(space);
+  const cols = room.cols || room.w || 12;
+  const rows = room.rows || room.h || 12;
+  const roomW = cols * cellCm;
+  const roomD = rows * cellCm;
+  return Math.max(120, Math.min(360, Math.max(roomW, roomD)));
+}
+
+function designerModulesOverlap(aX, aW, aMH, aH, bX, bW, bMH, bH, eps = 0.2) {
+  const xOv = aX < bX + bW - eps && aX + aW > bX + eps;
+  const yOv = aMH < bMH + bH - eps && aMH + aH > bMH + eps;
+  return xOv && yOv;
+}
+
+function getDesignerModuleConflicts(draft, mod, candX = null, candMH = null) {
+  const x = candX !== null ? candX : (Number(mod.relX) || 0);
+  const mh = candMH !== null ? candMH : (mod.mount === 'wall' ? Math.max(0, Number(mod.mountHeight) || 0) : (Number(mod.mountHeight) || 0));
+  const w = Math.max(1, Number(mod.size?.w) || 60);
+  const h = Math.max(1, Number(mod.size?.h) || 70);
+  const wallW = Math.max(30, Number(draft?.wallWidth) || 240);
+  const ceil = Math.max(50, Number(draft?.ceilingCm) || DEFAULT_ROOM_CEILING_CM);
+
+  const overlaps = [];
+  for (const other of (draft?.modules || [])) {
+    if (!other || other.id === mod.id) continue;
+    const oX = Number(other.relX) || 0;
+    const oMH = Number(other.mountHeight) || 0;
+    const oW = Math.max(1, Number(other.size?.w) || 60);
+    const oH = Math.max(1, Number(other.size?.h) || 70);
+    if (designerModulesOverlap(x, w, mh, h, oX, oW, oMH, oH)) {
+      overlaps.push(other);
+    }
+  }
+  const exceedsWall = x < -0.1 || x + w > wallW + 0.1;
+  const ceilChk = checkCeilingFit(mh, h, ceil, false);
+  return { overlaps, exceedsWall, ceilChk };
+}
+
+function computeDefaultWallMountHeight(draft, mod, candX = null) {
+  const h = Math.max(1, Number(mod?.size?.h) || 70);
+  const w = Math.max(1, Number(mod?.size?.w) || 60);
+  const ceil = Math.max(50, Number(draft?.ceilingCm) || DEFAULT_ROOM_CEILING_CM);
+  const floorTalls = (draft?.modules || []).filter(m =>
+    m && m.id !== mod?.id && m.mount !== 'wall' && (Number(m.size?.h) || 0) >= 150
+  );
+  if (floorTalls.length) {
+    let bestTall = null;
+    let bestDist = Infinity;
+    for (const t of floorTalls) {
+      const tx = Number(t.relX) || 0;
+      const tw = Number(t.size?.w) || 60;
+      if (candX !== null) {
+        const horizOverlap = candX < tx + tw - 0.5 && candX + w > tx + 0.5;
+        if (horizOverlap) continue;
+        const dist = Math.max(0, Math.max(candX, tx) - Math.min(candX + w, tx + tw));
+        if (dist < bestDist) { bestDist = dist; bestTall = t; }
+      } else {
+        bestTall = t;
+        break;
+      }
+    }
+    if (bestTall) {
+      const tallTop = (Number(bestTall.mountHeight) || 0) + (Number(bestTall.size?.h) || 200);
+      if (tallTop - h >= 0) return Math.round((tallTop - h) * 10) / 10;
+    }
+  }
+  return Math.max(0, Math.round((ceil - h) * 10) / 10);
+}
+
+function snapDesignerModulePlacement(draft, mod, rawX, rawMountH = null, opts = {}) {
+  const w = Math.max(1, Number(mod.size?.w) || 60);
+  const d = Math.max(1, Number(mod.size?.d) || 35);
+  const h = Math.max(1, Number(mod.size?.h) || 70);
+  const wallW = Math.max(30, Number(draft?.wallWidth) || 240);
+  const ceil = Math.max(50, Number(draft?.ceilingCm) || DEFAULT_ROOM_CEILING_CM);
+  const others = (draft?.modules || []).filter(m => m && m.id !== mod.id);
+  const SNAP = 5;
+
+  // 1. X 吸附候選（牆起點 0、牆終點、相鄰模組左右緣、上下模組同邊對齊）
+  const xCands = [0, Math.max(0, wallW - w)];
+  for (const o of others) {
+    const ox = Number(o.relX) || 0;
+    const ow = Number(o.size?.w) || 60;
+    xCands.push(ox - w, ox + ow, ox, ox + ow - w);
+  }
+  let snappedX = Math.max(0, Math.round(rawX));
+  let snapGuideX = null;
+  let bestDx = SNAP + 0.001;
+  for (const cx of xCands) {
+    if (cx < -0.01) continue;
+    const dist = Math.abs(rawX - cx);
+    if (dist < bestDx) {
+      bestDx = dist;
+      snappedX = Math.round(cx * 10) / 10;
+      snapGuideX = snappedX;
+    }
+  }
+
+  // 2. 垂直（地面 / 上下疊 / 吊掛對齊）
+  let snappedMH = 0;
+  let stackOnModId = null;
+  if (mod.mount === 'floor') {
+    if (rawMountH !== null && rawMountH > 10) {
+      // 嘗試疊在相容的地面模組頂端
+      for (const o of others) {
+        if (o.mount !== 'floor') continue;
+        const oTop = (Number(o.mountHeight) || 0) + (Number(o.size?.h) || 0);
+        const ox = Number(o.relX) || 0;
+        const ow = Number(o.size?.w) || 60;
+        const od = Number(o.size?.d) || 58;
+        const xNear = Math.abs(snappedX - ox) <= 15 || (snappedX + w / 2 >= ox && snappedX + w / 2 <= ox + ow);
+        const yNear = Math.abs(rawMountH - oTop) <= 20;
+        if (xNear && yNear && w <= ow + 1 && d <= od + 1 && isFurnitureStackEligible({ kind: mod.kind }) && isFurnitureStackEligible({ kind: o.kind })) {
+          snappedX = ox;
+          snappedMH = oTop;
+          stackOnModId = o.id;
+          snapGuideX = ox;
+          break;
+        }
+      }
+    }
+  } else {
+    let baseMH = rawMountH !== null ? rawMountH : computeDefaultWallMountHeight(draft, mod, snappedX);
+    const yCands = [Math.max(0, ceil - h)];
+    for (const o of others) {
+      const omh = Number(o.mountHeight) || 0;
+      const oh = Number(o.size?.h) || 70;
+      if (o.mount === 'wall') {
+        yCands.push(omh, omh + oh - h);
+      } else if (oh >= 150) {
+        yCands.push(omh + oh - h);
+      }
+    }
+    let bestDy = SNAP + 0.001;
+    snappedMH = Math.max(0, Math.round(baseMH * 10) / 10);
+    for (const cy of yCands) {
+      if (cy < -0.01) continue;
+      const dist = Math.abs(baseMH - cy);
+      if (dist < bestDy) {
+        bestDy = dist;
+        snappedMH = Math.round(cy * 10) / 10;
+      }
+    }
+  }
+
+  // 3. 若需要自動找空位（如點擊模組加入）
+  const checkFree = (cx, cmh) => !others.some(o => designerModulesOverlap(cx, w, cmh, h, Number(o.relX) || 0, Number(o.size?.w) || 60, Number(o.mountHeight) || 0, Number(o.size?.h) || 70));
+  if (!checkFree(snappedX, snappedMH)) {
+    if (opts.findFreeIfBlocked) {
+      const scanXs = [0, ...others.map(o => (Number(o.relX) || 0) + (Number(o.size?.w) || 60)), ...others.map(o => Number(o.relX) || 0)]
+        .filter(cx => cx >= 0)
+        .sort((a, b) => a - b);
+      let found = false;
+      for (const cx of scanXs) {
+        const mhCand = mod.mount === 'wall'
+          ? (rawMountH !== null ? snappedMH : computeDefaultWallMountHeight(draft, mod, cx))
+          : 0;
+        if (checkFree(cx, mhCand)) {
+          snappedX = cx;
+          snappedMH = mhCand;
+          stackOnModId = null;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        const maxRight = others.reduce((mx, o) => Math.max(mx, (Number(o.relX) || 0) + (Number(o.size?.w) || 60)), 0);
+        snappedX = maxRight;
+        snappedMH = mod.mount === 'wall' ? computeDefaultWallMountHeight(draft, mod, snappedX) : 0;
+        stackOnModId = null;
+      }
+    } else if (opts.rejectOverlap) {
+      return {
+        ok: false,
+        reason: '模組不可重疊，請移至旁邊空位',
+        relX: snappedX,
+        mountHeight: snappedMH,
+        stackOnModId,
+        snapGuideX,
+        exceedsWall: snappedX + w > wallW + 0.1
+      };
+    }
+  }
+
+  return {
+    ok: true,
+    relX: snappedX,
+    mountHeight: snappedMH,
+    stackOnModId,
+    snapGuideX,
+    exceedsWall: snappedX + w > wallW + 0.1
+  };
+}
+
+function applyDesignerTemplate(draft, templateKey) {
+  if (!draft) return false;
+  const ceil = Math.max(120, Number(draft.ceilingCm) || DEFAULT_ROOM_CEILING_CM);
+  const baseSpec = DEFAULT_DESIGNER_MODULES.find(m => m.key === 'mod-base');
+  const tallSpec = DEFAULT_DESIGNER_MODULES.find(m => m.key === 'mod-tall');
+  const wallSpec = DEFAULT_DESIGNER_MODULES.find(m => m.key === 'mod-wall');
+  const drwSpec = DEFAULT_DESIGNER_MODULES.find(m => m.key === 'mod-drawers4');
+  const hangSpec = DEFAULT_DESIGNER_MODULES.find(m => m.key === 'mod-hanging');
+  const defD = Math.max(30, Number(draft.defaultDepth) || 58);
+
+  const mods = [];
+  if (templateKey === 'wardrobe-wall') {
+    draft.name = draft.name && draft.name !== '系統櫃' ? draft.name : '衣櫃牆系統櫃';
+    const topH = Math.min(70, Math.max(35, ceil - 200));
+    const m1 = buildDesignerModuleFromSpec(tallSpec, { name: '模組 1（高櫃）', relX: 0, d: defD });
+    const m2 = buildDesignerModuleFromSpec(hangSpec, { name: '模組 2（吊衣高櫃）', w: 60, d: defD, relX: 60 });
+    const m3 = buildDesignerModuleFromSpec(tallSpec, { name: '模組 3（高櫃）', relX: 120, d: defD });
+    const w1 = buildDesignerModuleFromSpec(wallSpec, { name: '模組 4（上方吊櫃）', w: 60, h: topH, mountHeight: 200, relX: 0 });
+    const w2 = buildDesignerModuleFromSpec(wallSpec, { name: '模組 5（上方吊櫃）', w: 60, h: topH, mountHeight: 200, relX: 60 });
+    const w3 = buildDesignerModuleFromSpec(wallSpec, { name: '模組 6（上方吊櫃）', w: 60, h: topH, mountHeight: 200, relX: 120 });
+    mods.push(m1, m2, m3, w1, w2, w3);
+    if (draft.wallWidth < 180) draft.wallWidth = 180;
+  } else if (templateKey === 'kitchen') {
+    draft.name = draft.name && draft.name !== '系統櫃' ? draft.name : '廚房系統櫃';
+    for (let i = 0; i < 4; i++) {
+      const bSpec = i === 1 ? drwSpec : baseSpec;
+      const bMod = buildDesignerModuleFromSpec(bSpec, { name: `模組 ${i + 1}（${i === 1 ? '抽屜地櫃' : '地櫃'}）`, relX: i * 60, d: defD });
+      const wMod = buildDesignerModuleFromSpec(wallSpec, { name: `模組 ${i + 5}（吊櫃）`, relX: i * 60, mountHeight: 145 });
+      mods.push(bMod, wMod);
+    }
+    if (draft.wallWidth < 240) draft.wallWidth = 240;
+  } else if (templateKey === 'desk-zone') {
+    draft.name = draft.name && draft.name !== '系統櫃' ? draft.name : '書桌區系統櫃';
+    const leftTall = buildDesignerModuleFromSpec(tallSpec, { name: '模組 1（左側高櫃）', relX: 0, d: defD });
+    const midWall = buildDesignerModuleFromSpec(wallSpec, { name: '模組 2（書桌區吊櫃）', w: 90, h: 70, mountHeight: 150, relX: 60 });
+    const rightTall = buildDesignerModuleFromSpec(tallSpec, { name: '模組 3（右側高櫃）', relX: 150, d: defD });
+    mods.push(leftTall, midWall, rightTall);
+    if (draft.wallWidth < 210) draft.wallWidth = 210;
+  } else {
+    return false;
+  }
+  draft.modules = mods;
+  draft.selectedModId = mods[0]?.id || null;
+  return true;
+}
+
+function saveDesignerModuleCustomPreset(mod, targetState = state) {
+  if (!mod || !targetState) return null;
+  if (!Array.isArray(targetState.presets)) targetState.presets = createBuiltInPresets();
+  const maxOrder = targetState.presets.reduce((mx, p) => Math.max(mx, Number(p?.order) || 0), 67);
+  const preset = {
+    id: uid('preset-dmod'),
+    kind: mod.kind || 'cabinet',
+    group: 'cabinet',
+    designerModule: true,
+    mount: mod.mount === 'wall' ? 'wall' : 'floor',
+    mountHeight: mod.mount === 'wall' ? (Number(mod.mountHeight) || 150) : 0,
+    iconRef: cloneIconRef(mod.iconRef || resolveComponentIconRef({ kind: mod.kind || 'cabinet' })),
+    name: mod.name || '自訂系統模組',
+    size: {
+      w: Number(mod.size?.w) || 60,
+      d: Number(mod.size?.d) || 58,
+      h: Number(mod.size?.h) || 85
+    },
+    boardThickness: Number.isFinite(Number(mod.boardThickness)) ? Number(mod.boardThickness) : 2,
+    layout: JSON.parse(JSON.stringify(mod.layout || buildDesignerModuleLayout(mod, mod.size?.w || 60, mod.size?.d || 58, mod.size?.h || 85))),
+    builtIn: false,
+    order: maxOrder + 1
+  };
+  targetState.presets.push(preset);
+  return preset;
+}
+
+function buildTempFurnitureFromDesignerMod(mod, roomId, groupId = null, cellCm = DEFAULT_CELL_CM) {
+  const kind = mod.kind || 'cabinet';
+  const layoutCopy = JSON.parse(JSON.stringify(mod.layout));
+  const furn = {
+    id: mod.origId || uid('furn'),
+    roomId: roomId || '',
+    name: mod.name || '系統櫃模組',
+    type: kindToFurnitureType(kind),
+    kind,
+    iconRef: cloneIconRef(mod.iconRef || resolveComponentIconRef({ kind })),
+    presetId: mod.presetId || null,
+    size: {
+      w: Math.max(10, Number(mod.size?.w) || 60),
+      d: Math.max(10, Number(mod.size?.d) || 35),
+      h: Math.max(10, Number(mod.size?.h) || 85)
+    },
+    mount: mod.mount === 'wall' ? 'wall' : 'floor',
+    mountHeight: mod.mount === 'wall' ? Math.max(0, Number(mod.mountHeight) || 0) : 0,
+    ...(groupId ? { groupId, groupRel: { x: Number(mod.relX) || 0, y: Number(mod.relY) || 0 } } : {}),
+    x: 0,
+    y: 0,
+    w: Math.max(1, Math.ceil((Number(mod.size?.w) || 60) / cellCm)),
+    h: Math.max(1, Math.ceil((Number(mod.size?.d) || 35) / cellCm)),
+    rotation: 0,
+    boardThickness: Number.isFinite(Number(mod.boardThickness)) ? Number(mod.boardThickness) : 2,
+    hasBottomBoard: mod.hasBottomBoard !== undefined ? Boolean(mod.hasBottomBoard) : true,
+    layout: layoutCopy,
+    parent: { type: 'room', roomId: roomId || '' },
+    layers: 0
+  };
+  migrateShelfToBoards(furn);
+  if (isLegacySingleShelvesLayout(furn)) {
+    const s0 = furn.layout?.columns?.[0]?.segments?.[0];
+    if (s0 && Array.isArray(s0.boards)) {
+      furn.boards = [...s0.boards];
+      furn.lipUp = [...(s0.lipUp || [])];
+      furn.lipDown = [...(s0.lipDown || [])];
+      furn.hasBottomBoard = s0.hasBottomBoard !== false;
+      furn.levels = computeLevelsFromBoards(furn);
+      furn.layers = furn.levels.length;
+    }
+  }
+  return furn;
+}
+
+function saveSystemCabinetDesignerDraft(space, draft, opts = {}) {
+  if (!space || !draft) return { ok: false, reason: '找不到設計資料' };
+  const room = space.rooms.find(r => r.id === draft.roomId) || space.rooms[0];
+  if (!room) return { ok: false, reason: '找不到目標房間' };
+  const mods = Array.isArray(draft.modules) ? draft.modules : [];
+  if (!mods.length) return { ok: false, reason: '請先至少加入 1 個模組' };
+
+  const wallW = Math.max(30, Number(draft.wallWidth) || 240);
+  const ceil = Math.max(50, Number(draft.ceilingCm) || getRoomCeilingCm(space, room));
+
+  // 1. 檢查牆寬、天花板與模組間是否重疊
+  for (const m of mods) {
+    const conf = getDesignerModuleConflicts(draft, m);
+    if (conf.overlaps.length) {
+      return { ok: false, reason: `「${m.name}」與「${conf.overlaps[0].name}」位置重疊` };
+    }
+    if (conf.exceedsWall && !opts.allowWallExceed) {
+      return { ok: false, wallExceeded: true, reason: `「${m.name}」超出牆面寬度 ${formatCmValue(wallW)} cm，請調整位置或加寬牆面` };
+    }
+    if (!conf.ceilChk.ok) {
+      if (!conf.ceilChk.canOverride) {
+        return { ok: false, reason: `「${m.name}」${conf.ceilChk.reason}` };
+      }
+      if (!opts.allowFitOverride) {
+        return { ok: false, canOverride: true, fitOverrideInfo: conf.ceilChk.fitOverrideInfo, mod: m, reason: `「${m.name}」${conf.ceilChk.reason}` };
+      }
+    }
+  }
+
+  const simSpace = JSON.parse(JSON.stringify(space));
+  const simRoom = simSpace.rooms.find(r => r.id === room.id);
+  simRoom.ceilingCm = ceil;
+  if (!Array.isArray(simSpace.furnitureGroups)) simSpace.furnitureGroups = [];
+  const cellCm = getSpaceCellCm(simSpace);
+  const cols = simRoom.cols || simRoom.w || 12;
+  const rows = simRoom.rows || simRoom.h || 12;
+  const localRects = getRoomLocalRects(simRoom, cols, rows);
+
+  let grp = draft.groupId ? getFurnitureGroupById(simSpace, draft.groupId) : null;
+  const isNewGrp = !grp;
+  if (!grp) {
+    grp = {
+      id: uid('grp'),
+      name: (draft.name || '').trim() || '系統櫃',
+      kind: 'system-cabinet',
+      roomId: simRoom.id,
+      x: Number(draft.placeX) || 0,
+      y: Number(draft.placeY) || 0,
+      rotation: normalizeRotation(draft.rotation || 0),
+      wall: { width: wallW, ceiling: ceil },
+      defaultDepth: Number(draft.defaultDepth) || 58,
+      memberIds: []
+    };
+    simSpace.furnitureGroups.push(grp);
+  } else {
+    grp.name = (draft.name || '').trim() || grp.name || '系統櫃';
+    grp.roomId = simRoom.id;
+    grp.x = Number.isFinite(Number(draft.placeX)) ? Number(draft.placeX) : grp.x;
+    grp.y = Number.isFinite(Number(draft.placeY)) ? Number(draft.placeY) : grp.y;
+    grp.rotation = normalizeRotation(draft.rotation ?? grp.rotation ?? 0);
+    grp.wall = { width: wallW, ceiling: ceil };
+    grp.defaultDepth = Number(draft.defaultDepth) || grp.defaultDepth || 58;
+  }
+
+  // 移除在設計頁中被刪掉的舊模組（若原本有東西先移回待整理或收集衝突）
+  const keptOrigIds = new Set(mods.map(m => m.origId).filter(Boolean));
+  const prevMemberIds = new Set(grp.memberIds || []);
+  for (const oldId of prevMemberIds) {
+    if (!keptOrigIds.has(oldId)) {
+      const oldF = getComponent(simSpace, oldId);
+      if (oldF) {
+        // 先將移除模組內的箱子／物件標註移到待整理（如有內容交給 caller 提示）
+        for (const bx of (simSpace.boxes || [])) {
+          if (getBoxSlotLocation(bx).componentId === oldF.id) moveComponentToInbox(simSpace, bx, true);
+        }
+        for (const ch of (simSpace.furniture || [])) {
+          if (getComponentSlotLocation(ch).componentId === oldF.id) moveComponentToInbox(simSpace, ch, false);
+        }
+        for (const it of (simSpace.items || [])) {
+          if (!it.inbox && (it.containerId || it.boxId) === oldF.id) moveItemToTarget(simSpace, it, { toInbox: true });
+        }
+      }
+      simSpace.furniture = simSpace.furniture.filter(f => f && f.id !== oldId);
+    }
+  }
+
+  // 建立或更新各模組家具
+  const idMap = new Map();
+  const createdOrUpdatedIds = [];
+  for (const m of mods) {
+    const existing = m.origId ? getComponent(simSpace, m.origId) : null;
+    if (existing) {
+      existing.name = m.name || existing.name;
+      existing.kind = m.kind || existing.kind;
+      existing.type = kindToFurnitureType(existing.kind);
+      existing.size = { w: Number(m.size.w), d: Number(m.size.d), h: Number(m.size.h) };
+      existing.mount = m.mount === 'wall' ? 'wall' : 'floor';
+      existing.mountHeight = existing.mount === 'wall' ? Math.max(0, Number(m.mountHeight) || 0) : 0;
+      existing.boardThickness = Number.isFinite(Number(m.boardThickness)) ? Number(m.boardThickness) : 2;
+      existing.layout = JSON.parse(JSON.stringify(m.layout));
+      existing.groupId = grp.id;
+      existing.groupRel = { x: Number(m.relX) || 0, y: Number(m.relY) || 0 };
+      existing.roomId = simRoom.id;
+      delete existing.approxSize;
+      migrateShelfToBoards(existing);
+      if (isLegacySingleShelvesLayout(existing)) {
+        const s0 = existing.layout?.columns?.[0]?.segments?.[0];
+        if (s0 && Array.isArray(s0.boards)) {
+          existing.boards = [...s0.boards];
+          existing.lipUp = [...(s0.lipUp || [])];
+          existing.lipDown = [...(s0.lipDown || [])];
+          existing.hasBottomBoard = s0.hasBottomBoard !== false;
+          existing.levels = computeLevelsFromBoards(existing);
+          existing.layers = existing.levels.length;
+        }
+      }
+      idMap.set(m.id, existing.id);
+      createdOrUpdatedIds.push(existing.id);
+    } else {
+      const fresh = buildTempFurnitureFromDesignerMod(m, simRoom.id, grp.id, cellCm);
+      simSpace.furniture.push(fresh);
+      idMap.set(m.id, fresh.id);
+      createdOrUpdatedIds.push(fresh.id);
+    }
+  }
+
+  // 處理同款地面模組上下疊 stackOn
+  for (const m of mods) {
+    const fObj = getComponent(simSpace, idMap.get(m.id));
+    if (!fObj) continue;
+    if (m.stackOnModId && idMap.has(m.stackOnModId)) {
+      const belowId = idMap.get(m.stackOnModId);
+      fObj.stackOn = belowId;
+      fObj.parent = { type: 'stack', componentId: belowId };
+    } else {
+      delete fObj.stackOn;
+      fObj.parent = { type: 'room', roomId: simRoom.id };
+    }
+  }
+  grp.memberIds = createdOrUpdatedIds;
+
+  // 檢查天花板 fitOverride 標記
+  if (opts.allowFitOverride) {
+    for (const m of mods) {
+      if (m.mount === 'wall') {
+        const chk = checkCeilingFit(m.mountHeight, m.size.h, ceil, false);
+        if (!chk.ok && chk.canOverride) {
+          const fObj = getComponent(simSpace, idMap.get(m.id));
+          if (fObj) {
+            if (!fObj.parent || typeof fObj.parent !== 'object') fObj.parent = { type: 'room', roomId: simRoom.id };
+            fObj.parent.fitOverride = { axis: 'h', over: chk.over, at: new Date().toISOString() };
+          }
+        }
+      }
+    }
+  }
+
+  syncFurnitureGroupGeometry(simSpace, grp);
+
+  // 檢查房間內高度感知碰撞（若為新建或手動指定位置失敗，且允許自動找位則搜尋房間空位）
+  const roomFloor = getRoomFloorComponents(simSpace, simRoom.id);
+  const proxy = { id: grp.id, isFurnitureGroup: true, group: grp };
+  const outer = getGroupOuterGridRect(simSpace, grp, cellCm);
+  const fitsAtCurrent = canPlaceFurnitureInRoom(roomFloor, grp.id, { x: grp.x, y: grp.y, w: outer.w, h: outer.h }, localRects, cols, rows, {
+    space: simSpace,
+    cellCm,
+    item: proxy,
+    rotation: grp.rotation
+  });
+  if (!fitsAtCurrent) {
+    if (draft.autoPlace || (isNewGrp && opts.autoFindSpot)) {
+      let placedOk = false;
+      for (const tryRot of [normalizeRotation(grp.rotation || 0), 0, 90, 180, 270]) {
+        const rotEff = getRotatedDimensions({ w: outer.totalW, d: outer.maxD }, tryRot);
+        const tw = Math.max(1, Math.ceil(rotEff.w / cellCm));
+        const th = Math.max(1, Math.ceil(rotEff.d / cellCm));
+        const cand = findFreeCellInRoom(roomFloor, tw, th, localRects, cols, rows, {
+          space: simSpace,
+          cellCm,
+          ignoreId: grp.id,
+          item: proxy,
+          rotation: tryRot
+        });
+        if (cand) {
+          grp.x = cand.x;
+          grp.y = cand.y;
+          grp.rotation = tryRot;
+          syncFurnitureGroupGeometry(simSpace, grp);
+          placedOk = true;
+          break;
+        }
+      }
+      if (!placedOk) {
+        return { ok: false, reason: `房間「${simRoom.name}」目前沒有足夠的牆面空位可放入此系統櫃（需約 ${outer.w}×${outer.h} 格）` };
+      }
+    } else {
+      return { ok: false, reason: `選定位置與「${simRoom.name}」內現有家具衝突（平面與高度皆重疊）或超出房間範圍` };
+    }
+  }
+
+  // 檢查既有模組縮小時內部受影響項目
+  const conflicts = collectAffectedAfterEdit(simSpace, createdOrUpdatedIds);
+  return { ok: true, simSpace, group: grp, conflicts };
+}
+
+function openSystemCabinetDesigner(opts = {}) {
+  const space = currentSpace();
+  const room = space.rooms.find(r => r.id === (opts.roomId || ui.roomId)) || space.rooms[0];
+  if (!room) { showToast('請先建立房間', true); return; }
+  ui.roomId = room.id;
+  const ceil = getRoomCeilingCm(space, room);
+  const grp = opts.groupId ? getFurnitureGroupById(space, opts.groupId) : null;
+  const singleFurn = !grp && opts.furnId ? getComponent(space, opts.furnId) : null;
+
+  let draft;
+  if (grp) {
+    syncFurnitureGroupGeometry(space, grp);
+    const bounds = computeGroupBoundsCm(space, grp);
+    const members = getGroupMembers(space, grp);
+    const modules = members.map(m => {
+      const mClone = JSON.parse(JSON.stringify(m));
+      migrateShelfToBoards(mClone);
+      if (!mClone.layout || !Array.isArray(mClone.layout.columns) || !mClone.layout.columns.length) {
+        mClone.layout = buildDesignerModuleLayout(mClone, mClone.size?.w || 60, mClone.size?.d || 58, mClone.size?.h || 200);
+      } else if (isLegacySingleShelvesLayout(mClone)) {
+        const s0 = mClone.layout.columns[0].segments[0];
+        if (!Array.isArray(s0.boards) && Array.isArray(mClone.boards)) {
+          s0.boards = [...mClone.boards];
+          s0.lipUp = [...(mClone.lipUp || [])];
+          s0.lipDown = [...(mClone.lipDown || [])];
+          s0.hasBottomBoard = mClone.hasBottomBoard !== false;
+          s0.boardThickness = mClone.boardThickness ?? 2;
+        }
+      }
+      return {
+        id: mClone.id,
+        origId: mClone.id,
+        name: mClone.name || '模組',
+        kind: mClone.kind || furnitureTypeToKind(mClone.type),
+        presetId: mClone.presetId || null,
+        iconRef: cloneIconRef(resolveComponentIconRef(mClone)),
+        mount: getFurnitureMount(mClone),
+        mountHeight: getFurnitureMountHeight(mClone, space),
+        relX: Number(mClone.groupRel?.x) || 0,
+        relY: Number(mClone.groupRel?.y) || 0,
+        size: { w: Number(mClone.size?.w) || 60, d: Number(mClone.size?.d) || 58, h: Number(mClone.size?.h) || 200 },
+        boardThickness: getCabinetBoardThickness(mClone),
+        hasBottomBoard: mClone.hasBottomBoard !== false,
+        layout: mClone.layout,
+        stackOnModId: mClone.stackOn || null
+      };
+    });
+    draft = {
+      roomId: room.id,
+      groupId: grp.id,
+      name: grp.name || '系統櫃',
+      wallWidth: Math.max(bounds.totalW, Number(grp.wall?.width) || bounds.totalW),
+      ceilingCm: Number(grp.wall?.ceiling) || ceil,
+      defaultDepth: Number(grp.defaultDepth) || 58,
+      placeX: Number(grp.x) || 0,
+      placeY: Number(grp.y) || 0,
+      rotation: normalizeRotation(grp.rotation || 0),
+      autoPlace: false,
+      selectedModId: modules[0]?.id || null,
+      modules
+    };
+  } else if (singleFurn) {
+    const fClone = JSON.parse(JSON.stringify(singleFurn));
+    migrateShelfToBoards(fClone);
+    const mod = {
+      id: fClone.id,
+      origId: fClone.id,
+      name: fClone.name || '系統櫃',
+      kind: fClone.kind || furnitureTypeToKind(fClone.type),
+      presetId: fClone.presetId || null,
+      iconRef: cloneIconRef(resolveComponentIconRef(fClone)),
+      mount: getFurnitureMount(fClone),
+      mountHeight: getFurnitureMountHeight(fClone, space),
+      relX: 0,
+      relY: 0,
+      size: { w: Number(fClone.size?.w) || 60, d: Number(fClone.size?.d) || 58, h: Number(fClone.size?.h) || 200 },
+      boardThickness: getCabinetBoardThickness(fClone),
+      hasBottomBoard: fClone.hasBottomBoard !== false,
+      layout: fClone.layout,
+      stackOnModId: null
+    };
+    draft = {
+      roomId: room.id,
+      groupId: null,
+      name: fClone.name || '系統櫃',
+      wallWidth: Math.max(getDefaultWallWidthForRoom(space, room), mod.size.w),
+      ceilingCm: ceil,
+      defaultDepth: mod.size.d,
+      placeX: Number(fClone.x) || 0,
+      placeY: Number(fClone.y) || 0,
+      rotation: normalizeRotation(fClone.rotation || 0),
+      autoPlace: false,
+      selectedModId: mod.id,
+      modules: [mod]
+    };
+  } else {
+    draft = {
+      roomId: room.id,
+      groupId: null,
+      name: '系統櫃',
+      wallWidth: getDefaultWallWidthForRoom(space, room),
+      ceilingCm: ceil,
+      defaultDepth: 58,
+      placeX: 0,
+      placeY: 0,
+      rotation: 0,
+      autoPlace: true,
+      selectedModId: null,
+      modules: []
+    };
+  }
+
+  ui.designerDraft = draft;
+  ui.designerZoom = 1;
+  ui.view = 'cabinet-designer';
+  render();
+}
+
+function renderSystemCabinetDesigner(root) {
+  const space = currentSpace();
+  const draft = ui.designerDraft;
+  const room = space.rooms.find(r => r.id === (draft?.roomId || ui.roomId)) || space.rooms[0];
+  if (!draft || !room) {
+    ui.view = 'room';
+    render();
+    return;
+  }
+
+  const page = el('div', '', 'designer-page');
+  page.id = 'system-cabinet-designer';
+
+  // Top header
+  const head = el('div', '', 'view-head');
+  const backBtn = el('button', `← 返回 ${room.name}`, 'back');
+  backBtn.onclick = () => {
+    ui.designerDraft = null;
+    ui.view = 'room';
+    render();
+  };
+  const saveBtn = el('button', draft.groupId ? '✓ 儲存更新' : '✓ 存檔放入房間', 'btn-primary');
+  saveBtn.id = 'designer-save-btn';
+  const performSave = (allowOv = false, allowWallEx = false) => {
+    const res = saveSystemCabinetDesignerDraft(space, draft, {
+      autoFindSpot: Boolean(draft.autoPlace),
+      allowFitOverride: allowOv,
+      allowWallExceed: allowWallEx
+    });
+    if (!res.ok) {
+      if (res.wallExceeded) {
+        openConfirmDialog('模組超出牆寬', `${res.reason}。是否自動擴展牆寬並儲存？`, () => {
+          const maxRight = draft.modules.reduce((mx, m) => Math.max(mx, (Number(m.relX) || 0) + (Number(m.size?.w) || 0)), draft.wallWidth);
+          draft.wallWidth = Math.ceil(maxRight);
+          performSave(allowOv, true);
+        }, { okText: '擴展牆寬並儲存', danger: false });
+        return;
+      }
+      if (res.canOverride) {
+        promptFitOverrideConfirm(res, () => performSave(true, allowWallEx));
+        return;
+      }
+      showToast(res.reason, true);
+      return;
+    }
+    const commitDesigner = () => {
+      const spKey = Object.keys(state.spaces).find(k => state.spaces[k] === space);
+      if (spKey) state.spaces[spKey] = res.simSpace;
+      ui.designerDraft = null;
+      ui.view = 'room';
+      ui.roomId = room.id;
+      ui.selectedFurnId = res.group.id;
+      ui.openGroupId = res.group.id;
+      ui.openRackId = null;
+      saveState();
+      render();
+      showToast(`已儲存系統櫃「${res.group.name}」`);
+    };
+    if (res.conflicts && res.conflicts.length) {
+      openEditConflictDialog(res.simSpace, res.conflicts, commitDesigner, () => {}, '系統櫃模組調整後，以下既有物件依新尺寸放不下，請選擇處理方式：');
+      return;
+    }
+    commitDesigner();
+  };
+  saveBtn.onclick = () => performSave(false, false);
+  head.append(backBtn, el('h2', '🧩 系統櫃設計'), saveBtn);
+  page.append(head);
+
+  // 上方參數＋範本卡
+  const topCard = el('section', '', 'designer-top-card');
+  const paramsGrid = el('div', '', 'designer-params-grid');
+
+  const mkNumField = (id, labelTxt, val, min, max, onChg) => {
+    const f = el('div', '', 'field');
+    const lbl = el('label', labelTxt);
+    lbl.htmlFor = id;
+    const inp = el('input');
+    inp.id = id;
+    inp.type = 'number';
+    inp.min = String(min);
+    inp.max = String(max);
+    inp.step = '1';
+    inp.value = formatCmValue(val);
+    inp.onchange = () => onChg(Number(inp.value));
+    f.append(lbl, inp);
+    return f;
+  };
+
+  const nameField = el('div', '', 'field');
+  const nameLbl = el('label', '系統櫃名稱');
+  nameLbl.htmlFor = 'designer-name-input';
+  const nameInp = el('input');
+  nameInp.id = 'designer-name-input';
+  nameInp.value = draft.name || '系統櫃';
+  nameInp.maxLength = 40;
+  nameInp.oninput = () => { draft.name = nameInp.value; };
+  nameField.append(nameLbl, nameInp);
+
+  paramsGrid.append(
+    nameField,
+    mkNumField('designer-wall-w', '牆面寬度 (cm)', draft.wallWidth, 40, 800, v => {
+      draft.wallWidth = Math.max(40, v || 240);
+      render();
+    }),
+    mkNumField('designer-ceiling-h', '天花板高度 (cm)', draft.ceilingCm, 120, 450, v => {
+      draft.ceilingCm = Math.max(120, v || 240);
+      render();
+    }),
+    mkNumField('designer-def-depth', '整組深度預設 (cm)', draft.defaultDepth, 15, 120, v => {
+      draft.defaultDepth = Math.max(15, v || 58);
+    })
+  );
+
+  // 房間放置位置設定
+  const placeField = el('div', '', 'field');
+  placeField.append(el('label', '房間擺放（格座標／旋轉）'));
+  const placeRow = el('div', '', 'btn-row');
+  placeRow.style.marginTop = '0';
+  const autoChkLbl = el('label', '', 'checkbox-inline');
+  const autoChk = el('input');
+  autoChk.type = 'checkbox';
+  autoChk.checked = Boolean(draft.autoPlace);
+  autoChk.onchange = () => { draft.autoPlace = autoChk.checked; render(); };
+  autoChkLbl.append(autoChk, document.createTextNode('自動找牆面空位'));
+  placeRow.append(autoChkLbl);
+  if (!draft.autoPlace) {
+    const pxInp = el('input');
+    pxInp.type = 'number'; pxInp.style.width = '52px'; pxInp.value = String(draft.placeX || 0);
+    pxInp.setAttribute('aria-label', '放置格 X');
+    pxInp.onchange = () => { draft.placeX = Math.max(0, Number(pxInp.value) || 0); };
+    const pyInp = el('input');
+    pyInp.type = 'number'; pyInp.style.width = '52px'; pyInp.value = String(draft.placeY || 0);
+    pyInp.setAttribute('aria-label', '放置格 Y');
+    pyInp.onchange = () => { draft.placeY = Math.max(0, Number(pyInp.value) || 0); };
+    const rotSel = el('select');
+    rotSel.style.width = 'auto';
+    for (const ang of [0, 90, 180, 270]) {
+      const o = el('option', `${ang}°`);
+      o.value = String(ang);
+      rotSel.append(o);
+    }
+    rotSel.value = String(normalizeRotation(draft.rotation || 0));
+    rotSel.onchange = () => { draft.rotation = Number(rotSel.value) || 0; };
+    placeRow.append(el('span', 'X'), pxInp, el('span', 'Y'), pyInp, rotSel);
+  }
+  placeField.append(placeRow);
+  paramsGrid.append(placeField);
+  topCard.append(paramsGrid);
+
+  // 範本套用列
+  const tplRow = el('div', '', 'designer-tpl-row');
+  tplRow.append(el('span', '快速範本：', 'muted'));
+  [
+    { key: 'wardrobe-wall', label: '衣櫃牆（高櫃×3＋吊櫃×3）' },
+    { key: 'kitchen', label: '廚房（地櫃×4＋吊櫃×4）' },
+    { key: 'desk-zone', label: '書桌區（兩側高櫃＋中間吊櫃）' }
+  ].forEach(t => {
+    const b = el('button', t.label);
+    b.type = 'button';
+    b.dataset.designerTpl = t.key;
+    b.onclick = () => {
+      applyDesignerTemplate(draft, t.key);
+      render();
+      showToast(`已套用「${t.label}」範本`);
+    };
+    tplRow.append(b);
+  });
+  topCard.append(tplRow);
+  page.append(topCard);
+
+  // 檢查超牆寬 / 超天花板提示
+  const warnMsgs = [];
+  for (const m of draft.modules) {
+    const c = getDesignerModuleConflicts(draft, m);
+    if (c.exceedsWall) warnMsgs.push(`「${m.name}」超出牆寬 ${formatCmValue(draft.wallWidth)} cm`);
+    if (!c.ceilChk.ok) warnMsgs.push(`「${m.name}」${c.ceilChk.reason}`);
+    if (c.overlaps.length) warnMsgs.push(`「${m.name}」與「${c.overlaps[0].name}」重疊`);
+  }
+  if (warnMsgs.length) {
+    const wBar = el('div', `⚠️ ${warnMsgs.join('；')}`, 'designer-warn-bar');
+    wBar.id = 'designer-warn-bar';
+    page.append(wBar);
+  }
+
+  // 主工作區：左（正面立面畫布）＋右／下（點選模組屬性面板）
+  const split = el('div', '', 'designer-main-split');
+  const canvasCard = el('section', '', 'designer-canvas-card');
+
+  const zBar = el('div', '', 'map-controls');
+  zBar.append(el('span', `正面立面畫布｜牆寬 ${formatCmValue(draft.wallWidth)} × 天花板 ${formatCmValue(draft.ceilingCm)} cm`, 'badge'));
+  const zCtrl = el('div', '', 'zoom-ctrl');
+  const zMinus = el('button', '－');
+  zMinus.type = 'button';
+  zMinus.onclick = () => { ui.designerZoom = Math.max(0.6, Math.round(((ui.designerZoom || 1) - 0.2) * 10) / 10); render(); };
+  const zReset = el('button', `${Math.round((ui.designerZoom || 1) * 100)}%`, 'zoom-label');
+  zReset.type = 'button';
+  zReset.onclick = () => { ui.designerZoom = 1; render(); };
+  const zPlus = el('button', '＋');
+  zPlus.type = 'button';
+  zPlus.onclick = () => { ui.designerZoom = Math.min(2.4, Math.round(((ui.designerZoom || 1) + 0.2) * 10) / 10); render(); };
+  zCtrl.append(zMinus, zReset, zPlus);
+  zBar.append(zCtrl);
+  canvasCard.append(zBar);
+
+  const canvasScroll = el('div', '', 'designer-canvas-scroll');
+  canvasScroll.id = 'designer-canvas-scroll';
+  const pxPerCm = Math.round(1.35 * (ui.designerZoom || 1) * 100) / 100;
+  const maxModX = draft.modules.reduce((mx, m) => Math.max(mx, (Number(m.relX) || 0) + (Number(m.size?.w) || 0)), 0);
+  const stageCmW = Math.max(draft.wallWidth + 40, maxModX + 30);
+  const maxModTop = draft.modules.reduce((mx, m) => Math.max(mx, (Number(m.mountHeight) || 0) + (Number(m.size?.h) || 0)), 0);
+  const stageCmH = Math.max(draft.ceilingCm + 20, maxModTop + 15);
+
+  const stage = el('div', '', 'designer-stage');
+  stage.id = 'designer-stage';
+  stage.style.width = `${Math.round(stageCmW * pxPerCm)}px`;
+  stage.style.height = `${Math.round(stageCmH * pxPerCm)}px`;
+  stage.style.setProperty('--grid-px', `${Math.round(30 * pxPerCm)}px`);
+
+  // 雙指縮放支援
+  let pinchStartDist = 0;
+  let pinchStartZoom = ui.designerZoom || 1;
+  canvasScroll.addEventListener('touchstart', ev => {
+    if (ev.touches && ev.touches.length === 2) {
+      pinchStartDist = Math.hypot(
+        ev.touches[0].clientX - ev.touches[1].clientX,
+        ev.touches[0].clientY - ev.touches[1].clientY
+      );
+      pinchStartZoom = ui.designerZoom || 1;
+    }
+  }, { passive: true });
+  canvasScroll.addEventListener('touchmove', ev => {
+    if (ev.touches && ev.touches.length === 2 && pinchStartDist > 0) {
+      const dist = Math.hypot(
+        ev.touches[0].clientX - ev.touches[1].clientX,
+        ev.touches[0].clientY - ev.touches[1].clientY
+      );
+      const nextZ = Math.max(0.6, Math.min(2.4, Math.round(pinchStartZoom * (dist / pinchStartDist) * 10) / 10));
+      if (Math.abs(nextZ - (ui.designerZoom || 1)) >= 0.15) {
+        ui.designerZoom = nextZ;
+        render();
+      }
+    }
+  }, { passive: true });
+
+  // 高度刻度尺
+  const ruler = el('div', '', 'designer-ruler-y');
+  for (let cm = 0; cm <= draft.ceilingCm; cm += 50) {
+    const tk = el('span', `${cm}`, 'designer-ruler-tick');
+    tk.style.bottom = `${Math.round(cm * pxPerCm)}px`;
+    ruler.append(tk);
+  }
+  stage.append(ruler);
+
+  // 牆面寬度邊界與天花板線
+  const wallBound = el('div', '', 'designer-wall-bound' + (maxModX > draft.wallWidth + 0.1 ? ' exceeded' : ''));
+  wallBound.style.left = `${Math.round(draft.wallWidth * pxPerCm)}px`;
+  stage.append(wallBound);
+
+  const ceilLine = el('div', '', 'designer-ceiling-line');
+  ceilLine.style.bottom = `${Math.round(draft.ceilingCm * pxPerCm)}px`;
+  ceilLine.title = `天花板 ${formatCmValue(draft.ceilingCm)} cm`;
+  stage.append(ceilLine);
+
+  let snapGuideEl = null;
+  const showSnapGuide = xCm => {
+    if (snapGuideEl) { snapGuideEl.remove(); snapGuideEl = null; }
+    if (xCm === null || xCm === undefined) return;
+    snapGuideEl = el('div', '', 'designer-snap-guide');
+    snapGuideEl.style.left = `${Math.round(xCm * pxPerCm)}px`;
+    stage.append(snapGuideEl);
+  };
+
+  for (const mod of draft.modules) {
+    const mw = Number(mod.size?.w) || 60;
+    const mh = Number(mod.size?.h) || 70;
+    const mx = Number(mod.relX) || 0;
+    const mmh = Number(mod.mountHeight) || 0;
+    const conf = getDesignerModuleConflicts(draft, mod);
+    const hasConflict = conf.overlaps.length > 0 || !conf.ceilChk.ok;
+    const isSel = draft.selectedModId === mod.id;
+
+    const modEl = el('div', '', 'designer-mod' + (mod.mount === 'wall' ? ' wall' : '') + (isSel ? ' selected' : '') + (hasConflict ? ' conflict' : '') + (conf.exceedsWall ? ' out-of-wall' : ''));
+    modEl.dataset.modId = mod.id;
+    modEl.style.left = `${Math.round(mx * pxPerCm)}px`;
+    modEl.style.bottom = `${Math.round(mmh * pxPerCm)}px`;
+    modEl.style.width = `${Math.max(24, Math.round(mw * pxPerCm))}px`;
+    modEl.style.height = `${Math.max(22, Math.round(mh * pxPerCm))}px`;
+
+    const mHead = el('div', '', 'designer-mod-head');
+    mHead.append(el('span', mod.name), el('span', `${formatCmValue(mw)}×${formatCmValue(mh)}`));
+    modEl.append(mHead);
+
+    const prev = el('div', '', 'designer-mod-preview');
+    for (const col of (mod.layout?.columns || [])) {
+      const colBox = el('div', '', 'designer-mod-col');
+      for (const seg of (col.segments || [])) {
+        const segBox = el('div', CABINET_SEG_TYPE_LABELS[seg.type] || '層', 'designer-mod-seg');
+        segBox.style.flex = `${Math.max(10, Number(seg.height) || 20)} 1 0%`;
+        colBox.append(segBox);
+      }
+      prev.append(colBox);
+    }
+    modEl.append(prev);
+
+    modEl.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.stopPropagation();
+      try { modEl.setPointerCapture(e.pointerId); } catch {}
+      const pid = e.pointerId;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origX = mx;
+      const origMH = mmh;
+      let dragging = false;
+      let latestSnap = { ok: true, relX: origX, mountHeight: origMH, stackOnModId: mod.stackOnModId };
+
+      const onMv = mv => {
+        if (mv.pointerId !== pid) return;
+        if (!dragging && Math.hypot(mv.clientX - startX, mv.clientY - startY) < 6) return;
+        dragging = true;
+        const dxCm = (mv.clientX - startX) / pxPerCm;
+        const dyCm = (startY - mv.clientY) / pxPerCm;
+        const candX = Math.max(0, origX + dxCm);
+        const candMH = Math.max(0, origMH + dyCm);
+        latestSnap = snapDesignerModulePlacement(draft, mod, candX, candMH, { rejectOverlap: true });
+        modEl.style.left = `${Math.round(latestSnap.relX * pxPerCm)}px`;
+        modEl.style.bottom = `${Math.round(latestSnap.mountHeight * pxPerCm)}px`;
+        modEl.classList.toggle('conflict', !latestSnap.ok);
+        modEl.classList.toggle('out-of-wall', Boolean(latestSnap.exceedsWall));
+        showSnapGuide(latestSnap.snapGuideX);
+      };
+
+      const onUp = up => {
+        if (up.pointerId !== pid) return;
+        window.removeEventListener('pointermove', onMv);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        try { modEl.releasePointerCapture(pid); } catch {}
+        showSnapGuide(null);
+        draft.selectedModId = mod.id;
+        if (dragging) {
+          if (!latestSnap.ok) {
+            showToast(latestSnap.reason || '不可重疊放置', true);
+          } else {
+            mod.relX = latestSnap.relX;
+            mod.mountHeight = latestSnap.mountHeight;
+            mod.stackOnModId = latestSnap.stackOnModId || null;
+            if (latestSnap.exceedsWall) showToast(`提示：模組超出牆寬 ${formatCmValue(draft.wallWidth)} cm`, true);
+          }
+        }
+        render();
+      };
+
+      window.addEventListener('pointermove', onMv);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+
+    stage.append(modEl);
+  }
+
+  canvasScroll.append(stage);
+  canvasCard.append(canvasScroll);
+  canvasCard.append(el('p', '提示：拖曳畫布上的模組可左右貼齊相鄰模組（5 cm 吸附），吊櫃會自動對齊頂／底，不可重疊。', 'muted'));
+  split.append(canvasCard);
+
+  // 右側（手機為下方抽屜）：選中模組屬性與段編輯器
+  const inspector = el('aside', '', 'designer-inspector');
+  inspector.id = 'designer-inspector';
+  const selMod = draft.modules.find(m => m.id === draft.selectedModId) || draft.modules[0] || null;
+  if (selMod) draft.selectedModId = selMod.id;
+
+  if (!selMod) {
+    inspector.append(el('strong', '模組設定'), el('p', '請從下方拖入或點選模組到畫布上。', 'muted'));
+  } else {
+    inspector.append(el('strong', `編輯模組：${selMod.name}`));
+
+    const mnField = el('div', '', 'field');
+    mnField.append(el('label', '模組名稱'));
+    const mnInp = el('input');
+    mnInp.id = 'designer-mod-name';
+    mnInp.value = selMod.name;
+    mnInp.onchange = () => { selMod.name = mnInp.value.trim() || selMod.name; render(); };
+    mnField.append(mnInp);
+    inspector.append(mnField);
+
+    const dim3 = el('div', '', 'dim-grid-3');
+    const mkDimInp = (id, lbl, val, onChg) => {
+      const f = el('div', '', 'field');
+      f.append(el('label', lbl));
+      const inp = el('input');
+      inp.id = id; inp.type = 'number'; inp.min = '10'; inp.max = '400'; inp.step = '1';
+      inp.value = formatCmValue(val);
+      inp.onchange = () => onChg(Math.max(10, Number(inp.value) || val));
+      f.append(inp);
+      return f;
+    };
+    dim3.append(
+      mkDimInp('designer-mod-w', '寬 cm', selMod.size.w, v => {
+        const oldW = selMod.size.w;
+        selMod.size.w = v;
+        scaleCabinetLayoutColumns(selMod, oldW, v);
+        render();
+      }),
+      mkDimInp('designer-mod-d', '深 cm', selMod.size.d, v => {
+        selMod.size.d = v;
+        render();
+      }),
+      mkDimInp('designer-mod-h', '高 cm', selMod.size.h, v => {
+        const oldH = selMod.size.h;
+        selMod.size.h = v;
+        applyNewHeightToCabinetLayout(selMod, oldH, v);
+        render();
+      })
+    );
+    inspector.append(dim3);
+
+    const mountRow = el('div', '', 'dim-grid-3');
+    const mTypeF = el('div', '', 'field');
+    mTypeF.append(el('label', '安裝方式'));
+    const mSel = el('select');
+    mSel.id = 'designer-mod-mount';
+    mSel.innerHTML = '<option value="floor">地面放置</option><option value="wall">牆面吊掛</option>';
+    mSel.value = selMod.mount === 'wall' ? 'wall' : 'floor';
+    mSel.onchange = () => {
+      selMod.mount = mSel.value === 'wall' ? 'wall' : 'floor';
+      if (selMod.mount === 'wall') {
+        selMod.mountHeight = computeDefaultWallMountHeight(draft, selMod, selMod.relX);
+        selMod.stackOnModId = null;
+      } else {
+        selMod.mountHeight = 0;
+      }
+      render();
+    };
+    mTypeF.append(mSel);
+    mountRow.append(mTypeF);
+
+    const mhF = el('div', '', 'field');
+    mhF.append(el('label', '離地 height cm'));
+    const mhInp = el('input');
+    mhInp.id = 'designer-mod-mount-h';
+    mhInp.type = 'number'; mhInp.min = '0'; mhInp.max = '400'; mhInp.step = '1';
+    mhInp.value = formatCmValue(selMod.mountHeight || 0);
+    mhInp.disabled = selMod.mount !== 'wall';
+    mhInp.onchange = () => {
+      selMod.mountHeight = Math.max(0, Number(mhInp.value) || 0);
+      render();
+    };
+    mhF.append(mhInp);
+    mountRow.append(mhF);
+
+    const rxF = el('div', '', 'field');
+    rxF.append(el('label', '距左緣 X cm'));
+    const rxInp = el('input');
+    rxInp.id = 'designer-mod-x';
+    rxInp.type = 'number'; rxInp.min = '0'; rxInp.max = '800'; rxInp.step = '1';
+    rxInp.value = formatCmValue(selMod.relX || 0);
+    rxInp.onchange = () => {
+      const nx = Math.max(0, Number(rxInp.value) || 0);
+      const snap = snapDesignerModulePlacement(draft, selMod, nx, selMod.mountHeight, { rejectOverlap: true });
+      if (!snap.ok) { showToast(snap.reason, true); rxInp.value = formatCmValue(selMod.relX); return; }
+      selMod.relX = snap.relX;
+      render();
+    };
+    rxF.append(rxInp);
+    mountRow.append(rxF);
+    inspector.append(mountRow);
+
+    // 內部分段摘要與直接叫出 v20 段編輯器
+    const segSum = (selMod.layout?.columns || []).map((c, ci) =>
+      `${(selMod.layout.columns.length > 1 ? `欄${ci + 1}: ` : '')}${(c.segments || []).map(s => `${CABINET_SEG_TYPE_LABELS[s.type] || '層板'}(${formatCmValue(s.height)}cm/${CABINET_DOOR_LABELS[s.door || 'none']})`).join('＋')}`
+    ).join('｜');
+    inspector.append(el('div', `內部配置：${segSum}`, 'muted'));
+
+    const editSegBtn = el('button', '✎ 編輯內部分段／門片', 'btn-primary');
+    editSegBtn.type = 'button';
+    editSegBtn.id = 'designer-edit-segments-btn';
+    editSegBtn.onclick = () => {
+      const proxyFurn = buildTempFurnitureFromDesignerMod(selMod, room.id, null);
+      openCabinetLayoutDialog(proxyFurn, {
+        onSaveDraft: updatedFurn => {
+          selMod.boardThickness = getCabinetBoardThickness(updatedFurn);
+          selMod.layout = JSON.parse(JSON.stringify(updatedFurn.layout));
+          render();
+          showToast(`已更新「${selMod.name}」內部分段`);
+        }
+      });
+    };
+    inspector.append(editSegBtn);
+
+    const modActions = el('div', '', 'btn-row');
+    const leftBtn = el('button', '⬅ 左移');
+    leftBtn.type = 'button';
+    leftBtn.onclick = () => {
+      const sameBand = draft.modules
+        .filter(m => m.mount === selMod.mount)
+        .sort((a, b) => a.relX - b.relX);
+      const idx = sameBand.findIndex(m => m.id === selMod.id);
+      if (idx > 0) {
+        const prev = sameBand[idx - 1];
+        const prevX = prev.relX;
+        prev.relX = prevX + selMod.size.w;
+        selMod.relX = prevX;
+        render();
+      } else {
+        selMod.relX = Math.max(0, selMod.relX - 10);
+        render();
+      }
+    };
+    const rightBtn = el('button', '➡ 右移');
+    rightBtn.type = 'button';
+    rightBtn.onclick = () => {
+      const sameBand = draft.modules
+        .filter(m => m.mount === selMod.mount)
+        .sort((a, b) => a.relX - b.relX);
+      const idx = sameBand.findIndex(m => m.id === selMod.id);
+      if (idx >= 0 && idx < sameBand.length - 1) {
+        const next = sameBand[idx + 1];
+        const curX = selMod.relX;
+        next.relX = curX;
+        selMod.relX = curX + next.size.w;
+        render();
+      } else {
+        selMod.relX += 10;
+        render();
+      }
+    };
+    const dupBtn = el('button', '📋 複製');
+    dupBtn.type = 'button';
+    dupBtn.onclick = () => {
+      const cloneMod = buildDesignerModuleFromSpec({
+        ...selMod,
+        layout: JSON.parse(JSON.stringify(selMod.layout))
+      }, { name: `${selMod.name} 複製` });
+      const snap = snapDesignerModulePlacement(draft, cloneMod, selMod.relX + selMod.size.w, selMod.mountHeight, { findFreeIfBlocked: true });
+      cloneMod.relX = snap.relX;
+      cloneMod.mountHeight = snap.mountHeight;
+      draft.modules.push(cloneMod);
+      draft.selectedModId = cloneMod.id;
+      render();
+    };
+    const saveSpecBtn = el('button', '💾 存成規格');
+    saveSpecBtn.type = 'button';
+    saveSpecBtn.id = 'designer-save-spec-btn';
+    saveSpecBtn.onclick = () => {
+      const p = saveDesignerModuleCustomPreset(selMod, state);
+      if (p) {
+        saveState();
+        render();
+        showToast(`已將「${p.name}」存成自訂模組規格`);
+      }
+    };
+    const delModBtn = el('button', '🗑️ 刪除', 'btn-danger');
+    delModBtn.type = 'button';
+    delModBtn.onclick = () => {
+      draft.modules = draft.modules.filter(m => m.id !== selMod.id);
+      draft.selectedModId = draft.modules[0]?.id || null;
+      render();
+    };
+    modActions.append(leftBtn, rightBtn, dupBtn, saveSpecBtn, delModBtn);
+    inspector.append(modActions);
+  }
+  split.append(inspector);
+  page.append(split);
+
+  // 下方：模組清單（可拖到畫布或點擊加入）
+  const paletteCard = el('section', '', 'designer-palette-card');
+  const pHead = el('div', '', 'section-title');
+  pHead.style.margin = '0';
+  pHead.append(el('strong', '模組清單（拖曳到上方畫布或點擊加入）'), el('span', '6 種標準＋自訂規格', 'badge'));
+  paletteCard.append(pHead);
+
+  const pGrid = el('div', '', 'designer-palette-grid');
+  const specs = getDesignerPaletteSpecs(state);
+  for (const spec of specs) {
+    const itemBtn = el('button', '', 'designer-palette-item');
+    itemBtn.type = 'button';
+    itemBtn.dataset.specKey = spec.id || spec.key;
+    const mLabel = spec.mount === 'wall' ? '吊掛' : '地面';
+    itemBtn.append(
+      el('strong', `${spec.mount === 'wall' ? '⬆️' : '🗄️'} ${spec.name}`),
+      el('small', `${formatCmValue(spec.size.w)}×${formatCmValue(spec.size.d)}×${formatCmValue(spec.size.h)} cm · ${mLabel}`)
+    );
+
+    const addSpecAt = (dropX = null, dropMH = null) => {
+      const mod = buildDesignerModuleFromSpec(spec, {
+        d: spec.mount === 'wall' ? spec.size.d : (Number(draft.defaultDepth) || spec.size.d)
+      });
+      const targetX = dropX !== null ? dropX : 0;
+      const snap = snapDesignerModulePlacement(draft, mod, targetX, dropMH, {
+        findFreeIfBlocked: dropX === null,
+        rejectOverlap: dropX !== null
+      });
+      if (!snap.ok) {
+        showToast(snap.reason || '此處無法放入模組', true);
+        return;
+      }
+      mod.relX = snap.relX;
+      mod.mountHeight = snap.mountHeight;
+      mod.stackOnModId = snap.stackOnModId || null;
+      draft.modules.push(mod);
+      draft.selectedModId = mod.id;
+      render();
+    };
+
+    itemBtn.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const pid = e.pointerId;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let dragging = false;
+      let ghost = null;
+
+      const onMv = mv => {
+        if (mv.pointerId !== pid) return;
+        if (!dragging && Math.hypot(mv.clientX - startX, mv.clientY - startY) >= 8) {
+          dragging = true;
+          ghost = el('div', `${spec.name}（${spec.size.w}×${spec.size.h}）`, 'designer-drag-ghost');
+          document.body.append(ghost);
+        }
+        if (ghost) {
+          ghost.style.left = `${mv.clientX}px`;
+          ghost.style.top = `${mv.clientY}px`;
+        }
+      };
+
+      const onUp = up => {
+        if (up.pointerId !== pid) return;
+        window.removeEventListener('pointermove', onMv);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        if (ghost) { ghost.remove(); ghost = null; }
+        if (!dragging) {
+          if (up.type === 'pointerup') addSpecAt(null, null);
+          return;
+        }
+        const stRect = stage.getBoundingClientRect();
+        if (up.clientX >= stRect.left - 20 && up.clientX <= stRect.right + 20 &&
+            up.clientY >= stRect.top - 20 && up.clientY <= stRect.bottom + 20) {
+          const dropX = Math.max(0, (up.clientX - stRect.left) / pxPerCm - spec.size.w / 2);
+          const dropMH = spec.mount === 'wall'
+            ? Math.max(0, (stRect.bottom - up.clientY) / pxPerCm - spec.size.h / 2)
+            : Math.max(0, (stRect.bottom - up.clientY) / pxPerCm);
+          addSpecAt(dropX, dropMH);
+        }
+      };
+
+      window.addEventListener('pointermove', onMv);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+
+    pGrid.append(itemBtn);
+  }
+  paletteCard.append(pGrid);
+  page.append(paletteCard);
+
+  root.append(page);
+}
+
 /** 判斷家具是否可參與「家具往上疊放」（排除床、沙發、冰箱、洗衣機、洞洞板、地面箱堆、器材、書堆）。 */
 function isFurnitureStackEligible(furn) {
   if (!furn || isBoxComponent(furn)) return false;
@@ -4297,13 +6344,13 @@ function placeSeedFloorFurnAlongWalls(room, furnList, cellCm = 25) {
 
     let chosen = null;
     for (const c of wallCandidates) {
-      if (canPlaceFurnitureInRoom(placed, f.id, { x: c.x, y: c.y, w: wCells, h: hCells }, localRects, cols, rows)) {
+      if (canPlaceFurnitureInRoom(placed, f.id, { x: c.x, y: c.y, w: wCells, h: hCells }, localRects, cols, rows, { cellCm, item: f })) {
         chosen = c;
         break;
       }
     }
     if (!chosen) {
-      chosen = findFreeCellInRoom(placed, wCells, hCells, localRects, cols, rows) || { x: 0, y: 0 };
+      chosen = findFreeCellInRoom(placed, wCells, hCells, localRects, cols, rows, { cellCm, item: f }) || { x: 0, y: 0 };
     }
     f.roomId = room.id;
     f.parent = { type: 'room', roomId: room.id };
@@ -4465,16 +6512,127 @@ function createSeedData() {
   ];
   placeSeedFloorFurnAlongWalls(homeLiving, livingFurn, 25);
 
-  const cabFurn = makeSeedComponentFromPreset('furn-demo-cabinet', 'preset-cab-shelves-drawers-shelves', { name: '系統衣櫃' });
-  const bedroomFurn = [
-    makeSeedComponentFromPreset('furn-demo-bed', 'preset-home-bed-152', { name: '雙人床' }),
-    makeSeedComponentFromPreset('furn-demo-wardrobe', 'preset-wardrobe-90', { name: '衣櫃' }),
-    cabFurn
-  ];
-  placeSeedFloorFurnAlongWalls(homeBedroom, bedroomFurn, 25);
+  const deskProto = makeSeedComponentFromPreset('furn-demo-desk', 'preset-desk-120', { name: '示範書桌' });
+  deskProto.size = { w: 100, d: 55, h: 75 };
+  deskProto.boards = [75];
+  deskProto.levels = computeLevelsFromBoards(deskProto);
+  deskProto.layers = deskProto.levels.length;
+  deskProto.roomId = homeBedroom.id;
+  deskProto.parent = { type: 'room', roomId: homeBedroom.id };
+  deskProto.x = 5;
+  deskProto.y = 0;
+  deskProto.w = 4;
+  deskProto.h = 3;
+  deskProto.rotation = 0;
+
+  const bedFurn = makeSeedComponentFromPreset('furn-demo-bed', 'preset-home-bed-152', {
+    name: '雙人床',
+    roomId: homeBedroom.id,
+    parent: { type: 'room', roomId: homeBedroom.id },
+    x: 0, y: 5, w: 8, h: 7, rotation: 90
+  });
+  const bedroomWardrobe = makeSeedComponentFromPreset('furn-demo-wardrobe', 'preset-wardrobe-90', {
+    name: '衣櫃',
+    roomId: homeBedroom.id,
+    parent: { type: 'room', roomId: homeBedroom.id },
+    x: 12, y: 0, w: 4, h: 3, rotation: 0
+  });
+
+  // 示範系統衣櫃群組：高櫃×2＋上方吊櫃×2＋書桌區吊櫃×1（書桌放在吊櫃下方）
+  const demoSysGroupId = 'group-demo-bedroom-sys';
+  const sysHigh1 = buildTempFurnitureFromDesignerMod(
+    buildDesignerModuleFromSpec(DEFAULT_DESIGNER_MODULES[1], {
+      id: 'dmod-seed-1',
+      name: '模組 1（高櫃）',
+      w: 60, d: 58, h: 200,
+      mount: 'floor', mountHeight: 0, relX: 0
+    }),
+    homeBedroom.id,
+    demoSysGroupId,
+    25
+  );
+  sysHigh1.id = 'furn-demo-cab-1';
+  sysHigh1.layout = {
+    sidePanels: true,
+    columns: [{
+      id: 'col-seed-1',
+      width: 56,
+      segments: [
+        { id: 'seg-seed-1-drw', type: 'drawers', height: 80, door: 'none', drawers: buildSegmentDrawers(80, 4, 'drw') },
+        { id: 'seg-seed-1-hang', type: 'hanging', height: 120, door: 'double', rodHeight: 112, garmentLen: 100 }
+      ]
+    }]
+  };
+  migrateShelfToBoards(sysHigh1);
+
+  const sysHigh2 = buildTempFurnitureFromDesignerMod(
+    buildDesignerModuleFromSpec(DEFAULT_DESIGNER_MODULES[1], {
+      id: 'dmod-seed-2',
+      name: '模組 2（高櫃）',
+      w: 60, d: 58, h: 200,
+      mount: 'floor', mountHeight: 0, relX: 60
+    }),
+    homeBedroom.id,
+    demoSysGroupId,
+    25
+  );
+  sysHigh2.id = 'furn-demo-cab-2';
+
+  const sysWall1 = buildTempFurnitureFromDesignerMod(
+    buildDesignerModuleFromSpec(DEFAULT_DESIGNER_MODULES[2], {
+      id: 'dmod-seed-3',
+      name: '模組 3（上方吊櫃）',
+      w: 60, d: 35, h: 40,
+      mount: 'wall', mountHeight: 200, relX: 0
+    }),
+    homeBedroom.id,
+    demoSysGroupId,
+    25
+  );
+  sysWall1.id = 'furn-demo-cab-3';
+
+  const sysWall2 = buildTempFurnitureFromDesignerMod(
+    buildDesignerModuleFromSpec(DEFAULT_DESIGNER_MODULES[2], {
+      id: 'dmod-seed-4',
+      name: '模組 4（上方吊櫃）',
+      w: 60, d: 35, h: 40,
+      mount: 'wall', mountHeight: 200, relX: 60
+    }),
+    homeBedroom.id,
+    demoSysGroupId,
+    25
+  );
+  sysWall2.id = 'furn-demo-cab-4';
+
+  const sysWallDesk = buildTempFurnitureFromDesignerMod(
+    buildDesignerModuleFromSpec(DEFAULT_DESIGNER_MODULES[2], {
+      id: 'dmod-seed-5',
+      name: '模組 5（書桌區吊櫃）',
+      w: 105, d: 35, h: 70,
+      mount: 'wall', mountHeight: 150, relX: 120
+    }),
+    homeBedroom.id,
+    demoSysGroupId,
+    25
+  );
+  sysWallDesk.id = 'furn-demo-cab-5';
+
+  const demoSysGroup = {
+    id: demoSysGroupId,
+    name: '系統衣櫃',
+    kind: 'system-cabinet',
+    roomId: homeBedroom.id,
+    x: 0,
+    y: 0,
+    rotation: 0,
+    wall: { width: 225, ceiling: 240 },
+    defaultDepth: 58,
+    memberIds: [sysHigh1.id, sysHigh2.id, sysWall1.id, sysWall2.id, sysWallDesk.id]
+  };
+  const bedroomFurn = [bedFurn, bedroomWardrobe, deskProto, sysHigh1, sysHigh2, sysWall1, sysWall2, sysWallDesk];
 
   // 示範系統衣櫃抽屜小盒、抽屜衣物與吊衣桿外套
-  const cabColMid = cabFurn.layout?.columns?.[1];
+  const cabColMid = sysHigh1.layout?.columns?.[0];
   const cabDrawSeg = cabColMid?.segments?.find(s => s.type === 'drawers');
   const cabHangSeg = cabColMid?.segments?.find(s => s.type === 'hanging');
   const cabDrw1 = cabDrawSeg?.drawers?.[0];
@@ -4493,7 +6651,7 @@ function createSeedData() {
       categoryPath: ['衣物寢具', '換季衣物'],
       inbox: false,
       boxId: null,
-      containerId: cabFurn.id,
+      containerId: sysHigh1.id,
       colId: cabColMid.id,
       segId: cabDrawSeg.id,
       drawerId: cabDrw2.id,
@@ -4512,7 +6670,7 @@ function createSeedData() {
       categoryPath: ['衣物寢具', '換季衣物'],
       inbox: false,
       boxId: null,
-      containerId: cabFurn.id,
+      containerId: sysHigh1.id,
       colId: cabColMid.id,
       segId: cabHangSeg.id,
       zone: 'rod',
@@ -4541,17 +6699,19 @@ function createSeedData() {
     floorRows: 22,
     rooms: [homeLiving, homeBedroom, homeKitchen, homeStudio],
     furniture: [...livingFurn, ...bedroomFurn, ...kitchenFurn, ...homeStudioDemo.floorFurn],
+    furnitureGroups: [demoSysGroup],
     boxes: [...homeStudioDemo.boxes, ...(demoCabBox ? [demoCabBox] : [])],
     items: [...homeStudioDemo.items, ...demoCabItems],
     books: [],
     scanList: []
   };
+  syncFurnitureGroupGeometry(homeSpace, demoSysGroup);
   if (demoCabBox && cabColMid && cabDrawSeg && cabDrw1) {
     trySeedPlaceInSlot(
       homeSpace,
       demoCabBox,
       true,
-      cabFurn.id,
+      sysHigh1.id,
       makeCabinetRefKey(cabColMid.id, cabDrawSeg.id, 'drawer', cabDrw1.id),
       'auto',
       { x: 0, y: 0 }
@@ -4865,6 +7025,7 @@ function migrateStateGrid(data) {
       }
       if (migrateSlotPositions(sp)) changed = true;
       if (migrateStackAndDiscs(sp)) changed = true;
+      if (ensureFurnitureGroups(sp)) changed = true;
     }
     if (migrateBooksAndProjects(data)) changed = true;
     return changed;
@@ -5053,6 +7214,7 @@ function migrateStateGrid(data) {
   for (const sp of Object.values(data.spaces)) {
     if (!isValidSpace(sp)) continue;
     if (migrateStackAndDiscs(sp)) changed = true;
+    if (ensureFurnitureGroups(sp)) changed = true;
   }
   if (migrateBooksAndProjects(data)) changed = true;
 
@@ -5328,11 +7490,16 @@ function createInitialUiState() {
     movingRoomId: null,
     movingBoxId: null,
     openRackId: null,
+    openGroupId: null,
     openBookpileId: null,
     zoomHostId: null,
     zoomLayer: 'all',
     cabinetColTab: {},
     cabinetMobileAllCols: false,
+    roomMergeSelectMode: false,
+    roomMultiSelectedIds: [],
+    designerDraft: null,
+    designerZoom: 1,
     longSelected: null,
     treasure: null,
     highlightRoomId: null,
@@ -6012,7 +8179,13 @@ function getRootFurniture(space, comp) {
 
 function getFurnitureRoomId(space, furn) {
   if (!space || !furn) return '';
+  if (furn.isGroupNode && furn.group) return furn.group.roomId || '';
+  if (furn.isFurnitureGroup && furn.group) return furn.group.roomId || '';
   const root = getRootFurniture(space, furn) || furn;
+  if (root.groupId) {
+    const grp = getFurnitureGroupById(space, root.groupId);
+    if (grp?.roomId) return grp.roomId;
+  }
   if (root.parent && root.parent.type === 'room' && root.parent.roomId) return root.parent.roomId;
   return root.roomId || furn.roomId || '';
 }
@@ -6244,6 +8417,10 @@ function getParentChain(space, idOrItem) {
         continue;
       }
       if (cur.parent.type === 'room') {
+        if (cur.groupId) {
+          const grp = getFurnitureGroupById(space, cur.groupId);
+          if (grp) chain.unshift({ id: grp.id, name: grp.name, isGroupNode: true, group: grp });
+        }
         const rid = cur.parent.roomId || cur.roomId;
         const room = Array.isArray(space.rooms) ? space.rooms.find(r => r && r.id === rid) : null;
         if (room) chain.unshift(room);
@@ -6259,6 +8436,10 @@ function getParentChain(space, idOrItem) {
       continue;
     }
     if (cur.roomId) {
+      if (cur.groupId) {
+        const grp = getFurnitureGroupById(space, cur.groupId);
+        if (grp) chain.unshift({ id: grp.id, name: grp.name, isGroupNode: true, group: grp });
+      }
       const room = Array.isArray(space.rooms) ? space.rooms.find(r => r && r.id === cur.roomId) : null;
       if (room) chain.unshift(room);
       break;
@@ -7569,7 +9750,7 @@ function createEdgeAutoScroller() {
 
 let pendingFlipSnapshot = null;
 
-function captureFlipSnapshot(containerSelector = '#rack-panel') {
+function captureFlipSnapshot(containerSelector = '#rack-panel, #group-wall-panel') {
   if (prefersReducedMotionNow()) { pendingFlipSnapshot = null; return; }
   const root = document.querySelector(containerSelector);
   if (!root || typeof root.querySelectorAll !== 'function') { pendingFlipSnapshot = null; return; }
@@ -7863,7 +10044,7 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
       { allowFitOverride: allowOv }
     );
     const finishSwap = sRes => {
-      captureFlipSnapshot('#rack-panel');
+      captureFlipSnapshot('#rack-panel, #group-wall-panel');
       saveState();
       render();
       showToast(`已互換 ${sRes.labelA} 與 ${sRes.labelB}`);
@@ -7883,7 +10064,7 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
   }
 
   const finishPlace = pRes => {
-    captureFlipSnapshot('#rack-panel');
+    captureFlipSnapshot('#rack-panel, #group-wall-panel');
     saveState();
     render();
     let whereText;
@@ -8430,7 +10611,7 @@ function syncStackFootprint(space, stack) {
   const localRects = getRoomLocalRects(room, cols, rows);
   const roomFloor = getRoomFloorComponents(space, room.id, stack.id);
 
-  if (canPlaceFurnitureInRoom(roomFloor, stack.id, { x: stack.x, y: stack.y, w: newCellsW, h: newCellsH }, localRects, cols, rows)) {
+  if (canPlaceFurnitureInRoom(roomFloor, stack.id, { x: stack.x, y: stack.y, w: newCellsW, h: newCellsH }, localRects, cols, rows, { space, item: stack })) {
     stack.w = newCellsW;
     stack.h = newCellsH;
     return;
@@ -8438,7 +10619,7 @@ function syncStackFootprint(space, stack) {
   const offsets = [[-1, 0], [0, -1], [-1, -1], [1, 0], [0, 1]];
   for (const [dx, dy] of offsets) {
     const cand = { x: stack.x + dx, y: stack.y + dy, w: newCellsW, h: newCellsH };
-    if (canPlaceFurnitureInRoom(roomFloor, stack.id, cand, localRects, cols, rows)) {
+    if (canPlaceFurnitureInRoom(roomFloor, stack.id, cand, localRects, cols, rows, { space, item: stack })) {
       stack.x = cand.x;
       stack.y = cand.y;
       stack.w = newCellsW;
@@ -8911,7 +11092,7 @@ function placeComponentOnRoomFloor(space, comp, isBox, room, anchorX = 0, anchor
     if (cw > cols || ch > rows) continue;
     for (let y = 0; y <= rows - ch; y++) {
       for (let x = 0; x <= cols - cw; x++) {
-        if (!canPlaceFurnitureInRoom(roomFloor, comp.id, { x, y, w: cw, h: ch }, localRects, cols, rows)) continue;
+        if (!canPlaceFurnitureInRoom(roomFloor, comp.id, { x, y, w: cw, h: ch }, localRects, cols, rows, { space, item: comp })) continue;
         const cx = x + cw / 2;
         const cy = y + ch / 2;
         const dist = (cx - anchorX) * (cx - anchorX) + (cy - anchorY) * (cy - anchorY) + (rot !== curRot ? 0.01 : 0);
@@ -9299,15 +11480,86 @@ function computeVoidRects(localRects, cols, rows) {
   return voids;
 }
 
-function canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, rows) {
-  if (!canPlaceInGrid(roomFurn, ignoreId, rect, cols, rows)) return false;
-  return isRectInsideLocalRects(rect, localRects);
+function rectOverlapsEps(a, b, eps = 0.001) {
+  return a.x < b.x + b.w - eps && a.x + a.w > b.x + eps && a.y < b.y + b.h - eps && a.y + a.h > b.y + eps;
 }
 
-function findFreeCellInRoom(roomFurn, w, h, localRects, cols, rows) {
+function getRoomCollisionTargetsForItem(space, item, rect, opts = {}) {
+  const cellCm = opts.cellCm || (space ? getSpaceCellCm(space) : DEFAULT_CELL_CM);
+  if (item?.isFurnitureGroup && item.group) {
+    const grp = item.group;
+    const members = getGroupMembers(space, grp);
+    const bounds = computeGroupBoundsCm(space, grp);
+    const tempGrp = { ...grp, x: rect.x, y: rect.y, rotation: opts.rotation ?? grp.rotation ?? 0 };
+    return members.map(m => {
+      const mr = getGroupMemberRoomRectCm(tempGrp, m, bounds, cellCm);
+      return {
+        id: m.id,
+        groupId: grp.id,
+        rect: { x: mr.x, y: mr.y, w: mr.w, h: mr.h },
+        hRange: getFurnitureHeightRange(space, m, false)
+      };
+    });
+  }
+  if (item && !isBoxComponent(item) && item.groupId && space) {
+    const grp = getFurnitureGroupById(space, item.groupId);
+    if (grp && item.groupRel) {
+      const bounds = computeGroupBoundsCm(space, grp);
+      const mr = getGroupMemberRoomRectCm(grp, item, bounds, cellCm);
+      return [{
+        id: item.id,
+        groupId: grp.id,
+        rect: rect || { x: mr.x, y: mr.y, w: mr.w, h: mr.h },
+        hRange: getFurnitureHeightRange(space, item, false)
+      }];
+    }
+  }
+  const hRange = item
+    ? getFurnitureHeightRange(space, item, true)
+    : (opts.heightRange || [0, 9999]);
+  return [{
+    id: item?.id || null,
+    groupId: item?.groupId || null,
+    rect,
+    hRange
+  }];
+}
+
+function canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, rows, opts = {}) {
+  if (!rect || rect.x < 0 || rect.y < 0 || rect.x + rect.w > cols || rect.y + rect.h > rows) return false;
+  if (!isRectInsideLocalRects(rect, localRects)) return false;
+  const space = opts.space || null;
+  const movingItem = opts.item || (ignoreId ? (roomFurn || []).find(x => x && x.id === ignoreId) : null);
+  const movingTargets = getRoomCollisionTargetsForItem(space, movingItem, rect, opts);
+  const ignoreIds = Array.isArray(opts.ignoreIds) ? opts.ignoreIds : null;
+
+  for (const other of (roomFurn || [])) {
+    if (!other) continue;
+    if (ignoreId && other.id === ignoreId) continue;
+    if (ignoreIds && ignoreIds.includes(other.id)) continue;
+    if (ignoreId && other.groupId && other.groupId === ignoreId) continue;
+    if (movingItem?.groupId && other.groupId === movingItem.groupId) continue;
+    if (movingItem?.isFurnitureGroup && other.groupId === movingItem.id) continue;
+    const oRect = getItemRects(other)[0];
+    if (!oRect) continue;
+    const otherTargets = getRoomCollisionTargetsForItem(space, other, oRect, opts);
+    for (const mt of movingTargets) {
+      for (const ot of otherTargets) {
+        if (mt.id && ot.id && mt.id === ot.id) continue;
+        if (mt.groupId && ot.groupId && mt.groupId === ot.groupId) continue;
+        if (rectOverlapsEps(mt.rect, ot.rect, 0.001) && heightRangesOverlap(mt.hRange, ot.hRange)) {
+          return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+function findFreeCellInRoom(roomFurn, w, h, localRects, cols, rows, opts = {}) {
   for (let y = 0; y <= rows - h; y++) {
     for (let x = 0; x <= cols - w; x++) {
-      if (canPlaceFurnitureInRoom(roomFurn, null, { x, y, w, h }, localRects, cols, rows)) {
+      if (canPlaceFurnitureInRoom(roomFurn, opts.ignoreId || null, { x, y, w, h }, localRects, cols, rows, opts)) {
         return { x, y };
       }
     }
@@ -9372,7 +11624,7 @@ function render() {
   document.querySelectorAll('[data-mode]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
   });
-  byId('open-settings').hidden = Boolean(ui.categoryPage) || ui.view === 'room' || ui.view === 'calendar';
+  byId('open-settings').hidden = Boolean(ui.categoryPage) || ui.view === 'room' || ui.view === 'calendar' || ui.view === 'cabinet-designer';
   const root = byId('app-view');
   root.replaceChildren();
   if (!ui.categoryPage && (ui.view === 'home' || ui.view === 'floor')) {
@@ -9382,6 +11634,7 @@ function render() {
   else if (ui.view === 'floor') renderFloorView(root);
   else if (ui.view === 'room') renderRoomView(root);
   else if (ui.view === 'calendar') renderCalendarView(root);
+  else if (ui.view === 'cabinet-designer') renderSystemCabinetDesigner(root);
 
   const nextRackPanel = byId('rack-panel');
   const nextRackKey = nextRackPanel?.dataset?.rackId || null;
@@ -9397,6 +11650,7 @@ function render() {
     }
   }
   playPendingFlipTransition('#rack-panel');
+  playPendingFlipTransition('#group-wall-panel');
 }
 
 const tileArtwork = {
@@ -10280,6 +12534,7 @@ function renderGridBoard(root, opts) {
     onBlockLongPress = null, canDirectFloatDrag = null, onStartDirectFloatDrag = null,
     onDragHostHover = null, onDragHostDrop = null, onDragHostClear = null,
     decorateBlock = null,
+    marqueeSelect = false, multiSelectedIds = null, onMarqueeSelect = null,
     onSelect, onUpdateItemRects, onGridResize, onToggleTapMove,
     renderBlockContent, renderSelectionActions
   } = opts;
@@ -10405,6 +12660,59 @@ function renderGridBoard(root, opts) {
     while (ghosts.length) ghosts.pop().remove();
   }
 
+  // 多選合併框選矩形（當 marqueeSelect 開啟時，在畫布空白處拖曳框選多個相鄰家具）
+  if (editMode && marqueeSelect && onMarqueeSelect) {
+    canvas.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (e.target.closest('.grid-block') || e.target.closest('.resize-handle')) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
+      const pid = e.pointerId;
+      const sx = e.clientX;
+      const sy = e.clientY;
+      let boxEl = null;
+      const onMv = mv => {
+        if (mv.pointerId !== pid) return;
+        if (!boxEl && Math.hypot(mv.clientX - sx, mv.clientY - sy) < 6) return;
+        if (!boxEl) {
+          boxEl = el('div', '', 'map-marquee-box');
+          canvas.append(boxEl);
+        }
+        const x1 = Math.max(0, Math.min(rect.width, Math.min(sx, mv.clientX) - rect.left));
+        const y1 = Math.max(0, Math.min(rect.height, Math.min(sy, mv.clientY) - rect.top));
+        const x2 = Math.max(0, Math.min(rect.width, Math.max(sx, mv.clientX) - rect.left));
+        const y2 = Math.max(0, Math.min(rect.height, Math.max(sy, mv.clientY) - rect.top));
+        boxEl.style.left = `${(x1 / rect.width) * 100}%`;
+        boxEl.style.top = `${(y1 / rect.height) * 100}%`;
+        boxEl.style.width = `${((x2 - x1) / rect.width) * 100}%`;
+        boxEl.style.height = `${((y2 - y1) / rect.height) * 100}%`;
+      };
+      const onUp = up => {
+        if (up.pointerId !== pid) return;
+        window.removeEventListener('pointermove', onMv);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        if (boxEl) {
+          const x1 = Math.min(sx, up.clientX) - rect.left;
+          const y1 = Math.min(sy, up.clientY) - rect.top;
+          const x2 = Math.max(sx, up.clientX) - rect.left;
+          const y2 = Math.max(sy, up.clientY) - rect.top;
+          boxEl.remove();
+          const gx1 = (x1 / rect.width) * cols;
+          const gy1 = (y1 / rect.height) * rows;
+          const gx2 = (x2 / rect.width) * cols;
+          const gy2 = (y2 / rect.height) * rows;
+          const selRect = { x: gx1, y: gy1, w: Math.max(0.01, gx2 - gx1), h: Math.max(0.01, gy2 - gy1) };
+          const hitIds = items.filter(it => getItemRects(it).some(ir => rectOverlaps(selRect, ir))).map(it => it.id);
+          onMarqueeSelect(hitIds);
+        }
+      };
+      window.addEventListener('pointermove', onMv);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+  }
+
   // 輔助功能：若啟用「⇅ 移動」模式，點選畫布空白處直接放置
   if (editMode && movingId) {
     canvas.addEventListener('click', e => {
@@ -10447,6 +12755,7 @@ function renderGridBoard(root, opts) {
       block.style.width = `${(itemRect.w / cols) * 100}%`;
       block.style.height = `${(itemRect.h / rows) * 100}%`;
       if (selectedId === item.id || movingId === item.id) block.classList.add('selected');
+      if (Array.isArray(multiSelectedIds) && multiSelectedIds.includes(item.id)) block.classList.add('multi-selected');
       if (selectedId === item.id && isMulti && rectIdx === activeRectIdx) block.classList.add('rect-active');
       if (highlightId === item.id) block.classList.add('highlighted');
 
@@ -10551,7 +12860,12 @@ function renderGridBoard(root, opts) {
             e.preventDefault();
             return;
           }
-          onSelect(item, rectIdx);
+          onSelect(item, rectIdx, e);
+        };
+      } else if (editMode && marqueeSelect) {
+        block.onclick = e => {
+          e.stopPropagation();
+          onSelect(item, rectIdx, e);
         };
       } else if (!movingId) {
         // 編輯模式：Pointer Events 拖動整個物件（多塊房間同時移動）＋長按選取＋點選選取該塊
@@ -10713,7 +13027,7 @@ function renderGridBoard(root, opts) {
             cleanup();
             if (longFired) return;
             if (!dragging) {
-              if (ev.type === 'pointerup') onSelect(item, rectIdx);
+              if (ev.type === 'pointerup') onSelect(item, rectIdx, ev);
               return;
             }
             if (handledByMiniDrop) return;
@@ -10735,8 +13049,8 @@ function renderGridBoard(root, opts) {
           window.addEventListener('pointercancel', onEnd);
         });
 
-        // 被選取的那一塊右下角提供 ≥ 28px 的拉角調整把手（僅調整該塊大小）
-        if (selectedId === item.id && rectIdx === activeRectIdx) {
+        // 被選取的那一塊右下角提供 ≥ 28px 的拉角調整把手（群組不直接拉角，改由設計頁編輯）
+        if (selectedId === item.id && rectIdx === activeRectIdx && !item.isFurnitureGroup) {
           const handle = el('div', '↘', 'resize-handle');
           handle.setAttribute('role', 'button');
           handle.setAttribute('aria-label', `調整 ${item.name} 大小`);
@@ -10881,9 +13195,15 @@ function renderGridBoard(root, opts) {
     bar.append(steppers);
 
     const actions = el('div', '', 'btn-row');
-    const moveBtn = el('button', movingId === selected.id ? '取消點格移動' : '⇅ 點格移動', movingId === selected.id ? 'active' : '');
-    moveBtn.onclick = () => onToggleTapMove(selected);
-    actions.append(moveBtn);
+    if (!selected.isFurnitureGroup) {
+      const moveBtn = el('button', movingId === selected.id ? '取消點格移動' : '⇅ 點格移動', movingId === selected.id ? 'active' : '');
+      moveBtn.onclick = () => onToggleTapMove(selected);
+      actions.append(moveBtn);
+    } else {
+      const moveBtn = el('button', movingId === selected.id ? '取消點格移動' : '⇅ 整組點格移動', movingId === selected.id ? 'active' : '');
+      moveBtn.onclick = () => onToggleTapMove(selected);
+      actions.append(moveBtn);
+    }
 
     if (renderSelectionActions) renderSelectionActions(actions, selected, activeIdx);
     bar.append(actions);
@@ -10904,7 +13224,7 @@ function placeFurnitureSafelyInRoom(space, furn, targetRoom, placedFurn) {
   ];
   for (const [tw, th, trot] of tries) {
     if (tw < 1 || th < 1) continue;
-    const pos = findFreeCellInRoom(placedFurn, tw, th, localRects, cols, rows);
+    const pos = findFreeCellInRoom(placedFurn, tw, th, localRects, cols, rows, { space, item: furn });
     if (pos) {
       furn.x = pos.x;
       furn.y = pos.y;
@@ -10967,7 +13287,7 @@ function applyPresetFloorplan(modeKey) {
     const inRoom = space.furniture.filter(f => f.roomId === room.id && isFurnitureOnRoomFloor(f));
     const placed = [];
     for (const f of inRoom) {
-      if (canPlaceFurnitureInRoom(placed, f.id, f, localRects, cols, rows)) {
+      if (canPlaceFurnitureInRoom(placed, f.id, f, localRects, cols, rows, { space, item: f })) {
         placed.push(f);
       } else {
         placeFurnitureSafelyInRoom(space, f, room, placed);
@@ -12378,7 +14698,7 @@ function rotateComponentToAngle(space, comp, isBox, targetAngle, opts = {}) {
       nw = Math.max(1, Math.ceil(eff.w / cellCm));
       nh = Math.max(1, Math.ceil(eff.d / cellCm));
     }
-    if (!canPlaceFurnitureInRoom(roomFloorItems, comp.id, { x: comp.x, y: comp.y, w: nw, h: nh }, localRects, cols, rows)) {
+    if (!canPlaceFurnitureInRoom(roomFloorItems, comp.id, { x: comp.x, y: comp.y, w: nw, h: nh }, localRects, cols, rows, { space, item: { ...comp, rotation: nrot } })) {
       showToast(`旋轉至 ${nrot}° 後會撞到別的東西或超出房間，請先移至空曠處`, true);
       return false;
     }
@@ -12635,6 +14955,22 @@ function showLongQuickMenu(space, room, comp, isBox) {
   editBtn.onclick = () => openEditComponentDialog(comp, isBox);
   btns.append(editBtn);
 
+  if (!isBox && isFurnitureOnRoomFloor(comp) && !comp.groupId) {
+    const mergeSelBtn = el('button', '☑️ 加入多選合併');
+    mergeSelBtn.type = 'button';
+    mergeSelBtn.onclick = () => {
+      ui.longSelected = null;
+      ui.roomEdit = true;
+      ui.roomMergeSelectMode = true;
+      const curSet = new Set(Array.isArray(ui.roomMultiSelectedIds) ? ui.roomMultiSelectedIds : []);
+      curSet.add(comp.id);
+      ui.roomMultiSelectedIds = [...curSet];
+      render();
+      showToast(`已將「${comp.name}」加入多選合併，請點選或框選相鄰家具`);
+    };
+    btns.append(mergeSelBtn);
+  }
+
   if (stackedParent || stackedChild) {
     const targetSplitSec = stackedParent ? comp : getStackTop(space, comp);
     const splitBtn = el('button', stackedParent ? '✂ 拆開（移到旁邊）' : '✂ 拆出最上節（移到旁邊）');
@@ -12761,6 +15097,12 @@ function buildTreasurePathSegments(space, targetType, target) {
           highlightId: nextNode?.id || target.id
         });
       }
+    } else if (node.isGroupNode && node.group) {
+      segs.push({
+        label: node.name,
+        groupId: node.group.id,
+        highlightId: (chain[i + 1] && chain[i + 1].id) || target.id
+      });
     } else if (node.id) {
       const next = chain[i + 1];
       const nextLvl = next && (typeof next.level === 'number' ? next.level : null);
@@ -12804,7 +15146,11 @@ function renderTreasureOverlay(space, room) {
       const btn = el('button', seg.label, 'treasure-seg-btn');
       btn.type = 'button';
       btn.onclick = () => {
-        if (seg.hostId) {
+        if (seg.groupId) {
+          ui.openGroupId = seg.groupId;
+          ui.openRackId = null;
+          render();
+        } else if (seg.hostId) {
           const hostObj = getComponent(space, seg.hostId);
           if (hostObj && canContainComponents(hostObj)) {
             openMiniElevationPopup(hostObj, {
@@ -12927,6 +15273,7 @@ function enterHostView(rawHost, opts = {}) {
   }
   if (fKind !== 'stack') ui.zoomHostId = host.id;
   ui.openRackId = host.id;
+  ui.openGroupId = null;
   ui.zoomLayer = 'all';
   ui.movingBoxId = null;
   if (!opts.keepRackEdit) ui.rackEdit = false;
@@ -12935,6 +15282,7 @@ function enterHostView(rawHost, opts = {}) {
 function exitHostViewToRoom() {
   ui.zoomHostId = null;
   ui.openRackId = null;
+  ui.openGroupId = null;
   ui.rackEdit = false;
   ui.hostMoveMode = false;
   ui.zoomLayer = 'all';
@@ -13330,11 +15678,252 @@ function renderZoomHostView(root, space, room, rawHost) {
   root.append(vp);
 }
 
+function renderGroupWallPanel(root, space, room, group) {
+  if (!space || !room || !group) return;
+  syncFurnitureGroupGeometry(space, group);
+  const members = getGroupMembers(space, group);
+  if (!members.length) { ui.openGroupId = null; render(); return; }
+
+  const bounds = computeGroupBoundsCm(space, group);
+  const ceilingCm = Number(group.wall?.ceiling) || getRoomCeilingCm(space, room);
+  const cellCm = getSpaceCellCm(space);
+  const isEdit = Boolean(ui.roomEdit || ui.rackEdit);
+  const canDragItem = Boolean(ui.hostMoveMode) && !ui.movingBoxId;
+  const movingBox = ui.movingBoxId ? space.boxes.find(b => b.id === ui.movingBoxId) : null;
+
+  const panel = el('section', '', 'group-wall-panel');
+  panel.id = 'group-wall-panel';
+  panel.dataset.groupId = group.id;
+
+  const backBtn = el('button', `← 返回 ${room.name}`, 'back');
+  backBtn.type = 'button';
+  backBtn.onclick = () => {
+    ui.openGroupId = null;
+    ui.hostMoveMode = false;
+    ui.rackEdit = false;
+    render();
+  };
+  panel.append(createHostMoveStickyBar({ id: group.id, name: group.name }, ' · 整面櫃牆', backBtn));
+
+  const head = el('div', '', 'view-head');
+  const title = el('h2', `🧱 ${group.name} · 整面櫃牆（${members.length} 模組）`);
+  const ctrl = el('div', '', 'btn-row');
+  ctrl.style.marginTop = '0';
+
+  const designBtn = el('button', '✎ 設計', 'btn-primary');
+  designBtn.type = 'button';
+  designBtn.id = 'btn-group-wall-design';
+  designBtn.onclick = () => openSystemCabinetDesigner({ roomId: room.id, groupId: group.id });
+
+  const rackEditBtn = el('button', ui.rackEdit ? '✓ 完成層板' : '✎ 編輯層板', 'edit-toggle' + (ui.rackEdit ? ' active' : ''));
+  rackEditBtn.type = 'button';
+  rackEditBtn.onclick = () => { ui.rackEdit = !ui.rackEdit; render(); };
+
+  const ungroupBtn = el('button', '🔓 拆開群組');
+  ungroupBtn.type = 'button';
+  ungroupBtn.id = 'btn-group-wall-ungroup';
+  ungroupBtn.onclick = () => {
+    ungroupFurnitureGroup(space, group.id);
+    saveState();
+    render();
+    showToast(`已拆開「${group.name}」，各模組已轉為獨立家具`);
+  };
+  ctrl.append(designBtn, rackEditBtn, ungroupBtn);
+  head.append(title, ctrl);
+  panel.append(head);
+
+  const metaBar = el('div', '', 'rack-meta-bar');
+  metaBar.append(
+    el('span', `總寬 ${formatCmValue(bounds.totalW)} × 最大深 ${formatCmValue(bounds.maxD)} cm`, 'badge'),
+    el('span', `天花板 ${formatCmValue(ceilingCm)} cm`, 'badge'),
+    el('span', `旋轉 ${normalizeRotation(group.rotation || 0)}°`, 'badge')
+  );
+  panel.append(metaBar);
+
+  if (movingBox) {
+    const moveBanner = el('div', '', 'rack-move-banner');
+    moveBanner.append(el('span', `正在移動「${movingBox.code} · ${movingBox.name}」，請點選目標模組層／抽屜放置`));
+    const cancelBtn = el('button', '取消移動');
+    cancelBtn.type = 'button';
+    cancelBtn.onclick = () => { ui.movingBoxId = null; render(); };
+    moveBanner.append(cancelBtn);
+    panel.append(moveBanner);
+  }
+
+  const dragDock = el('div', '', 'elev-drag-dock has-targets');
+  dragDock.id = 'elev-drag-dock';
+  const pullPill = el('div', '📤 拖到這裡拿到地上', 'elev-drop-pill');
+  pullPill.id = 'rack-pullout-zone';
+  const inboxPill = el('div', '📥 拖到這裡放回待整理', 'elev-drop-pill');
+  inboxPill.id = 'rack-inbox-dropzone';
+  dragDock.append(pullPill, inboxPill);
+  panel.append(dragDock);
+
+  const pxPerCm = 2.0;
+  const maxModTop = members.reduce((mx, m) => Math.max(mx, getFurnitureMountHeight(m, space) + (Number(m.size?.h) || 70)), 0);
+  const stageCmH = Math.max(ceilingCm, maxModTop) + 16;
+  const wallCmW = Math.max(bounds.totalW, Number(group.wall?.width) || bounds.totalW);
+
+  const scrollWrap = el('div', '', 'group-wall-scroll');
+  const stage = el('div', '', 'group-wall-stage');
+  stage.style.width = `${Math.max(260, Math.round(wallCmW * pxPerCm))}px`;
+  stage.style.height = `${Math.max(260, Math.round(stageCmH * pxPerCm))}px`;
+
+  const ceilLine = el('div', '', 'group-wall-ceiling-line');
+  ceilLine.style.top = `${Math.max(0, Math.round((stageCmH - ceilingCm) * pxPerCm))}px`;
+  ceilLine.append(el('span', `天花板 ${formatCmValue(ceilingCm)} cm`), el('span', ''));
+  stage.append(ceilLine);
+
+  // 顯示空隙中（例如吊櫃下方）同房間內的其他家具名稱（淡色）
+  const otherRoomItems = getRoomFloorComponents(space, room.id).filter(x => x && !isBoxComponent(x) && x.groupId !== group.id);
+  const renderedUnderIds = new Set();
+  for (const wallMod of members) {
+    if (getFurnitureMount(wallMod) !== 'wall') continue;
+    const wMh = getFurnitureMountHeight(wallMod, space);
+    if (wMh < 30) continue;
+    const wmRect = getGroupMemberRoomRectCm(group, wallMod, bounds, cellCm);
+    // 檢查是否有同一 X 的地面模組擋住
+    const relL = (Number(wallMod.groupRel?.x) || 0) - bounds.minX;
+    const relR = relL + (Number(wallMod.size?.w) || 60);
+    const hasFloorBelow = members.some(fm => {
+      if (fm.id === wallMod.id || getFurnitureMount(fm) === 'wall') return false;
+      const fl = (Number(fm.groupRel?.x) || 0) - bounds.minX;
+      const fr = fl + (Number(fm.size?.w) || 60);
+      return fl < relR - 2 && fr > relL + 2;
+    });
+    if (hasFloorBelow) continue;
+
+    for (const other of otherRoomItems) {
+      if (renderedUnderIds.has(other.id)) continue;
+      const oRect = getItemRects(other)[0];
+      if (!oRect || !rectOverlapsEps(wmRect, oRect, 0.05)) continue;
+      const oH = Number(getShelfDimensions(space, other).h) || 75;
+      if (oH > wMh + 5) continue;
+      renderedUnderIds.add(other.id);
+      const ghost = el('button', '', 'group-wall-under-ghost');
+      ghost.type = 'button';
+      ghost.dataset.underFurnId = other.id;
+      ghost.style.left = `${Math.round(relL * pxPerCm)}px`;
+      ghost.style.bottom = '0px';
+      ghost.style.width = `${Math.max(40, Math.round((relR - relL) * pxPerCm))}px`;
+      ghost.style.height = `${Math.max(36, Math.round(oH * pxPerCm))}px`;
+      ghost.append(el('span', `🪑 ${other.name}`), el('small', `房間內家具（高 ${formatCmValue(oH)} cm）`));
+      ghost.onclick = () => {
+        ui.openGroupId = null;
+        ui.selectedFurnId = other.id;
+        if (isElevationFurniture(other)) enterHostView(other);
+        else openNestedFurnDialog(other);
+        render();
+      };
+      stage.append(ghost);
+    }
+  }
+
+  for (const mod of members) {
+    const isWall = getFurnitureMount(mod) === 'wall';
+    const mh = getFurnitureMountHeight(mod, space);
+    const modDim = getShelfDimensions(space, mod);
+    const relX = (Number(mod.groupRel?.x) || 0) - bounds.minX;
+
+    const slotBox = el('div', '', 'group-wall-slot' + (isWall ? ' is-wall' : ''));
+    slotBox.dataset.modId = mod.id;
+    slotBox.style.left = `${Math.round(relX * pxPerCm)}px`;
+    slotBox.style.bottom = `${Math.round(mh * pxPerCm)}px`;
+    slotBox.style.width = `${Math.max(110, Math.round(modDim.w * pxPerCm))}px`;
+    slotBox.style.height = `${Math.max(60, Math.round(modDim.h * pxPerCm))}px`;
+
+    const sHead = el('div', '', 'group-wall-slot-head');
+    sHead.append(
+      el('span', mod.name),
+      el('span', isWall ? `吊 ${formatCmValue(mh)}` : `${formatCmValue(modDim.w)}×${formatCmValue(modDim.h)}`, 'badge')
+    );
+    const openModBtn = el('button', '🔍');
+    openModBtn.type = 'button';
+    openModBtn.title = `單獨檢視 ${mod.name}`;
+    openModBtn.style.minHeight = '22px';
+    openModBtn.style.padding = '0 5px';
+    openModBtn.onclick = e => {
+      e.stopPropagation();
+      ui.openGroupId = null;
+      enterHostView(mod);
+      render();
+    };
+    sHead.append(openModBtn);
+    slotBox.append(sHead);
+
+    const sBody = el('div', '', 'group-wall-slot-body');
+    const modPxPerCm = Math.max(0.85, Math.min(1.6, pxPerCm * 0.72));
+
+    const openStoreForMod = cabKey => {
+      openStoreDialog();
+      const sel = byId('store-box');
+      if (sel) {
+        const targetVal = `furn:${mod.id}:${cabKey}`;
+        if ([...sel.options].some(o => o.value === targetVal)) sel.value = targetVal;
+      }
+    };
+
+    if (isCustomCabinetView(mod)) {
+      const cols = mod.layout?.columns || [];
+      cols.forEach((col, cIdx) => {
+        const segsWrap = el('div', '', 'cabinet-col-segs');
+        renderCabinetColumnSegments(segsWrap, space, mod, col, modDim, Math.max(90, modDim.w * pxPerCm), modPxPerCm, movingBox, isEdit, canDragItem, openStoreForMod);
+        sBody.append(segsWrap);
+      });
+    } else {
+      const levels = ensureShelfLevels(mod);
+      for (let idx = levels.length - 1; idx >= 0; idx--) {
+        const lvNum = idx + 1;
+        const lv = levels[idx];
+        const lvH = Number(lv.height) || 35;
+        const lvPx = Math.max(24, Math.round(lvH * modPxPerCm));
+        const { slots, summary } = renderLevelLanesSection(
+          space, mod, lvNum, lvH, lvPx, modPxPerCm, Math.max(90, modDim.w * pxPerCm),
+          modDim, movingBox, isEdit
+        );
+        const layerBox = el('div', '', 'elev-level ' + (idx === 0 ? 'elev-level-bottom' : 'elev-level-mid-a'));
+        layerBox.dataset.rackId = mod.id;
+        layerBox.dataset.level = String(lvNum);
+        layerBox.dataset.levelCm = String(lvH);
+        layerBox.dataset.hostW = String(modDim.w);
+
+        const lHead = el('div', '', 'elev-level-head');
+        const titleGroup = el('div', '', 'elev-level-title');
+        const dropTag = el('span', '', 'elev-level-drop-tag');
+        dropTag.hidden = true;
+        titleGroup.append(el('span', `第 ${lvNum} 層`), dropTag);
+        lHead.append(titleGroup, el('span', `高 ${formatCmValue(lvH)}｜剩 ${formatCmValue(summary.remainingWidth)} cm`, 'badge'));
+        layerBox.append(lHead, slots);
+        renderRackLevelItemsList(space, mod, lvNum, layerBox);
+        sBody.append(layerBox);
+      }
+    }
+    slotBox.append(sBody);
+    stage.append(slotBox);
+  }
+
+  scrollWrap.append(stage);
+  panel.append(scrollWrap);
+  panel.append(el('div', `地面 0 cm（可左右捲動整面櫃牆；開啟「✋ 搬動」可直接拖曳物品／箱子跨模組移動）`, 'group-wall-ground-line'));
+  root.append(panel);
+}
+
 function renderRoomView(root) {
   const space = currentSpace();
   const cellCm = getSpaceCellCm(space);
   const room = space.rooms.find(r => r.id === ui.roomId);
   if (!room) { ui.view = 'floor'; render(); return; }
+
+  // 若處於整面櫃牆立面頁
+  if (ui.openGroupId) {
+    const grp = getFurnitureGroupById(space, ui.openGroupId);
+    if (grp && (grp.roomId === room.id || getGroupMembers(space, grp).some(m => getFurnitureRoomId(space, m) === room.id))) {
+      renderGroupWallPanel(root, space, room, grp);
+      syncRoomOverlays(space, room);
+      return;
+    }
+    ui.openGroupId = null;
+  }
 
   // 若處於宿主放大模式，優先渲染放大俯視圖＋下方立面圖
   if (ui.zoomHostId) {
@@ -13381,6 +15970,10 @@ function renderRoomView(root) {
   editToggle.onclick = () => {
     ui.roomEdit = !ui.roomEdit;
     ui.movingFurnId = null;
+    if (!ui.roomEdit) {
+      ui.roomMergeSelectMode = false;
+      ui.roomMultiSelectedIds = [];
+    }
     render();
   };
   head.append(back, el('h2', `${room.icon} ${room.name}`), editToggle);
@@ -13389,6 +15982,9 @@ function renderRoomView(root) {
   const toolbar = el('div', '', 'toolbar');
   const addFurnBtn = el('button', '＋ 新增家具');
   addFurnBtn.onclick = () => openFurnDialog('furn');
+  const designSysCabBtn = el('button', '🧩 系統櫃設計');
+  designSysCabBtn.id = 'btn-open-system-cabinet-designer';
+  designSysCabBtn.onclick = () => openSystemCabinetDesigner({ roomId: room.id });
   const addDevBtn = el('button', '＋ 新增器材');
   addDevBtn.onclick = () => openFurnDialog('device');
   const inboxBtn = makeInboxButton(space, () => {
@@ -13397,24 +15993,69 @@ function renderRoomView(root) {
   }, ui.inboxOpen);
   const storeBtn = el('button', '＋ 存放物品', 'active');
   storeBtn.onclick = () => openStoreDialog();
-  toolbar.append(addFurnBtn, addDevBtn, inboxBtn, storeBtn);
+  toolbar.append(addFurnBtn, designSysCabBtn, addDevBtn, inboxBtn, storeBtn);
+  if (ui.roomEdit) {
+    const mergeModeBtn = el('button', ui.roomMergeSelectMode ? '✓ 結束多選合併' : '🧲 框選／多選合併', ui.roomMergeSelectMode ? 'active' : '');
+    mergeModeBtn.id = 'btn-toggle-merge-select';
+    mergeModeBtn.onclick = () => {
+      ui.roomMergeSelectMode = !ui.roomMergeSelectMode;
+      ui.movingFurnId = null;
+      if (!ui.roomMergeSelectMode) ui.roomMultiSelectedIds = [];
+      render();
+    };
+    toolbar.append(mergeModeBtn);
+  }
   root.append(toolbar);
+
+  if (ui.roomEdit && (ui.roomMergeSelectMode || (ui.roomMultiSelectedIds && ui.roomMultiSelectedIds.length > 0))) {
+    const selList = Array.isArray(ui.roomMultiSelectedIds) ? ui.roomMultiSelectedIds : [];
+    const mBar = el('div', '', 'multi-select-bar');
+    mBar.id = 'room-multi-select-bar';
+    mBar.append(el('span', `多選合併：已選 ${selList.length} 件家具（點選方塊或在畫布拖曳框選相鄰家具，間距 ≤ 5 cm 可合併）`));
+    const mBtns = el('div', '', 'btn-row');
+    mBtns.style.marginTop = '0';
+    const mergeBtn = el('button', '🧩 合併成系統櫃', 'btn-primary');
+    mergeBtn.id = 'btn-merge-to-sys-cab';
+    mergeBtn.disabled = selList.length < 2;
+    mergeBtn.onclick = () => {
+      const res = mergeFurnitureToSystemCabinetGroup(space, room, selList);
+      if (!res.ok) { showToast(res.reason, true); return; }
+      ui.roomMergeSelectMode = false;
+      ui.roomMultiSelectedIds = [];
+      ui.selectedFurnId = res.group.id;
+      ui.openGroupId = res.group.id;
+      saveState();
+      render();
+      showToast(`已合併為系統櫃「${res.group.name}」`);
+    };
+    const clearSelBtn = el('button', '清除選取');
+    clearSelBtn.onclick = () => {
+      ui.roomMultiSelectedIds = [];
+      render();
+    };
+    mBtns.append(mergeBtn, clearSelBtn);
+    mBar.append(mBtns);
+    root.append(mBar);
+  }
 
   if (ui.inboxOpen) {
     renderInboxTray(root, space, room);
   }
 
   const roomFloorItems = getRoomFloorComponents(space, room.id);
+  const displayItems = getRoomDisplayItems(space, room.id);
   const cols = room.cols || room.w || 12;
   const rows = room.rows || room.h || 12;
   const localRects = getRoomLocalRects(room, cols, rows);
   const voidRects = computeVoidRects(localRects, cols, rows);
 
   const hintText = !ui.roomEdit
-    ? '點選家具進入放大模式；長按任一物件（約 0.4 秒）可直接選取搬移或選擇重疊物件。'
-    : ui.movingFurnId
-      ? '請點選房間網格上的目標位置放置物件（斜線陰影處不可放置）。'
-      : '拖動方塊移動位置，移到別的家具上會彈出迷你立面圖選層；點選後可旋轉或調整幾×幾。';
+    ? '點選家具進入放大模式（點系統櫃看整面櫃牆）；長按任一物件（約 0.4 秒）可直接選取搬移或選擇重疊物件。'
+    : ui.roomMergeSelectMode
+      ? '請點選多個相鄰家具或在空白處拖曳框選，再按「合併成系統櫃」（間距 ≤ 5 cm）。'
+      : ui.movingFurnId
+        ? '請點選房間網格上的目標位置放置物件（斜線陰影處不可放置）。'
+        : '拖動方塊移動位置，移到別的家具上會彈出迷你立面圖選層；點選後可旋轉或調整幾×幾。';
   root.append(el('p', hintText, 'muted'));
 
   let activeDragMiniPopup = null;
@@ -13431,15 +16072,27 @@ function renderRoomView(root) {
     zoom: ui.roomZoom || 1,
     onZoomChange: z => { ui.roomZoom = z; render(); },
     editMode: ui.roomEdit,
-    items: roomFloorItems,
+    items: displayItems,
     selectedId: ui.selectedFurnId,
     movingId: ui.roomEdit ? ui.movingFurnId : null,
     highlightId: ui.highlightRackId || ui.highlightBoxId,
     viewportKey: `room:${room.id}`,
     voidRects,
-    canPlaceRects: (f, nextRects) => canPlaceFurnitureInRoom(roomFloorItems, f.id, nextRects[0], localRects, cols, rows),
+    marqueeSelect: Boolean(ui.roomEdit && ui.roomMergeSelectMode),
+    multiSelectedIds: ui.roomMultiSelectedIds || [],
+    onMarqueeSelect: hitIds => {
+      const validIds = hitIds.filter(id => {
+        const obj = displayItems.find(x => x.id === id);
+        return obj && !obj.isFurnitureGroup && !isBoxComponent(obj);
+      });
+      const cur = new Set(Array.isArray(ui.roomMultiSelectedIds) ? ui.roomMultiSelectedIds : []);
+      validIds.forEach(id => cur.add(id));
+      ui.roomMultiSelectedIds = [...cur];
+      render();
+    },
+    canPlaceRects: (f, nextRects) => canPlaceFurnitureInRoom(roomFloorItems, f.id, nextRects[0], localRects, cols, rows, { space, cellCm, item: f }),
     canMergeTarget: (dragItem, targetItem) => {
-      if (!targetItem) return false;
+      if (!targetItem || dragItem?.isFurnitureGroup || targetItem?.isFurnitureGroup) return false;
       if (isBoxComponent(targetItem)) {
         return !isBoxComponent(dragItem) && (dragItem.kind || furnitureTypeToKind(dragItem.type)) === 'bookpile';
       }
@@ -13633,6 +16286,16 @@ function renderRoomView(root) {
       showToast(res.reason, true);
     },
     onBlockLongPress: (f, ev, canvas) => {
+      const roomHits = getOverlappingRoomItemsAtPoint(space, room, ev.clientX, ev.clientY, canvas);
+      if (roomHits.length > 1) {
+        showOverlapPicker(roomHits, ev.clientX, ev.clientY, cand => selectLongPressedCandidate(cand));
+        return;
+      }
+      if (f.isFurnitureGroup) {
+        ui.selectedFurnId = f.id;
+        render();
+        return;
+      }
       const blockEl = canvas.querySelector(`.grid-block[data-item-id="${f.id}"]`);
       const isBox = isBoxComponent(f);
       if (!isBox && canContainComponents(f) && (f.kind || furnitureTypeToKind(f.type)) !== 'stack' && blockEl) {
@@ -13650,11 +16313,19 @@ function renderRoomView(root) {
       }
       selectLongPressedCandidate({ comp: f, isBox, host: null, level: 0 });
     },
-    canDirectFloatDrag: f => Boolean(ui.longSelected && ui.longSelected.id === f.id),
+    canDirectFloatDrag: f => Boolean(!f.isFurnitureGroup && ui.longSelected && ui.longSelected.id === f.id),
     onStartDirectFloatDrag: (f, ev) => {
       startComponentFloatingDrag(f, isBoxComponent(f), ev);
     },
     decorateBlock: (f, block) => {
+      if (f.isFurnitureGroup) {
+        if (ui.treasure && ui.treasure.rootHostId === f.id) {
+          block.classList.add('treasure-host-glow');
+        } else if (ui.treasure) {
+          block.classList.add('treasure-dimmed');
+        }
+        return;
+      }
       if (!isBoxComponent(f)) {
         const stackLen = getStackChain(space, f).length;
         if (stackLen > 1) {
@@ -13672,38 +16343,88 @@ function renderRoomView(root) {
         }
       }
     },
-    onSelect: f => {
-      const isBox = isBoxComponent(f);
-      ui.selectedFurnId = f.id;
-      ui.movingFurnId = null;
-      if (!ui.roomEdit) {
-        if (isBox) {
-          openBoxDetail(f.id);
+    onSelect: (f, rectIdx, ev) => {
+      if (ui.roomEdit && ui.roomMergeSelectMode) {
+        if (f.isFurnitureGroup || isBoxComponent(f)) {
+          showToast('僅獨立家具可多選合併', true);
           return;
         }
-        const fKind = f.kind || furnitureTypeToKind(f.type);
-        if (fKind === 'bookpile') {
-          ui.openBookpileId = f.id;
+        const set = new Set(Array.isArray(ui.roomMultiSelectedIds) ? ui.roomMultiSelectedIds : []);
+        if (set.has(f.id)) set.delete(f.id);
+        else set.add(f.id);
+        ui.roomMultiSelectedIds = [...set];
+        render();
+        return;
+      }
+      const openSingleTarget = targetObj => {
+        if (!targetObj) return;
+        if (targetObj.isFurnitureGroup) {
+          ui.selectedFurnId = targetObj.id;
+          ui.openGroupId = targetObj.id;
+          ui.openRackId = null;
+          ui.openBookpileId = null;
+          render();
+          return;
+        }
+        const isBox = isBoxComponent(targetObj);
+        ui.selectedFurnId = targetObj.id;
+        ui.movingFurnId = null;
+        if (isBox) {
+          openBoxDetail(targetObj.id);
+          return;
+        }
+        if (targetObj.groupId && getFurnitureGroupById(space, targetObj.groupId)) {
+          ui.openGroupId = targetObj.groupId;
           ui.openRackId = null;
           render();
           return;
         }
-        if (fKind === 'device' || !isElevationFurniture(f)) {
-          openNestedFurnDialog(f);
-          return;
-        }
-        if (fKind === 'stack') {
-          enterHostView(f);
+        const fKind = targetObj.kind || furnitureTypeToKind(targetObj.type);
+        if (fKind === 'bookpile') {
+          ui.openBookpileId = targetObj.id;
+          ui.openRackId = null;
           render();
           return;
         }
-        // 點擊有層的宿主：進入放大模式並顯示下方立面圖
-        enterHostView(f);
+        if (fKind === 'device' || !isElevationFurniture(targetObj)) {
+          openNestedFurnDialog(targetObj);
+          return;
+        }
+        enterHostView(targetObj);
+        render();
+      };
+
+      ui.selectedFurnId = f.id;
+      ui.movingFurnId = null;
+      if (!ui.roomEdit) {
+        const canvasEl = ev?.currentTarget?.closest?.('.map-canvas') || document.querySelector('.map-canvas');
+        if (ev && Number.isFinite(ev.clientX) && canvasEl) {
+          const hits = getOverlappingRoomItemsAtPoint(space, room, ev.clientX, ev.clientY, canvasEl);
+          if (hits.length > 1) {
+            showOverlapPicker(hits, ev.clientX, ev.clientY, cand => {
+              openSingleTarget(cand.comp);
+            });
+            return;
+          }
+        }
+        openSingleTarget(f);
+        return;
       }
       render();
     },
     onUpdateItemRects: (f, nextRects, reason) => {
       const rect = nextRects[0];
+      if (f.isFurnitureGroup && f.group) {
+        f.group.x = rect.x;
+        f.group.y = rect.y;
+        syncFurnitureGroupGeometry(space, f.group);
+        ui.selectedFurnId = f.group.id;
+        ui.movingFurnId = null;
+        saveState();
+        render();
+        if (reason === 'tap-move') showToast(`已移動「${f.group.name}」`);
+        return;
+      }
       const isResizeReason = (reason === 'resize' || reason === 'step') && f.size && typeof f.size === 'object' && isRightAngleRotation(f.rotation);
       if (isResizeReason) {
         const simSpace = JSON.parse(JSON.stringify(space));
@@ -13774,7 +16495,7 @@ function renderRoomView(root) {
     },
     onGridResize: (nextCols, nextRows) => {
       const nextLocalRects = getRoomLocalRects(room, nextCols, rows);
-      const blockers = roomFloorItems.filter(f => !canPlaceFurnitureInRoom(roomFloorItems, f.id, f, nextLocalRects, nextCols, nextRows));
+      const blockers = displayItems.filter(f => !canPlaceFurnitureInRoom(roomFloorItems, f.id, f, nextLocalRects, nextCols, nextRows, { space, cellCm, item: f }));
       if (blockers.length) {
         showToast(`無法調整：會切到「${blockers.map(b => b.name).join('、')}」`, true);
         return false;
@@ -13790,10 +16511,41 @@ function renderRoomView(root) {
       render();
     },
     renderBlockContent: (f, block, inner) => {
+      if (f.isFurnitureGroup && f.group) {
+        const grp = f.group;
+        const members = getGroupMembers(space, grp);
+        const bounds = computeGroupBoundsCm(space, grp);
+        const rot = normalizeRotation(grp.rotation || 0);
+        const effG = getRotatedDimensions({ w: bounds.totalW, d: bounds.maxD }, rot);
+        const stageW = Math.max(1, (Number(f.w) || 1) * cellCm);
+        const stageD = Math.max(1, (Number(f.h) || 1) * cellCm);
+        block.classList.add('furn-block', 'group-block');
+        block.title = `${grp.name}（${formatCmValue(bounds.totalW)}×${formatCmValue(bounds.maxD)} cm · ${members.length} 模組 · ${rot}°）`;
+        block.setAttribute('aria-label', `${grp.name}，系統櫃群組，${members.length} 個模組`);
+        const stage = el('div', '', 'group-plan-stage');
+        for (const m of members) {
+          const mr = getGroupMemberRoomRectCm(grp, m, bounds, cellCm);
+          const isWall = getFurnitureMount(m) === 'wall';
+          const cell = el('div', '', 'group-mod-cell' + (isWall ? ' is-wall' : ''));
+          cell.dataset.modId = m.id;
+          cell.style.left = `${(mr.local.rx / stageW) * 100}%`;
+          cell.style.top = `${(mr.local.ry / stageD) * 100}%`;
+          cell.style.width = `${(mr.local.w / stageW) * 100}%`;
+          cell.style.height = `${(mr.local.d / stageD) * 100}%`;
+          cell.append(el('span', isWall ? `吊 ${formatCmValue(getFurnitureMountHeight(m, space))}` : m.name, 'group-mod-cell-label'));
+          stage.append(cell);
+        }
+        inner.append(stage);
+        block.append(el('span', grp.name, 'group-plan-badge'));
+        if (rot !== 0) block.append(el('span', `${rot}°`, 'rot-badge'));
+        return;
+      }
       const isBox = isBoxComponent(f);
+      const isWall = !isBox && getFurnitureMount(f) === 'wall';
       const fKind = f.kind || furnitureTypeToKind(f.type);
       const fType = isBox ? 'box-block' : (fKind === 'device' ? 'device' : (f.type || kindToFurnitureType(fKind)));
       block.classList.add('furn-block', fType);
+      if (isWall) block.classList.add('wall-mounted');
       const rot = normalizeRotation(f.rotation);
       const hasCustomRot = !isRightAngleRotation(rot);
       let rotBody = null;
@@ -13850,12 +16602,43 @@ function renderRoomView(root) {
       inner.append(
         createComponentArtNode(f, 'f-icon-art'),
         el('span', f.name, 'f-name'),
-        el('span', subText, 'furn-dir')
+        el('span', isWall ? `${cmLabel} · 吊掛離地 ${formatCmValue(getFurnitureMountHeight(f, space))} cm` : subText, 'furn-dir')
       );
+      if (isWall) block.append(el('span', `吊 ${formatCmValue(getFurnitureMountHeight(f, space))}`, 'wall-mount-badge'));
       if (rot !== 0) block.append(el('span', `${rot}°`, 'rot-badge'));
       if (f.parent?.fitOverride) block.append(el('span', '≈', 'fit-override-badge'));
     },
     renderSelectionActions: (actions, selected) => {
+      if (selected.isFurnitureGroup && selected.group) {
+        const grp = selected.group;
+        const wallBtn = el('button', '🧱 整面櫃牆', 'btn-primary');
+        wallBtn.onclick = () => {
+          ui.openGroupId = grp.id;
+          ui.openRackId = null;
+          render();
+        };
+        const designBtn = el('button', '✎ 設計');
+        designBtn.onclick = () => openSystemCabinetDesigner({ roomId: room.id, groupId: grp.id });
+        const rotWrap = el('div', '', 'rot-ctrl-group');
+        const curRot = normalizeRotation(grp.rotation || 0);
+        for (const ang of [0, 90, 180, 270]) {
+          const rBtn = el('button', `${ang}°`, curRot === ang ? 'active' : '');
+          rBtn.type = 'button';
+          rBtn.onclick = () => rotateFurnitureGroup(space, grp, ang);
+          rotWrap.append(rBtn);
+        }
+        const ungroupBtn = el('button', '🔓 拆開群組');
+        ungroupBtn.onclick = () => {
+          ungroupFurnitureGroup(space, grp.id);
+          saveState();
+          render();
+          showToast(`已拆開「${grp.name}」，各模組已轉為獨立家具`);
+        };
+        const delGrpBtn = el('button', '🗑️ 刪除群組', 'btn-danger');
+        delGrpBtn.onclick = () => deleteFurnitureGroup(space, grp);
+        actions.append(wallBtn, designBtn, rotWrap, ungroupBtn, delGrpBtn);
+        return;
+      }
       const isBox = isBoxComponent(selected);
       const sKind = selected.kind || furnitureTypeToKind(selected.type);
       if (isBox) {
@@ -14827,7 +17610,7 @@ function attachItemPillDrag(pill, space, rack, levelNum, it, canDragItem, opts =
         showToast(`已將「${it.name}」放回待整理`);
       } else if (dropRes.kind === 'container' && dropRes.container) {
         cleanup(false);
-        captureFlipSnapshot('#rack-panel');
+        captureFlipSnapshot('#rack-panel, #group-wall-panel');
         const mRes = moveItemToTarget(space, it, { containerId: dropRes.container.id, level: dropRes.level || 1 });
         if (!mRes.ok) { showToast(mRes.reason, true); return; }
         saveState();
@@ -14841,7 +17624,7 @@ function attachItemPillDrag(pill, space, rack, levelNum, it, canDragItem, opts =
         showToast(`已將「${it.name}」放進「${dropRes.container.code || dropRes.container.name}」${lvlSuffix}`);
       } else if (dropRes.kind === 'reorder') {
         cleanup(false);
-        captureFlipSnapshot('#rack-panel');
+        captureFlipSnapshot('#rack-panel, #group-wall-panel');
         const destRackId = dropRes.rackId || rack.id;
         if (!dropRes.sameTarget) {
           moveItemToTarget(space, it, { containerId: destRackId, level: dropRes.level });
@@ -14854,7 +17637,7 @@ function attachItemPillDrag(pill, space, rack, levelNum, it, canDragItem, opts =
           : `已將「${it.name}」${describeItemLevelRefLabel(dropRes.targetRack || rack, dropRes.level, '移至')}`);
       } else if (dropRes.kind === 'level') {
         cleanup(false);
-        captureFlipSnapshot('#rack-panel');
+        captureFlipSnapshot('#rack-panel, #group-wall-panel');
         const destRackId = dropRes.rackId || rack.id;
         if (dropRes.sameTarget) {
           reorderItemsInLevel(space, destRackId, dropRes.level, it.id, null, true);
@@ -15139,6 +17922,410 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
   return { slots, summary, slotAreaRefs };
 }
 
+function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAvailBase, cabPxPerCm, movingBox, isEdit, canDragItem, openStoreAtCabKey) {
+  const colW = Math.max(10, Number(col.width) || 40);
+  const segs = col.segments || [];
+  const setCabinetSegBoardHeight = (c, seg, boardIdx, rawCm) => {
+    const parsed = Math.round(Number(rawCm) * 2) / 2;
+    if (!Number.isFinite(parsed)) return { ok: false, reason: '請輸入有效離段底公分數' };
+    const bt = Number.isFinite(Number(seg.boardThickness)) ? Number(seg.boardThickness) : getCabinetBoardThickness(rack);
+    const hasBottom = seg.hasBottomBoard !== undefined ? Boolean(seg.hasBottomBoard) : true;
+    if (hasBottom && boardIdx === 0) return { ok: false, reason: '底板固定於段底' };
+    const prevBoard = boardIdx > 0 ? seg.boards[boardIdx - 1] : 0;
+    const nextBoard = boardIdx < seg.boards.length - 1 ? seg.boards[boardIdx + 1] : Math.max(prevBoard + bt + 5, (Number(seg.height) || 40) - bt);
+    const minCm = Math.round((prevBoard + bt + 4) * 2) / 2;
+    const maxCm = Math.round((nextBoard - bt - 4) * 2) / 2;
+    if (parsed < minCm - 1e-6 || parsed > maxCm + 1e-6) {
+      return { ok: false, reason: `此層板高度需在 ${formatCmValue(minCm)}～${formatCmValue(maxCm)} cm 之間` };
+    }
+    seg.boards[boardIdx] = parsed;
+    return { ok: true, value: parsed };
+  };
+  const splitCabinetSegLevel = (c, seg, levelNum) => {
+    const segLevels = computeSegmentLevels(rack, seg);
+    if (segLevels.length >= 8) return { ok: false, reason: '單段最多支援 8 層' };
+    const lv = segLevels[levelNum - 1];
+    if (!lv) return { ok: false, reason: '找不到指定層' };
+    const bt = Number.isFinite(Number(seg.boardThickness)) ? Number(seg.boardThickness) : getCabinetBoardThickness(rack);
+    if (lv.height < 10 + bt) return { ok: false, reason: `此層高度不足 ${formatCmValue(10 + bt)} cm，無法再加層板` };
+    const midBoard = Math.round(((lv.bottomCm + lv.topCm) / 2 + bt / 2) * 2) / 2;
+    if (!Array.isArray(seg.lipUp)) seg.lipUp = seg.boards.map(() => 0);
+    if (!Array.isArray(seg.lipDown)) seg.lipDown = seg.boards.map(() => 0);
+    const hasBottom = seg.hasBottomBoard !== undefined ? Boolean(seg.hasBottomBoard) : true;
+    const insertIdx = hasBottom ? levelNum : levelNum - 1;
+    const shiftUp = loc => (loc && loc.componentId === rack.id && loc.colId === c.id && loc.segId === seg.id && loc.zone === 'shelves' && Number(loc.level) > levelNum) ? Number(loc.level) + 1 : null;
+    space.boxes.forEach(b => { const nl = shiftUp(getBoxSlotLocation(b)); if (nl !== null && b.parent) b.parent.level = nl; });
+    space.furniture.forEach(f => { const nl = shiftUp(getComponentSlotLocation(f)); if (nl !== null && f.parent) f.parent.level = nl; });
+    space.items.forEach(it => {
+      if (!it || it.inbox) return;
+      const cid = it.containerId || it.boxId;
+      if (cid === rack.id && it.colId === c.id && it.segId === seg.id && it.zone === 'shelves' && Number(it.level) > levelNum) it.level = Number(it.level) + 1;
+    });
+    seg.boards.splice(insertIdx, 0, midBoard);
+    seg.lipUp.splice(insertIdx, 0, 0);
+    seg.lipDown.splice(insertIdx, 0, 0);
+    return { ok: true };
+  };
+  const removeCabinetSegBoard = (c, seg, boardIdx) => {
+    const hasBottom = seg.hasBottomBoard !== undefined ? Boolean(seg.hasBottomBoard) : true;
+    if ((hasBottom && boardIdx === 0) || seg.boards.length <= 1) return { ok: false, reason: '此段至少需保留 1 層' };
+    const upperLvNum = hasBottom ? boardIdx + 1 : boardIdx + 2;
+    const lowerLvNum = Math.max(1, upperLvNum - 1);
+    const mergeMove = loc => loc && loc.componentId === rack.id && loc.colId === c.id && loc.segId === seg.id && loc.zone === 'shelves';
+    space.boxes.forEach(b => { const l = getBoxSlotLocation(b); if (mergeMove(l) && Number(l.level) >= upperLvNum && b.parent) b.parent.level = Number(l.level) === upperLvNum ? lowerLvNum : Number(l.level) - 1; });
+    space.furniture.forEach(f => { const l = getComponentSlotLocation(f); if (mergeMove(l) && Number(l.level) >= upperLvNum && f.parent) f.parent.level = Number(l.level) === upperLvNum ? lowerLvNum : Number(l.level) - 1; });
+    space.items.forEach(it => {
+      if (!it || it.inbox) return;
+      const cid = it.containerId || it.boxId;
+      if (cid === rack.id && it.colId === c.id && it.segId === seg.id && it.zone === 'shelves' && Number(it.level) >= upperLvNum) {
+        it.level = Number(it.level) === upperLvNum ? lowerLvNum : Number(it.level) - 1;
+      }
+    });
+    seg.boards.splice(boardIdx, 1);
+    if (Array.isArray(seg.lipUp)) seg.lipUp.splice(boardIdx, 1);
+    if (Array.isArray(seg.lipDown)) seg.lipDown.splice(boardIdx, 1);
+    return { ok: true };
+  };
+
+  for (let sIdx = segs.length - 1; sIdx >= 0; sIdx--) {
+    const seg = segs[sIdx];
+    const segType = seg.type || 'shelves';
+    const segEl = el('div', '', `cabinet-seg cabinet-seg-${segType}`);
+    segEl.dataset.segId = seg.id;
+    const doorMode = seg.door || 'none';
+    const segHead = el('div', '', 'cabinet-seg-head');
+    const segTitleTxt = `${CABINET_SEG_TYPE_LABELS[segType] || '層板'}區${doorMode !== 'none' ? ` · ${CABINET_DOOR_LABELS[doorMode]}` : ''}`;
+    segHead.append(el('span', segTitleTxt), el('span', `高 ${formatCmValue(seg.height)} cm`, 'muted'));
+    segEl.append(segHead);
+
+    if (segType === 'shelves') {
+      const segLevels = computeSegmentLevels(rack, seg);
+      const hasBottom = seg.hasBottomBoard !== undefined ? Boolean(seg.hasBottomBoard) : true;
+      const bt = Number.isFinite(Number(seg.boardThickness)) ? Number(seg.boardThickness) : getCabinetBoardThickness(rack);
+      for (let lIdx = segLevels.length - 1; lIdx >= 0; lIdx--) {
+        const lvNum = lIdx + 1;
+        const lv = segLevels[lIdx];
+        const cabKey = makeCabinetRefKey(col.id, seg.id, 'shelves', lvNum);
+        const levelH = lv.height;
+        const openingH = Number.isFinite(Number(lv.openingHeight)) ? Number(lv.openingHeight) : levelH;
+        const levelPx = Math.max(24, Math.round(levelH * cabPxPerCm));
+        const { slots, summary } = renderLevelLanesSection(
+          space, rack, cabKey, levelH, levelPx, cabPxPerCm, colAvailBase,
+          { w: colW, d: rackDim.d, h: levelH }, movingBox, isEdit
+        );
+
+        const layerBox = el('div', '', 'elev-level ' + (lIdx === 0 ? 'elev-level-bottom' : 'elev-level-mid-a'));
+        layerBox.dataset.rackId = rack.id;
+        layerBox.dataset.cabKey = cabKey;
+        layerBox.dataset.level = String(lvNum);
+        layerBox.dataset.levelCm = String(levelH);
+        layerBox.dataset.openingCm = String(openingH);
+        layerBox.dataset.hostW = String(colW);
+
+        const lHead = el('div', '', 'elev-level-head');
+        const titleGroup = el('div', '', 'elev-level-title');
+        const dropTag = el('span', '', 'elev-level-drop-tag');
+        dropTag.hidden = true;
+        titleGroup.append(el('span', `第 ${lvNum} 層`), dropTag);
+        const hText = openingH < levelH - 1e-6
+          ? `內 ${formatCmValue(levelH)}｜口 ${formatCmValue(openingH)} cm`
+          : `高 ${formatCmValue(levelH)} cm`;
+        lHead.append(titleGroup, el('span', `${hText}｜剩 ${formatCmValue(summary.remainingWidth)} cm`, 'badge'));
+        layerBox.append(lHead);
+
+        if (isEdit) {
+          const splitBtn = el('button', '＋ 在這層加層板', 'layer-split-btn');
+          splitBtn.type = 'button';
+          splitBtn.onclick = e => {
+            e.stopPropagation();
+            const sRes = splitCabinetSegLevel(col, seg, lvNum);
+            if (!sRes.ok) { showToast(sRes.reason, true); return; }
+            saveState();
+            render();
+            showToast('已新增段內層板');
+          };
+          layerBox.append(splitBtn);
+        }
+
+        layerBox.append(slots);
+        const quickRow = el('div', '', 'btn-row');
+        quickRow.style.marginTop = '4px';
+        if (summary.remainingWidth <= 0.05 && summary.lanes.length > 0) {
+          const addBoxBtn = el('button', '＋ 疊放箱子', 'slot-add-btn');
+          addBoxBtn.type = 'button';
+          addBoxBtn.onclick = e => {
+            e.stopPropagation();
+            openBoxDialog(rack, cabKey, 'auto');
+          };
+          quickRow.append(addBoxBtn);
+        }
+        const addItemBtn = el('button', '＋ 加物品', 'slot-add-btn');
+        addItemBtn.type = 'button';
+        addItemBtn.onclick = e => {
+          e.stopPropagation();
+          openStoreAtCabKey(cabKey);
+        };
+        quickRow.append(addItemBtn);
+        layerBox.append(quickRow);
+        renderRackLevelItemsList(space, rack, cabKey, layerBox);
+        segEl.append(layerBox);
+
+        const belowIdx = hasBottom ? lvNum - 1 : lvNum - 2;
+        if (belowIdx >= 0 && Array.isArray(seg.boards) && belowIdx < seg.boards.length) {
+          const bCm = seg.boards[belowIdx];
+          const isBot = hasBottom && belowIdx === 0;
+          if (isEdit && !isBot) {
+            const hBar = el('div', '', 'shelf-board-handle');
+            const grip = el('div', '', 'shelf-board-grip');
+            grip.append(el('span', '層板', 'shelf-board-label'));
+            const ctrl = el('div', '', 'board-cm-ctrl');
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.step = '0.5';
+            inp.className = 'board-cm-input';
+            inp.value = formatCmValue(bCm);
+            inp.onchange = () => {
+              const r = setCabinetSegBoardHeight(col, seg, belowIdx, inp.value);
+              if (!r.ok) { inp.value = formatCmValue(seg.boards[belowIdx]); showToast(r.reason, true); return; }
+              saveState();
+              render();
+            };
+            const m1 = el('button', '−1', 'board-step-btn');
+            m1.type = 'button';
+            m1.onclick = e => {
+              e.stopPropagation();
+              const r = setCabinetSegBoardHeight(col, seg, belowIdx, seg.boards[belowIdx] - 1);
+              if (!r.ok) { showToast(r.reason, true); return; }
+              saveState();
+              render();
+            };
+            const p1 = el('button', '+1', 'board-step-btn');
+            p1.type = 'button';
+            p1.onclick = e => {
+              e.stopPropagation();
+              const r = setCabinetSegBoardHeight(col, seg, belowIdx, seg.boards[belowIdx] + 1);
+              if (!r.ok) { showToast(r.reason, true); return; }
+              saveState();
+              render();
+            };
+            const delB = el('button', '×', 'shelf-board-del');
+            delB.type = 'button';
+            delB.onclick = e => {
+              e.stopPropagation();
+              const r = removeCabinetSegBoard(col, seg, belowIdx);
+              if (!r.ok) { showToast(r.reason, true); return; }
+              saveState();
+              render();
+            };
+            ctrl.append(inp, el('span', 'cm'), m1, p1, delB);
+            hBar.append(grip, ctrl);
+            segEl.append(hBar);
+          } else {
+            const bar = el('div', '', 'shelf-board-bar');
+            bar.style.minHeight = `${Math.max(14, Math.round(bt * cabPxPerCm))}px`;
+            bar.append(el('span', isBot ? '底板' : '層板'), el('span', `段內 ${formatCmValue(bCm)} cm`));
+            segEl.append(bar);
+          }
+        }
+      }
+    } else if (segType === 'hanging') {
+      const stats = getHangingSegmentStats(seg);
+      const rodKey = makeCabinetRefKey(col.id, seg.id, 'rod', 1);
+      const underKey = makeCabinetRefKey(col.id, seg.id, 'under', 1);
+
+      const rodZone = el('div', '', 'cabinet-hanging-rod-zone');
+      rodZone.dataset.rackId = rack.id;
+      rodZone.dataset.cabKey = rodKey;
+      rodZone.dataset.level = rodKey;
+      const rodDropTag = el('span', '', 'elev-level-drop-tag');
+      rodDropTag.hidden = true;
+
+      const rodMeta = el('div', '', 'elev-level-head');
+      const rTitle = el('div', '', 'elev-level-title');
+      rTitle.append(el('span', '吊衣區'), rodDropTag);
+      rodMeta.append(rTitle, el('span', `桿高 ${formatCmValue(stats.rodHeight)}｜衣長約 ${formatCmValue(stats.garmentLen)} cm`, 'badge'));
+      rodZone.append(rodMeta, el('div', '', 'cabinet-hanging-rod-bar'));
+
+      const hangingItems = getDirectChildItems(space, rack.id, rodKey);
+      const hangersWrap = el('div', '', 'cabinet-hangers-wrap');
+      for (const it of hangingItems) {
+        const hPill = el('button', '', 'cabinet-hanger-pill' + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
+        hPill.type = 'button';
+        hPill.dataset.itemId = it.id;
+        hPill.dataset.cabKey = rodKey;
+        hPill.append(
+          it.photo ? (() => { const img = el('img', '', 'mini-thumb'); img.src = it.photo; img.alt = it.name; return img; })() : renderIcon(resolveItemIconRef(it), null, 'mini-equip-icon'),
+          el('span', `${it.name}${it.qty ? `（${it.qty}）` : ''}`)
+        );
+        attachItemPillDrag(hPill, space, rack, rodKey, it, canDragItem);
+        hangersWrap.append(hPill);
+      }
+      if (!hangingItems.length) {
+        hangersWrap.append(el('span', '尚未吊掛衣物', 'muted'));
+      }
+      rodZone.append(hangersWrap);
+      const addHangBtn = el('button', '＋ 吊掛衣物', 'slot-add-btn');
+      addHangBtn.type = 'button';
+      addHangBtn.onclick = e => {
+        e.stopPropagation();
+        openStoreAtCabKey(rodKey);
+      };
+      rodZone.append(addHangBtn);
+      segEl.append(rodZone);
+
+      if (stats.underH > 0) {
+        const underH = stats.underH;
+        const underPx = Math.max(36, Math.round(underH * cabPxPerCm));
+        const { slots: uSlots, summary: uSum } = renderLevelLanesSection(
+          space, rack, underKey, underH, underPx, cabPxPerCm, colAvailBase,
+          { w: colW, d: rackDim.d, h: underH }, movingBox, isEdit
+        );
+        const underBox = el('div', '', 'elev-level elev-level-bottom cabinet-hanging-under');
+        underBox.dataset.rackId = rack.id;
+        underBox.dataset.cabKey = underKey;
+        underBox.dataset.level = underKey;
+        underBox.dataset.levelCm = String(underH);
+        underBox.dataset.hostW = String(colW);
+
+        const uHead = el('div', '', 'elev-level-head');
+        const uTitle = el('div', '', 'elev-level-title');
+        const uDropTag = el('span', '', 'elev-level-drop-tag');
+        uDropTag.hidden = true;
+        uTitle.append(el('span', '吊衣桿下空間'), uDropTag);
+        uHead.append(uTitle, el('span', `高剩約 ${formatCmValue(underH)} cm｜剩 ${formatCmValue(uSum.remainingWidth)} cm`, 'badge'));
+        underBox.append(uHead, uSlots);
+        if (uSum.remainingWidth <= 0.05 && uSum.lanes.length > 0) {
+          const addUBtn = el('button', '＋ 疊放箱子', 'slot-add-btn');
+          addUBtn.type = 'button';
+          addUBtn.onclick = e => { e.stopPropagation(); openBoxDialog(rack, underKey, 'auto'); };
+          underBox.append(addUBtn);
+        }
+        const addUItemBtn = el('button', '＋ 桿下加物品', 'slot-add-btn');
+        addUItemBtn.type = 'button';
+        addUItemBtn.onclick = e => { e.stopPropagation(); openStoreAtCabKey(underKey); };
+        underBox.append(addUItemBtn);
+        renderRackLevelItemsList(space, rack, underKey, underBox);
+        segEl.append(underBox);
+      } else {
+        segEl.append(el('div', '桿下無額外高度（衣長已達桿高）', 'cabinet-under-zero-note muted'));
+      }
+    } else if (segType === 'drawers' || segType === 'baskets') {
+      const typeName = segType === 'baskets' ? '拉籃' : '抽屜';
+      const drawers = seg.drawers || [];
+      const drawersList = el('div', '', 'cabinet-drawers-stack');
+      drawers.forEach((drw, dIdx) => {
+        const dKey = makeCabinetRefKey(col.id, seg.id, 'drawer', drw.id);
+        const dDim = getDrawerDimensions(rack, col, seg, drw);
+        const dBoxes = getDirectChildBoxes(space, rack.id).filter(b => isSameCabinetAddress(getBoxSlotLocation(b), dKey, rack));
+        const dItems = getDirectChildItems(space, rack.id, dKey);
+        const face = el('div', '', 'cabinet-drawer-face' + (segType === 'baskets' ? ' is-basket' : ''));
+        face.dataset.rackId = rack.id;
+        face.dataset.cabKey = dKey;
+        face.dataset.level = dKey;
+        face.dataset.slot = 'auto';
+        face.dataset.hostW = String(dDim.w);
+        face.style.minHeight = `${Math.max(38, Math.round((Number(drw.height) || 18) * cabPxPerCm))}px`;
+
+        const dDropTag = el('span', '', 'elev-level-drop-tag');
+        dDropTag.hidden = true;
+        const fTop = el('div', '', 'cabinet-drawer-face-head');
+        const fTitle = el('div', '', 'elev-level-title');
+        fTitle.append(el('strong', `${typeName} ${dIdx + 1}`), dDropTag);
+        fTop.append(fTitle, el('span', `內 ${formatCmValue(dDim.w)}×${formatCmValue(dDim.d)}×${formatCmValue(dDim.h)} cm`, 'badge'));
+        face.append(fTop);
+
+        if (movingBox) {
+          const mLoc = getBoxSlotLocation(movingBox);
+          const isOwnDrawer = mLoc.componentId === rack.id && isSameCabinetAddress(mLoc, dKey, rack);
+          const rawDim = getBoxDimensions(movingBox);
+          const fitD = isOwnDrawer
+            ? { ok: false, noMove: true, reason: `箱子已在此${typeName}中` }
+            : fitsInLevel(space, rack, dKey, {
+                ...rawDim,
+                rotation: movingBox.rotation || 0,
+                stackable: isStackableComponent(movingBox),
+                presetId: movingBox.presetId || null,
+                kind: movingBox.kind
+              }, 'auto', movingBox.id);
+          face.classList.add(fitD.ok ? (fitD.warn === 'tilt' ? 'drop-warn' : 'drop-valid') : (fitD.canOverride ? 'drop-valid' : 'drop-invalid'));
+          face.onclick = e => {
+            e.stopPropagation();
+            if (isOwnDrawer) { showToast(`箱子已在此${typeName}中`, true); return; }
+            const finishDrawerMove = res => {
+              ui.movingBoxId = null;
+              saveState();
+              render();
+              showPlacementToast(`已將 ${movingBox.code} 放進${typeName} ${dIdx + 1}`, res);
+            };
+            const attemptMove = (allowOv = false) => moveBoxToSlot(space, movingBox, rack.id, dKey, 'auto', null, { allowFitOverride: allowOv });
+            const mRes = attemptMove(false);
+            if (mRes.ok) { finishDrawerMove(mRes); return; }
+            if (mRes.canOverride) {
+              promptFitOverrideConfirm(mRes, () => {
+                const ovRes = attemptMove(true);
+                if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
+                finishDrawerMove(ovRes);
+              });
+              return;
+            }
+            showToast(mRes.reason, true);
+          };
+        } else {
+          face.onclick = () => openDrawerDetail(rack.id, col.id, seg.id, drw.id);
+        }
+
+        const contents = el('div', '', 'cabinet-drawer-preview');
+        if (!dBoxes.length && !dItems.length) {
+          contents.append(el('span', `空${typeName}（點擊開啟／新增內容）`, 'muted'));
+        } else {
+          for (const bx of dBoxes) {
+            const bxPill = el('button', `📦 ${bx.code || bx.name}`, 'box-chip mini-drawer-box');
+            bxPill.type = 'button';
+            bxPill.dataset.boxId = bx.id;
+            bxPill.onclick = e => {
+              e.stopPropagation();
+              if (!movingBox) openBoxDetail(bx.id);
+            };
+            attachElevationComponentDrag(bxPill, space, rack, bx, {
+              draggable: Boolean(ui.hostMoveMode) && !ui.movingBoxId,
+              srcLevel: dKey,
+              fallbackLabel: bx.code || bx.name,
+              onTap: () => { if (!movingBox) openBoxDetail(bx.id); },
+              onLongPress: () => openBoxDetail(bx.id)
+            });
+            contents.append(bxPill);
+          }
+          for (const it of dItems) {
+            const dPill = el('button', `${it.name}${it.qty ? `（${it.qty}）` : ''}`, 'level-item-pill' + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
+            dPill.type = 'button';
+            dPill.dataset.itemId = it.id;
+            dPill.dataset.cabKey = dKey;
+            attachItemPillDrag(dPill, space, rack, dKey, it, canDragItem, {
+              onTap: () => openItemDetailDialog(it.id)
+            });
+            contents.append(dPill);
+          }
+        }
+        face.append(contents);
+        drawersList.append(face);
+      });
+      segEl.append(drawersList);
+    }
+
+    if (doorMode !== 'none') {
+      const doorOv = el('div', '', `cabinet-door-overlay door-${doorMode}`);
+      if (doorMode === 'double') {
+        doorOv.append(el('span', '', 'cabinet-door-handle h-left'), el('span', '', 'cabinet-door-handle h-right'));
+      } else {
+        doorOv.append(el('span', '', 'cabinet-door-handle'));
+      }
+      doorOv.append(el('span', CABINET_DOOR_LABELS[doorMode] || '門片', 'cabinet-door-badge'));
+      segEl.append(doorOv);
+    }
+    segsWrap.append(segEl);
+  }
+}
+
 function renderRackPanel(root, space, rawRack) {
   const rack = getStackBottom(space, rawRack) || rawRack;
   const merged = getMergedStackLevels(space, rack);
@@ -15334,6 +18521,16 @@ function renderRackPanel(root, space, rawRack) {
     cabEditBtn.id = 'btn-edit-cabinet-layout';
     cabEditBtn.onclick = () => openCabinetLayoutDialog(rack);
     layerCtrl.append(cabEditBtn);
+
+    const sysDesignBtn = el('button', '✎ 設計');
+    sysDesignBtn.type = 'button';
+    sysDesignBtn.id = 'btn-design-system-cabinet';
+    sysDesignBtn.onclick = () => openSystemCabinetDesigner({
+      roomId: getFurnitureRoomId(space, rack),
+      groupId: rack.groupId || null,
+      furnId: rack.groupId ? null : rack.id
+    });
+    layerCtrl.append(sysDesignBtn);
   }
 
   if (isNested) {
@@ -15743,344 +18940,7 @@ function renderRackPanel(root, space, rawRack) {
       colEl.append(colHead);
 
       const segsWrap = el('div', '', 'cabinet-col-segs');
-      const segs = col.segments || [];
-      for (let sIdx = segs.length - 1; sIdx >= 0; sIdx--) {
-        const seg = segs[sIdx];
-        const segType = seg.type || 'shelves';
-        const segEl = el('div', '', `cabinet-seg cabinet-seg-${segType}`);
-        segEl.dataset.segId = seg.id;
-        const doorMode = seg.door || 'none';
-        const segHead = el('div', '', 'cabinet-seg-head');
-        const segTitleTxt = `${CABINET_SEG_TYPE_LABELS[segType] || '層板'}區${doorMode !== 'none' ? ` · ${CABINET_DOOR_LABELS[doorMode]}` : ''}`;
-        segHead.append(el('span', segTitleTxt), el('span', `高 ${formatCmValue(seg.height)} cm`, 'muted'));
-        segEl.append(segHead);
-
-        if (segType === 'shelves') {
-          const segLevels = computeSegmentLevels(rack, seg);
-          const hasBottom = seg.hasBottomBoard !== undefined ? Boolean(seg.hasBottomBoard) : true;
-          const bt = Number.isFinite(Number(seg.boardThickness)) ? Number(seg.boardThickness) : getCabinetBoardThickness(rack);
-          for (let lIdx = segLevels.length - 1; lIdx >= 0; lIdx--) {
-            const lvNum = lIdx + 1;
-            const lv = segLevels[lIdx];
-            const cabKey = makeCabinetRefKey(col.id, seg.id, 'shelves', lvNum);
-            const levelH = lv.height;
-            const openingH = Number.isFinite(Number(lv.openingHeight)) ? Number(lv.openingHeight) : levelH;
-            const levelPx = Math.max(24, Math.round(levelH * cabPxPerCm));
-            const { slots, summary } = renderLevelLanesSection(
-              space, rack, cabKey, levelH, levelPx, cabPxPerCm, colAvailBase,
-              { w: colW, d: rackDim.d, h: levelH }, movingBox, isEdit
-            );
-
-            const layerBox = el('div', '', 'elev-level ' + (lIdx === 0 ? 'elev-level-bottom' : 'elev-level-mid-a'));
-            layerBox.dataset.rackId = rack.id;
-            layerBox.dataset.cabKey = cabKey;
-            layerBox.dataset.level = String(lvNum);
-            layerBox.dataset.levelCm = String(levelH);
-            layerBox.dataset.openingCm = String(openingH);
-            layerBox.dataset.hostW = String(colW);
-
-            const lHead = el('div', '', 'elev-level-head');
-            const titleGroup = el('div', '', 'elev-level-title');
-            const dropTag = el('span', '', 'elev-level-drop-tag');
-            dropTag.hidden = true;
-            titleGroup.append(el('span', `第 ${lvNum} 層`), dropTag);
-            const hText = openingH < levelH - 1e-6
-              ? `內 ${formatCmValue(levelH)}｜口 ${formatCmValue(openingH)} cm`
-              : `高 ${formatCmValue(levelH)} cm`;
-            lHead.append(titleGroup, el('span', `${hText}｜剩 ${formatCmValue(summary.remainingWidth)} cm`, 'badge'));
-            layerBox.append(lHead);
-
-            if (isEdit) {
-              const splitBtn = el('button', '＋ 在這層加層板', 'layer-split-btn');
-              splitBtn.type = 'button';
-              splitBtn.onclick = e => {
-                e.stopPropagation();
-                const sRes = splitCabinetSegLevel(col, seg, lvNum);
-                if (!sRes.ok) { showToast(sRes.reason, true); return; }
-                saveState();
-                render();
-                showToast('已新增段內層板');
-              };
-              layerBox.append(splitBtn);
-            }
-
-            layerBox.append(slots);
-            const quickRow = el('div', '', 'btn-row');
-            quickRow.style.marginTop = '4px';
-            if (summary.remainingWidth <= 0.05 && summary.lanes.length > 0) {
-              const addBoxBtn = el('button', '＋ 疊放箱子', 'slot-add-btn');
-              addBoxBtn.type = 'button';
-              addBoxBtn.onclick = e => {
-                e.stopPropagation();
-                openBoxDialog(rack, cabKey, 'auto');
-              };
-              quickRow.append(addBoxBtn);
-            }
-            const addItemBtn = el('button', '＋ 加物品', 'slot-add-btn');
-            addItemBtn.type = 'button';
-            addItemBtn.onclick = e => {
-              e.stopPropagation();
-              openStoreAtCabKey(cabKey);
-            };
-            quickRow.append(addItemBtn);
-            layerBox.append(quickRow);
-            renderRackLevelItemsList(space, rack, cabKey, layerBox);
-            segEl.append(layerBox);
-
-            const belowIdx = hasBottom ? lvNum - 1 : lvNum - 2;
-            if (belowIdx >= 0 && Array.isArray(seg.boards) && belowIdx < seg.boards.length) {
-              const bCm = seg.boards[belowIdx];
-              const isBot = hasBottom && belowIdx === 0;
-              if (isEdit && !isBot) {
-                const hBar = el('div', '', 'shelf-board-handle');
-                const grip = el('div', '', 'shelf-board-grip');
-                grip.append(el('span', '層板', 'shelf-board-label'));
-                const ctrl = el('div', '', 'board-cm-ctrl');
-                const inp = document.createElement('input');
-                inp.type = 'number';
-                inp.step = '0.5';
-                inp.className = 'board-cm-input';
-                inp.value = formatCmValue(bCm);
-                inp.onchange = () => {
-                  const r = setCabinetSegBoardHeight(col, seg, belowIdx, inp.value);
-                  if (!r.ok) { inp.value = formatCmValue(seg.boards[belowIdx]); showToast(r.reason, true); return; }
-                  saveState();
-                  render();
-                };
-                const m1 = el('button', '−1', 'board-step-btn');
-                m1.type = 'button';
-                m1.onclick = e => {
-                  e.stopPropagation();
-                  const r = setCabinetSegBoardHeight(col, seg, belowIdx, seg.boards[belowIdx] - 1);
-                  if (!r.ok) { showToast(r.reason, true); return; }
-                  saveState();
-                  render();
-                };
-                const p1 = el('button', '+1', 'board-step-btn');
-                p1.type = 'button';
-                p1.onclick = e => {
-                  e.stopPropagation();
-                  const r = setCabinetSegBoardHeight(col, seg, belowIdx, seg.boards[belowIdx] + 1);
-                  if (!r.ok) { showToast(r.reason, true); return; }
-                  saveState();
-                  render();
-                };
-                const delB = el('button', '×', 'shelf-board-del');
-                delB.type = 'button';
-                delB.onclick = e => {
-                  e.stopPropagation();
-                  const r = removeCabinetSegBoard(col, seg, belowIdx);
-                  if (!r.ok) { showToast(r.reason, true); return; }
-                  saveState();
-                  render();
-                };
-                ctrl.append(inp, el('span', 'cm'), m1, p1, delB);
-                hBar.append(grip, ctrl);
-                segEl.append(hBar);
-              } else {
-                const bar = el('div', '', 'shelf-board-bar');
-                bar.style.minHeight = `${Math.max(14, Math.round(bt * cabPxPerCm))}px`;
-                bar.append(el('span', isBot ? '底板' : '層板'), el('span', `段內 ${formatCmValue(bCm)} cm`));
-                segEl.append(bar);
-              }
-            }
-          }
-        } else if (segType === 'hanging') {
-          const stats = getHangingSegmentStats(seg);
-          const rodKey = makeCabinetRefKey(col.id, seg.id, 'rod', 1);
-          const underKey = makeCabinetRefKey(col.id, seg.id, 'under', 1);
-
-          const rodZone = el('div', '', 'cabinet-hanging-rod-zone');
-          rodZone.dataset.rackId = rack.id;
-          rodZone.dataset.cabKey = rodKey;
-          rodZone.dataset.level = rodKey;
-          const rodDropTag = el('span', '', 'elev-level-drop-tag');
-          rodDropTag.hidden = true;
-
-          const rodMeta = el('div', '', 'elev-level-head');
-          const rTitle = el('div', '', 'elev-level-title');
-          rTitle.append(el('span', '吊衣區'), rodDropTag);
-          rodMeta.append(rTitle, el('span', `桿高 ${formatCmValue(stats.rodHeight)}｜衣長約 ${formatCmValue(stats.garmentLen)} cm`, 'badge'));
-          rodZone.append(rodMeta, el('div', '', 'cabinet-hanging-rod-bar'));
-
-          const hangingItems = getDirectChildItems(space, rack.id, rodKey);
-          const hangersWrap = el('div', '', 'cabinet-hangers-wrap');
-          for (const it of hangingItems) {
-            const hPill = el('button', '', 'cabinet-hanger-pill' + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
-            hPill.type = 'button';
-            hPill.dataset.itemId = it.id;
-            hPill.dataset.cabKey = rodKey;
-            hPill.append(
-              it.photo ? (() => { const img = el('img', '', 'mini-thumb'); img.src = it.photo; img.alt = it.name; return img; })() : renderIcon(resolveItemIconRef(it), null, 'mini-equip-icon'),
-              el('span', `${it.name}${it.qty ? `（${it.qty}）` : ''}`)
-            );
-            attachItemPillDrag(hPill, space, rack, rodKey, it, canDragItem);
-            hangersWrap.append(hPill);
-          }
-          if (!hangingItems.length) {
-            hangersWrap.append(el('span', '尚未吊掛衣物', 'muted'));
-          }
-          rodZone.append(hangersWrap);
-          const addHangBtn = el('button', '＋ 吊掛衣物', 'slot-add-btn');
-          addHangBtn.type = 'button';
-          addHangBtn.onclick = e => {
-            e.stopPropagation();
-            openStoreAtCabKey(rodKey);
-          };
-          rodZone.append(addHangBtn);
-          segEl.append(rodZone);
-
-          if (stats.underH > 0) {
-            const underH = stats.underH;
-            const underPx = Math.max(36, Math.round(underH * cabPxPerCm));
-            const { slots: uSlots, summary: uSum } = renderLevelLanesSection(
-              space, rack, underKey, underH, underPx, cabPxPerCm, colAvailBase,
-              { w: colW, d: rackDim.d, h: underH }, movingBox, isEdit
-            );
-            const underBox = el('div', '', 'elev-level elev-level-bottom cabinet-hanging-under');
-            underBox.dataset.rackId = rack.id;
-            underBox.dataset.cabKey = underKey;
-            underBox.dataset.level = underKey;
-            underBox.dataset.levelCm = String(underH);
-            underBox.dataset.hostW = String(colW);
-
-            const uHead = el('div', '', 'elev-level-head');
-            const uTitle = el('div', '', 'elev-level-title');
-            const uDropTag = el('span', '', 'elev-level-drop-tag');
-            uDropTag.hidden = true;
-            uTitle.append(el('span', '吊衣桿下空間'), uDropTag);
-            uHead.append(uTitle, el('span', `高剩約 ${formatCmValue(underH)} cm｜剩 ${formatCmValue(uSum.remainingWidth)} cm`, 'badge'));
-            underBox.append(uHead, uSlots);
-            if (uSum.remainingWidth <= 0.05 && uSum.lanes.length > 0) {
-              const addUBtn = el('button', '＋ 疊放箱子', 'slot-add-btn');
-              addUBtn.type = 'button';
-              addUBtn.onclick = e => { e.stopPropagation(); openBoxDialog(rack, underKey, 'auto'); };
-              underBox.append(addUBtn);
-            }
-            const addUItemBtn = el('button', '＋ 桿下加物品', 'slot-add-btn');
-            addUItemBtn.type = 'button';
-            addUItemBtn.onclick = e => { e.stopPropagation(); openStoreAtCabKey(underKey); };
-            underBox.append(addUItemBtn);
-            renderRackLevelItemsList(space, rack, underKey, underBox);
-            segEl.append(underBox);
-          } else {
-            segEl.append(el('div', '桿下無額外高度（衣長已達桿高）', 'cabinet-under-zero-note muted'));
-          }
-        } else if (segType === 'drawers' || segType === 'baskets') {
-          const typeName = segType === 'baskets' ? '拉籃' : '抽屜';
-          const drawers = seg.drawers || [];
-          const drawersList = el('div', '', 'cabinet-drawers-stack');
-          drawers.forEach((drw, dIdx) => {
-            const dKey = makeCabinetRefKey(col.id, seg.id, 'drawer', drw.id);
-            const dDim = getDrawerDimensions(rack, col, seg, drw);
-            const dBoxes = getDirectChildBoxes(space, rack.id).filter(b => isSameCabinetAddress(getBoxSlotLocation(b), dKey, rack));
-            const dItems = getDirectChildItems(space, rack.id, dKey);
-            const face = el('div', '', 'cabinet-drawer-face' + (segType === 'baskets' ? ' is-basket' : ''));
-            face.dataset.rackId = rack.id;
-            face.dataset.cabKey = dKey;
-            face.dataset.level = dKey;
-            face.dataset.slot = 'auto';
-            face.dataset.hostW = String(dDim.w);
-            face.style.minHeight = `${Math.max(38, Math.round((Number(drw.height) || 18) * cabPxPerCm))}px`;
-
-            const dDropTag = el('span', '', 'elev-level-drop-tag');
-            dDropTag.hidden = true;
-            const fTop = el('div', '', 'cabinet-drawer-face-head');
-            const fTitle = el('div', '', 'elev-level-title');
-            fTitle.append(el('strong', `${typeName} ${dIdx + 1}`), dDropTag);
-            fTop.append(fTitle, el('span', `內 ${formatCmValue(dDim.w)}×${formatCmValue(dDim.d)}×${formatCmValue(dDim.h)} cm`, 'badge'));
-            face.append(fTop);
-
-            if (movingBox) {
-              const mLoc = getBoxSlotLocation(movingBox);
-              const isOwnDrawer = mLoc.componentId === rack.id && isSameCabinetAddress(mLoc, dKey, rack);
-              const rawDim = getBoxDimensions(movingBox);
-              const fitD = isOwnDrawer
-                ? { ok: false, noMove: true, reason: `箱子已在此${typeName}中` }
-                : fitsInLevel(space, rack, dKey, {
-                    ...rawDim,
-                    rotation: movingBox.rotation || 0,
-                    stackable: isStackableComponent(movingBox),
-                    presetId: movingBox.presetId || null,
-                    kind: movingBox.kind
-                  }, 'auto', movingBox.id);
-              face.classList.add(fitD.ok ? (fitD.warn === 'tilt' ? 'drop-warn' : 'drop-valid') : (fitD.canOverride ? 'drop-valid' : 'drop-invalid'));
-              face.onclick = e => {
-                e.stopPropagation();
-                if (isOwnDrawer) { showToast(`箱子已在此${typeName}中`, true); return; }
-                const finishDrawerMove = res => {
-                  ui.movingBoxId = null;
-                  saveState();
-                  render();
-                  showPlacementToast(`已將 ${movingBox.code} 放進${typeName} ${dIdx + 1}`, res);
-                };
-                const attemptMove = (allowOv = false) => moveBoxToSlot(space, movingBox, rack.id, dKey, 'auto', null, { allowFitOverride: allowOv });
-                const mRes = attemptMove(false);
-                if (mRes.ok) { finishDrawerMove(mRes); return; }
-                if (mRes.canOverride) {
-                  promptFitOverrideConfirm(mRes, () => {
-                    const ovRes = attemptMove(true);
-                    if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
-                    finishDrawerMove(ovRes);
-                  });
-                  return;
-                }
-                showToast(mRes.reason, true);
-              };
-            } else {
-              face.onclick = () => openDrawerDetail(rack.id, col.id, seg.id, drw.id);
-            }
-
-            const contents = el('div', '', 'cabinet-drawer-preview');
-            if (!dBoxes.length && !dItems.length) {
-              contents.append(el('span', `空${typeName}（點擊開啟／新增內容）`, 'muted'));
-            } else {
-              for (const bx of dBoxes) {
-                const bxPill = el('button', `📦 ${bx.code || bx.name}`, 'box-chip mini-drawer-box');
-                bxPill.type = 'button';
-                bxPill.dataset.boxId = bx.id;
-                bxPill.onclick = e => {
-                  e.stopPropagation();
-                  if (!movingBox) openBoxDetail(bx.id);
-                };
-                attachElevationComponentDrag(bxPill, space, rack, bx, {
-                  draggable: Boolean(ui.hostMoveMode) && !ui.movingBoxId,
-                  srcLevel: dKey,
-                  fallbackLabel: bx.code || bx.name,
-                  onTap: () => { if (!movingBox) openBoxDetail(bx.id); },
-                  onLongPress: () => openBoxDetail(bx.id)
-                });
-                contents.append(bxPill);
-              }
-              for (const it of dItems) {
-                const dPill = el('button', `${it.name}${it.qty ? `（${it.qty}）` : ''}`, 'level-item-pill' + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
-                dPill.type = 'button';
-                dPill.dataset.itemId = it.id;
-                dPill.dataset.cabKey = dKey;
-                attachItemPillDrag(dPill, space, rack, dKey, it, canDragItem, {
-                  onTap: () => openItemDetailDialog(it.id)
-                });
-                contents.append(dPill);
-              }
-            }
-            face.append(contents);
-            drawersList.append(face);
-          });
-          segEl.append(drawersList);
-        }
-
-        if (doorMode !== 'none') {
-          const doorOv = el('div', '', `cabinet-door-overlay door-${doorMode}`);
-          if (doorMode === 'double') {
-            doorOv.append(el('span', '', 'cabinet-door-handle h-left'), el('span', '', 'cabinet-door-handle h-right'));
-          } else {
-            doorOv.append(el('span', '', 'cabinet-door-handle'));
-          }
-          doorOv.append(el('span', CABINET_DOOR_LABELS[doorMode] || '門片', 'cabinet-door-badge'));
-          segEl.append(doorOv);
-        }
-        segsWrap.append(segEl);
-      }
+      renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAvailBase, cabPxPerCm, movingBox, isEdit, canDragItem, openStoreAtCabKey);
 
       colEl.append(segsWrap);
       colsGrid.append(colEl);
@@ -20582,6 +23442,7 @@ function locateItem(item, spaceKey = state.mode) {
   ui.hostMoveMode = false;
   ui.zoomHostId = null;
   ui.openRackId = null;
+  ui.openGroupId = null;
   ui.longSelected = null;
   ui.movingBoxId = null;
   ui.movingFurnId = null;
@@ -20633,6 +23494,7 @@ function locateComponent(comp, spaceKey = state.mode, itemHighlightId = null) {
   ui.hostMoveMode = false;
   ui.zoomHostId = null;
   ui.openRackId = null;
+  ui.openGroupId = null;
   ui.longSelected = null;
   ui.movingBoxId = null;
   ui.movingFurnId = null;
@@ -20679,6 +23541,7 @@ function locateBox(box, spaceKey = state.mode) {
   ui.hostMoveMode = false;
   ui.zoomHostId = null;
   ui.openRackId = null;
+  ui.openGroupId = null;
   ui.longSelected = null;
   ui.movingBoxId = null;
   ui.movingFurnId = null;
@@ -21450,7 +24313,7 @@ byId('furn-form').addEventListener('submit', e => {
   let h = hCells;
   let rotation = 0;
   for (const [cw, ch, crot] of [[wCells, hCells, 0], [hCells, wCells, 90]]) {
-    const candidate = findFreeCellInRoom(roomFloorItems, cw, ch, localRects, cols, rows);
+    const candidate = findFreeCellInRoom(roomFloorItems, cw, ch, localRects, cols, rows, { space, heightRange: [0, Number(spec.size?.h) || 100] });
     if (candidate) {
       pos = candidate;
       w = cw;
@@ -22285,7 +25148,7 @@ function collectAffectedAfterEdit(space, editedIds) {
         const rows = room.rows || room.h || 12;
         const localRects = getRoomLocalRects(room, cols, rows);
         const roomFloor = getRoomFloorComponents(space, room.id, comp.id);
-        if (canPlaceFurnitureInRoom(roomFloor, comp.id, { x: comp.x, y: comp.y, w: cw, h: ch }, localRects, cols, rows)) {
+        if (canPlaceFurnitureInRoom(roomFloor, comp.id, { x: comp.x, y: comp.y, w: cw, h: ch }, localRects, cols, rows, { space, item: comp })) {
           comp.w = cw;
           comp.h = ch;
         } else {
@@ -22464,6 +25327,24 @@ function openEditComponentDialog(comp, isBox = null) {
   byId('edit-comp-h').value = dim.h;
   byId('edit-comp-stackable').checked = isStackableComponent(comp);
   byId('edit-comp-note').value = comp.note || '';
+  const mountWrap = byId('edit-comp-mount-wrap');
+  const mountSel = byId('edit-comp-mount');
+  const mountHWrap = byId('edit-comp-mount-h-wrap');
+  const mountHInp = byId('edit-comp-mount-h');
+  if (mountWrap && mountSel && mountHInp) {
+    const canMount = !realIsBox && isFurnitureOnRoomFloor(comp);
+    mountWrap.hidden = !canMount;
+    const mMode = getFurnitureMount(comp);
+    mountSel.value = mMode;
+    mountHInp.value = formatCmValue(getFurnitureMountHeight(comp));
+    if (mountHWrap) mountHWrap.hidden = mMode !== 'wall';
+    mountSel.onchange = () => {
+      if (mountHWrap) mountHWrap.hidden = mountSel.value !== 'wall';
+      if (mountSel.value === 'wall' && !(Number(mountHInp.value) > 0)) {
+        mountHInp.value = '150';
+      }
+    };
+  }
   byId('edit-comp-board-hint').hidden = realIsBox || !isElevationFurniture(comp);
   updateEditCompIconPreview();
   byId('edit-component-dialog').showModal();
@@ -22526,7 +25407,53 @@ if (byId('edit-comp-form')) {
     if (editCompCtx.isBox) simComp.code = nextCode;
     simComp.name = nextName === oldName ? updateDimensionStringInName(nextName, nextW, nextD, nextH) : nextName;
     simComp.size = { w: nextW, d: nextD, h: nextH };
-    if (!editCompCtx.isBox) delete simComp.approxSize;
+    if (!editCompCtx.isBox) {
+      delete simComp.approxSize;
+      const mountWrap = byId('edit-comp-mount-wrap');
+      const mountSel = byId('edit-comp-mount');
+      const mountHInp = byId('edit-comp-mount-h');
+      if (mountWrap && !mountWrap.hidden && mountSel && mountHInp) {
+        const nextMount = mountSel.value === 'wall' ? 'wall' : 'floor';
+        const nextMountH = nextMount === 'wall' ? Math.max(0, Number(mountHInp.value) || 0) : 0;
+        simComp.mount = nextMount;
+        simComp.mountHeight = nextMountH;
+        if (nextMount === 'wall') {
+          const room = space.rooms.find(r => r.id === getFurnitureRoomId(simSpace, simComp));
+          const ceil = getRoomCeilingCm(simSpace, room);
+          const ceilChk = checkCeilingFit(nextMountH, nextH, ceil, false);
+          if (!ceilChk.ok && !ceilChk.canOverride) {
+            showToast(ceilChk.reason, true);
+            return;
+          }
+          if (!ceilChk.ok && ceilChk.canOverride) {
+            byId('edit-component-dialog').close();
+            promptFitOverrideConfirm(ceilChk, () => {
+              if (!simComp.parent || typeof simComp.parent !== 'object') simComp.parent = { type: 'room', roomId: room?.id || '' };
+              simComp.parent.fitOverride = { axis: 'h', over: ceilChk.over, at: new Date().toISOString() };
+              const c2 = collectAffectedAfterEdit(simSpace, [simComp.id]);
+              const commit2 = () => {
+                const idx = Object.keys(state.spaces).find(k => state.spaces[k] === space);
+                if (idx) state.spaces[idx] = simSpace;
+                if (simComp.groupId) {
+                  const grp = getFurnitureGroupById(simSpace, simComp.groupId);
+                  if (grp) syncFurnitureGroupGeometry(simSpace, grp);
+                }
+                saveState();
+                render();
+                showToast(`已更新「${nextName}」`);
+              };
+              if (!c2.length) commit2();
+              else openEditConflictDialog(simSpace, c2, commit2, () => {});
+            });
+            return;
+          }
+        }
+      }
+      if (simComp.groupId) {
+        const grp = getFurnitureGroupById(simSpace, simComp.groupId);
+        if (grp) syncFurnitureGroupGeometry(simSpace, grp);
+      }
+    }
     simComp.stackable = Boolean(byId('edit-comp-stackable').checked);
     const noteVal = byId('edit-comp-note').value.trim();
     if (noteVal) simComp.note = noteVal;
@@ -22767,7 +25694,7 @@ function openDrawerDetail(furnId, colId, segId, drawerId) {
   byId('drawer-detail-dialog').showModal();
 }
 
-function openCabinetLayoutDialog(furn) {
+function openCabinetLayoutDialog(furn, opts = {}) {
   if (!furn || !isCabinetCapable(furn)) return;
   const space = currentSpace();
   const outerW = Number(furn.size?.w) || 90;
@@ -23155,6 +26082,12 @@ function openCabinetLayoutDialog(furn) {
       const checkW = getCabinetWidthValidation({ ...draftFurn, layout: draft });
       if (!checkW.ok) {
         showToast(`欄寬＋板厚總和（${formatCmValue(checkW.calcOuterW)} cm）與外寬（${formatCmValue(outerW)} cm）不符，請先按「平均分配」或調整欄寬`, true);
+        return;
+      }
+      if (typeof opts.onSaveDraft === 'function') {
+        draftFurn.layout = JSON.parse(JSON.stringify(draft));
+        byId('cabinet-layout-dialog').close();
+        opts.onSaveDraft(draftFurn);
         return;
       }
       const simSpace = JSON.parse(JSON.stringify(space));
