@@ -944,6 +944,19 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .cat-dd-opt:hover,.cat-dd-opt.selected{background:color-mix(in srgb,var(--accent) 18%,transparent)}
 .cat-dd-opt span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cat-dd-add{width:100%;min-height:36px;padding:5px 8px;border:1px dashed var(--accent);border-radius:8px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;text-align:center}
+/* v28：階層分類選擇器（大項 › 小項）與搜尋分類篩選 */
+.cat-path-picker{display:grid;gap:6px;width:100%;min-width:0}
+.cat-path-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+@media (max-width:420px){.cat-path-row{grid-template-columns:minmax(0,1fr)}}
+.cat-path-sub-wrap{display:flex;gap:6px;align-items:center;min-width:0}
+.cat-path-sub-wrap select,.cat-path-sub-wrap input{width:100%;min-width:0}
+.cat-path-preview{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;border-radius:8px;background:color-mix(in srgb,var(--soft) 65%,var(--surface));border:1px solid color-mix(in srgb,var(--line) 45%,transparent);font-size:12px;color:var(--muted)}
+.cat-path-clear-btn{min-height:24px;padding:1px 8px;font-size:11.5px;border-radius:6px;flex-shrink:0}
+.detail-cat-row{display:grid;gap:6px;padding:8px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:color-mix(in srgb,var(--soft) 45%,var(--surface));margin:6px 0}
+.detail-cat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.search-cat-row{display:flex;align-items:center;gap:6px;margin:8px 0 6px;flex-wrap:wrap}
+.search-cat-row select{flex:1;min-width:140px}
+.result-kind-badge{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;background:color-mix(in srgb,var(--line) 35%,var(--panel));color:var(--ink);margin-right:4px;flex-shrink:0}
 .cat-mgr-list{display:grid;gap:8px;max-height:52vh;overflow-y:auto;margin-top:8px}
 .cat-mgr-row{border:1.5px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
 .cat-mgr-info{flex:1 1 130px;min-width:0;display:flex;align-items:center;gap:8px}
@@ -1463,6 +1476,57 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
 .dual-align-line::before,.dual-align-line::after{content:"";position:absolute;left:-5.5px;width:9px;height:9px;border-radius:999px;background:#ffffff;border:2.5px solid #111827;box-sizing:border-box}
 .dual-align-line::before{top:-4.5px}
 .dual-align-line::after{bottom:-4.5px}
+/* v28：物件總覽清單頁（桌機表格＋390px 手機卡片＋批次工具列＋CSV 匯入預覽） */
+main.is-inv-list{max-width:min(1180px,100%)}
+.inv-list-page{display:grid;gap:10px;min-width:0;padding-bottom:68px}
+.inv-scope-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.inv-scope-tabs button{min-height:32px;padding:4px 10px;font-size:12.5px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.inv-scope-tabs button.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:800}
+.inv-filter-box{display:grid;gap:8px;padding:10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:var(--panel);min-width:0}
+.inv-filter-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.inv-filter-top input[type="search"]{flex:1;min-width:140px}
+.inv-kind-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.inv-kind-chip{min-height:28px;padding:3px 9px;font-size:12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700}
+.inv-kind-chip.active{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.inv-filter-row2{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.inv-filter-row2 select{flex:1;min-width:130px}
+.inv-csv-bar{display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--soft) 65%,var(--panel));border:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
+.inv-csv-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.inv-csv-hint{font-size:11.5px;color:var(--muted);line-height:1.4}
+.inv-list-cards{display:grid;gap:8px;min-width:0}
+.inv-card{display:grid;gap:6px;padding:9px 10px;border-radius:11px;border:1.5px solid color-mix(in srgb,var(--line) 60%,transparent);background:var(--panel);min-width:0;box-sizing:border-box}
+.inv-card.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
+.inv-card-top{display:flex;align-items:center;gap:8px;min-width:0}
+.inv-card-top input[type="checkbox"]{flex-shrink:0;width:18px;height:18px;accent-color:var(--accent)}
+.inv-card-title{flex:1;min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:13.5px;font-weight:800}
+.inv-card-name{word-break:break-word}
+.inv-card-meta{font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px}
+.inv-card-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.inv-pill-btn{flex:1 1 130px;min-width:0;min-height:32px;padding:4px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--line) 65%,transparent);background:var(--surface);color:var(--ink);font-size:12px;text-align:left;display:flex;align-items:center;gap:4px;overflow:hidden}
+.inv-pill-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.inv-pill-btn:hover{border-color:var(--accent)}
+.inv-table-wrap{display:none;overflow-x:auto;border:1.5px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:12px;background:var(--panel)}
+.inv-list-table{width:100%;border-collapse:collapse;font-size:13px}
+.inv-list-table th,.inv-list-table td{padding:7px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 35%,transparent);text-align:left;vertical-align:middle}
+.inv-list-table th{background:color-mix(in srgb,var(--soft) 75%,var(--panel));font-weight:800;white-space:nowrap}
+.inv-list-table tr.selected{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.inv-table-cell-btn{min-height:28px;padding:3px 7px;border-radius:7px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:var(--surface);color:var(--ink);font-size:12px;text-align:left;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-table-cell-btn:hover{border-color:var(--accent)}
+@media (min-width:768px){
+  .inv-list-cards{display:none}
+  .inv-table-wrap{display:block}
+}
+.inv-batch-bar{position:sticky;bottom:8px;z-index:25;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);box-shadow:0 6px 20px #0004}
+.inv-batch-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.inv-batch-btns button{min-height:32px;padding:4px 10px;font-size:12.5px}
+.inv-loc-pick-list{display:grid;gap:5px;max-height:50vh;overflow-y:auto;margin-top:8px}
+.inv-loc-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:var(--surface);text-align:left;font-size:12.5px;width:100%}
+.inv-loc-opt:hover,.inv-loc-opt.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.csv-prev-stats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.csv-prev-rows{display:grid;gap:6px;max-height:46vh;overflow-y:auto;margin-top:6px}
+.csv-prev-row{display:grid;gap:4px;padding:7px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:var(--surface);font-size:12px}
+.csv-prev-row.is-err{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
+.csv-prev-row.is-warn{border-color:#d49017;background:color-mix(in srgb,#e9a825 12%,var(--surface))}
 </style>
 
 <main>
@@ -1593,7 +1657,11 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
     <span id="search-title">找東西</span>
     <form method="dialog"><button class="close">關閉</button></form>
   </div>
-  <input id="query" type="search" placeholder="搜尋品名、箱名、箱號、書名或條碼" aria-label="搜尋品名、箱名、箱號、書名或條碼">
+  <input id="query" type="search" placeholder="搜尋品名、箱名、箱號、書名、分類或條碼" aria-label="搜尋品名、箱名、箱號、書名、分類或條碼">
+  <div id="search-cat-filter-row" class="search-cat-row">
+    <select id="search-cat-filter" aria-label="依分類篩選"></select>
+    <button type="button" id="search-cat-clear" class="close" hidden>清除篩選</button>
+  </div>
   <div id="results" aria-live="polite"></div>
 </dialog>
 
@@ -2026,6 +2094,10 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
     <div class="field" id="edit-comp-nocollide-wrap">
       <label class="checkbox-inline"><input type="checkbox" id="edit-comp-nocollide">不檢查碰撞（可塞在縫隙／與其他物件重疊）</label>
     </div>
+    <div class="field" id="edit-comp-cat-wrap">
+      <label>分類（選填）</label>
+      <div id="edit-comp-cat-picker"></div>
+    </div>
     <div class="field">
       <label for="edit-comp-note">備註</label>
       <input id="edit-comp-note" maxlength="120" placeholder="選填備註">
@@ -2121,6 +2193,10 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
     </div>
     <div class="field" id="preset-edit-nocollide-wrap">
       <label class="checkbox-inline"><input type="checkbox" id="preset-edit-nocollide">不檢查碰撞（可塞在縫隙／與其他物件重疊）</label>
+    </div>
+    <div class="field" id="preset-edit-cat-wrap">
+      <label>預設分類（選填）</label>
+      <div id="preset-edit-cat-picker"></div>
     </div>
     <div class="field">
       <label for="preset-edit-note">備註</label>
@@ -2442,6 +2518,33 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
     <form method="dialog"><button class="close">取消</button></form>
   </div>
   <div id="cabinet-layout-body"></div>
+</dialog>
+
+<!-- v28：清單改分類對話框 -->
+<dialog id="list-edit-cat-dialog" aria-labelledby="list-edit-cat-title">
+  <div class="dialog-head">
+    <span id="list-edit-cat-title">修改分類</span>
+    <form method="dialog"><button class="close">取消</button></form>
+  </div>
+  <div id="list-edit-cat-body"></div>
+</dialog>
+
+<!-- v28：清單移動位置對話框 -->
+<dialog id="list-move-loc-dialog" aria-labelledby="list-move-loc-title">
+  <div class="dialog-head">
+    <span id="list-move-loc-title">放到哪裡</span>
+    <form method="dialog"><button class="close">取消</button></form>
+  </div>
+  <div id="list-move-loc-body"></div>
+</dialog>
+
+<!-- v28：CSV 匯入預覽對話框 -->
+<dialog id="inv-csv-preview-dialog" aria-labelledby="inv-csv-prev-title">
+  <div class="dialog-head">
+    <span id="inv-csv-prev-title">匯入 CSV 變更預覽</span>
+    <form method="dialog"><button class="close">取消</button></form>
+  </div>
+  <div id="inv-csv-prev-body"></div>
 </dialog>
 
 <script>/* @zxing/library 0.23.0 UMD (Apache-2.0) */
@@ -3155,16 +3258,28 @@ function ensureCategories(data) {
   }
   if (data.spaces && typeof data.spaces === 'object') {
     for (const sp of Object.values(data.spaces)) {
-      if (!sp || !Array.isArray(sp.items)) continue;
-      for (const it of sp.items) {
-        if (!it || typeof it !== 'object') continue;
-        const catName = String(it.category || (Array.isArray(it.categoryPath) ? it.categoryPath[0] : '') || '').trim();
+      if (!sp) continue;
+      for (const obj of [...(sp.items || []), ...(sp.furniture || []), ...(sp.boxes || [])]) {
+        if (!obj || typeof obj !== 'object') continue;
+        const catName = String(obj.category || (Array.isArray(obj.categoryPath) ? obj.categoryPath[0] : '') || '').trim();
         if (!catName || catName === '未分類' || catName === '待整理') continue;
         if (!existingNames.has(catName)) {
           existingNames.add(catName);
           data.categories.push({ name: catName, iconRef: inferCategoryIconRef(catName) });
           changed = true;
         }
+      }
+    }
+  }
+  if (Array.isArray(data.presets)) {
+    for (const pr of data.presets) {
+      if (!pr || typeof pr !== 'object') continue;
+      const catName = String(pr.category || (Array.isArray(pr.categoryPath) ? pr.categoryPath[0] : '') || '').trim();
+      if (!catName || catName === '未分類' || catName === '待整理') continue;
+      if (!existingNames.has(catName)) {
+        existingNames.add(catName);
+        data.categories.push({ name: catName, iconRef: inferCategoryIconRef(catName) });
+        changed = true;
       }
     }
   }
@@ -3211,10 +3326,10 @@ function resolveBookIconRef(targetState = typeof state !== 'undefined' ? state :
 function countCategoryUsage(catName, targetState = state) {
   let count = 0;
   for (const sp of Object.values(targetState?.spaces || {})) {
-    if (!sp || !Array.isArray(sp.items)) continue;
-    for (const it of sp.items) {
-      if (!it) continue;
-      const primary = String(it.category || (Array.isArray(it.categoryPath) ? it.categoryPath[0] : '') || '').trim();
+    if (!sp) continue;
+    for (const obj of [...(sp.items || []), ...(sp.furniture || []), ...(sp.boxes || [])]) {
+      if (!obj) continue;
+      const primary = String(obj.category || (Array.isArray(obj.categoryPath) ? obj.categoryPath[0] : '') || '').trim();
       if (primary === catName) count++;
     }
   }
@@ -3253,25 +3368,32 @@ function renameCategoryInState(targetState, oldName, newName) {
   let updatedItems = 0;
   for (const sp of Object.values(targetState.spaces || {})) {
     if (!sp) continue;
-    if (Array.isArray(sp.items)) {
-      for (const it of sp.items) {
-        if (!it) continue;
-        const primary = String(it.category || (Array.isArray(it.categoryPath) ? it.categoryPath[0] : '') || '').trim();
-        if (primary === oldClean) {
-          it.category = newClean;
-          if (Array.isArray(it.categoryPath) && it.categoryPath.length) {
-            it.categoryPath[0] = newClean;
-          } else {
-            it.categoryPath = [newClean];
-          }
-          updatedItems++;
+    for (const obj of [...(sp.items || []), ...(sp.furniture || []), ...(sp.boxes || [])]) {
+      if (!obj) continue;
+      const primary = String(obj.category || (Array.isArray(obj.categoryPath) ? obj.categoryPath[0] : '') || '').trim();
+      if (primary === oldClean) {
+        obj.category = newClean;
+        if (Array.isArray(obj.categoryPath) && obj.categoryPath.length) {
+          obj.categoryPath[0] = newClean;
+        } else {
+          obj.categoryPath = [newClean];
         }
+        updatedItems++;
       }
     }
     if (Array.isArray(sp.scanList)) {
       for (const sc of sp.scanList) {
         if (sc && String(sc.category || '').trim() === oldClean) sc.category = newClean;
       }
+    }
+  }
+  for (const pr of (targetState.presets || [])) {
+    if (!pr) continue;
+    const primary = String(pr.category || (Array.isArray(pr.categoryPath) ? pr.categoryPath[0] : '') || '').trim();
+    if (primary === oldClean) {
+      pr.category = newClean;
+      if (Array.isArray(pr.categoryPath) && pr.categoryPath.length) pr.categoryPath[0] = newClean;
+      else pr.categoryPath = [newClean];
     }
   }
   return { ok: true, updatedItems };
@@ -3289,26 +3411,298 @@ function deleteCategoryInState(targetState, catName, mergeTargetName = '') {
   const mergeClean = String(mergeTargetName || '').trim();
   if (usage > 0) {
     if (!mergeClean || mergeClean === clean || !targetState.categories.some(c => c.name === mergeClean)) {
-      return { ok: false, reason: '此分類仍有物品使用中，請先選擇合併目標分類' };
+      return { ok: false, reason: '此分類仍有物品或物件使用中，請先選擇合併目標分類' };
     }
     for (const sp of Object.values(targetState.spaces || {})) {
-      if (!sp || !Array.isArray(sp.items)) continue;
-      for (const it of sp.items) {
-        if (!it) continue;
-        const primary = String(it.category || (Array.isArray(it.categoryPath) ? it.categoryPath[0] : '') || '').trim();
+      if (!sp) continue;
+      for (const obj of [...(sp.items || []), ...(sp.furniture || []), ...(sp.boxes || [])]) {
+        if (!obj) continue;
+        const primary = String(obj.category || (Array.isArray(obj.categoryPath) ? obj.categoryPath[0] : '') || '').trim();
         if (primary === clean) {
-          it.category = mergeClean;
-          if (Array.isArray(it.categoryPath) && it.categoryPath.length > 1) {
-            it.categoryPath[0] = mergeClean;
+          obj.category = mergeClean;
+          if (Array.isArray(obj.categoryPath) && obj.categoryPath.length > 1) {
+            obj.categoryPath[0] = mergeClean;
           } else {
-            it.categoryPath = [mergeClean];
+            obj.categoryPath = [mergeClean];
           }
         }
       }
     }
   }
+  for (const pr of (targetState.presets || [])) {
+    if (!pr) continue;
+    const primary = String(pr.category || (Array.isArray(pr.categoryPath) ? pr.categoryPath[0] : '') || '').trim();
+    if (primary === clean) {
+      if (mergeClean && mergeClean !== clean && targetState.categories.some(c => c.name === mergeClean)) {
+        pr.category = mergeClean;
+        if (Array.isArray(pr.categoryPath) && pr.categoryPath.length > 1) pr.categoryPath[0] = mergeClean;
+        else pr.categoryPath = [mergeClean];
+      } else {
+        delete pr.category;
+        delete pr.categoryPath;
+      }
+    }
+  }
   targetState.categories.splice(idx, 1);
   return { ok: true, mergedItems: usage };
+}
+
+function getComponentCategoryPath(comp) {
+  if (!comp || typeof comp !== 'object') return null;
+  if (Array.isArray(comp.categoryPath) && comp.categoryPath.length) {
+    const clean = comp.categoryPath.map(s => String(s || '').trim()).filter(s => s && s !== '未分類');
+    if (clean.length) return clean;
+  }
+  const c = String(comp.category || '').trim();
+  if (c && c !== '未分類') return [c];
+  return null;
+}
+
+function setComponentCategoryPath(comp, pathOrEmpty) {
+  if (!comp || typeof comp !== 'object') return;
+  const clean = Array.isArray(pathOrEmpty)
+    ? pathOrEmpty.map(s => String(s || '').trim()).filter(s => s && s !== '未分類')
+    : [];
+  if (!clean.length) {
+    delete comp.category;
+    delete comp.categoryPath;
+    return;
+  }
+  comp.category = clean[0];
+  comp.categoryPath = clean;
+}
+
+function sameCategoryPath(a, b) {
+  const pa = Array.isArray(a) ? a.filter(Boolean) : [];
+  const pb = Array.isArray(b) ? b.filter(Boolean) : [];
+  return pa.length === pb.length && pa.every((x, i) => x === pb[i]);
+}
+
+function flattenSpaceMetaSubPaths(children, prefix = []) {
+  const out = [];
+  for (const ch of (children || [])) {
+    const [name, sub] = Array.isArray(ch) ? ch : [ch, []];
+    const clean = String(name || '').trim();
+    if (!clean) continue;
+    const cur = [...prefix, clean];
+    out.push(cur);
+    if (Array.isArray(sub) && sub.length) {
+      out.push(...flattenSpaceMetaSubPaths(sub, cur));
+    }
+  }
+  return out;
+}
+
+function getSubcategoryOptionsForCategory(mainCatName, spaceMode = typeof state !== 'undefined' ? state?.mode : 'lab') {
+  const mainClean = String(mainCatName || '').trim();
+  if (!mainClean || mainClean === '未分類') return [];
+  const seen = new Map();
+  const addSub = parts => {
+    const clean = (parts || []).map(s => String(s || '').trim()).filter(Boolean);
+    if (!clean.length) return;
+    const key = clean.join(' › ');
+    if (!seen.has(key)) seen.set(key, clean);
+  };
+  const modes = [spaceMode, spaceMode === 'lab' ? 'home' : 'lab'].filter(Boolean);
+  for (const mk of modes) {
+    const meta = typeof spaceMeta !== 'undefined' ? spaceMeta[mk] : null;
+    if (!meta?.groups) continue;
+    for (const [, grpList] of meta.groups) {
+      for (const entry of grpList) {
+        if (entry && entry[0] === mainClean && Array.isArray(entry[3])) {
+          for (const subPath of flattenSpaceMetaSubPaths(entry[3])) addSub(subPath);
+        }
+      }
+    }
+  }
+  const sp = typeof state !== 'undefined' ? state?.spaces?.[spaceMode || state.mode] : null;
+  if (sp) {
+    for (const obj of [...(sp.items || []), ...(sp.furniture || []), ...(sp.boxes || [])]) {
+      const p = getComponentCategoryPath(obj);
+      if (p && p[0] === mainClean && p.length > 1) addSub(p.slice(1));
+    }
+  }
+  if (typeof state !== 'undefined' && Array.isArray(state?.presets)) {
+    for (const pr of state.presets) {
+      const p = getComponentCategoryPath(pr);
+      if (p && p[0] === mainClean && p.length > 1) addSub(p.slice(1));
+    }
+  }
+  return [...seen.values()];
+}
+
+function buildCategoryPathPickerControl(opts = {}) {
+  const allowEmpty = opts.allowEmpty !== false;
+  let curPath = Array.isArray(opts.value) && opts.value.length ? [...opts.value] : null;
+  const wrap = el('div', '', 'cat-path-picker');
+  const row = el('div', '', 'cat-path-row');
+  const mainHost = el('div');
+  const subWrap = el('div', '', 'cat-path-sub-wrap');
+  const previewRow = el('div', '', 'cat-path-preview');
+
+  const emit = () => opts.onChange?.(curPath ? [...curPath] : null);
+
+  const renderControl = () => {
+    const mainName = curPath?.[0] || '';
+    const subParts = curPath && curPath.length > 1 ? curPath.slice(1) : [];
+    const subKey = subParts.join(' › ');
+    const list = getCategoriesList();
+
+    // 大項下拉（使用與物品相同的分類清單，若許清空則提供「未分類」選項）
+    mainHost.replaceChildren();
+    const ddWrap = el('div', '', 'cat-dd');
+    const trigger = el('button', '', 'cat-dd-trigger');
+    trigger.type = 'button';
+    const activeCat = list.find(c => c.name === mainName);
+    if (activeCat) {
+      trigger.append(renderIcon(activeCat.iconRef, 20), el('span', activeCat.name, 'cat-dd-trigger-text'));
+    } else if (mainName) {
+      trigger.append(renderIcon(resolveCategoryIconRef(mainName), 20), el('span', mainName, 'cat-dd-trigger-text'));
+    } else {
+      trigger.append(renderIcon(GENERIC_ITEM_ICON_REF, 20), el('span', '未分類', 'cat-dd-trigger-text'));
+    }
+    trigger.append(el('span', '▾', 'cat-dd-caret'));
+
+    const menu = el('div', '', 'cat-dd-menu');
+    menu.hidden = true;
+    if (allowEmpty) {
+      const noneBtn = el('button', '', 'cat-dd-opt' + (!mainName ? ' selected' : ''));
+      noneBtn.type = 'button';
+      noneBtn.append(renderIcon(GENERIC_ITEM_ICON_REF, 20), el('span', '未分類（清空）'));
+      noneBtn.onclick = () => {
+        menu.hidden = true;
+        curPath = null;
+        renderControl();
+        emit();
+      };
+      menu.append(noneBtn);
+    }
+    for (const cat of list) {
+      const optBtn = el('button', '', 'cat-dd-opt' + (cat.name === mainName ? ' selected' : ''));
+      optBtn.type = 'button';
+      optBtn.append(renderIcon(cat.iconRef, 20), el('span', cat.name));
+      optBtn.onclick = () => {
+        menu.hidden = true;
+        curPath = [cat.name];
+        renderControl();
+        emit();
+      };
+      menu.append(optBtn);
+    }
+    const addBtn = el('button', '＋ 新增分類', 'cat-dd-add');
+    addBtn.type = 'button';
+    addBtn.onclick = () => {
+      menu.hidden = true;
+      openCategoryFormDialog(null, createdName => {
+        if (createdName) {
+          curPath = [createdName];
+          renderControl();
+          emit();
+        }
+      });
+    };
+    menu.append(addBtn);
+    trigger.onclick = () => { menu.hidden = !menu.hidden; };
+    ddWrap.append(trigger, menu);
+    mainHost.append(ddWrap);
+
+    // 小項下拉（列出 spaceMeta 與現存資料的子分類，另含僅大項與自訂輸入）
+    subWrap.replaceChildren();
+    if (mainName) {
+      const subSel = el('select');
+      subSel.setAttribute('aria-label', '選擇子分類');
+      const noneOpt = el('option', '（不指定子分類）');
+      noneOpt.value = '';
+      subSel.append(noneOpt);
+      const subList = getSubcategoryOptionsForCategory(mainName);
+      if (subParts.length && !subList.some(sp => sp.join(' › ') === subKey)) {
+        subList.unshift(subParts);
+      }
+      for (const sp of subList) {
+        const key = sp.join(' › ');
+        const o = el('option', key);
+        o.value = key;
+        subSel.append(o);
+      }
+      const customOpt = el('option', '✎ 自訂子分類…');
+      customOpt.value = '__custom__';
+      subSel.append(customOpt);
+      subSel.value = subKey;
+      subSel.onchange = () => {
+        if (subSel.value === '__custom__') {
+          const customInp = prompt('請輸入子分類名稱（可用 › 分隔多層）：', subKey);
+          if (customInp === null) {
+            subSel.value = subKey;
+            return;
+          }
+          const parts = customInp.split(/[›>/]/).map(s => s.trim()).filter(Boolean);
+          curPath = parts.length ? [mainName, ...parts] : [mainName];
+        } else if (!subSel.value) {
+          curPath = [mainName];
+        } else {
+          curPath = [mainName, ...subSel.value.split(' › ').map(s => s.trim()).filter(Boolean)];
+        }
+        renderControl();
+        emit();
+      };
+      subWrap.append(subSel);
+    }
+
+    previewRow.replaceChildren();
+    previewRow.append(el('span', `目前分類：${curPath ? categoryPathLabel(curPath) : '未分類'}`));
+    if (allowEmpty && curPath) {
+      const clr = el('button', '清空', 'cat-path-clear-btn');
+      clr.type = 'button';
+      clr.onclick = () => {
+        curPath = null;
+        renderControl();
+        emit();
+      };
+      previewRow.append(clr);
+    }
+  };
+
+  row.append(mainHost, subWrap);
+  wrap.append(row, previewRow);
+  renderControl();
+  wrap._setValue = nextPath => {
+    curPath = Array.isArray(nextPath) && nextPath.length ? [...nextPath] : null;
+    renderControl();
+  };
+  wrap._getValue = () => (curPath ? [...curPath] : null);
+  return wrap;
+}
+
+function buildDetailCategoryRow(space, comp, onAfterSave = null) {
+  const boxEl = el('div', '', 'detail-cat-row');
+  const head = el('div', '', 'detail-cat-head');
+  const curPath = getComponentCategoryPath(comp);
+  head.append(el('strong', `分類：${curPath ? categoryPathLabel(curPath) : '未分類'}`));
+  boxEl.append(head);
+  const picker = buildCategoryPathPickerControl({
+    value: curPath,
+    allowEmpty: true,
+    onChange: nextPath => {
+      const label = comp.code || comp.name || '物件';
+      const snap = captureUndoSnapshot(`調整「${label}」分類`);
+      setComponentCategoryPath(comp, nextPath);
+      commitUndoSnapshot(snap);
+      saveState();
+      render();
+      if (typeof onAfterSave === 'function') onAfterSave();
+      showToast(nextPath ? `已設分類為「${categoryPathLabel(nextPath)}」` : `已清空「${label}」分類`, {
+        variant: 'success',
+        actionLabel: '復原',
+        duration: 5000,
+        onAction: () => {
+          popAndRestoreUndoSnapshot();
+          if (typeof onAfterSave === 'function') onAfterSave();
+        }
+      });
+    }
+  });
+  boxEl.append(picker);
+  return boxEl;
 }
 
 function resolveComponentIconRef(compOrPreset, presets = typeof state !== 'undefined' ? state?.presets : BUILT_IN_PRESETS) {
@@ -5661,6 +6055,7 @@ function buildDesignerModuleFromSpec(spec, overrides = {}) {
     hasBottomBoard: true,
     layout,
     ...(spec?.noCollide ? { noCollide: true } : {}),
+    ...(Array.isArray(spec?.categoryPath) && spec.categoryPath.length ? { category: spec.categoryPath[0], categoryPath: [...spec.categoryPath] } : (spec?.category ? { category: spec.category, categoryPath: [spec.category] } : {})),
     stackOnModId: overrides.stackOnModId || null
   };
 }
@@ -7611,6 +8006,7 @@ function makeSeedComponentFromPreset(id, presetId, overrides = {}) {
       sizeCode: getBoxSizeCode({ presetId, size }),
       stackable: p?.stackable !== undefined ? Boolean(p.stackable) : true,
       ...(p?.noCollide ? { noCollide: true } : {}),
+      ...(Array.isArray(p?.categoryPath) && p.categoryPath.length ? { category: p.categoryPath[0], categoryPath: [...p.categoryPath] } : (p?.category ? { category: p.category, categoryPath: [p.category] } : {})),
       rotation: rot,
       rackId: '',
       layer: null,
@@ -8142,7 +8538,8 @@ function captureUndoSnapshot(label = '') {
   return {
     label,
     mode: state.mode,
-    spaceJson: JSON.stringify(sp)
+    spaceJson: JSON.stringify(sp),
+    categoriesJson: JSON.stringify(state.categories || [])
   };
 }
 
@@ -8160,6 +8557,9 @@ function popAndRestoreUndoSnapshot() {
   const snap = undoSnapshotStack.pop();
   if (!snap || !state?.spaces?.[snap.mode]) return null;
   state.spaces[snap.mode] = JSON.parse(snap.spaceJson);
+  if (snap.categoriesJson) {
+    state.categories = JSON.parse(snap.categoriesJson);
+  }
   state.mode = snap.mode;
   if (typeof saveState === 'function') saveState(state, true);
   if (typeof render === 'function') render();
@@ -13582,11 +13982,13 @@ function render() {
   document.querySelectorAll('[data-mode]').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
   });
-  const hideTopActions = Boolean(ui.categoryPage) || ui.view === 'room' || ui.view === 'calendar' || ui.view === 'cabinet-designer' || ui.view === 'furn-picker' || ui.view === 'interior-editor';
+  const hideTopActions = Boolean(ui.categoryPage) || ui.view === 'room' || ui.view === 'calendar' || ui.view === 'cabinet-designer' || ui.view === 'furn-picker' || ui.view === 'interior-editor' || ui.view === 'list';
   byId('open-settings').hidden = hideTopActions;
   if (byId('top-search-btn')) {
-    byId('top-search-btn').hidden = ui.view === 'furn-picker' || ui.view === 'interior-editor' || ui.view === 'cabinet-designer';
+    byId('top-search-btn').hidden = ui.view === 'furn-picker' || ui.view === 'interior-editor' || ui.view === 'cabinet-designer' || ui.view === 'list';
   }
+  const mainEl = document.querySelector('main');
+  if (mainEl) mainEl.classList.toggle('is-inv-list', ui.view === 'list');
   const root = byId('app-view');
   root.replaceChildren();
   if (!ui.categoryPage && (ui.view === 'home' || ui.view === 'floor')) {
@@ -13599,6 +14001,7 @@ function render() {
   else if (ui.view === 'cabinet-designer') renderSystemCabinetDesigner(root);
   else if (ui.view === 'furn-picker' && typeof renderFurnPickerView === 'function') renderFurnPickerView(root);
   else if (ui.view === 'interior-editor' && typeof renderInteriorEditorView === 'function') renderInteriorEditorView(root);
+  else if (ui.view === 'list' && typeof renderInventoryListView === 'function') renderInventoryListView(root);
 
   if (typeof syncCarryStickyBar === 'function') syncCarryStickyBar();
 
@@ -13795,11 +14198,19 @@ function renderCategoryPage(root, page) {
     const path = itemCategoryPath(item);
     return page.path.every((name, index) => name === path[index]);
   });
-  const devices = space.furniture.filter(f => {
-    if (!f || (f.kind !== 'device' && f.type !== 'device') || !Array.isArray(f.categoryPath)) return false;
-    return page.path.every((name, index) => name === f.categoryPath[index]);
+  const matchedFurns = space.furniture.filter(f => {
+    if (!f) return false;
+    const p = getComponentCategoryPath(f);
+    return p && page.path.every((name, index) => name === p[index]);
   });
-  if (!items.length && !devices.length) root.append(el('p', '這個分類還沒有登記物品。', 'muted'));
+  const matchedBoxes = space.boxes.filter(b => {
+    if (!b) return false;
+    const p = getComponentCategoryPath(b);
+    return p && page.path.every((name, index) => name === p[index]);
+  });
+  if (!items.length && !matchedFurns.length && !matchedBoxes.length) {
+    root.append(el('p', '這個分類還沒有登記物品、箱子或家具器材。', 'muted'));
+  }
   for (const item of items) {
     const locText = item.inbox ? '待整理' : formatLocation(space, getParentChain(space, item));
     const result = el('button', '', 'result-btn');
@@ -13812,19 +14223,30 @@ function renderCategoryPage(root, page) {
       result.append(renderIcon(resolveItemIconRef(item), null, 'item-equip-icon'));
     }
     const info = el('div', '', 'result-info');
-    info.append(el('strong', item.name), el('small', locText || '未定位'));
-    result.append(info);
+    info.append(el('strong', item.name), el('small', `物品 · ${locText || '未定位'}`));
+    result.append(info, el('span', '物品', 'badge'));
     result.onclick = () => locateItem(item);
     root.append(result);
   }
-  for (const dev of devices) {
-    const locText = isComponentInInbox(dev) ? '待整理' : formatLocation(space, getParentChain(space, dev));
+  for (const comp of matchedFurns) {
+    const locText = isComponentInInbox(comp) ? '待整理' : formatLocation(space, getParentChain(space, comp));
+    const kindTag = (comp.kind === 'device' || comp.type === 'device') ? '器材' : '家具';
     const result = el('button', '', 'result-btn');
-    result.append(createComponentArtNode(dev, 'item-equip-icon'));
+    result.append(createComponentArtNode(comp, 'item-equip-icon'));
     const info = el('div', '', 'result-info');
-    info.append(el('strong', dev.name), el('small', locText || '未定位'));
-    result.append(info);
-    result.onclick = () => locateComponent(dev);
+    info.append(el('strong', comp.name), el('small', `${categoryPathLabel(getComponentCategoryPath(comp) || [])} · ${locText || '未定位'}`));
+    result.append(info, el('span', kindTag, 'badge accent'));
+    result.onclick = () => locateComponent(comp);
+    root.append(result);
+  }
+  for (const box of matchedBoxes) {
+    const locText = isComponentInInbox(box) ? '待整理' : formatLocation(space, getParentChain(space, box));
+    const result = el('button', '', 'result-btn');
+    result.append(createComponentArtNode(box, 'item-equip-icon'));
+    const info = el('div', '', 'result-info');
+    info.append(el('strong', `${box.code} · ${box.name}`), el('small', `${categoryPathLabel(getComponentCategoryPath(box) || [])} · ${locText || '未定位'}`));
+    result.append(info, el('span', '箱子', 'badge'));
+    result.onclick = () => locateBox(box);
     root.append(result);
   }
 }
@@ -18909,6 +19331,7 @@ function buildFurnDraftFromPickerState(picker, space, room) {
     iconRef: cloneIconRef(resolvedPickIcon),
     ...(item.stackable ? { stackable: true } : {}),
     ...(item.noCollide ? { noCollide: true } : {}),
+    ...(Array.isArray(item.categoryPath) && item.categoryPath.length ? { category: item.categoryPath[0], categoryPath: [...item.categoryPath] } : (item.category ? { category: item.category, categoryPath: [item.category] } : {})),
     size: { w, d, h },
     presetId: item.presetId || null,
     rotation: 0,
@@ -19761,7 +20184,11 @@ function renderRoomView(root) {
   }, ui.inboxOpen);
   const storeBtn = el('button', '＋ 存放物品');
   storeBtn.onclick = () => openStoreDialog();
-  toolbar.append(addFurnBtn, inboxBtn, storeBtn);
+  const listBtn = el('button', '📋 清單');
+  listBtn.id = 'btn-room-inv-list';
+  listBtn.type = 'button';
+  listBtn.onclick = () => openInventoryListView({ scope: 'room', roomId: room.id, returnView: 'room' });
+  toolbar.append(addFurnBtn, inboxBtn, storeBtn, listBtn);
   if (ui.roomEdit) {
     const mergeModeBtn = el('button', ui.roomMergeSelectMode ? '✓ 結束多選合併' : '🧲 框選／多選合併', ui.roomMergeSelectMode ? 'active' : '');
     mergeModeBtn.id = 'btn-toggle-merge-select';
@@ -21088,6 +21515,10 @@ function openNestedFurnDialog(furn) {
     body.append(ovNote);
   }
   body.append(buildDetailNoCollideRow(space, furn, false, () => {
+    const curFurn = space.furniture.find(f => f.id === furn.id);
+    if (curFurn && byId('nested-furn-dialog').open) openNestedFurnDialog(curFurn);
+  }));
+  body.append(buildDetailCategoryRow(space, furn, () => {
     const curFurn = space.furniture.find(f => f.id === furn.id);
     if (curFurn && byId('nested-furn-dialog').open) openNestedFurnDialog(curFurn);
   }));
@@ -23749,6 +24180,17 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
   editMenuBtn.setAttribute('aria-expanded', 'false');
   layerCtrl.append(editMenuBtn);
 
+  const rackListBtn = el('button', '📋 清單');
+  rackListBtn.type = 'button';
+  rackListBtn.id = 'btn-rack-inv-list';
+  rackListBtn.onclick = () => openInventoryListView({
+    scope: 'furniture',
+    roomId: room?.id || ui.roomId,
+    furnId: rack.id,
+    returnView: 'room'
+  });
+  layerCtrl.append(rackListBtn);
+
   if (!isStack && !isBed && !isCustomCab) {
     const layerLabel = el('span', `${merged.levels.length} 層`, 'badge accent');
     layerLabel.id = 'rack-layer-count-badge';
@@ -26032,6 +26474,9 @@ function openBoxDetail(boxId) {
     body.append(ovBox);
   }
   body.append(buildDetailNoCollideRow(space, box, true, () => {
+    if (byId('box-detail-dialog').open) openBoxDetail(box.id);
+  }));
+  body.append(buildDetailCategoryRow(space, box, () => {
     if (byId('box-detail-dialog').open) openBoxDetail(box.id);
   }));
 
@@ -28713,10 +29158,71 @@ if (byId('scan-csv-file')) {
 // === 找東西（搜尋與定位） ===
 const searchDialog = byId('search-dialog');
 const queryInput = byId('query');
+const searchCatSelect = byId('search-cat-filter');
+const searchCatClearBtn = byId('search-cat-clear');
 
-function openSearch(preset = '') {
+function populateSearchCategoryFilter(preserveVal = null) {
+  if (!searchCatSelect) return;
+  const cur = preserveVal !== null ? preserveVal : searchCatSelect.value;
+  searchCatSelect.replaceChildren();
+  const allOpt = el('option', '全部分類');
+  allOpt.value = '';
+  searchCatSelect.append(allOpt);
+  const noneOpt = el('option', '未分類');
+  noneOpt.value = '__uncat__';
+  searchCatSelect.append(noneOpt);
+  for (const cat of getCategoriesList()) {
+    const opt = el('option', `${cat.name}（全部）`);
+    opt.value = `main:${cat.name}`;
+    searchCatSelect.append(opt);
+    for (const sub of getSubcategoryOptionsForCategory(cat.name)) {
+      const pathStr = `${cat.name} › ${sub.join(' › ')}`;
+      const sOpt = el('option', `　${pathStr}`);
+      sOpt.value = `path:${pathStr}`;
+      searchCatSelect.append(sOpt);
+    }
+  }
+  if (cur && [...searchCatSelect.options].some(o => o.value === cur)) {
+    searchCatSelect.value = cur;
+  } else {
+    searchCatSelect.value = '';
+  }
+  if (searchCatClearBtn) searchCatClearBtn.hidden = !searchCatSelect.value;
+}
+
+if (searchCatSelect) {
+  searchCatSelect.addEventListener('change', () => {
+    if (searchCatClearBtn) searchCatClearBtn.hidden = !searchCatSelect.value;
+    renderSearchResults();
+  });
+}
+if (searchCatClearBtn) {
+  searchCatClearBtn.addEventListener('click', () => {
+    if (searchCatSelect) searchCatSelect.value = '';
+    searchCatClearBtn.hidden = true;
+    renderSearchResults();
+  });
+}
+
+function matchesSearchCategoryFilter(pathArr, filterVal) {
+  if (!filterVal) return true;
+  const clean = Array.isArray(pathArr) && pathArr.length ? pathArr : null;
+  if (filterVal === '__uncat__') return !clean;
+  if (filterVal.startsWith('main:')) {
+    const m = filterVal.slice(5);
+    return Boolean(clean && clean[0] === m);
+  }
+  if (filterVal.startsWith('path:')) {
+    const parts = filterVal.slice(5).split(' › ').map(s => s.trim()).filter(Boolean);
+    return Boolean(clean && parts.every((p, i) => clean[i] === p));
+  }
+  return true;
+}
+
+function openSearch(preset = '', catFilter = '') {
   byId('search-title').textContent = `${currentSpaceName()} · 找東西`;
   queryInput.value = preset;
+  populateSearchCategoryFilter(catFilter);
   renderSearchResults();
   searchDialog.showModal();
   queryInput.focus();
@@ -28734,12 +29240,14 @@ function getSearchSpacesOrder() {
 
 function renderSearchResults() {
   const q = queryInput.value.trim().toLowerCase();
+  const catFilter = searchCatSelect ? searchCatSelect.value : '';
   const container = byId('results');
   container.replaceChildren();
 
   let totalMatches = 0;
   for (const { key: spKey, prefix, space } of getSearchSpacesOrder()) {
     const matchedItems = space.items.filter(it => {
+      if (!matchesSearchCategoryFilter(getComponentCategoryPath(it), catFilter)) return false;
       const cid = it.containerId || it.boxId;
       const box = cid ? space.boxes.find(b => b.id === cid) : null;
       const furn = cid && !box ? space.furniture.find(f => f.id === cid) : null;
@@ -28754,7 +29262,7 @@ function renderSearchResults() {
         furn ? furn.name : '',
         fullLoc
       ].join(' ').toLowerCase();
-      return haystack.includes(q);
+      return !q || haystack.includes(q);
     });
 
     for (const it of matchedItems) {
@@ -28778,8 +29286,10 @@ function renderSearchResults() {
         it.barcode ? `條碼 ${it.barcode}` : '',
         Number.isFinite(Number(it.price)) ? `$${it.price}` : ''
       ].filter(Boolean).join(' · ');
+      const titleStrong = el('strong');
+      titleStrong.append(el('span', '物品', 'result-kind-badge'), document.createTextNode(`${it.name}${it.qty ? '（' + it.qty + '）' : ''}`));
       info.append(
-        el('strong', `${it.name}${it.qty ? '（' + it.qty + '）' : ''}`),
+        titleStrong,
         el('small', `${categoryPathLabel(itemCategoryPath(it))}${extraMeta ? ' · ' + extraMeta : ''} · ${fullLoc}`)
       );
       btn.append(info, el('span', '定位 →', 'badge accent'));
@@ -28789,13 +29299,15 @@ function renderSearchResults() {
 
     const matchedBooks = (space.books || []).filter(bk => {
       if (!bk) return false;
+      const bkPath = getComponentCategoryPath(bk) || ['書籍雜誌'];
+      if (!matchesSearchCategoryFilter(bkPath, catFilter)) return false;
       const pile = bk.pileId ? getComponent(space, bk.pileId) : null;
       const locText = !pile ? '未定位' : (isComponentInInbox(pile) ? '待整理' : formatLocation(space, getParentChain(space, pile)));
       const hay = [
         bk.title || '', bk.author || '', bk.isbn || '', bk.publisher || '',
         bk.category || '', bk.note || '', pile ? pile.name : '', `${prefix}${locText}`
       ].join(' ').toLowerCase();
-      return hay.includes(q);
+      return !q || hay.includes(q);
     });
 
     for (const bk of matchedBooks) {
@@ -28806,8 +29318,10 @@ function renderSearchResults() {
       btn.append(renderIcon(resolveBookIconRef(), null, 'item-equip-icon'));
       const info = el('div', '', 'result-info');
       const subParts = [bk.author, bk.publisher, bk.isbn ? `ISBN ${bk.isbn}` : '', `${prefix}${locText}`].filter(Boolean);
+      const bTitle = el('strong');
+      bTitle.append(el('span', '書', 'result-kind-badge'), document.createTextNode(bk.title));
       info.append(
-        el('strong', bk.title),
+        bTitle,
         el('small', subParts.join(' · '))
       );
       btn.append(info, el('span', '開書櫃 →', 'badge accent'));
@@ -28815,19 +29329,30 @@ function renderSearchResults() {
       container.append(btn);
     }
 
-    if (q) {
-      const matchedBoxes = space.boxes.filter(b =>
-        (b.code + ' ' + b.name).toLowerCase().includes(q)
-      );
+    if (q || catFilter) {
+      const matchedBoxes = space.boxes.filter(b => {
+        if (!b) return false;
+        const cPath = getComponentCategoryPath(b);
+        if (!matchesSearchCategoryFilter(cPath, catFilter)) return false;
+        if (!q) return true;
+        const hay = [
+          b.code || '', b.name || '', b.note || '',
+          cPath ? categoryPathLabel(cPath) : ''
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
       for (const box of matchedBoxes) {
         totalMatches++;
         const locText = isComponentInInbox(box) ? '待整理' : formatLocation(space, getParentChain(space, box));
+        const cPath = getComponentCategoryPath(box);
         const btn = el('button', '', 'result-btn');
         btn.append(createComponentArtNode(box, 'item-equip-icon'));
         const info = el('div', '', 'result-info');
+        const bxTitle = el('strong');
+        bxTitle.append(el('span', '箱子', 'result-kind-badge'), document.createTextNode(`${box.code} · ${box.name}`));
         info.append(
-          el('strong', `${box.code} · ${box.name}`),
-          el('small', `${prefix}${locText || '未定位'}`)
+          bxTitle,
+          el('small', `${cPath ? categoryPathLabel(cPath) + ' · ' : ''}${prefix}${locText || '未定位'}`)
         );
         btn.append(info, el('span', '看箱子 →', 'badge'));
         btn.onclick = () => locateBox(box, spKey);
@@ -28835,10 +29360,14 @@ function renderSearchResults() {
       }
 
       const matchedFurns = space.furniture.filter(f => {
+        if (!f) return false;
+        const cPath = getComponentCategoryPath(f);
+        if (!matchesSearchCategoryFilter(cPath, catFilter)) return false;
+        if (!q) return true;
         const hay = [
           f.name || '',
           f.note || '',
-          Array.isArray(f.categoryPath) ? categoryPathLabel(f.categoryPath) : '',
+          cPath ? categoryPathLabel(cPath) : '',
           KIND_LABELS[f.kind] || ''
         ].join(' ').toLowerCase();
         return hay.includes(q);
@@ -28846,14 +29375,18 @@ function renderSearchResults() {
       for (const f of matchedFurns) {
         totalMatches++;
         const locText = isComponentInInbox(f) ? '待整理' : formatLocation(space, getParentChain(space, f));
+        const cPath = getComponentCategoryPath(f);
+        const kindTag = (f.kind === 'device' || f.type === 'device') ? '器材' : '家具';
         const btn = el('button', '', 'result-btn');
         btn.append(createComponentArtNode(f, 'item-equip-icon'));
         const info = el('div', '', 'result-info');
+        const fTitle = el('strong');
+        fTitle.append(el('span', kindTag, 'result-kind-badge'), document.createTextNode(f.name));
         info.append(
-          el('strong', f.name),
-          el('small', `${prefix}${locText || '未定位'}`)
+          fTitle,
+          el('small', `${cPath ? categoryPathLabel(cPath) + ' · ' : ''}${prefix}${locText || '未定位'}`)
         );
-        btn.append(info, el('span', '定位 →', 'badge'));
+        btn.append(info, el('span', '定位 →', 'badge accent'));
         btn.onclick = () => locateComponent(f, spKey);
         container.append(btn);
       }
@@ -29519,6 +30052,7 @@ function getSelectedFurnSpec() {
       iconRef: presetIconRef,
       stackable: false,
       noCollide: Boolean(preset.noCollide),
+      categoryPath: getComponentCategoryPath(preset),
       defaultName: `${preset.name} ${formatCmValue(cw)}×${formatCmValue(cd)}×${formatCmValue(ch)}`,
       note: preset.note || '',
       size: { w: cw, d: cd, h: ch },
@@ -29534,6 +30068,7 @@ function getSelectedFurnSpec() {
       iconRef: presetIconRef,
       stackable: Boolean(preset.stackable),
       noCollide: Boolean(preset.noCollide),
+      categoryPath: getComponentCategoryPath(preset),
       defaultName: preset.name,
       note: preset.note || '',
       size: { ...preset.size }
@@ -29570,6 +30105,7 @@ function getSelectedFurnSpec() {
     iconRef: presetIconRef,
     stackable: Boolean(preset.stackable),
     noCollide: Boolean(preset.noCollide),
+    categoryPath: getComponentCategoryPath(preset),
     defaultName: preset.name,
     note: preset.note || '',
     slotsPerLevel: preset.slotsPerLevel,
@@ -29841,6 +30377,7 @@ byId('furn-form').addEventListener('submit', e => {
     iconRef: cloneIconRef(spec.iconRef || resolveComponentIconRef({ kind: spec.kind })),
     ...(spec.stackable ? { stackable: true } : {}),
     ...(spec.noCollide ? { noCollide: true } : {}),
+    ...(Array.isArray(spec.categoryPath) && spec.categoryPath.length ? { category: spec.categoryPath[0], categoryPath: [...spec.categoryPath] } : {}),
     size: { ...spec.size },
     presetId: spec.presetId,
     x: pos.x,
@@ -29923,6 +30460,7 @@ function getSelectedBoxSpec() {
     kind: preset.kind || 'box',
     stackable: preset.stackable !== undefined ? Boolean(preset.stackable) : true,
     noCollide: Boolean(preset.noCollide),
+    categoryPath: getComponentCategoryPath(preset),
     iconRef: cloneIconRef(resolveComponentIconRef(preset)),
     size: { ...preset.size },
     sizeCode: getBoxSizeCode({ presetId: preset.id, size: preset.size })
@@ -30144,6 +30682,7 @@ byId('box-form').addEventListener('submit', e => {
       iconRef: cloneIconRef(spec.iconRef || resolveComponentIconRef({ kind: spec.kind, sizeCode: spec.sizeCode })),
       stackable: spec.stackable,
       ...(useNoCollide ? { noCollide: true } : {}),
+      ...(Array.isArray(spec.categoryPath) && spec.categoryPath.length ? { category: spec.categoryPath[0], categoryPath: [...spec.categoryPath] } : {}),
       rackId,
       layer: effLevel,
       slot: effSlot,
@@ -30848,7 +31387,7 @@ if (byId('edit-conflict-apply')) {
   };
 }
 
-let editCompCtx = { compId: null, isBox: false, iconRef: null };
+let editCompCtx = { compId: null, isBox: false, iconRef: null, catPath: null };
 
 function syncEditCompPresetIconBtn() {
   const btn = byId('edit-comp-apply-preset-icon');
@@ -30876,7 +31415,8 @@ function openEditComponentDialog(comp, isBox = null) {
     compId: comp.id,
     isBox: realIsBox,
     compRefObj: comp,
-    iconRef: cloneIconRef(resolveComponentIconRef(comp))
+    iconRef: cloneIconRef(resolveComponentIconRef(comp)),
+    catPath: getComponentCategoryPath(comp)
   };
 
   byId('edit-comp-title').textContent = realIsBox ? `編輯箱子 · ${comp.code || comp.name}` : `編輯物件 · ${comp.name}`;
@@ -30894,6 +31434,14 @@ function openEditComponentDialog(comp, isBox = null) {
   byId('edit-comp-h').value = dim.h;
   byId('edit-comp-stackable').checked = isStackableComponent(comp);
   if (byId('edit-comp-nocollide')) byId('edit-comp-nocollide').checked = isNoCollideComponent(comp);
+  const editCatPicker = byId('edit-comp-cat-picker');
+  if (editCatPicker) {
+    editCatPicker.replaceChildren(buildCategoryPathPickerControl({
+      value: editCompCtx.catPath,
+      allowEmpty: true,
+      onChange: nextPath => { editCompCtx.catPath = nextPath; }
+    }));
+  }
   byId('edit-comp-note').value = comp.note || '';
   const mountWrap = byId('edit-comp-mount-wrap');
   const mountSel = byId('edit-comp-mount');
@@ -31033,6 +31581,7 @@ if (byId('edit-comp-form')) {
     }
     simComp.stackable = Boolean(byId('edit-comp-stackable').checked);
     if (byId('edit-comp-nocollide')) setComponentNoCollideFlag(simComp, Boolean(byId('edit-comp-nocollide').checked));
+    setComponentCategoryPath(simComp, editCompCtx.catPath);
     const noteVal = byId('edit-comp-note').value.trim();
     if (noteVal) simComp.note = noteVal;
     else delete simComp.note;
@@ -31854,9 +32403,17 @@ function restoreIconSnapshotEntries(entries, onAfterRestore = null) {
   showToast('已復原物件圖示');
 }
 
-function applyPresetNoCollideToEntries(entries, nextNoCollide, targetIconRef = null, opts = {}) {
+function applyPresetQuickPropsToEntries(entries, opts = {}) {
   const validEntries = (entries || []).filter(e => e && e.comp);
   if (!validEntries.length) return 0;
+  const {
+    iconRef = null,
+    applyNoCollide = false,
+    noCollide = false,
+    applyCat = false,
+    catPath = null,
+    onAfterRestore = null
+  } = opts;
   const snapshots = [];
   for (const entry of validEntries) {
     const obj = entry.comp;
@@ -31865,11 +32422,16 @@ function applyPresetNoCollideToEntries(entries, nextNoCollide, targetIconRef = n
       id: obj.id,
       hasNoCollide: Object.hasOwn(obj, 'noCollide'),
       noCollide: obj.noCollide,
-      iconSnap: targetIconRef ? captureIconSnapshotForComp(entry.spaceKey || state.mode, obj) : null
+      hasCat: Object.hasOwn(obj, 'category'),
+      category: obj.category,
+      hasCatPath: Object.hasOwn(obj, 'categoryPath'),
+      categoryPath: Array.isArray(obj.categoryPath) ? [...obj.categoryPath] : undefined,
+      iconSnap: iconRef ? captureIconSnapshotForComp(entry.spaceKey || state.mode, obj) : null
     });
-    setComponentNoCollideFlag(obj, Boolean(nextNoCollide));
-    if (targetIconRef) {
-      obj.iconRef = cloneIconRef(targetIconRef);
+    if (applyNoCollide) setComponentNoCollideFlag(obj, Boolean(noCollide));
+    if (applyCat) setComponentCategoryPath(obj, catPath);
+    if (iconRef) {
+      obj.iconRef = cloneIconRef(iconRef);
       delete obj.equipIcon;
       delete obj.iconSheet;
       delete obj.icon;
@@ -31878,10 +32440,8 @@ function applyPresetNoCollideToEntries(entries, nextNoCollide, targetIconRef = n
   saveState();
   renderPresetManagerList();
   render();
-  const msg = targetIconRef
-    ? `已更新 ${snapshots.length} 個物件的圖示與碰撞設定`
-    : `已更新 ${snapshots.length} 個物件的不檢查碰撞設定`;
-  showToast(msg, {
+  const changedParts = [iconRef ? '圖示' : '', applyNoCollide ? '碰撞設定' : '', applyCat ? '分類' : ''].filter(Boolean);
+  showToast(`已更新 ${snapshots.length} 個物件的${changedParts.join('與') || '規格屬性'}`, {
     actionLabel: '復原',
     duration: 6000,
     onAction: () => {
@@ -31892,20 +32452,33 @@ function applyPresetNoCollideToEntries(entries, nextNoCollide, targetIconRef = n
         if (!obj) continue;
         if (snap.hasNoCollide) obj.noCollide = snap.noCollide;
         else delete obj.noCollide;
+        if (snap.hasCat) obj.category = snap.category;
+        else delete obj.category;
+        if (snap.hasCatPath) obj.categoryPath = [...snap.categoryPath];
+        else delete obj.categoryPath;
       }
       const iconSnaps = snapshots.map(s => s.iconSnap).filter(Boolean);
       if (iconSnaps.length) {
-        restoreIconSnapshotEntries(iconSnaps, opts.onAfterRestore);
+        restoreIconSnapshotEntries(iconSnaps, onAfterRestore);
       } else {
         saveState();
         renderPresetManagerList();
         render();
-        if (typeof opts.onAfterRestore === 'function') opts.onAfterRestore();
-        showToast('已復原不檢查碰撞設定');
+        if (typeof onAfterRestore === 'function') onAfterRestore();
+        showToast('已復原規格批次套用');
       }
     }
   });
   return snapshots.length;
+}
+
+function applyPresetNoCollideToEntries(entries, nextNoCollide, targetIconRef = null, opts = {}) {
+  return applyPresetQuickPropsToEntries(entries, {
+    iconRef: targetIconRef,
+    applyNoCollide: true,
+    noCollide: nextNoCollide,
+    onAfterRestore: opts.onAfterRestore
+  });
 }
 
 function applyPresetIconToEntries(entries, targetIconRef, opts = {}) {
@@ -31989,9 +32562,11 @@ function renderPresetManagerList() {
       const iconWrap = el('div', '', 'icon-preview-box');
       iconWrap.append(renderIcon(resolveComponentIconRef(p), 30));
       const meta = el('div', '', 'preset-mgr-meta');
+      const pCatPath = getComponentCategoryPath(p);
       const badges = [
         p.builtIn ? '內建' : '自訂',
         `使用中 ${usage} 個`,
+        pCatPath ? categoryPathLabel(pCatPath) : '',
         p.stackable ? '可疊' : '',
         p.noCollide ? '不檢查碰撞' : '',
         p.hidden ? '已隱藏' : ''
@@ -32072,7 +32647,7 @@ if (byId('preset-mgr-add')) {
   byId('preset-mgr-add').onclick = () => openPresetEditDialog(null, true);
 }
 
-let presetEditCtx = { id: null, isNew: false, iconRef: null };
+let presetEditCtx = { id: null, isNew: false, iconRef: null, catPath: null };
 
 function updatePresetEditIconPreview() {
   const wrap = byId('preset-edit-icon-preview');
@@ -32086,7 +32661,8 @@ function openPresetEditDialog(preset = null, isNew = false) {
     id: isNew ? null : preset?.id,
     isNew: Boolean(isNew),
     pickedInPicker: false,
-    iconRef: cloneIconRef(preset ? resolveComponentIconRef(preset) : { src: 'furn', index: 8 })
+    iconRef: cloneIconRef(preset ? resolveComponentIconRef(preset) : { src: 'furn', index: 8 }),
+    catPath: isNew ? null : getComponentCategoryPath(preset)
   };
   byId('preset-edit-title').textContent = isNew ? '新增規格' : `編輯規格 · ${preset.name}`;
   byId('preset-edit-name').value = isNew ? '' : (preset.name || '');
@@ -32097,6 +32673,14 @@ function openPresetEditDialog(preset = null, isNew = false) {
   byId('preset-edit-h').value = isNew ? 25 : (preset.size?.h || 25);
   byId('preset-edit-stackable').checked = isNew ? true : Boolean(preset.stackable);
   if (byId('preset-edit-nocollide')) byId('preset-edit-nocollide').checked = isNew ? false : Boolean(preset.noCollide);
+  const presetCatPicker = byId('preset-edit-cat-picker');
+  if (presetCatPicker) {
+    presetCatPicker.replaceChildren(buildCategoryPathPickerControl({
+      value: presetEditCtx.catPath,
+      allowEmpty: true,
+      onChange: nextPath => { presetEditCtx.catPath = nextPath; }
+    }));
+  }
   byId('preset-edit-note').value = isNew ? '' : (preset.note || '');
   updatePresetEditIconPreview();
   byId('preset-edit-dialog').showModal();
@@ -32162,11 +32746,12 @@ if (byId('preset-apply-future')) {
     if (!ctx) return;
     Object.assign(ctx.targetPreset, ctx.patch);
     if (!ctx.patch.noCollide) delete ctx.targetPreset.noCollide;
+    setComponentCategoryPath(ctx.targetPreset, ctx.patch.categoryPath);
     if (!ctx.hasNote) delete ctx.targetPreset.note;
     saveState();
     renderPresetManagerList();
     render();
-    showToast(ctx.mode === 'icon' || ctx.mode === 'nocollide' || ctx.mode === 'icon_nocollide'
+    showToast(ctx.mode !== 'full'
       ? `已更新規格「${ctx.targetPreset.name}」（只改規格）`
       : `已更新規格「${ctx.targetPreset.name}」（僅套用於之後新增）`);
   };
@@ -32177,9 +32762,10 @@ if (byId('preset-apply-existing')) {
     pendingPresetScopeCtx = null;
     byId('preset-apply-scope-dialog').close();
     if (!ctx) return;
-    if (ctx.mode === 'icon' || ctx.mode === 'nocollide' || ctx.mode === 'icon_nocollide') {
+    if (ctx.mode !== 'full') {
       Object.assign(ctx.targetPreset, ctx.patch);
       if (!ctx.patch.noCollide) delete ctx.targetPreset.noCollide;
+      setComponentCategoryPath(ctx.targetPreset, ctx.patch.categoryPath);
       if (!ctx.hasNote) delete ctx.targetPreset.note;
       const selected = (ctx.targets || []).filter(t => t.checked);
       if (!selected.length) {
@@ -32192,7 +32778,13 @@ if (byId('preset-apply-existing')) {
       if (ctx.mode === 'icon') {
         applyPresetIconToEntries(selected, ctx.patch.iconRef);
       } else {
-        applyPresetNoCollideToEntries(selected, Boolean(ctx.patch.noCollide), ctx.mode === 'icon_nocollide' ? ctx.patch.iconRef : null);
+        applyPresetQuickPropsToEntries(selected, {
+          iconRef: ctx.applyIcon ? ctx.patch.iconRef : null,
+          applyNoCollide: Boolean(ctx.applyNoCollide),
+          noCollide: Boolean(ctx.patch.noCollide),
+          applyCat: Boolean(ctx.applyCat),
+          catPath: ctx.patch.categoryPath || null
+        });
       }
       return;
     }
@@ -32219,6 +32811,7 @@ function applyPresetPatchAcrossSpaces(preset, patch, allowedIds = null) {
       obj.size = { ...patch.size };
       obj.stackable = Boolean(patch.stackable);
       setComponentNoCollideFlag(obj, Boolean(patch.noCollide));
+      if (Object.hasOwn(patch, 'categoryPath')) setComponentCategoryPath(obj, patch.categoryPath);
       obj.iconRef = cloneIconRef(patch.iconRef);
       delete obj.equipIcon;
       delete obj.iconSheet;
@@ -32245,6 +32838,7 @@ function applyPresetPatchAcrossSpaces(preset, patch, allowedIds = null) {
   const commitAll = () => {
     Object.assign(preset, patch);
     if (!patch.noCollide) delete preset.noCollide;
+    setComponentCategoryPath(preset, patch.categoryPath);
     state.spaces.lab = simSpaces.lab;
     state.spaces.home = simSpaces.home;
     saveState();
@@ -32291,6 +32885,7 @@ if (byId('preset-edit-form')) {
     const h = Math.max(1, Number(byId('preset-edit-h').value) || 1);
     const stackable = Boolean(byId('preset-edit-stackable').checked);
     const noCollide = Boolean(byId('preset-edit-nocollide')?.checked);
+    const nextCatPath = Array.isArray(presetEditCtx.catPath) && presetEditCtx.catPath.length ? [...presetEditCtx.catPath] : null;
     const note = byId('preset-edit-note').value.trim();
     const iconRef = cloneIconRef(presetEditCtx.iconRef || { src: 'furn', index: 0 });
     if (!name) return;
@@ -32304,6 +32899,7 @@ if (byId('preset-edit-form')) {
         size: { w, d, h },
         stackable,
         ...(noCollide ? { noCollide: true } : {}),
+        ...(nextCatPath ? { category: nextCatPath[0], categoryPath: nextCatPath } : {}),
         iconRef,
         ...(note ? { note } : {}),
         ...(kind === 'desk' ? { boards: [h], lipUp: [0], lipDown: [0], boardThickness: 2, hasBottomBoard: false, topHeight: 60 } : {}),
@@ -32324,6 +32920,8 @@ if (byId('preset-edit-form')) {
     const sizeChanged = oldDim.w !== w || oldDim.d !== d || oldDim.h !== h;
     const stackChanged = Boolean(existing.stackable) !== stackable;
     const noCollideChanged = Boolean(existing.noCollide) !== noCollide;
+    const oldCatPath = getComponentCategoryPath(existing);
+    const catChanged = !sameCategoryPath(oldCatPath, nextCatPath);
     const oldIcon = resolveComponentIconRef(existing);
     const iconChanged = !isSameIconRef(oldIcon, iconRef);
 
@@ -32332,6 +32930,7 @@ if (byId('preset-edit-form')) {
       size: { w, d, h },
       stackable,
       noCollide,
+      categoryPath: nextCatPath,
       iconRef,
       note: note || '',
       ...(existing.builtIn ? { userEdited: true } : {})
@@ -32349,23 +32948,35 @@ if (byId('preset-edit-form')) {
     const hasOutOfSyncTargets = targets.some(t => !isSameIconRef(t.curIcon, iconRef));
     const shouldPromptIcon = targets.length > 0 && (iconChanged || (presetEditCtx.pickedInPicker && hasOutOfSyncTargets));
     const shouldPromptNoCollide = targets.length > 0 && noCollideChanged;
+    const shouldPromptCat = targets.length > 0 && catChanged;
     const shouldPromptSize = linkedUsage > 0 && (sizeChanged || stackChanged);
 
     byId('preset-edit-dialog').close();
-    if ((shouldPromptIcon || shouldPromptNoCollide) && !shouldPromptSize) {
-      const scopeMode = (shouldPromptIcon && shouldPromptNoCollide) ? 'icon_nocollide' : (shouldPromptIcon ? 'icon' : 'nocollide');
-      pendingPresetScopeCtx = { targetPreset: existing, patch, hasNote: Boolean(note), mode: scopeMode, targets };
-      byId('preset-apply-scope-title').textContent = scopeMode === 'icon'
-        ? '套用規格圖示'
-        : (scopeMode === 'nocollide' ? '套用「不檢查碰撞」設定' : '套用規格圖示與碰撞設定');
-      byId('preset-apply-scope-msg').textContent = scopeMode === 'icon'
+    if ((shouldPromptIcon || shouldPromptNoCollide || shouldPromptCat) && !shouldPromptSize) {
+      const onlyIcon = shouldPromptIcon && !shouldPromptNoCollide && !shouldPromptCat;
+      const scopeMode = onlyIcon ? 'icon' : 'quick_props';
+      const propNames = [
+        shouldPromptIcon ? '圖示' : '',
+        shouldPromptNoCollide ? '碰撞設定' : '',
+        shouldPromptCat ? '預設分類' : ''
+      ].filter(Boolean).join('、');
+      pendingPresetScopeCtx = {
+        targetPreset: existing,
+        patch,
+        hasNote: Boolean(note),
+        mode: scopeMode,
+        applyIcon: shouldPromptIcon,
+        applyNoCollide: shouldPromptNoCollide,
+        applyCat: shouldPromptCat,
+        targets
+      };
+      byId('preset-apply-scope-title').textContent = onlyIcon ? '套用規格圖示' : `套用規格變更（${propNames}）`;
+      byId('preset-apply-scope-msg').textContent = onlyIcon
         ? `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起換成新圖示嗎？`
-        : (scopeMode === 'nocollide'
-          ? `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起${noCollide ? '開啟' : '關閉'}「不檢查碰撞」嗎？`
-          : `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起套用新圖示與碰撞設定嗎？`);
+        : `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起套用「${propNames}」變更嗎？`;
       renderPresetApplyScopeList(byId('preset-apply-scope-list'), targets);
       byId('preset-apply-future').textContent = '只改規格';
-      byId('preset-apply-existing').textContent = scopeMode === 'icon' ? '全部一起換' : '全部一起套用';
+      byId('preset-apply-existing').textContent = onlyIcon ? '全部一起換' : '全部一起套用';
       byId('preset-apply-scope-dialog').showModal();
       return;
     }
@@ -32382,6 +32993,7 @@ if (byId('preset-edit-form')) {
     }
     Object.assign(existing, patch);
     if (!patch.noCollide) delete existing.noCollide;
+    setComponentCategoryPath(existing, patch.categoryPath);
     if (!note) delete existing.note;
     saveState();
     renderPresetManagerList();
@@ -32508,7 +33120,7 @@ function renderCategoryManagerList() {
     const row = el('div', '', 'cat-mgr-row');
     const info = el('div', '', 'cat-mgr-info');
     const txt = el('div', '', 'cat-mgr-text');
-    txt.append(el('strong', cat.name), el('small', usage ? `目前有 ${usage} 件物品使用` : '未使用'));
+    txt.append(el('strong', cat.name), el('small', usage ? `目前有 ${usage} 筆項目使用` : '未使用'));
     info.append(renderIcon(cat.iconRef, 28), txt);
 
     const actions = el('div', '', 'cat-mgr-actions');
@@ -33199,6 +33811,1379 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   window.addEventListener('resize', () => {
     if (typeof syncDualViewLayoutAndLine === 'function') syncDualViewLayoutAndLine();
   });
+}
+
+// === v28：物件清單總覽頁、批次改分類／移動與 CSV 匯出匯入 ===
+const INV_KIND_LABELS = {
+  furniture: '家具',
+  device: '器材',
+  box: '箱子',
+  item: '物品',
+  book: '書'
+};
+const INV_ALL_KINDS = ['furniture', 'device', 'box', 'item', 'book'];
+
+function getInvListUiState() {
+  if (!ui.invList) {
+    ui.invList = {
+      scope: 'room',
+      roomId: null,
+      furnId: null,
+      returnView: 'room',
+      kinds: new Set(INV_ALL_KINDS),
+      catFilter: '',
+      uncatOnly: false,
+      q: '',
+      sortBy: 'loc',
+      sortDir: 'asc',
+      selectedKeys: new Set()
+    };
+  }
+  if (!(ui.invList.kinds instanceof Set)) ui.invList.kinds = new Set(INV_ALL_KINDS);
+  if (!(ui.invList.selectedKeys instanceof Set)) ui.invList.selectedKeys = new Set();
+  return ui.invList;
+}
+getInvListUiState();
+
+function getEntryKindKey(obj, collectionHint) {
+  if (collectionHint === 'box') return 'box';
+  if (collectionHint === 'item') return 'item';
+  if (collectionHint === 'book') return 'book';
+  return (obj?.kind === 'device' || obj?.type === 'device') ? 'device' : 'furniture';
+}
+
+function formatContainerLocationPath(space, obj, kindKey) {
+  if (!space || !obj) return '未定位';
+  if (kindKey === 'item') {
+    return obj.inbox ? '待整理' : (formatLocation(space, obj) || '未定位');
+  }
+  if (kindKey === 'book') {
+    if (!obj.pileId) return '未定位';
+    const pile = getComponent(space, obj.pileId);
+    if (!pile) return '未定位';
+    if (isComponentInInbox(pile)) return '待整理';
+    return formatLocation(space, getParentChain(space, pile)) || pile.name || '未定位';
+  }
+  if (isComponentInInbox(obj)) return '待整理';
+  const chain = getParentChain(space, obj);
+  const withoutSelf = chain.filter(n => !n || n.id !== obj.id);
+  const text = formatLocation(space, withoutSelf);
+  if (text) return text;
+  if (obj.parent?.type === 'room' && obj.parent.roomId) {
+    const rm = space.rooms.find(r => r.id === obj.parent.roomId);
+    if (rm) return rm.name;
+  }
+  return '未定位';
+}
+
+function getEntryRoomId(space, obj, kindKey) {
+  if (!space || !obj) return null;
+  if (kindKey === 'item') {
+    if (obj.inbox) return null;
+    const cid = obj.containerId || obj.boxId;
+    const host = cid ? getComponent(space, cid) : null;
+    return host ? (isBoxComponent(host) ? (isBoxOnRoomFloor(host) ? host.parent?.roomId : getFurnitureRoomId(space, getRootFurniture(space, host))) : getFurnitureRoomId(space, host)) : null;
+  }
+  if (kindKey === 'book') {
+    const pile = obj.pileId ? getComponent(space, obj.pileId) : null;
+    return pile && !isComponentInInbox(pile) ? getFurnitureRoomId(space, pile) : null;
+  }
+  if (isComponentInInbox(obj)) return null;
+  return isBoxComponent(obj)
+    ? (isBoxOnRoomFloor(obj) ? obj.parent?.roomId : getFurnitureRoomId(space, getRootFurniture(space, obj)))
+    : getFurnitureRoomId(space, obj);
+}
+
+function isDescendantOfFurniture(space, obj, kindKey, targetFurnId) {
+  if (!space || !obj || !targetFurnId) return false;
+  const hostFurn = getComponent(space, targetFurnId);
+  const chainIds = new Set(hostFurn ? getStackChain(space, hostFurn).map(s => s.id) : [targetFurnId]);
+  if (kindKey === 'book') {
+    if (!obj.pileId) return false;
+    if (chainIds.has(obj.pileId)) return true;
+    const pile = getComponent(space, obj.pileId);
+    return pile ? isDescendantOfFurniture(space, pile, 'furniture', targetFurnId) : false;
+  }
+  if (kindKey === 'item') {
+    const cid = obj.containerId || obj.boxId;
+    if (!cid || obj.inbox) return false;
+    if (chainIds.has(cid)) return true;
+    const cObj = getComponent(space, cid);
+    return cObj ? isDescendantOfFurniture(space, cObj, isBoxComponent(cObj) ? 'box' : 'furniture', targetFurnId) : false;
+  }
+  let cur = obj;
+  const seen = new Set();
+  while (cur && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    if (cur.parent?.type === 'slot' && cur.parent.componentId) {
+      if (chainIds.has(cur.parent.componentId)) return true;
+      cur = getComponent(space, cur.parent.componentId);
+      continue;
+    }
+    if (cur.rackId) {
+      if (chainIds.has(cur.rackId)) return true;
+      cur = getComponent(space, cur.rackId);
+      continue;
+    }
+    break;
+  }
+  return false;
+}
+
+function collectInventoryListEntries(space, scope = 'space', scopeCtx = {}) {
+  if (!space) return [];
+  const entries = [];
+  const pushEntry = (obj, colHint) => {
+    if (!obj || obj.isFurnitureGroup) return;
+    const kindKey = getEntryKindKey(obj, colHint);
+    if (scope === 'room' && scopeCtx.roomId) {
+      if (getEntryRoomId(space, obj, kindKey) !== scopeCtx.roomId) return;
+    } else if (scope === 'furniture' && scopeCtx.furnId) {
+      if (!isDescendantOfFurniture(space, obj, kindKey, scopeCtx.furnId)) return;
+    }
+    const rawName = kindKey === 'book' ? (obj.title || '') : (obj.name || '');
+    const displayName = (kindKey === 'box' && obj.code) ? `${obj.code} · ${rawName}` : (rawName || '未命名');
+    const catPath = kindKey === 'book' ? (getComponentCategoryPath(obj) || ['書籍雜誌']) : getComponentCategoryPath(obj);
+    const locPath = formatContainerLocationPath(space, obj, kindKey);
+    const sizeObj = kindKey === 'box'
+      ? getBoxDimensions(obj)
+      : ((kindKey === 'furniture' || kindKey === 'device') ? getShelfDimensions(space, obj) : null);
+    const sizeText = sizeObj && sizeObj.w
+      ? `${formatCmValue(sizeObj.w)}×${formatCmValue(sizeObj.d)}×${formatCmValue(sizeObj.h)} cm`
+      : '—';
+    const qtyText = kindKey === 'item' ? String(obj.qty || '') : '';
+    const artNode = () => {
+      if (kindKey === 'item') {
+        if (obj.photo) {
+          const im = el('img', '', 'mini-thumb');
+          im.src = obj.photo;
+          im.alt = rawName;
+          return im;
+        }
+        return renderIcon(resolveItemIconRef(obj), 24);
+      }
+      if (kindKey === 'book') return renderIcon(resolveBookIconRef(), 24);
+      return createComponentArtNode(obj, 'mini-equip-icon');
+    };
+    entries.push({
+      uidKey: `${kindKey}:${obj.id}`,
+      id: obj.id,
+      kindKey,
+      kindLabel: INV_KIND_LABELS[kindKey] || kindKey,
+      rawObj: obj,
+      name: rawName,
+      displayName,
+      catPath,
+      catDisplay: catPath ? categoryPathLabel(catPath) : '未分類',
+      locPath,
+      sizeObj,
+      sizeText,
+      qtyText,
+      noteText: obj.note || '',
+      makeArtNode: artNode
+    });
+  };
+  for (const f of (space.furniture || [])) pushEntry(f, 'furniture');
+  for (const b of (space.boxes || [])) pushEntry(b, 'box');
+  for (const it of (space.items || [])) pushEntry(it, 'item');
+  for (const bk of (space.books || [])) pushEntry(bk, 'book');
+  return entries;
+}
+
+function filterAndSortInventoryEntries(entries, listUi) {
+  const kindsSet = listUi.kinds instanceof Set ? listUi.kinds : new Set(INV_ALL_KINDS);
+  const q = String(listUi.q || '').trim().toLowerCase();
+  const catFilter = listUi.uncatOnly ? '__uncat__' : String(listUi.catFilter || '');
+  const filtered = entries.filter(e => {
+    if (!kindsSet.has(e.kindKey)) return false;
+    if (!matchesSearchCategoryFilter(e.catPath, catFilter)) return false;
+    if (q) {
+      const hay = [
+        e.id, e.displayName, e.kindLabel, e.catDisplay, e.locPath, e.qtyText, e.noteText
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const dir = listUi.sortDir === 'desc' ? -1 : 1;
+  const sortBy = listUi.sortBy || 'loc';
+  filtered.sort((a, b) => {
+    let va = '', vb = '';
+    if (sortBy === 'name') { va = a.name; vb = b.name; }
+    else if (sortBy === 'kind') { va = a.kindLabel; vb = b.kindLabel; }
+    else if (sortBy === 'cat') { va = a.catDisplay; vb = b.catDisplay; }
+    else { va = a.locPath; vb = b.locPath; }
+    const cmp = va.localeCompare(vb, 'zh-Hant');
+    return (cmp !== 0 ? cmp : a.displayName.localeCompare(b.displayName, 'zh-Hant')) * dir;
+  });
+  return filtered;
+}
+
+function findEntryByIdInSpace(space, id) {
+  if (!space || !id) return null;
+  const f = (space.furniture || []).find(x => x && x.id === id);
+  if (f) return { obj: f, kindKey: getEntryKindKey(f, 'furniture') };
+  const b = (space.boxes || []).find(x => x && x.id === id);
+  if (b) return { obj: b, kindKey: 'box' };
+  const it = (space.items || []).find(x => x && x.id === id);
+  if (it) return { obj: it, kindKey: 'item' };
+  const bk = (space.books || []).find(x => x && x.id === id);
+  if (bk) return { obj: bk, kindKey: 'book' };
+  return null;
+}
+
+function getInventoryDestinationOptions(space, allowedKindKeys = null) {
+  const opts = [];
+  if (!space) return opts;
+  opts.push({
+    key: '__inbox__',
+    dest: { kind: 'inbox' },
+    label: '待整理',
+    supports: new Set(['furniture', 'device', 'box', 'item'])
+  });
+  for (const rm of (space.rooms || [])) {
+    opts.push({
+      key: `room:${rm.id}`,
+      dest: { kind: 'room', roomId: rm.id },
+      label: `${rm.name}（房間地面）`,
+      matchLabels: [rm.name],
+      supports: new Set(['furniture', 'device', 'box'])
+    });
+  }
+  for (const f of (space.furniture || [])) {
+    if (!f || f.isFurnitureGroup || isComponentInInbox(f)) continue;
+    const fLoc = formatContainerLocationPath(space, f, 'furniture');
+    const prefix = fLoc && fLoc !== '未定位' ? `${fLoc} › ${f.name}` : f.name;
+    const fKind = f.kind || furnitureTypeToKind(f.type);
+    if (fKind === 'bookpile') {
+      opts.push({
+        key: `pile:${f.id}`,
+        dest: { kind: 'pile', pileId: f.id },
+        label: prefix,
+        supports: new Set(['book'])
+      });
+      continue;
+    }
+    if (!canContainComponents(f)) continue;
+    if (fKind === 'stack') {
+      opts.push({
+        key: `slot:${f.id}:floor`,
+        dest: { kind: 'slot', furnId: f.id, level: null, slot: 'floor' },
+        label: `${prefix}（地面箱堆）`,
+        matchLabels: [prefix],
+        supports: new Set(['box'])
+      });
+      continue;
+    }
+    if (isBedFurniture(f)) {
+      opts.push({
+        key: `slot:${f.id}:1`,
+        dest: { kind: 'slot', furnId: f.id, level: 1, slot: 'auto' },
+        label: `${prefix} › 床下`,
+        supports: new Set(['box', 'furniture', 'device', 'item'])
+      });
+      continue;
+    }
+    if (isCustomCabinetView(f)) {
+      for (const t of getAllCabinetTargets(f, true)) {
+        opts.push({
+          key: `slot:${f.id}:${t.key}`,
+          dest: { kind: 'slot', furnId: f.id, level: t.key, cabKey: t.key, slot: 'auto' },
+          label: `${prefix} › ${t.label}`,
+          supports: t.zone === 'rod' ? new Set(['item']) : new Set(['box', 'furniture', 'device', 'item'])
+        });
+      }
+      continue;
+    }
+    if (isElevationFurniture(f)) {
+      const levels = ensureShelfLevels(f);
+      for (let l = levels.length; l >= 1; l--) {
+        const lbl = formatHostLevelDisplayLabel(f, l);
+        opts.push({
+          key: `slot:${f.id}:${l}`,
+          dest: { kind: 'slot', furnId: f.id, level: l, slot: 'auto' },
+          label: `${prefix} › ${lbl}`,
+          supports: new Set(['box', 'furniture', 'device', 'item'])
+        });
+      }
+    }
+  }
+  for (const bx of (space.boxes || [])) {
+    if (!bx || isComponentInInbox(bx)) continue;
+    const bLoc = formatContainerLocationPath(space, bx, 'box');
+    const bPrefix = bLoc && bLoc !== '未定位' ? `${bLoc} › ${bx.code || bx.name}` : (bx.code || bx.name);
+    opts.push({
+      key: `box:${bx.id}`,
+      dest: { kind: 'slot', furnId: bx.id, level: 1, slot: 'auto', isBoxDest: true },
+      label: `${bPrefix}${bx.code && bx.name ? ` · ${bx.name}` : ''}`,
+      matchLabels: [bPrefix, `${bLoc} › ${bx.name}`],
+      supports: new Set(['item', 'furniture'])
+    });
+  }
+  if (Array.isArray(allowedKindKeys) && allowedKindKeys.length) {
+    return opts.filter(o => allowedKindKeys.every(k => o.supports.has(k)));
+  }
+  return opts;
+}
+
+function executeInventoryMove(space, obj, kindKey, dest, opts = {}) {
+  if (!space || !obj || !dest) return { ok: false, reason: '無效的移動參數' };
+  if (dest.kind === 'inbox') {
+    if (kindKey === 'book') return { ok: false, reason: '書籍需放到書堆，不能放入待整理' };
+    if (kindKey === 'item') return moveItemToTarget(space, obj, { toInbox: true });
+    return moveComponentToInbox(space, obj, kindKey === 'box');
+  }
+  if (dest.kind === 'pile') {
+    if (kindKey !== 'book') return { ok: false, reason: '僅書籍可放入書堆' };
+    const pile = getComponent(space, dest.pileId);
+    if (!pile) return { ok: false, reason: '找不到目標書堆' };
+    obj.pileId = pile.id;
+    return { ok: true };
+  }
+  if (kindKey === 'book') return { ok: false, reason: '書籍只能放到書堆位置' };
+  if (kindKey === 'item') {
+    if (dest.kind !== 'slot') return { ok: false, reason: '物品請放入箱子或家具層格' };
+    return moveItemToTarget(space, obj, {
+      containerId: dest.furnId,
+      ...(dest.isBoxDest ? {} : { level: dest.cabKey || dest.level })
+    });
+  }
+  const isBox = kindKey === 'box';
+  if (dest.kind === 'room') {
+    if (!isBox && !canPlaceOnRoomFloor(obj)) {
+      return { ok: false, reason: `「${obj.name}」無法單獨放在房間地面` };
+    }
+    const targetRoom = space.rooms.find(r => r.id === dest.roomId);
+    if (!targetRoom) return { ok: false, reason: '找不到目標房間' };
+    const cellCm = getSpaceCellCm(space);
+    const cols = targetRoom.cols || targetRoom.w || 12;
+    const rows = targetRoom.rows || targetRoom.h || 12;
+    const localRects = getRoomLocalRects(targetRoom, cols, rows);
+    const rawDim = isBox ? getBoxDimensions(obj) : getShelfDimensions(space, obj);
+    const eff = getRotatedDimensions(rawDim, obj.rotation || 0);
+    const wCells = Math.max(1, Math.ceil((eff.w || cellCm) / cellCm));
+    const hCells = Math.max(1, Math.ceil((eff.d || cellCm) / cellCm));
+    const roomFloor = getRoomFloorComponents(space, targetRoom.id, obj.id);
+    const freeCell = findFreeCellInRoom(roomFloor, wCells, hCells, localRects, cols, rows, {
+      space, cellCm, item: obj, ignoreId: obj.id
+    });
+    if (!freeCell) {
+      return { ok: false, reason: `${targetRoom.name} 地面空間不足或會碰撞` };
+    }
+    const oldLoc = isBox ? getBoxSlotLocation(obj) : getComponentSlotLocation(obj);
+    if (oldLoc.componentId) {
+      reindexSlotStack(space, oldLoc.componentId, oldLoc.colId ? oldLoc : oldLoc.level, oldLoc.slot);
+    }
+    if (!isBox) obj.roomId = targetRoom.id;
+    else { obj.rackId = ''; obj.layer = null; obj.slot = null; }
+    obj.parent = { type: 'room', roomId: targetRoom.id };
+    obj.x = freeCell.x;
+    obj.y = freeCell.y;
+    obj.w = wCells;
+    obj.h = hCells;
+    return { ok: true };
+  }
+  if (dest.kind === 'slot') {
+    if (!isBox && isAncestorOrSelf(space, obj.id, dest.furnId)) {
+      return { ok: false, reason: '不能放入自己或子孫家具內部' };
+    }
+    if (opts.forceNoCollide) setComponentNoCollideFlag(obj, true);
+    return moveAnyComponentToSlot(space, obj, dest.furnId, dest.cabKey || dest.level, dest.slot || 'auto', null, {
+      allowFitOverride: Boolean(opts.allowFitOverride)
+    });
+  }
+  return { ok: false, reason: '不支援的目標類型' };
+}
+
+function openInventoryListView(opts = {}) {
+  const listUi = getInvListUiState();
+  listUi.returnView = opts.returnView || (ui.view === 'list' ? listUi.returnView : ui.view) || 'room';
+  if (opts.roomId !== undefined) listUi.roomId = opts.roomId;
+  else if (ui.roomId) listUi.roomId = ui.roomId;
+  if (opts.furnId !== undefined) listUi.furnId = opts.furnId;
+  else if (opts.scope !== 'furniture') listUi.furnId = null;
+  listUi.scope = opts.scope || (listUi.furnId ? 'furniture' : (listUi.roomId ? 'room' : 'space'));
+  listUi.selectedKeys = new Set();
+  ui.view = 'list';
+  render();
+}
+
+function openListCategoryDialog(entries) {
+  if (!entries || !entries.length) return;
+  const body = byId('list-edit-cat-body');
+  const titleEl = byId('list-edit-cat-title');
+  if (!body || !titleEl) return;
+  titleEl.textContent = entries.length === 1
+    ? `改分類 · ${entries[0].displayName}`
+    : `批次改分類（已選 ${entries.length} 項）`;
+  body.replaceChildren();
+  let chosenPath = entries.length === 1 ? (entries[0].catPath ? [...entries[0].catPath] : null) : null;
+  const picker = buildCategoryPathPickerControl({
+    value: chosenPath,
+    allowEmpty: true,
+    onChange: nextPath => { chosenPath = nextPath; }
+  });
+  body.append(picker);
+
+  const btns = el('div', '', 'btn-row');
+  const clearBtn = el('button', '清空分類');
+  clearBtn.type = 'button';
+  clearBtn.onclick = () => applyCat(null);
+  const cancelBtn = el('button', '取消');
+  cancelBtn.type = 'button';
+  cancelBtn.onclick = () => byId('list-edit-cat-dialog').close();
+  const applyBtn = el('button', '套用分類', 'btn-primary');
+  applyBtn.type = 'button';
+  applyBtn.onclick = () => applyCat(chosenPath);
+
+  function applyCat(pathVal) {
+    const snap = captureUndoSnapshot('修改物件分類');
+    for (const entry of entries) {
+      setComponentCategoryPath(entry.rawObj, pathVal);
+    }
+    commitUndoSnapshot(snap);
+    byId('list-edit-cat-dialog').close();
+    saveState();
+    render();
+    const catTxt = pathVal ? categoryPathLabel(pathVal) : '未分類';
+    showToast(entries.length === 1
+      ? `已將「${entries[0].displayName}」設為 ${catTxt}`
+      : `已將 ${entries.length} 項物件設為 ${catTxt}`, {
+      variant: 'success',
+      actionLabel: '復原',
+      duration: 6000,
+      onAction: () => popAndRestoreUndoSnapshot()
+    });
+  }
+
+  btns.append(cancelBtn, clearBtn, applyBtn);
+  body.append(btns);
+  byId('list-edit-cat-dialog').showModal();
+}
+
+function openListMoveDialog(entries) {
+  if (!entries || !entries.length) return;
+  const space = currentSpace();
+  const body = byId('list-move-loc-body');
+  const titleEl = byId('list-move-loc-title');
+  if (!body || !titleEl) return;
+  titleEl.textContent = entries.length === 1
+    ? `放到哪裡 · ${entries[0].displayName}`
+    : `批次移動（已選 ${entries.length} 項）`;
+  body.replaceChildren();
+
+  const kinds = [...new Set(entries.map(e => e.kindKey))];
+  const allDests = getInventoryDestinationOptions(space, kinds);
+
+  const searchInp = el('input');
+  searchInp.type = 'search';
+  searchInp.placeholder = '篩選房間／家具／格子／箱子名稱…';
+  searchInp.setAttribute('aria-label', '篩選放置位置');
+
+  const feedbackEl = el('div', '', 'fit-status');
+  feedbackEl.hidden = true;
+  const listWrap = el('div', '', 'inv-loc-pick-list');
+
+  const applySingleChoice = (opt, opts = {}) => {
+    const entry = entries[0];
+    const snap = captureUndoSnapshot(`移動「${entry.displayName}」`);
+    const res = executeInventoryMove(space, entry.rawObj, entry.kindKey, opt.dest, opts);
+    if (res.ok) {
+      commitUndoSnapshot(snap);
+      byId('list-move-loc-dialog').close();
+      saveState();
+      render();
+      showToast(`已將「${entry.displayName}」移至 ${opt.label}`, {
+        variant: 'success',
+        actionLabel: '復原',
+        duration: 6000,
+        onAction: () => popAndRestoreUndoSnapshot()
+      });
+      return;
+    }
+    if (res.canOverride && !opts.allowFitOverride) {
+      promptFitOverrideConfirm(res, () => applySingleChoice(opt, { ...opts, allowFitOverride: true }));
+      return;
+    }
+    feedbackEl.hidden = false;
+    feedbackEl.className = 'fit-status err';
+    feedbackEl.replaceChildren(el('div', `✗ 無法放入「${opt.label}」：${res.reason || '空間或尺寸不合'}`));
+    const extraBtns = el('div', '', 'btn-row');
+    if (res.blockedByCollision && (entry.kindKey === 'box' || entry.kindKey === 'furniture' || entry.kindKey === 'device')) {
+      const ncBtn = el('button', '改成可重疊並放這裡', 'btn-primary');
+      ncBtn.type = 'button';
+      ncBtn.onclick = () => applySingleChoice(opt, { ...opts, forceNoCollide: true });
+      extraBtns.append(ncBtn);
+    }
+    if (entry.kindKey !== 'book') {
+      const ibBtn = el('button', '改放到待整理');
+      ibBtn.type = 'button';
+      ibBtn.onclick = () => applySingleChoice({ dest: { kind: 'inbox' }, label: '待整理' });
+      extraBtns.append(ibBtn);
+    }
+    if (extraBtns.childNodes.length) feedbackEl.append(extraBtns);
+  };
+
+  const applyBatchChoice = (opt) => {
+    const snap = captureUndoSnapshot(`批次移動 ${entries.length} 項`);
+    const failed = [];
+    let movedOk = 0;
+    for (const entry of entries) {
+      const r = executeInventoryMove(space, entry.rawObj, entry.kindKey, opt.dest, {});
+      if (r.ok) movedOk++;
+      else failed.push({ entry, reason: r.reason || '放不下' });
+    }
+    if (!failed.length) {
+      commitUndoSnapshot(snap);
+      getInvListUiState().selectedKeys = new Set();
+      byId('list-move-loc-dialog').close();
+      saveState();
+      render();
+      showToast(`已將 ${movedOk} 項物件移至 ${opt.label}`, {
+        variant: 'success',
+        actionLabel: '復原',
+        duration: 6000,
+        onAction: () => popAndRestoreUndoSnapshot()
+      });
+      return;
+    }
+    // 還原模擬並讓使用者選：可放的放入＋其餘放待整理，或取消
+    state.spaces[snap.mode] = JSON.parse(snap.spaceJson);
+    feedbackEl.hidden = false;
+    feedbackEl.className = 'fit-status warn';
+    feedbackEl.replaceChildren(
+      el('div', `有 ${failed.length} 項放不進「${opt.label}」（${failed.slice(0, 3).map(f => `${f.entry.displayName}：${f.reason}`).join('；')}${failed.length > 3 ? '…' : ''}）`)
+    );
+    const row = el('div', '', 'btn-row');
+    const inboxRestBtn = el('button', `其餘放入，${failed.length} 項改放待整理`, 'btn-primary');
+    inboxRestBtn.type = 'button';
+    inboxRestBtn.onclick = () => {
+      const snap2 = captureUndoSnapshot(`批次移動 ${entries.length} 項`);
+      let okCnt = 0, ibCnt = 0;
+      for (const entry of entries) {
+        const r = executeInventoryMove(space, entry.rawObj, entry.kindKey, opt.dest, {});
+        if (r.ok) okCnt++;
+        else if (entry.kindKey !== 'book') {
+          const ri = executeInventoryMove(space, entry.rawObj, entry.kindKey, { kind: 'inbox' }, {});
+          if (ri.ok) ibCnt++;
+        }
+      }
+      commitUndoSnapshot(snap2);
+      getInvListUiState().selectedKeys = new Set();
+      byId('list-move-loc-dialog').close();
+      saveState();
+      render();
+      showToast(`已放入 ${okCnt} 項、${ibCnt} 項改放待整理`, {
+        variant: 'success',
+        actionLabel: '復原',
+        duration: 6000,
+        onAction: () => popAndRestoreUndoSnapshot()
+      });
+    };
+    row.append(inboxRestBtn);
+    feedbackEl.append(row);
+  };
+
+  const renderList = () => {
+    listWrap.replaceChildren();
+    const q = searchInp.value.trim().toLowerCase();
+    const shown = allDests.filter(o => !q || o.label.toLowerCase().includes(q));
+    if (!shown.length) {
+      listWrap.append(el('p', '沒有符合的可放置位置。', 'muted'));
+      return;
+    }
+    for (const opt of shown) {
+      const btn = el('button', '', 'inv-loc-opt');
+      btn.type = 'button';
+      btn.append(el('span', opt.label), el('span', '選擇', 'badge'));
+      btn.onclick = () => (entries.length === 1 ? applySingleChoice(opt) : applyBatchChoice(opt));
+      listWrap.append(btn);
+    }
+  };
+  searchInp.addEventListener('input', renderList);
+  renderList();
+
+  body.append(searchInp, feedbackEl, listWrap);
+  byId('list-move-loc-dialog').showModal();
+}
+
+function buildInventoryListCsv(entries) {
+  const header = ['id', '種類', '名稱', '分類', '子分類', '位置', '數量', '寬', '深', '高', '備註'];
+  const rows = [header];
+  for (const e of entries) {
+    const mainCat = e.catPath?.[0] || '';
+    const subCat = e.catPath && e.catPath.length > 1 ? e.catPath.slice(1).join(' › ') : '';
+    rows.push([
+      e.id,
+      e.kindLabel,
+      e.name,
+      mainCat,
+      subCat,
+      e.locPath,
+      e.qtyText,
+      e.sizeObj && e.sizeObj.w ? formatCmValue(e.sizeObj.w) : '',
+      e.sizeObj && e.sizeObj.d ? formatCmValue(e.sizeObj.d) : '',
+      e.sizeObj && e.sizeObj.h ? formatCmValue(e.sizeObj.h) : '',
+      e.noteText
+    ]);
+  }
+  return '\uFEFF' + rows.map(r => r.map(csvEscapeCell).join(',')).join('\r\n');
+}
+
+function normalizeCsvLocTokens(rawStr) {
+  return String(rawStr || '')
+    .split(/[›>/]/)
+    .map(s => s.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+}
+
+function makeLocMatchKey(tokens, stripParens = false) {
+  return tokens
+    .map(t => {
+      let s = String(t || '').trim();
+      if (stripParens) s = s.replace(/[（(][^）)]*[）)]/g, '');
+      return s.replace(/\s+/g, '').toLowerCase();
+    })
+    .filter(Boolean)
+    .join('>');
+}
+
+function buildImportLocationResolver(space) {
+  const exactMap = new Map();
+  const fuzzyMap = new Map();
+  const register = (pathStr, dest, allowFuzzy = true) => {
+    const tokens = normalizeCsvLocTokens(pathStr);
+    if (!tokens.length) return;
+    const ek = makeLocMatchKey(tokens, false);
+    if (!exactMap.has(ek)) exactMap.set(ek, []);
+    exactMap.get(ek).push(dest);
+    if (allowFuzzy) {
+      const fk = makeLocMatchKey(tokens, true);
+      if (fk && fk !== ek) {
+        if (!fuzzyMap.has(fk)) fuzzyMap.set(fk, []);
+        fuzzyMap.get(fk).push(dest);
+      }
+    }
+  };
+  const opts = getInventoryDestinationOptions(space, null);
+  for (const opt of opts) {
+    register(opt.label, opt.dest, true);
+    if (Array.isArray(opt.matchLabels)) {
+      for (const ml of opt.matchLabels) register(ml, opt.dest, true);
+    }
+    // 針對括號別名：如「第 1 格（桌面）」，也註冊「第 1 格」
+    const stripped = opt.label.replace(/\s*[（(][^）)]*[）)]/g, '');
+    if (stripped !== opt.label) register(stripped, opt.dest, false);
+  }
+  return (rawLocStr, kindKey) => {
+    const tokens = normalizeCsvLocTokens(rawLocStr);
+    if (!tokens.length) return { ok: false, reason: '位置不可為空' };
+    const ek = makeLocMatchKey(tokens, false);
+    const fk = makeLocMatchKey(tokens, true);
+    const pickUnique = (list) => {
+      if (!list || !list.length) return null;
+      const filtered = list.filter(d => {
+        if (d.kind === 'inbox') return kindKey !== 'book';
+        if (d.kind === 'room') return kindKey === 'box' || kindKey === 'furniture' || kindKey === 'device';
+        if (d.kind === 'pile') return kindKey === 'book';
+        if (d.kind === 'slot') {
+          if (kindKey === 'book') return false;
+          if (d.isBoxDest) return kindKey === 'item' || kindKey === 'furniture';
+          if (d.slot === 'floor') return kindKey === 'box';
+          return true;
+        }
+        return true;
+      });
+      const uniqJson = new Set(filtered.map(d => JSON.stringify(d)));
+      if (uniqJson.size === 1) return filtered[0];
+      if (uniqJson.size > 1) return { ambiguous: true };
+      return null;
+    };
+    let hit = pickUnique(exactMap.get(ek));
+    if (hit && !hit.ambiguous) return { ok: true, dest: hit };
+    if (hit && hit.ambiguous) return { ok: false, reason: `位置路徑「${rawLocStr}」有多個同名目標，無法唯一比對` };
+    hit = pickUnique(fuzzyMap.get(fk));
+    if (hit && !hit.ambiguous) return { ok: true, dest: hit };
+    if (hit && hit.ambiguous) return { ok: false, reason: `位置路徑「${rawLocStr}」有多個同名目標，無法唯一比對` };
+    return { ok: false, reason: `找不到位置路徑「${rawLocStr}」` };
+  };
+}
+
+function previewInventoryCsvImport(space, csvText) {
+  const rows = parseCsvRows(csvText);
+  if (!rows.length) return { ok: false, reason: 'CSV 內容為空' };
+  const header = rows[0].map(h => String(h || '').trim());
+  const idxMap = new Map();
+  header.forEach((h, idx) => {
+    if (h && !idxMap.has(h)) idxMap.set(h, idx);
+  });
+  if (!idxMap.has('id')) {
+    return { ok: false, reason: 'CSV 缺少「id」欄位標題，請先使用清單匯出 CSV 再編輯匯入' };
+  }
+  const getCell = (r, colName) => {
+    const i = idxMap.get(colName);
+    return i === undefined ? '' : String(r[i] ?? '').trim();
+  };
+  const existingCatNames = new Set(getCategoriesList().map(c => c.name));
+  const resolveLoc = buildImportLocationResolver(space);
+  const simSpace = JSON.parse(JSON.stringify(space));
+
+  const items = [];
+  let renameCount = 0, catCount = 0, locCount = 0, qtyCount = 0, errorCount = 0;
+
+  for (let ri = 1; ri < rows.length; ri++) {
+    const r = rows[ri];
+    const rowNum = ri + 1;
+    const id = getCell(r, 'id');
+    if (!id) {
+      errorCount++;
+      items.push({ rowNum, id: '（空）', status: 'error', reason: '缺少 id 欄位', changes: [] });
+      continue;
+    }
+    const found = findEntryByIdInSpace(space, id);
+    const simFound = findEntryByIdInSpace(simSpace, id);
+    if (!found || !simFound) {
+      errorCount++;
+      items.push({ rowNum, id, name: getCell(r, '名稱') || id, status: 'error', reason: `找不到 id「${id}」（匯入不會新增物件）`, changes: [] });
+      continue;
+    }
+    const { obj, kindKey } = found;
+    const simObj = simFound.obj;
+    const oldName = kindKey === 'book' ? (obj.title || '') : (obj.name || '');
+    const oldCatPath = kindKey === 'book' ? (getComponentCategoryPath(obj) || ['書籍雜誌']) : getComponentCategoryPath(obj);
+    const oldLocPath = formatContainerLocationPath(space, obj, kindKey);
+    const oldQty = kindKey === 'item' ? String(obj.qty || '') : '';
+
+    const changes = [];
+    const errors = [];
+    const csvName = idxMap.has('名稱') ? getCell(r, '名稱') : oldName;
+    let nextName = oldName;
+    if (idxMap.has('名稱')) {
+      if (!csvName) {
+        errors.push('名稱不可空白');
+      } else if (csvName !== oldName) {
+        nextName = csvName;
+        renameCount++;
+        changes.push({ field: 'name', label: `名稱：${oldName} → ${csvName}`, oldVal: oldName, newVal: csvName });
+      }
+    }
+
+    let nextCatPath = oldCatPath ? [...oldCatPath] : null;
+    let missingCatName = null;
+    let missingCatAction = 'auto_create';
+    if (idxMap.has('分類') || idxMap.has('子分類')) {
+      const mainRaw = idxMap.has('分類') ? getCell(r, '分類') : (oldCatPath?.[0] || '');
+      const subRaw = idxMap.has('子分類') ? getCell(r, '子分類') : (oldCatPath && oldCatPath.length > 1 ? oldCatPath.slice(1).join(' › ') : '');
+      if (!mainRaw || mainRaw === '未分類') {
+        nextCatPath = null;
+      } else {
+        const subParts = subRaw ? subRaw.split(/[›>/]/).map(s => s.trim()).filter(Boolean) : [];
+        nextCatPath = [mainRaw, ...subParts];
+      }
+      if (!sameCategoryPath(oldCatPath, nextCatPath)) {
+        catCount++;
+        if (nextCatPath && nextCatPath[0] && !existingCatNames.has(nextCatPath[0])) {
+          missingCatName = nextCatPath[0];
+          errors.push(`分類「${missingCatName}」不存在`);
+        }
+        changes.push({
+          field: 'cat',
+          label: `分類：${oldCatPath ? categoryPathLabel(oldCatPath) : '未分類'} → ${nextCatPath ? categoryPathLabel(nextCatPath) : '未分類'}`,
+          oldVal: oldCatPath,
+          newVal: nextCatPath
+        });
+      }
+    }
+
+    let nextDest = null;
+    let locAction = 'apply';
+    let locBlockedReason = '';
+    let locBlockedByCollision = false;
+    if (idxMap.has('位置')) {
+      const rawLoc = getCell(r, '位置');
+      const oldKey = makeLocMatchKey(normalizeCsvLocTokens(oldLocPath), false);
+      const newKey = makeLocMatchKey(normalizeCsvLocTokens(rawLoc), false);
+      if (rawLoc && newKey !== oldKey) {
+        const resolved = resolveLoc(rawLoc, kindKey);
+        if (!resolved.ok) {
+          locAction = 'skip';
+          locBlockedReason = resolved.reason;
+          errors.push(resolved.reason);
+        } else {
+          // 乾跑移動模擬檢查碰撞與尺寸
+          const simMove = executeInventoryMove(simSpace, simObj, kindKey, resolved.dest, {});
+          if (simMove.ok) {
+            nextDest = resolved.dest;
+            locCount++;
+            changes.push({ field: 'loc', label: `位置：${oldLocPath} → ${rawLoc}`, oldVal: oldLocPath, newVal: rawLoc });
+          } else {
+            locAction = 'skip';
+            locBlockedReason = `無法放入「${rawLoc}」：${simMove.reason || '放不下'}`;
+            locBlockedByCollision = Boolean(simMove.blockedByCollision);
+            nextDest = resolved.dest;
+            errors.push(locBlockedReason);
+          }
+        }
+      }
+    }
+
+    let nextQty = oldQty;
+    if (idxMap.has('數量') && kindKey === 'item') {
+      const rawQty = getCell(r, '數量');
+      if (rawQty !== oldQty) {
+        nextQty = rawQty;
+        qtyCount++;
+        changes.push({ field: 'qty', label: `數量：${oldQty || '空'} → ${rawQty || '空'}`, oldVal: oldQty, newVal: rawQty });
+      }
+    }
+
+    if (errors.length) errorCount++;
+    if (changes.length || errors.length) {
+      items.push({
+        rowNum,
+        id,
+        name: oldName,
+        kindKey,
+        kindLabel: INV_KIND_LABELS[kindKey] || kindKey,
+        status: errors.length ? (changes.length ? 'warn' : 'error') : 'ok',
+        reason: errors.join('；'),
+        changes,
+        nextName,
+        hasNameChange: changes.some(c => c.field === 'name'),
+        nextCatPath,
+        hasCatChange: changes.some(c => c.field === 'cat'),
+        missingCatName,
+        missingCatAction,
+        nextDest,
+        locBlockedReason,
+        locBlockedByCollision,
+        locAction,
+        hasQtyChange: changes.some(c => c.field === 'qty'),
+        nextQty,
+        applyChecked: true
+      });
+    }
+  }
+
+  return {
+    ok: true,
+    totalRows: rows.length - 1,
+    stats: { renameCount, catCount, locCount, qtyCount, errorCount },
+    items
+  };
+}
+
+function openInvCsvPreviewDialog(preview) {
+  const dlg = byId('inv-csv-preview-dialog');
+  const body = byId('inv-csv-prev-body');
+  if (!dlg || !body) return;
+  body.replaceChildren();
+  if (!preview?.ok) {
+    body.append(el('p', preview?.reason || '無法解析 CSV', 'fit-status err'));
+    dlg.showModal();
+    return;
+  }
+  const st = preview.stats;
+  const statsWrap = el('div', '', 'csv-prev-stats');
+  statsWrap.append(
+    el('span', `改名稱 ${st.renameCount}`, 'badge'),
+    el('span', `改分類 ${st.catCount}`, 'badge'),
+    el('span', `換位置 ${st.locCount}`, 'badge'),
+    el('span', `改數量 ${st.qtyCount}`, 'badge'),
+    el('span', `錯誤 ${st.errorCount}`, st.errorCount ? 'badge accent' : 'badge')
+  );
+  body.append(statsWrap);
+
+  if (!preview.items.length) {
+    body.append(el('p', '比對結果與目前資料完全相同，沒有需要修改的項目。', 'muted'));
+    dlg.showModal();
+    return;
+  }
+
+  const rowsWrap = el('div', '', 'csv-prev-rows');
+  for (const item of preview.items) {
+    const rowEl = el('div', '', 'csv-prev-row' + (item.status === 'error' ? ' is-err' : (item.status === 'warn' ? ' is-warn' : '')));
+    const headLine = el('div', '');
+    headLine.style.display = 'flex';
+    headLine.style.alignItems = 'center';
+    headLine.style.justifyContent = 'space-between';
+    headLine.style.gap = '6px';
+    const titleLeft = el('strong', `第 ${item.rowNum} 列 · ${item.name || item.id}${item.kindLabel ? `（${item.kindLabel}）` : ''}`);
+    headLine.append(titleLeft);
+    if (item.status !== 'error' || item.changes.length) {
+      const chk = el('input');
+      chk.type = 'checkbox';
+      chk.checked = item.applyChecked !== false;
+      chk.onchange = () => { item.applyChecked = chk.checked; };
+      headLine.append(chk);
+    }
+    rowEl.append(headLine);
+    for (const ch of item.changes) {
+      rowEl.append(el('div', ch.label));
+    }
+    if (item.reason) {
+      rowEl.append(el('div', `⚠️ ${item.reason}`, 'err-inline'));
+    }
+    if (item.missingCatName) {
+      const selCatAct = el('select');
+      const optAuto = el('option', `自動新增分類「${item.missingCatName}」並套用`);
+      optAuto.value = 'auto_create';
+      const optSkip = el('option', '略過此分類變更');
+      optSkip.value = 'skip';
+      selCatAct.append(optAuto, optSkip);
+      selCatAct.value = item.missingCatAction;
+      selCatAct.onchange = () => { item.missingCatAction = selCatAct.value; };
+      rowEl.append(selCatAct);
+    }
+    if (item.locBlockedReason) {
+      const selLocAct = el('select');
+      const oSkip = el('option', '略過此筆位置');
+      oSkip.value = 'skip';
+      selLocAct.append(oSkip);
+      if (item.kindKey !== 'book') {
+        const oInbox = el('option', '改放待整理');
+        oInbox.value = 'inbox';
+        selLocAct.append(oInbox);
+      }
+      if (item.locBlockedByCollision && item.nextDest && (item.kindKey === 'box' || item.kindKey === 'furniture' || item.kindKey === 'device')) {
+        const oNc = el('option', '設為可重疊並放這裡');
+        oNc.value = 'nocollide';
+        selLocAct.append(oNc);
+      }
+      selLocAct.value = item.locAction;
+      selLocAct.onchange = () => { item.locAction = selLocAct.value; };
+      rowEl.append(selLocAct);
+    }
+    rowsWrap.append(rowEl);
+  }
+  body.append(rowsWrap);
+
+  const btns = el('div', '', 'btn-row');
+  const cancelBtn = el('button', '取消');
+  cancelBtn.type = 'button';
+  cancelBtn.onclick = () => dlg.close();
+  const applyBtn = el('button', '確認套用變更', 'btn-primary');
+  applyBtn.id = 'btn-inv-csv-apply';
+  applyBtn.type = 'button';
+  applyBtn.onclick = () => {
+    const space = currentSpace();
+    const snap = captureUndoSnapshot('CSV 批次匯入更新');
+    let applied = 0;
+    for (const item of preview.items) {
+      if (!item.applyChecked) continue;
+      const found = findEntryByIdInSpace(space, item.id);
+      if (!found) continue;
+      const { obj, kindKey } = found;
+      let didSomething = false;
+      if (item.hasNameChange) {
+        if (kindKey === 'book') obj.title = item.nextName;
+        else obj.name = item.nextName;
+        didSomething = true;
+      }
+      if (item.hasCatChange) {
+        if (item.missingCatName) {
+          if (item.missingCatAction === 'auto_create') {
+            createCategoryInState(state, item.missingCatName, inferCategoryIconRef(item.missingCatName));
+            setComponentCategoryPath(obj, item.nextCatPath);
+            didSomething = true;
+          }
+        } else {
+          setComponentCategoryPath(obj, item.nextCatPath);
+          didSomething = true;
+        }
+      }
+      if (item.hasQtyChange && kindKey === 'item') {
+        if (item.nextQty) obj.qty = item.nextQty;
+        else delete obj.qty;
+        didSomething = true;
+      }
+      if (item.nextDest && !item.locBlockedReason && item.locAction === 'apply') {
+        const r = executeInventoryMove(space, obj, kindKey, item.nextDest, {});
+        if (r.ok) didSomething = true;
+      } else if (item.locBlockedReason) {
+        if (item.locAction === 'inbox') {
+          const r = executeInventoryMove(space, obj, kindKey, { kind: 'inbox' }, {});
+          if (r.ok) didSomething = true;
+        } else if (item.locAction === 'nocollide' && item.nextDest) {
+          const r = executeInventoryMove(space, obj, kindKey, item.nextDest, { forceNoCollide: true });
+          if (r.ok) didSomething = true;
+        }
+      }
+      if (didSomething) applied++;
+    }
+    commitUndoSnapshot(snap);
+    dlg.close();
+    saveState();
+    render();
+    showToast(`已套用 CSV 變更（更新 ${applied} 筆物件）`, {
+      variant: 'success',
+      actionLabel: '復原',
+      duration: 7000,
+      onAction: () => popAndRestoreUndoSnapshot()
+    });
+  };
+  btns.append(cancelBtn, applyBtn);
+  body.append(btns);
+  dlg.showModal();
+}
+
+function renderInventoryListView(root) {
+  const space = currentSpace();
+  const listUi = getInvListUiState();
+  const page = el('div', '', 'inv-list-page');
+  page.id = 'inv-list-page';
+
+  const head = el('div', '', 'view-head');
+  const backBtn = el('button', '← 返回', 'back');
+  backBtn.id = 'btn-inv-list-back';
+  backBtn.type = 'button';
+  backBtn.onclick = () => {
+    ui.view = listUi.returnView || 'room';
+    render();
+  };
+  head.append(backBtn, el('h2', `📋 物件清單 · ${currentSpaceName()}`));
+  page.append(head);
+
+  // 範圍切換
+  const scopeBar = el('div', '', 'inv-scope-tabs');
+  const roomObj = listUi.roomId ? space.rooms.find(r => r.id === listUi.roomId) : null;
+  const furnObj = listUi.furnId ? getComponent(space, listUi.furnId) : null;
+  const scopes = [];
+  if (furnObj) scopes.push({ key: 'furniture', label: `這件家具（${furnObj.name}）` });
+  if (roomObj) scopes.push({ key: 'room', label: `這個房間（${roomObj.name}）` });
+  scopes.push({ key: 'space', label: `整個家（${currentSpaceName()}）` });
+  if (!scopes.some(s => s.key === listUi.scope)) {
+    listUi.scope = scopes[0].key;
+  }
+  for (const sc of scopes) {
+    const sb = el('button', sc.label, listUi.scope === sc.key ? 'active' : '');
+    sb.type = 'button';
+    sb.dataset.invScope = sc.key;
+    sb.onclick = () => {
+      listUi.scope = sc.key;
+      listUi.selectedKeys = new Set();
+      render();
+    };
+    scopeBar.append(sb);
+  }
+  page.append(scopeBar);
+
+  const allEntries = collectInventoryListEntries(space, listUi.scope, { roomId: listUi.roomId, furnId: listUi.furnId });
+  const visibleEntries = filterAndSortInventoryEntries(allEntries, listUi);
+
+  // CSV 匯出／匯入工具欄 + 說明文字
+  const csvBar = el('div', '', 'inv-csv-bar');
+  const csvBtns = el('div', '', 'inv-csv-btns');
+  const countSpan = el('span', `顯示 ${visibleEntries.length} / ${allEntries.length} 筆`, 'badge');
+  const btnGrp = el('div', '', 'btn-row');
+  btnGrp.style.marginTop = '0';
+  const exportBtn = el('button', '📤 匯出 CSV');
+  exportBtn.id = 'btn-inv-export-csv';
+  exportBtn.type = 'button';
+  exportBtn.onclick = () => {
+    const csv = buildInventoryListCsv(visibleEntries);
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const dateStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+    const scopeSlug = listUi.scope === 'furniture' ? 'furniture' : (listUi.scope === 'room' ? 'room' : 'space');
+    const fname = `fu2young-list-${scopeSlug}-${dateStr}.csv`;
+    try {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`已匯出 ${fname}（${visibleEntries.length} 筆）`);
+    } catch {
+      showToast('此瀏覽器無法直接下載 CSV', true);
+    }
+  };
+  const fileInp = el('input');
+  fileInp.type = 'file';
+  fileInp.accept = '.csv,text/csv';
+  fileInp.hidden = true;
+  fileInp.id = 'inv-csv-file-input';
+  fileInp.onchange = e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const preview = previewInventoryCsvImport(currentSpace(), String(ev.target?.result ?? ''));
+      openInvCsvPreviewDialog(preview);
+    };
+    reader.readAsText(file, 'utf-8');
+  };
+  const importBtn = el('button', '📥 匯入 CSV');
+  importBtn.id = 'btn-inv-import-csv';
+  importBtn.type = 'button';
+  importBtn.onclick = () => {
+    fileInp.value = '';
+    fileInp.click();
+  };
+  btnGrp.append(exportBtn, importBtn, fileInp);
+  csvBtns.append(countSpan, btnGrp);
+  csvBar.append(csvBtns, el('div', '可改：名稱、分類、子分類、位置、數量；id 與種類請勿修改', 'inv-csv-hint'));
+  page.append(csvBar);
+
+  // 搜尋／篩選／排序列
+  const filterBox = el('div', '', 'inv-filter-box');
+  const fTop = el('div', '', 'inv-filter-top');
+  const qInp = el('input');
+  qInp.type = 'search';
+  qInp.id = 'inv-list-search';
+  qInp.placeholder = '搜尋名稱、分類、位置、備註…';
+  qInp.value = listUi.q || '';
+  qInp.oninput = () => {
+    listUi.q = qInp.value;
+    const prevFocusId = qInp.id;
+    const selStart = qInp.selectionStart;
+    render();
+    const reInp = byId(prevFocusId);
+    if (reInp) {
+      reInp.focus();
+      try { reInp.setSelectionRange(selStart, selStart); } catch {}
+    }
+  };
+  const uncatBtn = el('button', '只看未分類', listUi.uncatOnly ? 'active' : '');
+  uncatBtn.id = 'btn-inv-uncat-only';
+  uncatBtn.type = 'button';
+  uncatBtn.onclick = () => {
+    listUi.uncatOnly = !listUi.uncatOnly;
+    if (listUi.uncatOnly) listUi.catFilter = '';
+    render();
+  };
+  fTop.append(qInp, uncatBtn);
+  filterBox.append(fTop);
+
+  const kindChips = el('div', '', 'inv-kind-chips');
+  for (const k of INV_ALL_KINDS) {
+    const active = listUi.kinds.has(k);
+    const chip = el('button', INV_KIND_LABELS[k], 'inv-kind-chip' + (active ? ' active' : ''));
+    chip.type = 'button';
+    chip.dataset.kindFilter = k;
+    chip.onclick = () => {
+      if (listUi.kinds.has(k)) {
+        if (listUi.kinds.size > 1) listUi.kinds.delete(k);
+      } else {
+        listUi.kinds.add(k);
+      }
+      render();
+    };
+    kindChips.append(chip);
+  }
+  filterBox.append(kindChips);
+
+  const fRow2 = el('div', '', 'inv-filter-row2');
+  const catSel = el('select');
+  catSel.id = 'inv-list-cat-filter';
+  catSel.setAttribute('aria-label', '依分類篩選');
+  const optAllC = el('option', '全部分類');
+  optAllC.value = '';
+  catSel.append(optAllC);
+  const optUn = el('option', '未分類');
+  optUn.value = '__uncat__';
+  catSel.append(optUn);
+  for (const cat of getCategoriesList()) {
+    const o = el('option', cat.name);
+    o.value = `main:${cat.name}`;
+    catSel.append(o);
+    for (const sub of getSubcategoryOptionsForCategory(cat.name)) {
+      const pStr = `${cat.name} › ${sub.join(' › ')}`;
+      const so = el('option', `　${pStr}`);
+      so.value = `path:${pStr}`;
+      catSel.append(so);
+    }
+  }
+  catSel.value = listUi.uncatOnly ? '__uncat__' : (listUi.catFilter || '');
+  catSel.onchange = () => {
+    listUi.uncatOnly = catSel.value === '__uncat__';
+    listUi.catFilter = catSel.value === '__uncat__' ? '' : catSel.value;
+    render();
+  };
+
+  const sortSel = el('select');
+  sortSel.id = 'inv-list-sort';
+  sortSel.setAttribute('aria-label', '排序方式');
+  for (const [val, lbl] of [['loc', '依位置排序'], ['name', '依名稱排序'], ['kind', '依種類排序'], ['cat', '依分類排序']]) {
+    const o = el('option', lbl);
+    o.value = val;
+    sortSel.append(o);
+  }
+  sortSel.value = listUi.sortBy || 'loc';
+  sortSel.onchange = () => {
+    listUi.sortBy = sortSel.value;
+    render();
+  };
+  const selectAllBtn = el('button', visibleEntries.length && visibleEntries.every(e => listUi.selectedKeys.has(e.uidKey)) ? '取消全選' : '全選本頁');
+  selectAllBtn.type = 'button';
+  selectAllBtn.onclick = () => {
+    const allSel = visibleEntries.length && visibleEntries.every(e => listUi.selectedKeys.has(e.uidKey));
+    if (allSel) {
+      visibleEntries.forEach(e => listUi.selectedKeys.delete(e.uidKey));
+    } else {
+      visibleEntries.forEach(e => listUi.selectedKeys.add(e.uidKey));
+    }
+    render();
+  };
+  fRow2.append(catSel, sortSel, selectAllBtn);
+  filterBox.append(fRow2);
+  page.append(filterBox);
+
+  if (!visibleEntries.length) {
+    page.append(el('p', '目前篩選範圍內沒有項目。', 'muted'));
+  } else {
+    const toggleSel = (entry, checked) => {
+      if (checked) listUi.selectedKeys.add(entry.uidKey);
+      else listUi.selectedKeys.delete(entry.uidKey);
+      render();
+    };
+
+    // 手機窄螢幕卡片清單
+    const cardsWrap = el('div', '', 'inv-list-cards');
+    for (const entry of visibleEntries) {
+      const isSel = listUi.selectedKeys.has(entry.uidKey);
+      const card = el('div', '', 'inv-card' + (isSel ? ' selected' : ''));
+      card.dataset.entryKey = entry.uidKey;
+      const top = el('div', '', 'inv-card-top');
+      const chk = el('input');
+      chk.type = 'checkbox';
+      chk.checked = isSel;
+      chk.setAttribute('aria-label', `選取 ${entry.displayName}`);
+      chk.onchange = () => toggleSel(entry, chk.checked);
+      const titleBox = el('div', '', 'inv-card-title');
+      titleBox.append(entry.makeArtNode(), el('span', entry.kindLabel, 'result-kind-badge'), el('span', entry.displayName, 'inv-card-name'));
+      top.append(chk, titleBox);
+      card.append(top);
+
+      if (entry.sizeText !== '—' || entry.qtyText) {
+        const meta = el('div', '', 'inv-card-meta');
+        if (entry.sizeText !== '—') meta.append(el('span', `尺寸：${entry.sizeText}`));
+        if (entry.qtyText) meta.append(el('span', `數量：${entry.qtyText}`));
+        card.append(meta);
+      }
+
+      const acts = el('div', '', 'inv-card-actions');
+      const catBtn = el('button', '', 'inv-pill-btn');
+      catBtn.type = 'button';
+      catBtn.dataset.act = 'edit-cat';
+      catBtn.append(el('span', `🏷️ ${entry.catDisplay}`));
+      catBtn.onclick = () => openListCategoryDialog([entry]);
+
+      const locBtn = el('button', '', 'inv-pill-btn');
+      locBtn.type = 'button';
+      locBtn.dataset.act = 'move-loc';
+      locBtn.append(el('span', `📍 ${entry.locPath}`));
+      locBtn.onclick = () => openListMoveDialog([entry]);
+
+      acts.append(catBtn, locBtn);
+      card.append(acts);
+      cardsWrap.append(card);
+    }
+    page.append(cardsWrap);
+
+    // 桌機寬螢幕表格
+    const tblWrap = el('div', '', 'inv-table-wrap');
+    const tbl = el('table', '', 'inv-list-table');
+    const thead = el('thead');
+    const hr = el('tr');
+    for (const thTxt of ['', '圖', '名稱', '種類', '分類', '位置', '尺寸', '數量']) {
+      hr.append(el('th', thTxt));
+    }
+    thead.append(hr);
+    const tbody = el('tbody');
+    for (const entry of visibleEntries) {
+      const isSel = listUi.selectedKeys.has(entry.uidKey);
+      const tr = el('tr', '', isSel ? 'selected' : '');
+      tr.dataset.entryKey = entry.uidKey;
+      const tdChk = el('td');
+      const chk = el('input');
+      chk.type = 'checkbox';
+      chk.checked = isSel;
+      chk.onchange = () => toggleSel(entry, chk.checked);
+      tdChk.append(chk);
+
+      const tdArt = el('td');
+      tdArt.append(entry.makeArtNode());
+
+      const tdName = el('td');
+      tdName.append(el('strong', entry.displayName));
+
+      const tdKind = el('td');
+      tdKind.append(el('span', entry.kindLabel, 'result-kind-badge'));
+
+      const tdCat = el('td');
+      const tCatBtn = el('button', entry.catDisplay, 'inv-table-cell-btn');
+      tCatBtn.type = 'button';
+      tCatBtn.onclick = () => openListCategoryDialog([entry]);
+      tdCat.append(tCatBtn);
+
+      const tdLoc = el('td');
+      const tLocBtn = el('button', entry.locPath, 'inv-table-cell-btn');
+      tLocBtn.type = 'button';
+      tLocBtn.onclick = () => openListMoveDialog([entry]);
+      tdLoc.append(tLocBtn);
+
+      const tdSize = el('td', entry.sizeText);
+      const tdQty = el('td', entry.qtyText || '—');
+      tr.append(tdChk, tdArt, tdName, tdKind, tdCat, tdLoc, tdSize, tdQty);
+      tbody.append(tr);
+    }
+    tbl.append(thead, tbody);
+    tblWrap.append(tbl);
+    page.append(tblWrap);
+  }
+
+  // 多選底部固定操作列
+  const selectedEntries = allEntries.filter(e => listUi.selectedKeys.has(e.uidKey));
+  if (selectedEntries.length > 0) {
+    const bBar = el('div', '', 'inv-batch-bar');
+    bBar.id = 'inv-batch-bar';
+    bBar.append(el('strong', `已選 ${selectedEntries.length} 項`));
+    const bBtns = el('div', '', 'inv-batch-btns');
+    const bCatBtn = el('button', '改分類…', 'btn-primary');
+    bCatBtn.id = 'btn-inv-batch-cat';
+    bCatBtn.type = 'button';
+    bCatBtn.onclick = () => openListCategoryDialog(selectedEntries);
+
+    const bMoveBtn = el('button', '移到…');
+    bMoveBtn.id = 'btn-inv-batch-move';
+    bMoveBtn.type = 'button';
+    bMoveBtn.onclick = () => openListMoveDialog(selectedEntries);
+
+    const bClearCatBtn = el('button', '清除分類');
+    bClearCatBtn.id = 'btn-inv-batch-clear-cat';
+    bClearCatBtn.type = 'button';
+    bClearCatBtn.onclick = () => {
+      const snap = captureUndoSnapshot('批次清除分類');
+      for (const e of selectedEntries) setComponentCategoryPath(e.rawObj, null);
+      commitUndoSnapshot(snap);
+      listUi.selectedKeys = new Set();
+      saveState();
+      render();
+      showToast(`已清除 ${selectedEntries.length} 項分類`, {
+        variant: 'success',
+        actionLabel: '復原',
+        duration: 6000,
+        onAction: () => popAndRestoreUndoSnapshot()
+      });
+    };
+
+    const bCancelBtn = el('button', '取消');
+    bCancelBtn.type = 'button';
+    bCancelBtn.onclick = () => {
+      listUi.selectedKeys = new Set();
+      render();
+    };
+    bBtns.append(bCatBtn, bMoveBtn, bClearCatBtn, bCancelBtn);
+    bBar.append(bBtns);
+    page.append(bBar);
+  }
+
+  root.append(page);
 }
 
 render();
