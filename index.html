@@ -1395,7 +1395,18 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 [data-label-mode="code_only"] .top-child-level-tag,[data-label-mode="code_only"] .dual-chip-meta-row{display:none!important}
 .furn-chip .chip-menu-btn{position:absolute;top:2px;right:2px;z-index:4;min-width:20px;min-height:18px;padding:0 4px;font-size:10px;opacity:.88}
 /* 小方塊（高 < 36px 或寬 < 36px）：只顯示置中圖示，不顯示文字 */
-.dual-icon-only .dual-card-labels,.dual-icon-only .top-child-name,.dual-icon-only .top-child-level-tag,.dual-icon-only .chip-menu-btn,.dual-icon-only .zoom-fit-badge,.dual-icon-only .zoom-tilt-badge,.dual-icon-only .zoom-stack-badge{display:none!important}
+.dual-icon-only .dual-card-labels,.dual-icon-only .top-child-name,.dual-icon-only .top-child-level-tag,.dual-icon-only .chip-menu-btn,.dual-icon-only .zoom-fit-badge,.dual-icon-only .zoom-tilt-badge,.dual-icon-only .zoom-stack-badge,.dual-icon-only .nocollide-badge{display:none!important}
+/* v27：不檢查碰撞物件樣式（細虛線外框、較高圖層與小圖標） */
+.nocollide-badge{display:inline-flex;align-items:center;justify-content:center;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--ink);border:1px dashed var(--lv-stroke,var(--ink));font-size:9.5px;font-weight:900;line-height:1.25;pointer-events:none;flex-shrink:0}
+.top-child-item .nocollide-badge{position:absolute;top:2px;right:2px;z-index:6}
+.top-child-item.no-collide:not(.has-custom-rot),.top-child-item.no-collide.has-custom-rot .zoom-rot-body{border-style:dashed!important;border-width:1.5px!important}
+.box-chip.no-collide,.furn-chip.no-collide{border-style:dashed!important;border-width:1.5px!important;z-index:8;position:relative}
+.elev-col.elev-col-nocollide{z-index:6}
+.grid-block.no-collide{border-style:dashed!important;z-index:3}
+.grid-block .nocollide-badge{position:absolute;top:2px;left:2px;z-index:5}
+.fp-child-block.no-collide{border-style:dashed!important}
+.nocollide-toggle-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:1px dashed var(--line);background:color-mix(in srgb,var(--soft) 55%,var(--surface));margin:6px 0}
+.nocollide-toggle-row .checkbox-inline{font-size:12.5px;font-weight:750;margin:0}
 .dual-color-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:3px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 32%,transparent);background:color-mix(in srgb,var(--soft) 48%,var(--panel));font-size:10.5px;font-weight:750;color:var(--ink)}
 .dual-color-legend-item{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 /* v24d：進階顯示設定對話框與即時預覽 */
@@ -1420,7 +1431,7 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
 .display-lv-color-cell{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px;border-radius:8px;border:1px solid color-mix(in srgb,var(--line) 45%,transparent);background:var(--panel);font-size:11.5px;font-weight:750;min-width:0}
 .display-lv-color-cell input[type="color"]{width:28px;height:24px;padding:0;border:1px solid var(--line);border-radius:5px;background:transparent;cursor:pointer;flex-shrink:0}
 .display-lv-clear-btn{min-height:22px;padding:0 5px;font-size:10px;border-radius:5px;border:1px solid var(--line);background:var(--soft)}
-.top-view-sync-ghost{position:absolute;border:2px dashed #111827;background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:6px;pointer-events:none;z-index:42;display:grid;place-items:center;font-size:10px;font-weight:850;color:var(--ink);box-sizing:border-box}
+.top-view-sync-ghost{position:absolute;border:2px dashed #111827;background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:6px;pointer-events:none;z-index:102;display:grid;place-items:center;font-size:10px;font-weight:850;color:var(--ink);box-sizing:border-box}
 .top-view-sync-ghost.stacked{border-color:#2a9d8f;background:color-mix(in srgb,#2a9d8f 32%,transparent)}
 .top-view-sync-ghost.invalid{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 32%,transparent)}
 .dual-splitter{display:flex;align-items:center;justify-content:center;gap:10px;min-height:26px;margin:4px 0;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--soft) 85%,var(--panel));border:1px dashed color-mix(in srgb,var(--line) 55%,transparent);cursor:ns-resize;touch-action:none;user-select:none;position:relative;z-index:10}
@@ -1445,9 +1456,9 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
 .elev-col.elev-col-exact.drag-pass-through{pointer-events:none!important}
 .elev-col.elev-col-exact .elev-col-head{padding:0 2px;pointer-events:none}
 /* v24：選取外框改為深黑3px外框＋白色2px外暈＋高對比外線，不與任何格色撞色 */
-.dual-selected{outline:3px solid #111827!important;outline-offset:-1px;box-shadow:0 0 0 4.5px #ffffff,0 0 0 6px #111827,0 4px 12px rgba(0,0,0,.42)!important;transition:none!important;z-index:35!important;opacity:1!important}
-.top-child-item.dual-selected{z-index:25!important}
-.dual-align-line{position:absolute;width:0;border-left:2.5px dashed #111827;pointer-events:none;z-index:45;filter:drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 0 1.5px #ffffff)}
+.dual-selected{outline:3px solid #111827!important;outline-offset:-1px;box-shadow:0 0 0 4.5px #ffffff,0 0 0 6px #111827,0 4px 12px rgba(0,0,0,.42)!important;transition:none!important;z-index:95!important;opacity:1!important}
+.top-child-item.dual-selected{z-index:95!important}
+.dual-align-line{position:absolute;width:0;border-left:2.5px dashed #111827;pointer-events:none;z-index:105;filter:drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 0 1.5px #ffffff)}
 .dual-align-line[hidden]{display:none}
 .dual-align-line::before,.dual-align-line::after{content:"";position:absolute;left:-5.5px;width:9px;height:9px;border-radius:999px;background:#ffffff;border:2.5px solid #111827;box-sizing:border-box}
 .dual-align-line::before{top:-4.5px}
@@ -2012,6 +2023,9 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
     <div class="field" id="edit-comp-stackable-wrap">
       <label class="checkbox-inline"><input type="checkbox" id="edit-comp-stackable">可疊放（允許與其他可疊箱子上下疊放）</label>
     </div>
+    <div class="field" id="edit-comp-nocollide-wrap">
+      <label class="checkbox-inline"><input type="checkbox" id="edit-comp-nocollide">不檢查碰撞（可塞在縫隙／與其他物件重疊）</label>
+    </div>
     <div class="field">
       <label for="edit-comp-note">備註</label>
       <input id="edit-comp-note" maxlength="120" placeholder="選填備註">
@@ -2104,6 +2118,9 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
     </div>
     <div class="field" id="preset-edit-stackable-wrap">
       <label class="checkbox-inline"><input type="checkbox" id="preset-edit-stackable">可疊放</label>
+    </div>
+    <div class="field" id="preset-edit-nocollide-wrap">
+      <label class="checkbox-inline"><input type="checkbox" id="preset-edit-nocollide">不檢查碰撞（可塞在縫隙／與其他物件重疊）</label>
     </div>
     <div class="field">
       <label for="preset-edit-note">備註</label>
@@ -5643,6 +5660,7 @@ function buildDesignerModuleFromSpec(spec, overrides = {}) {
     boardThickness: bt,
     hasBottomBoard: true,
     layout,
+    ...(spec?.noCollide ? { noCollide: true } : {}),
     stackOnModId: overrides.stackOnModId || null
   };
 }
@@ -7578,7 +7596,7 @@ const spaceMeta = {
 
 // === 首次種入通用示範資料 ===
 function makeSeedComponentFromPreset(id, presetId, overrides = {}) {
-  const p = PRESET_BY_ID[presetId];
+  const p = (typeof state !== 'undefined' && Array.isArray(state?.presets) ? state.presets.find(x => x && x.id === presetId) : null) || PRESET_BY_ID[presetId];
   const isBox = p && BOX_PRESET_KINDS.includes(p.kind);
   const rot = normalizeRotation(overrides.rotation || 0);
   const size = p ? { ...p.size } : { w: 40, d: 30, h: 30 };
@@ -7592,6 +7610,7 @@ function makeSeedComponentFromPreset(id, presetId, overrides = {}) {
       size,
       sizeCode: getBoxSizeCode({ presetId, size }),
       stackable: p?.stackable !== undefined ? Boolean(p.stackable) : true,
+      ...(p?.noCollide ? { noCollide: true } : {}),
       rotation: rot,
       rackId: '',
       layer: null,
@@ -7612,6 +7631,7 @@ function makeSeedComponentFromPreset(id, presetId, overrides = {}) {
     kind,
     iconRef,
     presetId,
+    ...(p?.noCollide ? { noCollide: true } : {}),
     size,
     x: overrides.x ?? 0,
     y: overrides.y ?? 0,
@@ -8444,6 +8464,112 @@ function showPlacementToast(defaultMsg, res) {
     return;
   }
   showToast(defaultMsg);
+}
+
+function setComponentNoCollideFlag(comp, enabled) {
+  if (!comp || typeof comp !== 'object') return;
+  if (enabled) comp.noCollide = true;
+  else delete comp.noCollide;
+}
+
+function enableNoCollideAndPlace(space, comp, targetHostId, level, slot, pos = null, opts = {}) {
+  if (!space || !comp || !targetHostId) return { ok: false, reason: '找不到目標物件或容器' };
+  const label = comp.code || comp.name || '物件';
+  const snap = captureUndoSnapshot(`將「${label}」設為不檢查碰撞並放入`);
+  setComponentNoCollideFlag(comp, true);
+  const runMove = (allowOv = false) => moveAnyComponentToSlot(space, comp, targetHostId, level, slot || 'auto', pos || null, {
+    allowFitOverride: allowOv,
+    ...(opts.targetCompId ? { targetCompId: opts.targetCompId } : {})
+  });
+  const finish = res => {
+    commitUndoSnapshot(snap);
+    if (opts.clearCarry) ui.carrying = null;
+    if (opts.clearMovingBox) ui.movingBoxId = null;
+    if (opts.clearMovingFurn) ui.movingFurnId = null;
+    ui.hostSelectedId = comp.id;
+    saveState();
+    render();
+    if (typeof opts.onAfterSuccess === 'function') opts.onAfterSuccess(res);
+    showToast(`已將「${label}」設為不檢查碰撞並放入`, {
+      variant: 'success',
+      actionLabel: '復原',
+      duration: 6000,
+      onAction: () => {
+        popAndRestoreUndoSnapshot();
+        if (typeof opts.onAfterUndo === 'function') opts.onAfterUndo();
+      }
+    });
+    return res;
+  };
+  const res = runMove(false);
+  if (res.ok) return finish(res);
+  if (res.canOverride) {
+    promptFitOverrideConfirm(res, () => {
+      const ovRes = runMove(true);
+      if (!ovRes.ok) {
+        if (snap && snap.spaceJson) {
+          state.spaces[snap.mode] = JSON.parse(snap.spaceJson);
+          saveState();
+          render();
+        }
+        showToast(ovRes.reason || '無法放入該位置', true);
+        return;
+      }
+      finish(ovRes);
+    });
+    return res;
+  }
+  if (snap && snap.spaceJson) {
+    state.spaces[snap.mode] = JSON.parse(snap.spaceJson);
+  }
+  showToast(res.reason || '無法放入該位置', true);
+  return res;
+}
+
+function showCollisionBlockedToast(space, comp, targetHostId, level, slot, pos, failRes, opts = {}) {
+  if (failRes?.blockedByCollision && comp && targetHostId) {
+    const targetLevel = level ?? failRes.blockedLaneRef ?? failRes.blockedLevel;
+    const targetPos = pos ?? failRes.blockedAtPos ?? null;
+    const targetSlot = slot || failRes.blockedSlot || 'auto';
+    showToast(failRes.reason || '此位置與其他物件重疊', {
+      variant: true,
+      duration: 7000,
+      actionLabel: '改成可重疊並放這裡',
+      onAction: () => enableNoCollideAndPlace(space, comp, targetHostId, targetLevel, targetSlot, targetPos, opts)
+    });
+    return;
+  }
+  showToast(failRes?.reason || opts.fallbackMsg || '無法放入該位置', true);
+}
+
+function buildDetailNoCollideRow(space, comp, isBox, onRefresh = null) {
+  const row = el('div', '', 'nocollide-toggle-row');
+  const lbl = el('label', '', 'checkbox-inline');
+  const chk = el('input');
+  chk.type = 'checkbox';
+  chk.checked = isNoCollideComponent(comp);
+  chk.onchange = () => {
+    const label = comp.code || comp.name || '物件';
+    const nextVal = Boolean(chk.checked);
+    const snap = captureUndoSnapshot(`${nextVal ? '開啟' : '關閉'}「${label}」不檢查碰撞`);
+    setComponentNoCollideFlag(comp, nextVal);
+    commitUndoSnapshot(snap);
+    saveState();
+    render();
+    if (typeof onRefresh === 'function') onRefresh();
+    showToast(nextVal ? `已開啟「${label}」不檢查碰撞` : `已恢復「${label}」碰撞檢查`, {
+      variant: 'success',
+      actionLabel: '復原',
+      duration: 5000,
+      onAction: () => {
+        popAndRestoreUndoSnapshot();
+        if (typeof onRefresh === 'function') onRefresh();
+      }
+    });
+  };
+  lbl.append(chk, document.createTextNode('不檢查碰撞（可塞在縫隙／與其他物件重疊）'));
+  row.append(lbl);
+  return row;
 }
 
 function uid(prefix) {
@@ -9510,6 +9636,10 @@ function rectsOverlap2D(a, b, eps = 0.05) {
   return a.x < b.x + b.w - eps && a.x + a.w > b.x + eps && a.y < b.y + b.d - eps && a.y + a.d > b.y + eps;
 }
 
+function isNoCollideComponent(obj) {
+  return Boolean(obj && obj.noCollide);
+}
+
 function transformChildRectForHost(pos, childEffDim, hostDim, hostRot) {
   const W = Number(hostDim?.w) || 1;
   const D = Number(hostDim?.d) || 1;
@@ -9568,18 +9698,20 @@ function getLevelStacks2D(space, rackId, layer, ignoreId = null) {
     const pos = getComponentPosition(c);
     const col = getComponentLaneIndex(c);
     const stackable = isStackableComponent(c);
+    const noCollide = isNoCollideComponent(c);
     const eff = getComponentEffectiveDimensions(space, c);
     let targetGroup = null;
-    if (stackable) {
+    if (stackable && !noCollide) {
       if (pos) {
         targetGroup = groups.find(g =>
           g.stackable &&
+          !g.noCollide &&
           g.hasPos &&
           Math.abs(g.x - pos.x) < 1 &&
           Math.abs(g.y - pos.y) < 1
         );
       } else {
-        targetGroup = groups.find(g => g.stackable && !g.hasPos && g.origCol === col);
+        targetGroup = groups.find(g => g.stackable && !g.noCollide && !g.hasPos && g.origCol === col);
       }
     }
     if (!targetGroup) {
@@ -9589,6 +9721,7 @@ function getLevelStacks2D(space, rackId, layer, ignoreId = null) {
         x: pos ? pos.x : 0,
         y: pos ? pos.y : 0,
         stackable,
+        noCollide,
         items: []
       };
       groups.push(targetGroup);
@@ -9637,6 +9770,7 @@ function getLevelStacks2D(space, rackId, layer, ignoreId = null) {
     totalHeight: g.totalH,
     totalH: g.totalH,
     stackable: g.stackable,
+    noCollide: g.items.every(e => Boolean(e.comp?.noCollide)),
     presetId: g.items[0]?.comp?.presetId || null,
     items: g.items.map(e => e.comp)
   }));
@@ -10334,11 +10468,13 @@ function getLevelWidthSummary(space, shelfObj, levelNum, ignoreId = null) {
   const openingH = spec && Number.isFinite(spec.openingH) ? spec.openingH : levelH;
   const laneRef = spec?.cabInfo ? spec.targetKey : (spec ? spec.level : levelNum);
   const lanes = getLevelStacks2D(space, shelfObj.id, laneRef, ignoreId);
+  const solidLanes = lanes.filter(ln => !ln.noCollide);
+  const noCollideCount = lanes.length - solidLanes.length;
 
-  // 依 2D X 軸佔用聯集計算參考剩餘寬度
+  // 依 2D X 軸佔用聯集計算參考剩餘寬度（不檢查碰撞的物件不計入已用寬度）
   let usedWidth = 0;
   if (Number.isFinite(levelW) && levelW > 0) {
-    const intervals = lanes
+    const intervals = solidLanes
       .map(ln => [Math.max(0, ln.x), Math.min(levelW, ln.x + ln.width)])
       .filter(([s, e]) => e > s + 1e-6)
       .sort((a, b) => a[0] - b[0]);
@@ -10357,14 +10493,14 @@ function getLevelWidthSummary(space, shelfObj, levelNum, ignoreId = null) {
     if (curS !== null) usedWidth += curE - curS;
     usedWidth = Math.round(usedWidth * 10) / 10;
   } else {
-    usedWidth = Math.round(lanes.reduce((sum, ln) => sum + ln.width, 0) * 10) / 10;
+    usedWidth = Math.round(solidLanes.reduce((sum, ln) => sum + ln.width, 0) * 10) / 10;
   }
 
   const remainingWidth = Number.isFinite(levelW)
     ? Math.max(0, Math.round((levelW - usedWidth) * 10) / 10)
     : Infinity;
   const maxLaneHeight = lanes.length ? Math.max(...lanes.map(ln => ln.totalHeight)) : 0;
-  return { levelW, levelD, levelH, openingH, lanes, usedWidth, remainingWidth, maxLaneHeight };
+  return { levelW, levelD, levelH, openingH, lanes, usedWidth, remainingWidth, maxLaneHeight, noCollideCount };
 }
 
 function getNextAvailableLaneCol(lanes) {
@@ -10723,6 +10859,9 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
   const candStackable = candSpec?.stackable !== undefined
     ? Boolean(candSpec.stackable)
     : (existing ? isStackableComponent(existing) : BOX_PRESET_KINDS.includes(candSpec?.kind));
+  const candNoCollide = candSpec?.noCollide !== undefined
+    ? Boolean(candSpec.noCollide)
+    : (existing ? isNoCollideComponent(existing) : false);
   const candPresetId = candSpec?.presetId ?? existing?.presetId ?? null;
   const candKind = candSpec?.kind ?? existing?.kind ?? null;
   const candIsBox = Boolean(candSpec?.isBox ?? (BOX_PRESET_KINDS.includes(candKind) || (existing && isBoxComponent(existing))));
@@ -10734,6 +10873,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
   const laneRef = spec.cabInfo ? spec.targetKey : spec.level;
   const summary = getLevelWidthSummary(space, shelfObj, laneRef, ignoreId);
   const stacks = summary.lanes;
+  const solidStacks = stacks.filter(st => !st.noCollide);
+  const collisionStacks = candNoCollide ? [] : solidStacks;
   const remainingW = summary.remainingWidth;
 
   const baseOverH = Math.max(0, Math.round((effTotalH - levelH) * 10) / 10);
@@ -10758,15 +10899,16 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
     const reqExact = Boolean(candSpec?.exactPos);
     const baseX = reqExact ? Number(desiredPos.x) : Math.round(Number(desiredPos.x));
     const baseY = reqExact ? Number(desiredPos.y) : Math.round(Number(desiredPos.y));
-    const clamped = isCenterInHostBounds(baseX, baseY, eff.w, eff.d, hostW, hostD)
-      ? { x: baseX, y: baseY }
-      : clampCenterInHostBounds(baseX, baseY, eff.w, eff.d, hostW, hostD);
+    const clamped = (!reqExact && !isCenterInHostBounds(baseX, baseY, eff.w, eff.d, hostW, hostD))
+      ? clampCenterInHostBounds(baseX, baseY, eff.w, eff.d, hostW, hostD)
+      : { x: baseX, y: baseY };
 
     const candRect = { x: clamped.x, y: clamped.y, w: eff.w, d: eff.d };
-    const overlaps = stacks.filter(st => rectsOverlap2D(candRect, st));
+    const overlaps = collisionStacks.filter(st => rectsOverlap2D(candRect, st));
 
     if (overlaps.length === 0) {
       const exc = measureHostRectExcess(clamped.x, clamped.y, eff.w, eff.d, hostW, hostD);
+      const freeCol = getNextAvailableLaneCol(stacks);
       return evaluateFitWithOverride({
         overW: exc.overW,
         overD: exc.overD,
@@ -10784,6 +10926,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
         eff,
         pos: { x: clamped.x, y: clamped.y },
         stacked: false,
+        targetCol: freeCol,
+        targetSlot: `col-${freeCol}`,
         pushed: false
       });
     }
@@ -10834,7 +10978,7 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
       const remH = Math.round((levelH - targetStack.totalH) * 10) / 10;
       const stackOverH = Math.max(0, Math.round((eff.h - remH) * 10) / 10);
       const snapRect = { x: targetStack.x, y: targetStack.y, w: eff.w, d: eff.d };
-      const otherOverlaps = stacks.some(st => st !== targetStack && rectsOverlap2D(snapRect, st));
+      const otherOverlaps = collisionStacks.some(st => st !== targetStack && rectsOverlap2D(snapRect, st));
       const exc = measureHostRectExcess(targetStack.x, targetStack.y, eff.w, eff.d, hostW, hostD);
       if (otherOverlaps) {
         if (!stackBlockReason) stackBlockReason = '疊放後會與旁邊物件重疊';
@@ -10886,8 +11030,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
     );
     const origPos = sameHostLevel ? getComponentPosition(existing) : null;
     const stacksForPush = origPos
-      ? [...stacks, { x: origPos.x, y: origPos.y, w: eff.w, d: eff.d }]
-      : stacks;
+      ? [...collisionStacks, { x: origPos.x, y: origPos.y, w: eff.w, d: eff.d }]
+      : collisionStacks;
     const freePos = findFree2DPosOnLevel(stacksForPush, eff.w, eff.d, hostW, hostD, clamped.x, clamped.y, true, 10);
     const sameAsOrig = Boolean(
       origPos && freePos &&
@@ -10916,10 +11060,33 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
         pushed: true
       });
     }
+    const rawExc = measureHostRectExcess(clamped.x, clamped.y, eff.w, eff.d, hostW, hostD);
+    const rawFit = evaluateFitWithOverride({
+      overW: rawExc.overW,
+      overD: rawExc.overD,
+      overH: baseOverH,
+      centerOk: rawExc.centerOk,
+      allowFitOverride,
+      level: spec.level,
+      levelH,
+      openingH,
+      totalH: eff.h,
+      hostW,
+      hostD,
+      remH: levelH,
+      remainingW: hostW,
+      eff,
+      pos: { x: clamped.x, y: clamped.y },
+      stacked: false,
+      pushed: false
+    });
+    const blockedByCollision = !candNoCollide && overlaps.length > 0 && Boolean(rawFit.ok || rawFit.canOverride);
     return {
       ok: false,
       canOverride: false,
       noMove: true,
+      blockedByCollision,
+      ...(blockedByCollision ? { blockedAtPos: { x: clamped.x, y: clamped.y }, blockedLevel: spec.level, blockedLaneRef: laneRef } : {}),
       reason: `沒有移動：${stackBlockReason || `這層沒有其他空位（剩 ${formatCmValue(remainingW)} cm 寬）`}`,
       widthOk: false,
       depthOk: true,
@@ -10937,12 +11104,12 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
   let softCandidate = null;
   const candObj = { ...eff, stackable: candStackable, presetId: candPresetId, kind: candKind, isBox: candIsBox };
   if (candSpec?.slot !== 'new' && candStackable) {
-    for (const lane of stacks) {
+    for (const lane of collisionStacks) {
       if (!isSameBoxStyle(lane, candObj)) continue;
       const remH = Math.round((levelH - lane.totalH) * 10) / 10;
       const stackOverH = Math.max(0, Math.round((eff.h - remH) * 10) / 10);
       const snapRect = { x: lane.x, y: lane.y, w: eff.w, d: eff.d };
-      const otherOverlaps = stacks.some(st => st !== lane && rectsOverlap2D(snapRect, st));
+      const otherOverlaps = collisionStacks.some(st => st !== lane && rectsOverlap2D(snapRect, st));
       const exc = measureHostRectExcess(lane.x, lane.y, eff.w, eff.d, hostW, hostD);
       if (!otherOverlaps && exc.centerOk) {
         const res = evaluateFitWithOverride({
@@ -10974,7 +11141,7 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
     }
   }
 
-  const strictPos = findFree2DPosOnLevel(stacks, eff.w, eff.d, hostW, hostD, 0, 0, false, 0);
+  const strictPos = findFree2DPosOnLevel(collisionStacks, eff.w, eff.d, hostW, hostD, 0, 0, false, 0);
   if (strictPos) {
     const newCol = getNextAvailableLaneCol(stacks);
     const res = evaluateFitWithOverride({
@@ -11005,12 +11172,12 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
 
   // 若無嚴格空位，試任意可疊且底面合規之堆疊（第 2 節放寬疊放）
   if (candSpec?.slot !== 'new' && candStackable) {
-    for (const lane of stacks) {
+    for (const lane of collisionStacks) {
       if (!canStackOnLane(lane, candObj, space)) continue;
       const remH = Math.round((levelH - lane.totalH) * 10) / 10;
       const stackOverH = Math.max(0, Math.round((eff.h - remH) * 10) / 10);
       const snapRect = { x: lane.x, y: lane.y, w: eff.w, d: eff.d };
-      const otherOverlaps = stacks.some(st => st !== lane && rectsOverlap2D(snapRect, st));
+      const otherOverlaps = collisionStacks.some(st => st !== lane && rectsOverlap2D(snapRect, st));
       const exc = measureHostRectExcess(lane.x, lane.y, eff.w, eff.d, hostW, hostD);
       if (!otherOverlaps && exc.centerOk) {
         const res = evaluateFitWithOverride({
@@ -11042,7 +11209,7 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
     }
   }
 
-  const overhangPos = findFree2DPosOnLevel(stacks, eff.w, eff.d, hostW, hostD, 0, 0, false, 10);
+  const overhangPos = findFree2DPosOnLevel(collisionStacks, eff.w, eff.d, hostW, hostD, 0, 0, false, 10);
   if (overhangPos) {
     const newCol = getNextAvailableLaneCol(stacks);
     const exc = measureHostRectExcess(overhangPos.x, overhangPos.y, eff.w, eff.d, hostW, hostD);
@@ -11076,9 +11243,31 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
 
   const widthFail = eff.w > hostW + 1e-6;
   const depthFail = eff.d > hostD + 1e-6;
+  const hostFitIfNoCollide = evaluateFitWithOverride({
+    overW: Math.max(0, Math.round((eff.w - hostW) * 10) / 10),
+    overD: Math.max(0, Math.round((eff.d - hostD) * 10) / 10),
+    overH: baseOverH,
+    centerOk: isCenterInHostBounds(0, 0, eff.w, eff.d, hostW, hostD),
+    allowFitOverride,
+    level: spec.level,
+    levelH,
+    openingH,
+    totalH: eff.h,
+    hostW,
+    hostD,
+    remH: levelH,
+    remainingW: hostW,
+    eff,
+    pos: { x: 0, y: 0 },
+    stacked: false,
+    pushed: false
+  });
+  const blockedByCollision = !candNoCollide && solidStacks.length > 0 && Boolean(hostFitIfNoCollide.ok || hostFitIfNoCollide.canOverride);
   return {
     ok: false,
     canOverride: false,
+    blockedByCollision,
+    ...(blockedByCollision ? { blockedAtPos: { x: 0, y: 0 }, blockedLevel: spec.level, blockedLaneRef: laneRef } : {}),
     reason: depthFail
       ? `深 ${formatCmValue(eff.d)} cm（這層深 ${formatCmValue(hostD)} cm）`
       : `太寬或空間已滿：物件 ${formatCmValue(eff.w)}×${formatCmValue(eff.d)} cm，這層剩 ${formatCmValue(remainingW)} cm 寬`,
@@ -11122,6 +11311,7 @@ function fitsInLevel(space, shelf, level, size, slot, ignoreId = null) {
   let rawDim = { w: 0, d: 0, h: 0 };
   let rot = 0;
   let candStackable = true;
+  let candNoCollide = false;
   let candPresetId = null;
   let candKind = null;
   let candIsBox = true;
@@ -11133,6 +11323,7 @@ function fitsInLevel(space, shelf, level, size, slot, ignoreId = null) {
     rawDim = { w: Number(p?.size?.w) || 0, d: Number(p?.size?.d) || 0, h: Number(p?.size?.h) || 0 };
     boxSize = { ...rawDim };
     candStackable = true;
+    candNoCollide = Boolean(p?.noCollide);
     candPresetId = p?.id || null;
     candKind = p?.kind || 'box';
     candIsBox = true;
@@ -11148,6 +11339,9 @@ function fitsInLevel(space, shelf, level, size, slot, ignoreId = null) {
     } else if (size.kind) {
       candStackable = BOX_PRESET_KINDS.includes(size.kind);
     }
+    candNoCollide = size.noCollide !== undefined
+      ? Boolean(size.noCollide)
+      : (existing ? isNoCollideComponent(existing) : false);
     candPresetId = size.presetId ?? existing?.presetId ?? null;
     candKind = size.kind ?? existing?.kind ?? null;
     candIsBox = Boolean(size.isBox ?? (BOX_PRESET_KINDS.includes(candKind) || (existing && isBoxComponent(existing))));
@@ -11204,6 +11398,7 @@ function fitsInLevel(space, shelf, level, size, slot, ignoreId = null) {
     ...rawDim,
     rotation: rot,
     stackable: candStackable,
+    noCollide: candNoCollide,
     presetId: candPresetId,
     kind: candKind,
     isBox: candIsBox,
@@ -11641,6 +11836,7 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
     ...rawDim,
     rotation: rot,
     stackable: isStackableComponent(dragComp),
+    noCollide: isNoCollideComponent(dragComp),
     presetId: dragComp.presetId || null,
     kind: dragComp.kind,
     isBox,
@@ -11799,7 +11995,11 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
     });
     return res;
   }
-  showToast(res.reason || '沒有移動', true);
+  showCollisionBlockedToast(
+    space, dragComp, evalRes.targetRack.id, evalRes.tLevel, evalRes.tSlot,
+    evalRes.desiredPos || null, res,
+    { ...(evalRes.targetCompId ? { targetCompId: evalRes.targetCompId } : {}), fallbackMsg: '沒有移動' }
+  );
   return res;
 }
 
@@ -12384,6 +12584,7 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
     ...boxDim,
     rotation: box.rotation || 0,
     stackable: isStackableComponent(box),
+    noCollide: isNoCollideComponent(box),
     presetId: box.presetId || null,
     kind: box.kind,
     isBox: true,
@@ -12473,11 +12674,13 @@ function findFirstFitSlotForBox(space, box, targetFurn, desiredX = null) {
   let firstErr = null;
   let firstTilt = null;
   let firstSoft = null;
+  let firstColBlock = null;
   for (const cand of candidates) {
     const fit = fitsInLevel(space, targetFurn, cand.level, {
       ...boxDim,
       rotation: box.rotation || 0,
       stackable: isStackableComponent(box),
+      noCollide: isNoCollideComponent(box),
       presetId: box.presetId || null,
       kind: box.kind,
       isBox: true,
@@ -12499,10 +12702,14 @@ function findFirstFitSlotForBox(space, box, targetFurn, desiredX = null) {
     if (fit.canOverride && !firstSoft) {
       firstSoft = { ...fit, level: cand.level, slot: fit.targetSlot || cand.slot };
     }
+    if (fit.blockedByCollision && !firstColBlock) {
+      firstColBlock = { ...fit, level: cand.level, slot: fit.targetSlot || cand.slot };
+    }
     if (!firstErr) firstErr = fit;
   }
   if (firstTilt) return firstTilt;
   if (firstSoft) return firstSoft;
+  if (firstColBlock) return firstColBlock;
   return firstErr || { ok: false, canOverride: false, reason: '沒有可用的位置' };
 }
 
@@ -12550,6 +12757,7 @@ function canMoveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel
     ...dim,
     rotation: childFurn.rotation || 0,
     stackable: isStackableComponent(childFurn),
+    noCollide: isNoCollideComponent(childFurn),
     presetId: childFurn.presetId || null,
     kind: childFurn.kind,
     isBox: false,
@@ -12587,6 +12795,7 @@ function findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX = n
       ...rawDim,
       rotation: childFurn.rotation || 0,
       stackable: isStackableComponent(childFurn),
+      noCollide: isNoCollideComponent(childFurn),
       presetId: childFurn.presetId || null,
       kind: childFurn.kind,
       ...(Number.isFinite(desiredX) ? { pos: { x: desiredX, y: 0 }, exactPos: false } : {})
@@ -12612,11 +12821,16 @@ function findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX = n
     return { ok: false, reason: `${targetFurn.name} 沒有可用的層位` };
   }
 
+  const colBlockHit = results.find(r => r.fit.blockedByCollision);
   const anyWidthOk = results.some(r => r.fit.widthOk);
   const anyDepthOk = results.some(r => r.fit.depthOk);
   if (!anyWidthOk) {
     const maxRemW = Math.max(...results.map(r => Number(r.fit.remainingW) || 0));
-    return { ok: false, reason: `${childFurn.name} 寬 ${formatCmValue(childDim.w)} cm，這層只剩 ${formatCmValue(maxRemW)} cm 寬` };
+    return {
+      ok: false,
+      ...(colBlockHit ? { blockedByCollision: true, blockedLevel: colBlockHit.cand.level, blockedLaneRef: colBlockHit.fit.blockedLaneRef, blockedAtPos: colBlockHit.fit.blockedAtPos, blockedSlot: colBlockHit.cand.slot } : {}),
+      reason: `${childFurn.name} 寬 ${formatCmValue(childDim.w)} cm，這層只剩 ${formatCmValue(maxRemW)} cm 寬`
+    };
   }
   if (!anyDepthOk) {
     const shelfD = results[0].fit.shelfD;
@@ -12643,7 +12857,12 @@ function findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX = n
       slot: firstSoft.fit.targetSlot || firstSoft.cand.slot
     };
   }
-  return { ok: false, canOverride: false, reason: `${childFurn.name} 高 ${formatCmValue(childDim.h)} cm，${targetFurn.name} 各層剩餘高度不足（最高剩 ${formatCmValue(Math.max(0, maxRemH))} cm）` };
+  return {
+    ok: false,
+    canOverride: false,
+    ...(colBlockHit ? { blockedByCollision: true, blockedLevel: colBlockHit.cand.level, blockedLaneRef: colBlockHit.fit.blockedLaneRef, blockedAtPos: colBlockHit.fit.blockedAtPos, blockedSlot: colBlockHit.cand.slot } : {}),
+    reason: `${childFurn.name} 高 ${formatCmValue(childDim.h)} cm，${targetFurn.name} 各層剩餘高度不足（最高剩 ${formatCmValue(Math.max(0, maxRemH))} cm）`
+  };
 }
 
 function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, targetSlot = 'auto', targetPos = null, opts = {}) {
@@ -13070,10 +13289,12 @@ function canPlaceInGrid(items, ignoreId, rect, maxCols, maxRows) {
 }
 
 function canPlaceRectsInGrid(items, ignoreId, candRects, maxCols, maxRows) {
+  const movingItem = ignoreId ? (items || []).find(it => it && it.id === ignoreId) : null;
   for (const cr of candRects) {
     if (cr.x < 0 || cr.y < 0 || cr.x + cr.w > maxCols || cr.y + cr.h > maxRows) return false;
     for (const it of items) {
       if (it.id === ignoreId) continue;
+      if (isNoCollideComponent(movingItem) || isNoCollideComponent(it)) continue;
       if (getItemRects(it).some(ir => rectOverlaps(cr, ir))) return false;
     }
   }
@@ -13274,6 +13495,7 @@ function canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, row
     if (ignoreId && other.groupId && other.groupId === ignoreId) continue;
     if (movingItem?.groupId && other.groupId === movingItem.groupId) continue;
     if (movingItem?.isFurnitureGroup && other.groupId === movingItem.id) continue;
+    if (isNoCollideComponent(movingItem) || isNoCollideComponent(other)) continue;
     const oRect = getItemRects(other)[0];
     if (!oRect) continue;
     const otherTargets = getRoomCollisionTargetsForItem(space, other, oRect, opts);
@@ -14291,7 +14513,7 @@ function renderGridBoard(root, opts) {
     decorateBlock = null,
     marqueeSelect = false, multiSelectedIds = null, onMarqueeSelect = null,
     ghostPlacement = null, onGhostTap = null, onGhostDrag = null,
-    onSelect, onUpdateItemRects, onGridResize, onToggleTapMove,
+    onSelect, onUpdateItemRects, onInvalidMove = null, onGridResize, onToggleTapMove,
     renderBlockContent, renderSelectionActions
   } = opts;
 
@@ -14487,6 +14709,7 @@ function renderGridBoard(root, opts) {
       const dy = gy - refRect.y;
       const nextRects = mRects.map(r => ({ x: r.x + dx, y: r.y + dy, w: r.w, h: r.h }));
       if (!validateItemRects(movingItem, nextRects)) {
+        if (typeof onInvalidMove === 'function' && onInvalidMove(movingItem, nextRects, 'tap-move', refIdx)) return;
         showToast('該位置空間不足、屬於斜線保留區或與其他方塊重疊', true);
         return;
       }
@@ -14808,6 +15031,7 @@ function renderGridBoard(root, opts) {
               if (curValid && (curDx !== 0 || curDy !== 0)) {
                 onUpdateItemRects(item, curRects, 'move', rectIdx);
               } else if (!curValid) {
+                if (typeof onInvalidMove === 'function' && onInvalidMove(item, curRects, 'move', rectIdx)) return;
                 showToast('位置重疊、屬於斜線保留區或超出邊界，已彈回原位', true);
               }
             }
@@ -15597,7 +15821,8 @@ function renderHostFloorplanLayers(space, host, block, rotBody = null) {
     const dpFloor = getDisplayPrefs();
     const hasCustomChildRot = !isRightAngleRotation(cRot);
     const kindBorderCls = getKindBorderClass(c);
-    const node = el('div', '', `fp-child-block ${getChildKindClass(c)} ${kindBorderCls} ${getLayerToneClass(entry.level, totalLevels)}${hasCustomChildRot ? ' has-custom-rot' : ''}`);
+    const cNoCollide = isNoCollideComponent(c);
+    const node = el('div', '', `fp-child-block ${getChildKindClass(c)} ${kindBorderCls} ${getLayerToneClass(entry.level, totalLevels)}${hasCustomChildRot ? ' has-custom-rot' : ''}${cNoCollide ? ' no-collide' : ''}`);
     node.dataset.compId = c.id;
     node.dataset.level = String(entry.level);
     applyDisplayToneToEl(node, resolveComponentDisplayTone(space, c, host, entry.cabInfo?.cabKey || entry.level, merged));
@@ -15605,7 +15830,7 @@ function renderHostFloorplanLayers(space, host, block, rotBody = null) {
     node.style.top = `${(tr.ry / Math.max(1, tr.ed)) * 100}%`;
     node.style.width = `${(tr.rw / Math.max(1, tr.ew)) * 100}%`;
     node.style.height = `${(tr.rh / Math.max(1, tr.ed)) * 100}%`;
-    node.style.zIndex = String(entry.level * 10 + entry.stackOrder + (treasureFocusLvl === entry.level ? 100 : 0));
+    node.style.zIndex = String(entry.level * 10 + entry.stackOrder + (cNoCollide ? 15 : 0) + (treasureFocusLvl === entry.level ? 100 : 0));
 
     if (treasureFocusLvl !== null) {
       node.classList.add(entry.level === treasureFocusLvl ? 'layer-focused' : 'layer-dimmed');
@@ -17918,8 +18143,9 @@ function renderHostTopViewPanel(space, room, rawHost) {
       ? resolveComponentDisplayTone(space, c, entry.section || host, entry.cabInfo.cabKey)
       : resolveComponentDisplayTone(space, c, host, entry.level, merged);
     const kindBorderCls = getKindBorderClass(c);
+    const cNoCollide = isNoCollideComponent(c);
 
-    const itemEl = el('div', '', `top-child-item ${getChildKindClass(c)} ${kindBorderCls} ${toneClass}${activeMatch ? '' : ' dimmed'}${hasCustomRot ? ' has-custom-rot' : ''}`);
+    const itemEl = el('div', '', `top-child-item ${getChildKindClass(c)} ${kindBorderCls} ${toneClass}${activeMatch ? '' : ' dimmed'}${hasCustomRot ? ' has-custom-rot' : ''}${cNoCollide ? ' no-collide' : ''}`);
     applyDisplayToneToEl(itemEl, compTone);
     itemEl.dataset.compId = c.id;
     itemEl.dataset.level = String(entry.level);
@@ -17928,8 +18154,8 @@ function renderHostTopViewPanel(space, room, rawHost) {
     itemEl.style.top = `${(pos.y / hostD) * 100}%`;
     itemEl.style.width = `${(eff.w / hostW) * 100}%`;
     itemEl.style.height = `${(eff.d / hostD) * 100}%`;
-    itemEl.style.zIndex = String((isCustomCab ? Math.round(entry.sortRank / 10) : entry.level * 10) + entry.stackOrder + 2);
-    itemEl.title = `${isBox ? c.code + ' ' + c.name : c.name}（${levelFullLabel} · ${formatCmValue(eff.w)}×${formatCmValue(eff.d)} cm）`;
+    itemEl.style.zIndex = String((isCustomCab ? Math.round(entry.sortRank / 10) : entry.level * 10) + entry.stackOrder + 2 + (cNoCollide ? 15 : 0));
+    itemEl.title = `${isBox ? c.code + ' ' + c.name : c.name}（${levelFullLabel} · ${formatCmValue(eff.w)}×${formatCmValue(eff.d)} cm${cNoCollide ? ' · 不檢查碰撞' : ''}）`;
 
     if (ui.hostSelectedId === c.id) itemEl.classList.add('dual-selected');
     if (ui.longSelected && ui.longSelected.id === c.id) itemEl.classList.add('long-selected');
@@ -17958,6 +18184,7 @@ function renderHostTopViewPanel(space, room, rawHost) {
     }
     if (c.parent?.fitOverride) itemEl.append(el('span', '≈', 'zoom-fit-badge'));
     if (getComponentTiltStatus(space, c)) itemEl.append(el('span', '↗', 'zoom-tilt-badge'));
+    if (cNoCollide) itemEl.append(el('span', '⤧', 'nocollide-badge'));
     const stCount = stackCountMap.get(`${entry.cabInfo?.cabKey || entry.level}::${getComponentLaneIndex(c)}`) || 1;
     const furnChainLen = !isBox ? getStackChain(space, c).length : 1;
     if (furnChainLen > 1) {
@@ -18034,6 +18261,7 @@ function renderHostTopViewPanel(space, room, rawHost) {
             ...dragRawDim,
             rotation: dragTarget.rotation || 0,
             stackable: isStackableComponent(dragTarget),
+            noCollide: isNoCollideComponent(dragTarget),
             presetId: dragTarget.presetId || null,
             kind: dragTarget.kind,
             exactPos: false
@@ -18049,6 +18277,10 @@ function renderHostTopViewPanel(space, room, rawHost) {
             pushed: Boolean(fit.pushed),
             canOverride: Boolean(fit.canOverride),
             fitOverrideInfo: fit.fitOverrideInfo || null,
+            blockedByCollision: Boolean(fit.blockedByCollision),
+            blockedAtPos: fit.blockedAtPos || { x: desiredLocalX, y: desY },
+            blockedLevel: fit.blockedLevel ?? dragCabOrLvKey,
+            blockedLaneRef: fit.blockedLaneRef ?? dragCabOrLvKey,
             stacked: Boolean(fit.stacked),
             stackedFurniture: Boolean(fit.stackedFurniture),
             stackTargetFurn: fit.stackTargetFurn || null,
@@ -18153,7 +18385,11 @@ function renderHostTopViewPanel(space, room, rawHost) {
           if (ev.type === 'pointerup') {
             if (!lastDrop.ok && !lastDrop.canOverride) {
               cleanup(true);
-              showToast(lastDrop.reason || '無法放置於該位置', true);
+              showCollisionBlockedToast(
+                space, dragTarget, dragSection.id, dragCabOrLvKey, 'auto',
+                lastDrop.blockedAtPos || { x: lastDrop.localX, y: lastDrop.y }, lastDrop,
+                { fallbackMsg: '無法放置於該位置' }
+              );
               return;
             }
             if (!lastDrop.stackedFurniture &&
@@ -18497,7 +18733,7 @@ function renderGroupWallPanel(root, space, room, group) {
           layerBox.onclick = e => {
             if (e.target.closest('button, input, label')) return;
             e.stopPropagation();
-            if (!v.ok) { showToast('目前搬運中的項目無法放進這一格', true); return; }
+            if (!v.ok) { handleInvalidCarryTap(space, mod, lvNum, v, '目前搬運中的項目無法放進這一格'); return; }
             confirmCarryDropToCell(space, mod, lvNum, modCellLabel);
           };
         } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
@@ -18672,6 +18908,7 @@ function buildFurnDraftFromPickerState(picker, space, room) {
     kind,
     iconRef: cloneIconRef(resolvedPickIcon),
     ...(item.stackable ? { stackable: true } : {}),
+    ...(item.noCollide ? { noCollide: true } : {}),
     size: { w, d, h },
     presetId: item.presetId || null,
     rotation: 0,
@@ -19638,6 +19875,41 @@ function renderRoomView(root) {
       render();
     },
     canPlaceRects: (f, nextRects) => canPlaceFurnitureInRoom(roomFloorItems, f.id, nextRects[0], localRects, cols, rows, { space, cellCm, item: f }),
+    onInvalidMove: (f, nextRects, mode, refIdx) => {
+      if (!f || f.isFurnitureGroup || isNoCollideComponent(f)) return false;
+      const wouldFitIfNoCollide = canPlaceFurnitureInRoom(roomFloorItems, f.id, nextRects[0], localRects, cols, rows, {
+        space, cellCm, item: { ...f, noCollide: true }
+      });
+      if (!wouldFitIfNoCollide) return false;
+      showToast('此位置與其他家具重疊', {
+        variant: true,
+        duration: 7000,
+        actionLabel: '改成可重疊並放這裡',
+        onAction: () => {
+          const targetObj = isBoxComponent(f)
+            ? space.boxes.find(b => b.id === f.id)
+            : space.furniture.find(x => x.id === f.id);
+          if (!targetObj) return;
+          const snap = captureUndoSnapshot(`將「${targetObj.code || targetObj.name}」設為不檢查碰撞並放這裡`);
+          setComponentNoCollideFlag(targetObj, true);
+          const rect = nextRects[0];
+          targetObj.x = rect.x;
+          targetObj.y = rect.y;
+          commitUndoSnapshot(snap);
+          ui.selectedFurnId = targetObj.id;
+          ui.movingFurnId = null;
+          saveState();
+          render();
+          showToast(`已將「${targetObj.code || targetObj.name}」設為不檢查碰撞並放這裡`, {
+            variant: 'success',
+            actionLabel: '復原',
+            duration: 6000,
+            onAction: () => popAndRestoreUndoSnapshot()
+          });
+        }
+      });
+      return true;
+    },
     canMergeTarget: (dragItem, targetItem) => {
       if (!targetItem || dragItem?.isFurnitureGroup || targetItem?.isFurnitureGroup) return false;
       if (isBoxComponent(targetItem)) {
@@ -19780,14 +20052,17 @@ function renderRoomView(root) {
         });
         return true;
       }
-      showToast(res.reason, true);
+      showCollisionBlockedToast(space, dragItem, targetItem.id, res.blockedLaneRef ?? best.level, res.blockedSlot || best.slot || 'auto', res.blockedAtPos || best.pos || { x: desiredX, y: 0 }, res);
       return true;
     },
     onMergeDrop: (dragItem, targetItem) => {
       const isBox = isBoxComponent(dragItem);
       if (isBox) {
         const best = findFirstFitSlotForBox(space, dragItem, targetItem);
-        if (!best.ok && !best.canOverride) { showToast(best.reason, true); return; }
+        if (!best.ok && !best.canOverride) {
+          showCollisionBlockedToast(space, dragItem, targetItem.id, best.blockedLaneRef ?? best.blockedLevel, best.blockedSlot || 'auto', best.blockedAtPos || null, best);
+          return;
+        }
         const finishBox = res => {
           ui.selectedFurnId = targetItem.id;
           ui.movingFurnId = null;
@@ -19807,7 +20082,7 @@ function renderRoomView(root) {
           });
           return;
         }
-        showToast(res.reason, true);
+        showCollisionBlockedToast(space, dragItem, targetItem.id, best.level, best.slot, best.pos || null, res);
         return;
       }
       const finishFurn = res => {
@@ -19830,7 +20105,7 @@ function renderRoomView(root) {
         });
         return;
       }
-      showToast(res.reason, true);
+      showCollisionBlockedToast(space, dragItem, targetItem.id, res.blockedLaneRef ?? res.blockedLevel, res.blockedSlot || 'auto', res.blockedAtPos || null, res);
     },
     onBlockLongPress: (f, ev, canvas) => {
       const pickLongCandidate = cand => {
@@ -19894,6 +20169,10 @@ function renderRoomView(root) {
         if (stackLen > 1) {
           block.append(el('span', `×${stackLen}`, 'stack-count-badge'));
         }
+      }
+      if (isNoCollideComponent(f)) {
+        block.classList.add('no-collide');
+        block.append(el('span', '⤧', 'nocollide-badge'));
       }
       if (ui.longSelected && ui.longSelected.id === f.id) block.classList.add('long-selected');
       if (ui.treasure) {
@@ -20584,13 +20863,14 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   const hasFitAck = Boolean(box.parent?.fitOverride || laneHasFitOverride);
   const tiltStatus = !isStack ? getComponentTiltStatus(space, box) : null;
 
-  const chip = el('button', '', `box-chip size-${sizeCode} kind-border-box`);
+  const bNoCollide = isNoCollideComponent(box);
+  const chip = el('button', '', `box-chip size-${sizeCode} kind-border-box${bNoCollide ? ' no-collide' : ''}`);
   chip.type = 'button';
   chip.dataset.boxId = box.id;
   applyDisplayToneToEl(chip, tone);
   chip.style.height = `${boxPx}px`;
   chip.style.width = `${widthPct.toFixed(3)}%`;
-  chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${rot ? ` · ${rot}°` : ''} · ${itemCount} 件${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}）`;
+  chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${rot ? ` · ${rot}°` : ''} · ${itemCount} 件${bNoCollide ? ' · 不檢查碰撞' : ''}${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}）`;
   chip.setAttribute('aria-label', `${box.code} ${box.name}，${itemCount} 件`);
 
   if (ui.highlightBoxId === box.id) chip.classList.add('highlighted');
@@ -20611,6 +20891,7 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   if (itemCount > 0) metaRow.append(el('span', `${itemCount}件`, 'dual-chip-sub'));
   if (tiltStatus) metaRow.append(el('span', '↗', 'chip-tilt-badge'));
   if (box.parent?.fitOverride) metaRow.append(el('span', '≈', 'chip-fit-badge'));
+  if (bNoCollide) metaRow.append(el('span', '⤧', 'nocollide-badge'));
   labels.append(metaRow);
 
   chip.append(iconFrame, labels);
@@ -20670,7 +20951,8 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
   const tiltStatus = getComponentTiltStatus(space, childFurn);
 
   const kindBorderCls = getKindBorderClass(childFurn);
-  const chip = el('div', '', `furn-chip${isDevice ? ' device-chip' : (isBookpile ? ' bookpile-chip' : '')} ${kindBorderCls}`);
+  const fNoCollide = isNoCollideComponent(childFurn);
+  const chip = el('div', '', `furn-chip${isDevice ? ' device-chip' : (isBookpile ? ' bookpile-chip' : '')} ${kindBorderCls}${fNoCollide ? ' no-collide' : ''}`);
   chip.setAttribute('role', 'button');
   chip.setAttribute('tabindex', '0');
   chip.dataset.furnId = childFurn.id;
@@ -20700,6 +20982,7 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
   if (!isDevice && innerCount > 0) metaRow.append(el('span', `${innerCount}${unitTxt}`, 'dual-chip-sub'));
   if (tiltStatus) metaRow.append(el('span', '↗', 'chip-tilt-badge'));
   if (hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) metaRow.append(el('span', '≈', 'chip-fit-badge'));
+  if (fNoCollide) metaRow.append(el('span', '⤧', 'nocollide-badge'));
   labels.append(metaRow);
 
   chip.append(iconFrame, labels);
@@ -20804,6 +21087,10 @@ function openNestedFurnDialog(furn) {
     ovNote.append(clearOvBtn);
     body.append(ovNote);
   }
+  body.append(buildDetailNoCollideRow(space, furn, false, () => {
+    const curFurn = space.furniture.find(f => f.id === furn.id);
+    if (curFurn && byId('nested-furn-dialog').open) openNestedFurnDialog(curFurn);
+  }));
 
   const actions = el('div', '', 'btn-row');
   if (kind === 'bookpile') {
@@ -21297,7 +21584,7 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
   if (levelRefIsCab) bgDrop.dataset.cabKey = levelNum;
   bgDrop.dataset.slot = 'new';
 
-  if (movingBox && (remW > 0.05 || sortedLanes.length === 0)) {
+  if (movingBox && (remW > 0.05 || sortedLanes.length === 0 || isNoCollideComponent(movingBox))) {
     const mLoc = getBoxSlotLocation(movingBox);
     const fullLanesNow = getLevelStacks2D(space, rack.id, levelNum, null);
     const selfLaneNow = fullLanesNow.find(ln => ln.items.some(it => it.id === movingBox.id));
@@ -21341,7 +21628,7 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
         });
         return;
       }
-      showToast(res.reason, true);
+      showCollisionBlockedToast(space, movingBox, rack.id, levelNum, desiredPos ? 'auto' : 'new', desiredPos, res, { clearMovingBox: true });
     };
   }
 
@@ -21379,7 +21666,7 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     const estLanePx = Math.max(48, Math.round((availW * (lane.width / levelW)) - 8));
     const isNarrowLane = estLanePx < 85;
 
-    const slotEl = el('div', '', 'elev-col elev-col-exact' + (isNarrowLane ? ' elev-col-narrow' : '') + (movingBox && !overlapsX ? ' stretch-full' : ''));
+    const slotEl = el('div', '', 'elev-col elev-col-exact' + (isNarrowLane ? ' elev-col-narrow' : '') + (lane.noCollide ? ' elev-col-nocollide' : '') + (movingBox && !overlapsX ? ' stretch-full' : ''));
     slotEl.dataset.rackId = rack.id;
     slotEl.dataset.level = String(levelNum);
     if (levelRefIsCab) slotEl.dataset.cabKey = levelNum;
@@ -21391,7 +21678,7 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     if (lane.items.length === 1) slotEl.dataset.soloId = lane.items[0].id;
     slotEl.style.left = `${(laneStart / levelW) * 100}%`;
     slotEl.style.width = `${(lane.width / levelW) * 100}%`;
-    slotEl.style.zIndex = String(2 + Math.round(Number(lane.y) || 0));
+    slotEl.style.zIndex = String(2 + Math.round(Number(lane.y) || 0) + (lane.noCollide ? 10 : 0));
 
     if (movingBox) {
       const mLoc = getBoxSlotLocation(movingBox);
@@ -21438,7 +21725,10 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
           });
           return;
         }
-        showToast(res.reason, true);
+        showCollisionBlockedToast(space, movingBox, rack.id, levelNum, colKey, null, res, {
+          clearMovingBox: true,
+          targetCompId: lane.items[0]?.id || null
+        });
       };
     }
 
@@ -21693,6 +21983,20 @@ function isCellValidCarryTarget(space, rack, cellRef) {
   return { ok: Boolean(fit.ok || fit.canOverride), fit };
 }
 
+function handleInvalidCarryTap(space, rack, cellRef, v, fallbackMsg) {
+  const carryComp = ui.carrying?.type === 'box'
+    ? space.boxes.find(b => b.id === ui.carrying.id)
+    : (ui.carrying?.type === 'furniture' ? space.furniture.find(f => f.id === ui.carrying.id) : null);
+  if (carryComp && v?.fit?.blockedByCollision) {
+    showCollisionBlockedToast(space, carryComp, rack.id, cellRef, 'auto', null, v.fit, {
+      clearCarry: true,
+      fallbackMsg
+    });
+    return;
+  }
+  showToast(v?.fit?.reason || fallbackMsg, true);
+}
+
 function resolveCellDisplayTitle(rack, cellRef, explicitTitle = '') {
   if (typeof explicitTitle === 'string') {
     const trimmed = explicitTitle.trim();
@@ -21754,7 +22058,7 @@ function confirmCarryDropToCell(space, rack, cellRef, cellShortLabel = '') {
         promptFitOverrideConfirm(res, () => runMove(true));
         return;
       }
-      showToast(res.reason || '放不進去此格', true);
+      showCollisionBlockedToast(space, bx, rack.id, cellRef, 'auto', null, res, { clearCarry: true });
     };
     runMove(false);
   }, { okText: '✓ 放這裡', danger: false });
@@ -21910,7 +22214,15 @@ function openCellActionSheet(rack, cellRef, cellTitle, levelH = null) {
               promptFitOverrideConfirm(res, () => doMove(true));
               return;
             }
-            showToast(res.reason || '尺寸不合，無法放入這格', true);
+            showCollisionBlockedToast(space, bx, rack.id, cellRef, 'auto', null, res, {
+              fallbackMsg: '尺寸不合，無法放入這格',
+              onAfterSuccess: () => {
+                closeCellActionSheet();
+                ui.flashCell = { rackId: rack.id, level: cellRef };
+                ui.highlightBoxId = bx.id;
+                render();
+              }
+            });
           };
           doMove(false);
         };
@@ -22832,7 +23144,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
           layerBox.onclick = e => {
             if (e.target.closest('button, input, label')) return;
             e.stopPropagation();
-            if (!v.ok) { showToast('目前搬運中的項目無法放進這一格', true); return; }
+            if (!v.ok) { handleInvalidCarryTap(space, rack, cabKey, v, '目前搬運中的項目無法放進這一格'); return; }
             confirmCarryDropToCell(space, rack, cabKey, tdInfo?.label || cellShortLabel);
           };
         } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
@@ -22983,7 +23295,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
         rodZone.onclick = e => {
           if (e.target.closest('button, input, label')) return;
           e.stopPropagation();
-          if (!v.ok) { showToast('目前搬運中的項目無法放進吊衣區', true); return; }
+          if (!v.ok) { handleInvalidCarryTap(space, rack, rodKey, v, '目前搬運中的項目無法放進吊衣區'); return; }
           confirmCarryDropToCell(space, rack, rodKey, rodLabelFull);
         };
       } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
@@ -23055,7 +23367,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
           underBox.onclick = e => {
             if (e.target.closest('button, input, label')) return;
             e.stopPropagation();
-            if (!v.ok) { showToast('目前搬運中的項目無法放進這一格', true); return; }
+            if (!v.ok) { handleInvalidCarryTap(space, rack, underKey, v, '目前搬運中的項目無法放進這一格'); return; }
             confirmCarryDropToCell(space, rack, underKey, underLabelFull);
           };
         } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
@@ -23118,7 +23430,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
           face.onclick = e => {
             if (e.target.closest('button, input, label')) return;
             e.stopPropagation();
-            if (!v.ok) { showToast('目前搬運中的項目無法放進這裡', true); return; }
+            if (!v.ok) { handleInvalidCarryTap(space, rack, dKey, v, '目前搬運中的項目無法放進這裡'); return; }
             confirmCarryDropToCell(space, rack, dKey, dLabelFull);
           };
         } else if (movingBox) {
@@ -23155,7 +23467,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
               });
               return;
             }
-            showToast(mRes.reason, true);
+            showCollisionBlockedToast(space, movingBox, rack.id, dKey, 'auto', null, mRes, { clearMovingBox: true });
           };
         } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
           face.style.cursor = 'pointer';
@@ -23173,11 +23485,12 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
         } else {
           for (const bx of dBoxes) {
             const bxTone = resolveComponentDisplayTone(space, bx, rack, dKey, null, dColorIdx);
-            const bxPill = el('button', '', `box-chip mini-drawer-box kind-border-box`);
+            const bxNoCollide = isNoCollideComponent(bx);
+            const bxPill = el('button', '', `box-chip mini-drawer-box kind-border-box${bxNoCollide ? ' no-collide' : ''}`);
             bxPill.type = 'button';
             bxPill.dataset.boxId = bx.id;
             applyDisplayToneToEl(bxPill, bxTone);
-            bxPill.title = `${bx.code || ''} ${bx.name || ''}`.trim();
+            bxPill.title = `${bx.code || ''} ${bx.name || ''}${bxNoCollide ? '（不檢查碰撞）' : ''}`.trim();
             bxPill.setAttribute('aria-label', bxPill.title || '箱子');
             const dIconFrame = wrapDualIconNode(bx, 'dual-elev-art');
             const dLabels = el('div', '', 'dual-card-labels');
@@ -23927,7 +24240,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
       layerBox.onclick = e => {
         if (e.target.closest('button, input, label')) return;
         e.stopPropagation();
-        if (!v.ok) { showToast('目前搬運中的項目無法放進床下', true); return; }
+        if (!v.ok) { handleInvalidCarryTap(space, rack, 1, v, '目前搬運中的項目無法放進床下'); return; }
         confirmCarryDropToCell(space, rack, 1, '床下');
       };
     } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
@@ -24347,7 +24660,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
         layerBox.onclick = e => {
           if (e.target.closest('button, input, label')) return;
           e.stopPropagation();
-          if (!v.ok) { showToast('目前搬運中的項目無法放進這一格', true); return; }
+          if (!v.ok) { handleInvalidCarryTap(space, sec, localLv, v, '目前搬運中的項目無法放進這一格'); return; }
           confirmCarryDropToCell(space, sec, localLv, cellShortLabel);
         };
       } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
@@ -25445,7 +25758,13 @@ function openInboxPlaceDialog(entryType, entryId) {
         return;
       }
       updateInboxSlotStatus();
-      showToast(res.reason, true);
+      showCollisionBlockedToast(space, entry, furn.id, tLevel, tSlot, null, res, {
+        onAfterSuccess: () => {
+          if (byId('inbox-place-dialog').open) byId('inbox-place-dialog').close();
+          if (byId('inbox-dialog').open) byId('inbox-dialog').close();
+          render();
+        }
+      });
       return;
     }
     finishInboxSlot(res);
@@ -25712,6 +26031,9 @@ function openBoxDetail(boxId) {
     ovBox.append(clearBtn);
     body.append(ovBox);
   }
+  body.append(buildDetailNoCollideRow(space, box, true, () => {
+    if (byId('box-detail-dialog').open) openBoxDetail(box.id);
+  }));
 
   const items = space.items.filter(it => (it.containerId || it.boxId) === box.id);
   const childBookpiles = getDirectChildFurniture(space, box.id);
@@ -26201,7 +26523,13 @@ byId('move-box-form').addEventListener('submit', e => {
       return;
     }
     updateMoveBoxFitStatus();
-    showToast(res.reason, true);
+    showCollisionBlockedToast(space, comp, furn.id, targetLevel, targetSlot, null, res, {
+      clearMovingBox: true,
+      onAfterSuccess: () => {
+        if (byId('move-box-dialog').open) byId('move-box-dialog').close();
+        render();
+      }
+    });
     return;
   }
   finishMove(res);
@@ -29190,6 +29518,7 @@ function getSelectedFurnSpec() {
       kind: preset.kind || 'wardrobe',
       iconRef: presetIconRef,
       stackable: false,
+      noCollide: Boolean(preset.noCollide),
       defaultName: `${preset.name} ${formatCmValue(cw)}×${formatCmValue(cd)}×${formatCmValue(ch)}`,
       note: preset.note || '',
       size: { w: cw, d: cd, h: ch },
@@ -29204,6 +29533,7 @@ function getSelectedFurnSpec() {
       kind: 'device',
       iconRef: presetIconRef,
       stackable: Boolean(preset.stackable),
+      noCollide: Boolean(preset.noCollide),
       defaultName: preset.name,
       note: preset.note || '',
       size: { ...preset.size }
@@ -29239,6 +29569,7 @@ function getSelectedFurnSpec() {
     kind: preset.kind,
     iconRef: presetIconRef,
     stackable: Boolean(preset.stackable),
+    noCollide: Boolean(preset.noCollide),
     defaultName: preset.name,
     note: preset.note || '',
     slotsPerLevel: preset.slotsPerLevel,
@@ -29509,6 +29840,7 @@ byId('furn-form').addEventListener('submit', e => {
     kind: spec.kind,
     iconRef: cloneIconRef(spec.iconRef || resolveComponentIconRef({ kind: spec.kind })),
     ...(spec.stackable ? { stackable: true } : {}),
+    ...(spec.noCollide ? { noCollide: true } : {}),
     size: { ...spec.size },
     presetId: spec.presetId,
     x: pos.x,
@@ -29590,6 +29922,7 @@ function getSelectedBoxSpec() {
     presetId: preset.id,
     kind: preset.kind || 'box',
     stackable: preset.stackable !== undefined ? Boolean(preset.stackable) : true,
+    noCollide: Boolean(preset.noCollide),
     iconRef: cloneIconRef(resolveComponentIconRef(preset)),
     size: { ...preset.size },
     sizeCode: getBoxSizeCode({ presetId: preset.id, size: preset.size })
@@ -29621,6 +29954,7 @@ function updateBoxDialogPreview() {
   const fit = fitsInLevel(space, shelf, layer, {
     ...spec.size,
     stackable: spec.stackable,
+    noCollide: Boolean(spec.noCollide),
     presetId: spec.presetId || null,
     kind: spec.kind || 'box'
   }, slot);
@@ -29768,19 +30102,29 @@ byId('box-form').addEventListener('submit', e => {
   }
 
   const shelf = getComponent(space, rackId);
-  const checkBoxFit = (allowOv = false) => shelf
+  const checkBoxFit = (allowOv = false, forceNoCollide = false) => shelf
     ? fitsInLevel(space, shelf, layer, {
         ...spec.size,
         stackable: spec.stackable,
+        noCollide: Boolean(spec.noCollide || forceNoCollide),
         presetId: spec.presetId || null,
         kind: spec.kind || 'box',
         allowFitOverride: allowOv
       }, slot)
     : { ok: true, reason: '', targetCol: 0, targetSlot: slot };
-  const fit = checkBoxFit(false);
+  const fit = checkBoxFit(false, false);
 
-  const commitNewBox = (overrideInfo = null) => {
-    const activeFit = overrideInfo ? checkBoxFit(true) : fit;
+  const commitNewBox = (overrideInfo = null, forceNoCollide = false) => {
+    const useNoCollide = Boolean(spec.noCollide || forceNoCollide);
+    const activeFit = (overrideInfo || forceNoCollide) ? checkBoxFit(Boolean(overrideInfo), useNoCollide) : fit;
+    if (!activeFit.ok) {
+      if (activeFit.canOverride) {
+        promptFitOverrideConfirm(activeFit, () => commitNewBox(activeFit.fitOverrideInfo ? { ...activeFit.fitOverrideInfo } : null, forceNoCollide));
+        return;
+      }
+      showToast(activeFit.reason || '無法放入該位置', true);
+      return;
+    }
     pushUndoSnapshot(`新增箱子 ${code}`);
     const isFloor = slot === 'floor' || shelf?.kind === 'stack';
     const cabInfo = (!isFloor && shelf && isCustomCabinetView(shelf)) ? normalizeCabinetTarget(shelf, layer) : null;
@@ -29799,6 +30143,7 @@ byId('box-form').addEventListener('submit', e => {
       kind: spec.kind,
       iconRef: cloneIconRef(spec.iconRef || resolveComponentIconRef({ kind: spec.kind, sizeCode: spec.sizeCode })),
       stackable: spec.stackable,
+      ...(useNoCollide ? { noCollide: true } : {}),
       rackId,
       layer: effLevel,
       slot: effSlot,
@@ -29839,6 +30184,16 @@ byId('box-form').addEventListener('submit', e => {
   if (!fit.ok) {
     if (fit.canOverride) {
       promptFitOverrideConfirm(fit, () => commitNewBox(fit.fitOverrideInfo ? { ...fit.fitOverrideInfo } : null));
+      return;
+    }
+    if (fit.blockedByCollision) {
+      updateBoxDialogPreview();
+      showToast(fit.reason || '此位置與其他物件重疊', {
+        variant: true,
+        duration: 7000,
+        actionLabel: '改成可重疊並放這裡',
+        onAction: () => commitNewBox(null, true)
+      });
       return;
     }
     updateBoxDialogPreview();
@@ -30538,6 +30893,7 @@ function openEditComponentDialog(comp, isBox = null) {
   byId('edit-comp-d').value = dim.d;
   byId('edit-comp-h').value = dim.h;
   byId('edit-comp-stackable').checked = isStackableComponent(comp);
+  if (byId('edit-comp-nocollide')) byId('edit-comp-nocollide').checked = isNoCollideComponent(comp);
   byId('edit-comp-note').value = comp.note || '';
   const mountWrap = byId('edit-comp-mount-wrap');
   const mountSel = byId('edit-comp-mount');
@@ -30676,6 +31032,7 @@ if (byId('edit-comp-form')) {
       }
     }
     simComp.stackable = Boolean(byId('edit-comp-stackable').checked);
+    if (byId('edit-comp-nocollide')) setComponentNoCollideFlag(simComp, Boolean(byId('edit-comp-nocollide').checked));
     const noteVal = byId('edit-comp-note').value.trim();
     if (noteVal) simComp.note = noteVal;
     else delete simComp.note;
@@ -30707,7 +31064,8 @@ if (byId('edit-comp-form')) {
       Math.abs(nextD - oldDim.d) > 1e-6 ||
       Math.abs(nextH - oldDim.h) > 1e-6 ||
       (!editCompCtx.isBox && (getFurnitureMount(simComp) !== getFurnitureMount(comp) || getFurnitureMountHeight(simComp) !== getFurnitureMountHeight(comp))) ||
-      simComp.stackable !== isStackableComponent(comp)
+      simComp.stackable !== isStackableComponent(comp) ||
+      isNoCollideComponent(simComp) !== isNoCollideComponent(comp)
     );
     const conflicts = dimOrMountChanged ? collectAffectedAfterEdit(simSpace, [simComp.id]) : [];
     const commitSimSpace = () => {
@@ -31496,6 +31854,60 @@ function restoreIconSnapshotEntries(entries, onAfterRestore = null) {
   showToast('已復原物件圖示');
 }
 
+function applyPresetNoCollideToEntries(entries, nextNoCollide, targetIconRef = null, opts = {}) {
+  const validEntries = (entries || []).filter(e => e && e.comp);
+  if (!validEntries.length) return 0;
+  const snapshots = [];
+  for (const entry of validEntries) {
+    const obj = entry.comp;
+    snapshots.push({
+      spaceKey: entry.spaceKey || state.mode,
+      id: obj.id,
+      hasNoCollide: Object.hasOwn(obj, 'noCollide'),
+      noCollide: obj.noCollide,
+      iconSnap: targetIconRef ? captureIconSnapshotForComp(entry.spaceKey || state.mode, obj) : null
+    });
+    setComponentNoCollideFlag(obj, Boolean(nextNoCollide));
+    if (targetIconRef) {
+      obj.iconRef = cloneIconRef(targetIconRef);
+      delete obj.equipIcon;
+      delete obj.iconSheet;
+      delete obj.icon;
+    }
+  }
+  saveState();
+  renderPresetManagerList();
+  render();
+  const msg = targetIconRef
+    ? `已更新 ${snapshots.length} 個物件的圖示與碰撞設定`
+    : `已更新 ${snapshots.length} 個物件的不檢查碰撞設定`;
+  showToast(msg, {
+    actionLabel: '復原',
+    duration: 6000,
+    onAction: () => {
+      for (const snap of snapshots) {
+        const sp = state?.spaces?.[snap.spaceKey];
+        if (!sp) continue;
+        const obj = (sp.furniture || []).find(f => f && f.id === snap.id) || (sp.boxes || []).find(b => b && b.id === snap.id);
+        if (!obj) continue;
+        if (snap.hasNoCollide) obj.noCollide = snap.noCollide;
+        else delete obj.noCollide;
+      }
+      const iconSnaps = snapshots.map(s => s.iconSnap).filter(Boolean);
+      if (iconSnaps.length) {
+        restoreIconSnapshotEntries(iconSnaps, opts.onAfterRestore);
+      } else {
+        saveState();
+        renderPresetManagerList();
+        render();
+        if (typeof opts.onAfterRestore === 'function') opts.onAfterRestore();
+        showToast('已復原不檢查碰撞設定');
+      }
+    }
+  });
+  return snapshots.length;
+}
+
 function applyPresetIconToEntries(entries, targetIconRef, opts = {}) {
   const validEntries = (entries || []).filter(e => e && e.comp);
   if (!validEntries.length) return 0;
@@ -31581,6 +31993,7 @@ function renderPresetManagerList() {
         p.builtIn ? '內建' : '自訂',
         `使用中 ${usage} 個`,
         p.stackable ? '可疊' : '',
+        p.noCollide ? '不檢查碰撞' : '',
         p.hidden ? '已隱藏' : ''
       ].filter(Boolean).join(' · ');
       meta.append(
@@ -31683,6 +32096,7 @@ function openPresetEditDialog(preset = null, isNew = false) {
   byId('preset-edit-d').value = isNew ? 30 : (preset.size?.d || 30);
   byId('preset-edit-h').value = isNew ? 25 : (preset.size?.h || 25);
   byId('preset-edit-stackable').checked = isNew ? true : Boolean(preset.stackable);
+  if (byId('preset-edit-nocollide')) byId('preset-edit-nocollide').checked = isNew ? false : Boolean(preset.noCollide);
   byId('preset-edit-note').value = isNew ? '' : (preset.note || '');
   updatePresetEditIconPreview();
   byId('preset-edit-dialog').showModal();
@@ -31747,11 +32161,12 @@ if (byId('preset-apply-future')) {
     byId('preset-apply-scope-dialog').close();
     if (!ctx) return;
     Object.assign(ctx.targetPreset, ctx.patch);
+    if (!ctx.patch.noCollide) delete ctx.targetPreset.noCollide;
     if (!ctx.hasNote) delete ctx.targetPreset.note;
     saveState();
     renderPresetManagerList();
     render();
-    showToast(ctx.mode === 'icon'
+    showToast(ctx.mode === 'icon' || ctx.mode === 'nocollide' || ctx.mode === 'icon_nocollide'
       ? `已更新規格「${ctx.targetPreset.name}」（只改規格）`
       : `已更新規格「${ctx.targetPreset.name}」（僅套用於之後新增）`);
   };
@@ -31762,8 +32177,9 @@ if (byId('preset-apply-existing')) {
     pendingPresetScopeCtx = null;
     byId('preset-apply-scope-dialog').close();
     if (!ctx) return;
-    if (ctx.mode === 'icon') {
+    if (ctx.mode === 'icon' || ctx.mode === 'nocollide' || ctx.mode === 'icon_nocollide') {
       Object.assign(ctx.targetPreset, ctx.patch);
+      if (!ctx.patch.noCollide) delete ctx.targetPreset.noCollide;
       if (!ctx.hasNote) delete ctx.targetPreset.note;
       const selected = (ctx.targets || []).filter(t => t.checked);
       if (!selected.length) {
@@ -31773,7 +32189,11 @@ if (byId('preset-apply-existing')) {
         showToast(`已更新規格「${ctx.targetPreset.name}」（未勾選現有物件）`);
         return;
       }
-      applyPresetIconToEntries(selected, ctx.patch.iconRef);
+      if (ctx.mode === 'icon') {
+        applyPresetIconToEntries(selected, ctx.patch.iconRef);
+      } else {
+        applyPresetNoCollideToEntries(selected, Boolean(ctx.patch.noCollide), ctx.mode === 'icon_nocollide' ? ctx.patch.iconRef : null);
+      }
       return;
     }
     const allowedIds = new Set((ctx.targets || []).filter(t => t.checked).map(t => t.comp.id));
@@ -31798,6 +32218,7 @@ function applyPresetPatchAcrossSpaces(preset, patch, allowedIds = null) {
       const oldH = isBoxComponent(obj) ? getBoxDimensions(obj).h : getShelfDimensions(sp, obj).h;
       obj.size = { ...patch.size };
       obj.stackable = Boolean(patch.stackable);
+      setComponentNoCollideFlag(obj, Boolean(patch.noCollide));
       obj.iconRef = cloneIconRef(patch.iconRef);
       delete obj.equipIcon;
       delete obj.iconSheet;
@@ -31823,6 +32244,7 @@ function applyPresetPatchAcrossSpaces(preset, patch, allowedIds = null) {
 
   const commitAll = () => {
     Object.assign(preset, patch);
+    if (!patch.noCollide) delete preset.noCollide;
     state.spaces.lab = simSpaces.lab;
     state.spaces.home = simSpaces.home;
     saveState();
@@ -31868,6 +32290,7 @@ if (byId('preset-edit-form')) {
     const d = Math.max(1, Number(byId('preset-edit-d').value) || 1);
     const h = Math.max(1, Number(byId('preset-edit-h').value) || 1);
     const stackable = Boolean(byId('preset-edit-stackable').checked);
+    const noCollide = Boolean(byId('preset-edit-nocollide')?.checked);
     const note = byId('preset-edit-note').value.trim();
     const iconRef = cloneIconRef(presetEditCtx.iconRef || { src: 'furn', index: 0 });
     if (!name) return;
@@ -31880,6 +32303,7 @@ if (byId('preset-edit-form')) {
         name,
         size: { w, d, h },
         stackable,
+        ...(noCollide ? { noCollide: true } : {}),
         iconRef,
         ...(note ? { note } : {}),
         ...(kind === 'desk' ? { boards: [h], lipUp: [0], lipDown: [0], boardThickness: 2, hasBottomBoard: false, topHeight: 60 } : {}),
@@ -31899,6 +32323,7 @@ if (byId('preset-edit-form')) {
     const oldDim = existing.size || { w: 40, d: 30, h: 25 };
     const sizeChanged = oldDim.w !== w || oldDim.d !== d || oldDim.h !== h;
     const stackChanged = Boolean(existing.stackable) !== stackable;
+    const noCollideChanged = Boolean(existing.noCollide) !== noCollide;
     const oldIcon = resolveComponentIconRef(existing);
     const iconChanged = !isSameIconRef(oldIcon, iconRef);
 
@@ -31906,6 +32331,7 @@ if (byId('preset-edit-form')) {
       name,
       size: { w, d, h },
       stackable,
+      noCollide,
       iconRef,
       note: note || '',
       ...(existing.builtIn ? { userEdited: true } : {})
@@ -31922,16 +32348,24 @@ if (byId('preset-edit-form')) {
     const linkedUsage = targets.filter(t => t.matchType === 'link').length;
     const hasOutOfSyncTargets = targets.some(t => !isSameIconRef(t.curIcon, iconRef));
     const shouldPromptIcon = targets.length > 0 && (iconChanged || (presetEditCtx.pickedInPicker && hasOutOfSyncTargets));
+    const shouldPromptNoCollide = targets.length > 0 && noCollideChanged;
     const shouldPromptSize = linkedUsage > 0 && (sizeChanged || stackChanged);
 
     byId('preset-edit-dialog').close();
-    if (shouldPromptIcon && !shouldPromptSize) {
-      pendingPresetScopeCtx = { targetPreset: existing, patch, hasNote: Boolean(note), mode: 'icon', targets };
-      byId('preset-apply-scope-title').textContent = '套用規格圖示';
-      byId('preset-apply-scope-msg').textContent = `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起換成新圖示嗎？`;
+    if ((shouldPromptIcon || shouldPromptNoCollide) && !shouldPromptSize) {
+      const scopeMode = (shouldPromptIcon && shouldPromptNoCollide) ? 'icon_nocollide' : (shouldPromptIcon ? 'icon' : 'nocollide');
+      pendingPresetScopeCtx = { targetPreset: existing, patch, hasNote: Boolean(note), mode: scopeMode, targets };
+      byId('preset-apply-scope-title').textContent = scopeMode === 'icon'
+        ? '套用規格圖示'
+        : (scopeMode === 'nocollide' ? '套用「不檢查碰撞」設定' : '套用規格圖示與碰撞設定');
+      byId('preset-apply-scope-msg').textContent = scopeMode === 'icon'
+        ? `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起換成新圖示嗎？`
+        : (scopeMode === 'nocollide'
+          ? `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起${noCollide ? '開啟' : '關閉'}「不檢查碰撞」嗎？`
+          : `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起套用新圖示與碰撞設定嗎？`);
       renderPresetApplyScopeList(byId('preset-apply-scope-list'), targets);
       byId('preset-apply-future').textContent = '只改規格';
-      byId('preset-apply-existing').textContent = '全部一起換';
+      byId('preset-apply-existing').textContent = scopeMode === 'icon' ? '全部一起換' : '全部一起套用';
       byId('preset-apply-scope-dialog').showModal();
       return;
     }
@@ -31947,6 +32381,7 @@ if (byId('preset-edit-form')) {
       return;
     }
     Object.assign(existing, patch);
+    if (!patch.noCollide) delete existing.noCollide;
     if (!note) delete existing.note;
     saveState();
     renderPresetManagerList();
