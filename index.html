@@ -835,6 +835,15 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .pack-list-item label,.pack-row label{min-width:0;overflow-wrap:anywhere}
 .checkbox-inline{display:flex;align-items:center;gap:8px;min-height:34px;font-size:13.5px;font-weight:750;max-width:100%}
 .checkbox-inline input[type=checkbox],.checkbox-inline input[type=radio]{width:18px;height:18px;flex-shrink:0;margin:0;accent-color:var(--accent)}
+.preset-scope-list{display:grid;gap:6px;max-height:42vh;overflow-y:auto;margin:6px 0 10px;padding:2px}
+.preset-scope-row{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:12.5px;min-width:0;cursor:pointer}
+.preset-scope-row input[type=checkbox]{width:18px;height:18px;flex-shrink:0;margin:2px 0 0;accent-color:var(--accent)}
+.preset-scope-meta{display:grid;gap:2px;min-width:0;flex:1}
+.preset-scope-name{font-weight:800;overflow-wrap:anywhere}
+.preset-scope-loc{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.preset-scope-tag{display:inline-block;font-size:10.5px;font-weight:750;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,var(--panel));color:var(--ink);margin-left:4px}
+.detail-icon-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.detail-icon-row .detail-equip-icon{margin-bottom:0}
 /* 書堆與書櫃畫面（書背直立、直書、依書名雜湊著色） */
 .furn-block.bookpile{background:color-mix(in srgb,#8d5b4c 26%,var(--panel))}
 .furn-block.bookpile .rot-body{background:color-mix(in srgb,#8d5b4c 26%,var(--panel))}
@@ -2012,6 +2021,7 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
       <div class="icon-field-row">
         <div id="edit-comp-icon-preview" class="icon-preview-box"></div>
         <button type="button" id="edit-comp-icon-btn">選擇圖示…</button>
+        <button type="button" id="edit-comp-apply-preset-icon" class="inline-link-btn" hidden>套用規格圖示</button>
       </div>
     </div>
     <p id="edit-comp-board-hint" class="muted" hidden>此家具的層板／板厚／底板請於立面圖的「✎ 編輯層板」調整。</p>
@@ -2120,6 +2130,7 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
     <form method="dialog"><button class="close">取消</button></form>
   </div>
   <p id="preset-apply-scope-msg" class="muted"></p>
+  <div id="preset-apply-scope-list" class="preset-scope-list" hidden></div>
   <div class="btn-row">
     <button type="button" id="preset-apply-future">只套用到之後新增的</button>
     <button type="button" id="preset-apply-existing" class="btn-primary">現有 N 個一起改</button>
@@ -8089,7 +8100,14 @@ function showToast(msg, variant = false) {
     };
     t.append(actBtn);
   }
-  document.body.append(t);
+  const topOpenDlg = [...document.querySelectorAll('dialog[open]')].pop();
+  const mountTarget = topOpenDlg || document.body;
+  mountTarget.append(t);
+  if (topOpenDlg) {
+    topOpenDlg.addEventListener('close', () => {
+      if (t.isConnected) document.body.append(t);
+    }, { once: true });
+  }
   const dur = Number.isFinite(Number(opts.duration))
     ? Number(opts.duration)
     : (opts.actionLabel ? 4800 : (v === 'warn' ? 3200 : 2600));
@@ -20748,8 +20766,10 @@ function openNestedFurnDialog(furn) {
   byId('nested-furn-title').textContent = furn.name;
   const body = byId('nested-furn-body');
   body.replaceChildren();
-  const headIcon = renderIcon(resolveComponentIconRef(furn), 40, 'detail-equip-icon');
-  body.append(headIcon);
+  body.append(buildDetailIconRow(space, furn, false, () => {
+    const curFurn = space.furniture.find(f => f.id === furn.id);
+    if (curFurn && byId('nested-furn-dialog').open) openNestedFurnDialog(curFurn);
+  }));
   body.append(
     el('p', `位置：${locText || '未知'}（${formatCmValue(rawDim.w)}×${formatCmValue(rawDim.d)}×${formatCmValue(rawDim.h)} cm · 目前方向 ${rot}°${rot !== 0 && rot !== 180 ? `，佔寬 ${formatCmValue(effDim.w)}×深 ${formatCmValue(effDim.d)} cm` : ''}）`, 'muted')
   );
@@ -25668,6 +25688,9 @@ function openBoxDetail(boxId) {
   const body = byId('box-detail-body');
   body.replaceChildren();
 
+  body.append(buildDetailIconRow(space, box, true, () => {
+    if (byId('box-detail-dialog').open) openBoxDetail(box.id);
+  }));
   body.append(el('p', `位置：${loc.text}（${formatCmValue(dim.w)}×${formatCmValue(dim.d)}×${formatCmValue(dim.h)} cm · ${rot}°）`, 'muted'));
   if (box.note) {
     body.append(el('p', `備註：${box.note}`, 'muted'));
@@ -30472,11 +30495,21 @@ if (byId('edit-conflict-apply')) {
 
 let editCompCtx = { compId: null, isBox: false, iconRef: null };
 
+function syncEditCompPresetIconBtn() {
+  const btn = byId('edit-comp-apply-preset-icon');
+  if (!btn) return;
+  const matched = findPresetForComponent(editCompCtx.compRefObj);
+  if (!matched) { btn.hidden = true; return; }
+  const presetIcon = resolveComponentIconRef(matched.preset);
+  btn.hidden = isSameIconRef(editCompCtx.iconRef, presetIcon);
+}
+
 function updateEditCompIconPreview() {
   const wrap = byId('edit-comp-icon-preview');
   if (!wrap) return;
   wrap.replaceChildren();
   if (editCompCtx.iconRef) wrap.append(renderIcon(editCompCtx.iconRef, 36));
+  syncEditCompPresetIconBtn();
 }
 
 function openEditComponentDialog(comp, isBox = null) {
@@ -30487,6 +30520,7 @@ function openEditComponentDialog(comp, isBox = null) {
   editCompCtx = {
     compId: comp.id,
     isBox: realIsBox,
+    compRefObj: comp,
     iconRef: cloneIconRef(resolveComponentIconRef(comp))
   };
 
@@ -30534,6 +30568,15 @@ if (byId('edit-comp-icon-btn')) {
       editCompCtx.iconRef = cloneIconRef(pickedRef);
       updateEditCompIconPreview();
     });
+  };
+}
+if (byId('edit-comp-apply-preset-icon')) {
+  byId('edit-comp-apply-preset-icon').onclick = () => {
+    const matched = findPresetForComponent(editCompCtx.compRefObj);
+    if (!matched) return;
+    editCompCtx.iconRef = cloneIconRef(resolveComponentIconRef(matched.preset));
+    editCompCtx.appliedPresetIcon = true;
+    updateEditCompIconPreview();
   };
 }
 
@@ -30636,7 +30679,17 @@ if (byId('edit-comp-form')) {
     const noteVal = byId('edit-comp-note').value.trim();
     if (noteVal) simComp.note = noteVal;
     else delete simComp.note;
-    simComp.iconRef = cloneIconRef(editCompCtx.iconRef || resolveComponentIconRef(simComp));
+    const prevIconSnap = captureIconSnapshotForComp(state.mode, comp);
+    const nextIconRef = cloneIconRef(editCompCtx.iconRef || resolveComponentIconRef(simComp));
+    simComp.iconRef = nextIconRef;
+    delete simComp.equipIcon;
+    delete simComp.iconSheet;
+    delete simComp.icon;
+    const iconWasUpdated = Boolean(
+      editCompCtx.appliedPresetIcon ||
+      !isSameIconRef(resolveComponentIconRef(comp), nextIconRef) ||
+      prevIconSnap.hasEquipIcon || prevIconSnap.hasIconSheet || prevIconSnap.hasIcon
+    );
     if (!editCompCtx.isBox && Array.isArray(simComp.boards)) {
       applyNewHeightToFurnitureBoards(simComp, oldDim.h, nextH);
     }
@@ -30649,7 +30702,14 @@ if (byId('edit-comp-form')) {
       }
     }
 
-    const conflicts = collectAffectedAfterEdit(simSpace, [simComp.id]);
+    const dimOrMountChanged = (
+      Math.abs(nextW - oldDim.w) > 1e-6 ||
+      Math.abs(nextD - oldDim.d) > 1e-6 ||
+      Math.abs(nextH - oldDim.h) > 1e-6 ||
+      (!editCompCtx.isBox && (getFurnitureMount(simComp) !== getFurnitureMount(comp) || getFurnitureMountHeight(simComp) !== getFurnitureMountHeight(comp))) ||
+      simComp.stackable !== isStackableComponent(comp)
+    );
+    const conflicts = dimOrMountChanged ? collectAffectedAfterEdit(simSpace, [simComp.id]) : [];
     const commitSimSpace = () => {
       const idx = Object.keys(state.spaces).find(k => state.spaces[k] === space);
       if (idx) state.spaces[idx] = simSpace;
@@ -30673,7 +30733,15 @@ if (byId('edit-comp-form')) {
       }
       saveState();
       render();
-      showToast(`已更新「${nextName}」`);
+      if (iconWasUpdated) {
+        showToast(`已更新「${nextName}」`, {
+          actionLabel: '復原',
+          duration: 5500,
+          onAction: () => restoreIconSnapshotEntries([prevIconSnap])
+        });
+      } else {
+        showToast(`已更新「${nextName}」`);
+      }
     };
 
     byId('edit-component-dialog').close();
@@ -31333,13 +31401,151 @@ function openCabinetLayoutDialog(furn, opts = {}) {
 }
 
 // === 規格庫管理與批量同步 ===
+function findPresetForComponent(comp, presets = typeof state !== 'undefined' ? state?.presets : BUILT_IN_PRESETS) {
+  if (!comp || typeof comp !== 'object') return null;
+  const list = Array.isArray(presets) && presets.length ? presets : BUILT_IN_PRESETS;
+  const linkId = comp.presetId || comp.specId || null;
+  if (linkId) {
+    const hit = list.find(p => p && p.id === linkId) || PRESET_BY_ID[linkId];
+    if (hit) return { preset: hit, matchType: 'link' };
+  }
+  const cKind = comp.kind || furnitureTypeToKind(comp.type);
+  const cName = String(comp.name || '').trim();
+  if (!cName) return null;
+  const byName = list.find(p => p && (p.kind || furnitureTypeToKind(p.type)) === cKind && String(p.name || '').trim() === cName);
+  return byName ? { preset: byName, matchType: 'name' } : null;
+}
+
+function findPresetIconTargets(preset, oldPresetIcon = null, targetState = state) {
+  if (!preset || !targetState) return [];
+  const pKind = preset.kind || furnitureTypeToKind(preset.type);
+  const pName = String(preset.name || '').trim();
+  const out = [];
+  for (const spKey of ['lab', 'home']) {
+    const sp = targetState?.spaces?.[spKey];
+    if (!isValidSpace(sp)) continue;
+    const spPrefix = spKey !== targetState.mode ? `${sp.title || (spKey === 'lab' ? '工作室' : '家')} › ` : '';
+    for (const obj of [...(sp.furniture || []), ...(sp.boxes || [])]) {
+      if (!obj) continue;
+      const linkId = obj.presetId || obj.specId || null;
+      let matchType = null;
+      if (linkId === preset.id) {
+        matchType = 'link';
+      } else if (!linkId) {
+        const objKind = obj.kind || furnitureTypeToKind(obj.type);
+        if (objKind === pKind && pName && String(obj.name || '').trim() === pName) {
+          matchType = 'name';
+        }
+      }
+      if (!matchType) continue;
+      const isBox = isBoxComponent(obj);
+      const locText = isComponentInInbox(obj)
+        ? '待整理'
+        : (isBox ? describeBoxLocation(sp, obj).text : (formatLocation(sp, getParentChain(sp, obj)) || '位置未指定'));
+      const curIcon = resolveComponentIconRef(obj, targetState.presets);
+      const customized = Boolean(oldPresetIcon && isValidIconRef(obj.iconRef) && !isSameIconRef(obj.iconRef, oldPresetIcon));
+      out.push({
+        spaceKey: spKey,
+        comp: obj,
+        matchType,
+        curIcon,
+        customized,
+        locPath: `${spPrefix}${locText}`,
+        checked: true
+      });
+    }
+  }
+  return out;
+}
+
+function captureIconSnapshotForComp(spaceKey, comp) {
+  return {
+    spaceKey,
+    id: comp.id,
+    hasIconRef: Object.hasOwn(comp, 'iconRef'),
+    iconRef: comp.iconRef !== undefined ? JSON.parse(JSON.stringify(comp.iconRef)) : undefined,
+    hasEquipIcon: Object.hasOwn(comp, 'equipIcon'),
+    equipIcon: comp.equipIcon,
+    hasIconSheet: Object.hasOwn(comp, 'iconSheet'),
+    iconSheet: comp.iconSheet,
+    hasIcon: Object.hasOwn(comp, 'icon'),
+    icon: comp.icon
+  };
+}
+
+function restoreIconSnapshotEntries(entries, onAfterRestore = null) {
+  if (!Array.isArray(entries) || !entries.length) return;
+  for (const snap of entries) {
+    const sp = state?.spaces?.[snap.spaceKey];
+    if (!sp) continue;
+    const obj = (sp.furniture || []).find(f => f && f.id === snap.id) || (sp.boxes || []).find(b => b && b.id === snap.id);
+    if (!obj) continue;
+    if (snap.hasIconRef) obj.iconRef = JSON.parse(JSON.stringify(snap.iconRef));
+    else delete obj.iconRef;
+    if (snap.hasEquipIcon) obj.equipIcon = snap.equipIcon;
+    else delete obj.equipIcon;
+    if (snap.hasIconSheet) obj.iconSheet = snap.iconSheet;
+    else delete obj.iconSheet;
+    if (snap.hasIcon) obj.icon = snap.icon;
+    else delete obj.icon;
+  }
+  saveState();
+  renderPresetManagerList();
+  render();
+  if (typeof onAfterRestore === 'function') onAfterRestore();
+  showToast('已復原物件圖示');
+}
+
+function applyPresetIconToEntries(entries, targetIconRef, opts = {}) {
+  const validEntries = (entries || []).filter(e => e && e.comp);
+  if (!validEntries.length) return 0;
+  const snapshots = [];
+  for (const entry of validEntries) {
+    const obj = entry.comp;
+    snapshots.push(captureIconSnapshotForComp(entry.spaceKey || state.mode, obj));
+    obj.iconRef = cloneIconRef(targetIconRef);
+    delete obj.equipIcon;
+    delete obj.iconSheet;
+    delete obj.icon;
+  }
+  saveState();
+  renderPresetManagerList();
+  render();
+  showToast(`已更新 ${snapshots.length} 個物件的圖示`, {
+    actionLabel: '復原',
+    duration: 6000,
+    onAction: () => restoreIconSnapshotEntries(snapshots, opts.onAfterRestore)
+  });
+  return snapshots.length;
+}
+
+function buildDetailIconRow(space, comp, isBox, onRefresh) {
+  const row = el('div', '', 'detail-icon-row');
+  row.append(renderIcon(resolveComponentIconRef(comp), isBox ? 36 : 40, 'detail-equip-icon'));
+  const matched = findPresetForComponent(comp, state?.presets);
+  if (matched) {
+    const presetIcon = resolveComponentIconRef(matched.preset);
+    if (!isSameIconRef(resolveComponentIconRef(comp), presetIcon)) {
+      const syncBtn = el('button', '套用規格圖示', 'inline-link-btn');
+      syncBtn.type = 'button';
+      syncBtn.dataset.role = 'apply-preset-icon';
+      syncBtn.onclick = () => {
+        applyPresetIconToEntries([{ spaceKey: state.mode, comp }], presetIcon, { onAfterRestore: onRefresh });
+        if (typeof onRefresh === 'function') onRefresh();
+      };
+      row.append(syncBtn);
+    }
+  }
+  return row;
+}
+
 function countPresetUsage(presetId, targetState = state) {
   let count = 0;
   for (const spKey of ['lab', 'home']) {
     const sp = targetState?.spaces?.[spKey];
     if (!isValidSpace(sp)) continue;
     for (const obj of [...(sp.furniture || []), ...(sp.boxes || [])]) {
-      if (obj?.presetId === presetId) count++;
+      if (obj && (obj.presetId === presetId || obj.specId === presetId)) count++;
     }
   }
   return count;
@@ -31466,6 +31672,7 @@ function openPresetEditDialog(preset = null, isNew = false) {
   presetEditCtx = {
     id: isNew ? null : preset?.id,
     isNew: Boolean(isNew),
+    pickedInPicker: false,
     iconRef: cloneIconRef(preset ? resolveComponentIconRef(preset) : { src: 'furn', index: 8 })
   };
   byId('preset-edit-title').textContent = isNew ? '新增規格' : `編輯規格 · ${preset.name}`;
@@ -31485,6 +31692,7 @@ if (byId('preset-edit-icon-btn')) {
   byId('preset-edit-icon-btn').onclick = () => {
     openIconPickerDialog(presetEditCtx.iconRef, pickedRef => {
       presetEditCtx.iconRef = cloneIconRef(pickedRef);
+      presetEditCtx.pickedInPicker = true;
       updatePresetEditIconPreview();
     });
   };
@@ -31495,6 +31703,36 @@ if (byId('preset-edit-cancel')) {
 }
 
 let pendingPresetScopeCtx = null;
+
+function renderPresetApplyScopeList(listEl, targets) {
+  if (!listEl) return;
+  listEl.replaceChildren();
+  if (!targets || !targets.length) {
+    listEl.hidden = true;
+    return;
+  }
+  listEl.hidden = false;
+  const shown = targets.slice(0, 8);
+  for (const item of shown) {
+    const row = el('label', '', 'preset-scope-row');
+    const chk = el('input');
+    chk.type = 'checkbox';
+    chk.checked = item.checked !== false;
+    chk.onchange = () => { item.checked = chk.checked; };
+    const meta = el('div', '', 'preset-scope-meta');
+    const nameLine = el('div', '', 'preset-scope-name');
+    const objTitle = `${item.comp.code ? item.comp.code + ' · ' : ''}${item.comp.name || '未命名'}`;
+    nameLine.append(document.createTextNode(objTitle));
+    if (item.matchType === 'name') nameLine.append(el('span', '（依名稱比對）', 'preset-scope-tag'));
+    if (item.customized) nameLine.append(el('span', '（自訂過圖示）', 'preset-scope-tag'));
+    meta.append(nameLine, el('div', item.locPath, 'preset-scope-loc'));
+    row.append(chk, meta);
+    listEl.append(row);
+  }
+  if (targets.length > 8) {
+    listEl.append(el('p', `…等 ${targets.length} 件（其餘 ${targets.length - 8} 件將依預設一併套用）`, 'muted'));
+  }
+}
 
 if (byId('preset-apply-cancel')) {
   byId('preset-apply-cancel').onclick = () => {
@@ -31509,9 +31747,13 @@ if (byId('preset-apply-future')) {
     byId('preset-apply-scope-dialog').close();
     if (!ctx) return;
     Object.assign(ctx.targetPreset, ctx.patch);
+    if (!ctx.hasNote) delete ctx.targetPreset.note;
     saveState();
     renderPresetManagerList();
-    showToast(`已更新規格「${ctx.targetPreset.name}」（僅套用於之後新增）`);
+    render();
+    showToast(ctx.mode === 'icon'
+      ? `已更新規格「${ctx.targetPreset.name}」（只改規格）`
+      : `已更新規格「${ctx.targetPreset.name}」（僅套用於之後新增）`);
   };
 }
 if (byId('preset-apply-existing')) {
@@ -31520,11 +31762,26 @@ if (byId('preset-apply-existing')) {
     pendingPresetScopeCtx = null;
     byId('preset-apply-scope-dialog').close();
     if (!ctx) return;
-    applyPresetPatchAcrossSpaces(ctx.targetPreset, ctx.patch);
+    if (ctx.mode === 'icon') {
+      Object.assign(ctx.targetPreset, ctx.patch);
+      if (!ctx.hasNote) delete ctx.targetPreset.note;
+      const selected = (ctx.targets || []).filter(t => t.checked);
+      if (!selected.length) {
+        saveState();
+        renderPresetManagerList();
+        render();
+        showToast(`已更新規格「${ctx.targetPreset.name}」（未勾選現有物件）`);
+        return;
+      }
+      applyPresetIconToEntries(selected, ctx.patch.iconRef);
+      return;
+    }
+    const allowedIds = new Set((ctx.targets || []).filter(t => t.checked).map(t => t.comp.id));
+    applyPresetPatchAcrossSpaces(ctx.targetPreset, ctx.patch, allowedIds);
   };
 }
 
-function applyPresetPatchAcrossSpaces(preset, patch) {
+function applyPresetPatchAcrossSpaces(preset, patch, allowedIds = null) {
   const simSpaces = {
     lab: JSON.parse(JSON.stringify(state.spaces.lab)),
     home: JSON.parse(JSON.stringify(state.spaces.home))
@@ -31534,11 +31791,17 @@ function applyPresetPatchAcrossSpaces(preset, patch) {
     const sp = simSpaces[spKey];
     if (!isValidSpace(sp)) continue;
     for (const obj of [...(sp.furniture || []), ...(sp.boxes || [])]) {
-      if (!obj || obj.presetId !== preset.id) continue;
+      if (!obj) continue;
+      const isLinked = obj.presetId === preset.id || obj.specId === preset.id;
+      if (!isLinked) continue;
+      if (allowedIds && !allowedIds.has(obj.id)) continue;
       const oldH = isBoxComponent(obj) ? getBoxDimensions(obj).h : getShelfDimensions(sp, obj).h;
       obj.size = { ...patch.size };
       obj.stackable = Boolean(patch.stackable);
       obj.iconRef = cloneIconRef(patch.iconRef);
+      delete obj.equipIcon;
+      delete obj.iconSheet;
+      delete obj.icon;
       if (!isBoxComponent(obj) && Array.isArray(obj.boards)) {
         if (Array.isArray(patch.lipUp)) obj.lipUp = [...patch.lipUp];
         if (Array.isArray(patch.lipDown)) obj.lipDown = [...patch.lipDown];
@@ -31637,7 +31900,7 @@ if (byId('preset-edit-form')) {
     const sizeChanged = oldDim.w !== w || oldDim.d !== d || oldDim.h !== h;
     const stackChanged = Boolean(existing.stackable) !== stackable;
     const oldIcon = resolveComponentIconRef(existing);
-    const iconChanged = JSON.stringify(oldIcon) !== JSON.stringify(iconRef);
+    const iconChanged = !isSameIconRef(oldIcon, iconRef);
 
     const patch = {
       name,
@@ -31655,12 +31918,31 @@ if (byId('preset-edit-form')) {
       patch.levels = tmp.levels;
     }
 
-    const usage = countPresetUsage(existing.id);
+    const targets = findPresetIconTargets(existing, oldIcon, state);
+    const linkedUsage = targets.filter(t => t.matchType === 'link').length;
+    const hasOutOfSyncTargets = targets.some(t => !isSameIconRef(t.curIcon, iconRef));
+    const shouldPromptIcon = targets.length > 0 && (iconChanged || (presetEditCtx.pickedInPicker && hasOutOfSyncTargets));
+    const shouldPromptSize = linkedUsage > 0 && (sizeChanged || stackChanged);
+
     byId('preset-edit-dialog').close();
-    if (usage > 0 && (sizeChanged || stackChanged || iconChanged)) {
-      pendingPresetScopeCtx = { targetPreset: existing, patch };
-      byId('preset-apply-scope-msg').textContent = `目前有 ${usage} 個現有物件使用「${existing.name}」，要一併修改這些現有物件嗎？`;
-      byId('preset-apply-existing').textContent = `現有 ${usage} 個一起改`;
+    if (shouldPromptIcon && !shouldPromptSize) {
+      pendingPresetScopeCtx = { targetPreset: existing, patch, hasNote: Boolean(note), mode: 'icon', targets };
+      byId('preset-apply-scope-title').textContent = '套用規格圖示';
+      byId('preset-apply-scope-msg').textContent = `有 ${targets.length} 個物件使用「${existing.name}」規格。要一起換成新圖示嗎？`;
+      renderPresetApplyScopeList(byId('preset-apply-scope-list'), targets);
+      byId('preset-apply-future').textContent = '只改規格';
+      byId('preset-apply-existing').textContent = '全部一起換';
+      byId('preset-apply-scope-dialog').showModal();
+      return;
+    }
+    if (shouldPromptSize) {
+      const linkedTargets = targets.filter(t => t.matchType === 'link');
+      pendingPresetScopeCtx = { targetPreset: existing, patch, hasNote: Boolean(note), mode: 'full', targets: linkedTargets };
+      byId('preset-apply-scope-title').textContent = '套用規格變更';
+      byId('preset-apply-scope-msg').textContent = `目前有 ${linkedTargets.length} 個現有物件使用「${existing.name}」，要一併修改這些現有物件嗎？`;
+      renderPresetApplyScopeList(byId('preset-apply-scope-list'), linkedTargets);
+      byId('preset-apply-future').textContent = '只套用到之後新增的';
+      byId('preset-apply-existing').textContent = `現有 ${linkedTargets.length} 個一起改`;
       byId('preset-apply-scope-dialog').showModal();
       return;
     }
