@@ -84,10 +84,16 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 /* 子頁面標頭與卡片 */
 .view-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .view-head h2{margin:0;font-size:clamp(16px,4.6vw,19px);flex:1;min-width:0}
-.elev-panel .view-head,.group-wall-panel .view-head{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px}
+.elev-panel .view-head,.group-wall-panel .view-head{flex-direction:column;align-items:stretch;gap:4px;margin-bottom:5px}
 .elev-panel .view-head h2,.group-wall-panel .view-head h2{flex:none;width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.3}
 .elev-panel .view-head .btn-row,.group-wall-panel .view-head .btn-row{width:100%;justify-content:flex-start}
-.host-move-sticky{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(6px);padding:4px 0;margin-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--line) 28%,transparent)}
+.elev-panel .rack-compact-ctrl{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100%;padding:1px 0}
+.elev-panel .rack-compact-ctrl::-webkit-scrollbar{display:none}
+.elev-panel .rack-compact-ctrl button,.elev-panel .rack-compact-ctrl .badge{flex-shrink:0;white-space:nowrap;min-height:30px;padding:3px 9px;font-size:12px}
+.rack-edit-menu-popup{position:fixed;z-index:9600;min-width:185px;max-width:min(280px,calc(100vw - 16px));background:var(--panel);border:2px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #0006;padding:6px;display:grid;gap:4px}
+.rack-edit-menu-item{width:100%;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid transparent;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:750;min-height:34px}
+.rack-edit-menu-item:hover,.rack-edit-menu-item.active{background:var(--highlight-bg);border-color:var(--highlight)}
+.host-move-sticky{position:sticky;top:0;z-index:200;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(6px);padding:3px 0;margin-bottom:4px;border-bottom:1px solid color-mix(in srgb,var(--line) 28%,transparent)}
 .host-move-top-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;min-width:0;min-height:36px}
 .host-move-top-row .back{min-height:34px;padding:4px 8px;font-size:12.5px;flex-shrink:0;white-space:nowrap}
 .host-move-top-row h2{margin:0;font-size:clamp(14px,3.8vw,17px);display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 auto;overflow:hidden}
@@ -1137,8 +1143,8 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .room-progress-sub{margin:-6px 0 8px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .inline-link-btn{background:transparent;border:0;padding:2px 4px;min-height:auto;font-size:inherit;font-weight:800;color:var(--accent);text-decoration:underline;cursor:pointer}
 [data-theme=illustration] .inline-link-btn{color:#155e4c}
-.toast{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
-.toast-action-btn{min-height:28px;padding:3px 10px;border-radius:999px;border:1.5px solid currentColor;background:color-mix(in srgb,var(--surface) 22%,transparent);color:inherit;font-size:12px;font-weight:850}
+.toast{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+.toast-action-btn{min-height:28px;padding:3px 10px;border-radius:999px;border:1.5px solid currentColor;background:color-mix(in srgb,var(--surface) 22%,transparent);color:inherit;font-size:12px;font-weight:850;pointer-events:auto}
 /* 外觀挑家具全螢幕頁 */
 .furn-picker-page{display:grid;gap:10px;min-width:0;max-width:100%}
 .furn-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
@@ -1246,6 +1252,89 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 @media (prefers-reduced-motion:reduce){
   .cell-treasure-flash,.furn-svg-card,.ghost-place-block{animation:none!important;transition:none!important}
 }
+/* v23：家具頁上視圖＋正視圖雙視圖上下連動 */
+.elev-panel .rack-breadcrumb{margin-bottom:4px;padding:2px 6px;font-size:11.5px}
+.rack-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;margin-bottom:5px;min-width:0}
+.rack-meta-bar .badge{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;padding:3px 8px}
+.top-view-toggle-btn{margin-left:auto;min-height:28px;padding:3px 9px;font-size:11.5px;font-weight:800;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0}
+.top-view-toggle-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.top-view-toggle-pill{padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:900;background:color-mix(in srgb,var(--panel) 82%,transparent);color:var(--ink)}
+.top-view-toggle-btn.active .top-view-toggle-pill{background:color-mix(in srgb,var(--on-accent) 22%,transparent);color:var(--on-accent)}
+.dual-view-shell{position:relative;z-index:1;isolation:isolate;display:flex;flex-direction:column;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.dual-panel{position:relative;z-index:1;width:100%;min-width:0;max-width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;box-sizing:border-box}
+.dual-top-panel{isolation:isolate}
+.dual-panel-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;padding:4px 8px;min-height:32px;background:color-mix(in srgb,var(--soft) 82%,var(--panel));border-bottom:1px solid color-mix(in srgb,var(--line) 42%,transparent);font-size:12px;font-weight:850;min-width:0}
+.dual-panel-title{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
+.top-view-filter-bar{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100%;margin-left:auto}
+.top-view-filter-bar::-webkit-scrollbar{display:none}
+.top-view-filter-tab{min-height:24px;padding:2px 7px;font-size:11px;font-weight:800;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);flex-shrink:0;white-space:nowrap}
+.top-view-filter-tab.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.dual-selection-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:4px 8px;background:var(--highlight-bg);border-bottom:1px solid color-mix(in srgb,var(--highlight) 55%,transparent);font-size:11.5px;font-weight:800}
+.dual-selection-bar[hidden]{display:none}
+.dual-selection-actions{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dual-selection-actions button{min-height:24px;padding:2px 8px;font-size:11px;border-radius:7px;border:1px solid var(--line);background:var(--panel)}
+.dual-selection-actions button.btn-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.dual-top-body{width:100%;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative;z-index:1;contain:layout paint;background:var(--soft);box-sizing:border-box}
+.dual-top-body::-webkit-scrollbar{width:0;height:0}
+.dual-top-body.collapsed{display:none}
+.dual-top-inner{width:100%;padding:5px 8px 6px;position:relative;box-sizing:border-box;overflow:hidden}
+.top-view-edge-label{display:block;text-align:center;font-size:10.5px;line-height:1.25;font-weight:800;color:var(--muted);pointer-events:none;white-space:nowrap;padding:0;min-height:0;border:0;background:transparent}
+.top-view-edge-label.edge-back{margin:0 0 3px}
+.top-view-edge-label.edge-front{margin:3px 0 0}
+.top-view-board{position:relative;width:100%;border:0;box-shadow:0 0 0 1.5px var(--line);border-radius:6px;background-color:var(--surface);background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 22%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 22%,transparent) 1px,transparent 1px);overflow:hidden;user-select:none;touch-action:pan-y;box-sizing:border-box}
+.top-view-col-divider{position:absolute;top:0;bottom:0;border-left:1.5px dashed color-mix(in srgb,var(--line) 50%,transparent);pointer-events:none;z-index:1}
+.top-child-item{position:absolute;box-sizing:border-box;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 3px;cursor:grab;touch-action:none;user-select:none;overflow:hidden;min-width:0;min-height:0;transition:opacity .12s ease,box-shadow .12s ease}
+.top-child-item.fp-kind-box{background:color-mix(in srgb,#e09f5a 42%,var(--panel));border-color:#b86b24}
+.top-child-item.fp-kind-device{background:color-mix(in srgb,#5b8fb9 44%,var(--panel));border-color:#2c6494}
+.top-child-item.fp-kind-furn{background:color-mix(in srgb,var(--accent) 40%,var(--panel));border-color:var(--accent)}
+.top-child-item.fp-kind-bookpile{background:color-mix(in srgb,#8d5b4c 42%,var(--panel));border-color:#6d4235}
+.top-child-item.layer-top{border-width:2px;border-style:solid;opacity:.96}
+.top-child-item.layer-mid{border-width:1.7px;border-style:dashed;opacity:.76}
+.top-child-item.layer-bottom{border-width:1.5px;border-style:dotted;opacity:.56}
+.top-child-item.dimmed{opacity:.18!important;pointer-events:none!important}
+.top-child-item.dragging{opacity:.42;cursor:grabbing}
+.top-child-item.has-custom-rot{background:transparent!important;border-color:transparent!important;overflow:visible}
+.top-child-item.has-custom-rot > *:not(.zoom-rot-body){position:relative;z-index:2}
+.top-child-item.fp-kind-box .zoom-rot-body{background:color-mix(in srgb,#e09f5a 42%,var(--panel));border-color:#b86b24}
+.top-child-item.fp-kind-device .zoom-rot-body{background:color-mix(in srgb,#5b8fb9 44%,var(--panel));border-color:#2c6494}
+.top-child-item.fp-kind-furn .zoom-rot-body{background:color-mix(in srgb,var(--accent) 40%,var(--panel));border-color:var(--accent)}
+.top-child-item.fp-kind-bookpile .zoom-rot-body{background:color-mix(in srgb,#8d5b4c 42%,var(--panel));border-color:#6d4235}
+.top-child-name{font-size:10.5px;font-weight:800;line-height:1.12;max-width:100%;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;pointer-events:none}
+.top-child-level-tag{font-size:9px;font-weight:850;line-height:1.1;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid color-mix(in srgb,var(--line) 40%,transparent);color:var(--ink);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.top-child-item.top-compact .zoom-child-art{height:15px}
+.top-child-item.top-tiny .zoom-child-art,.top-child-item.top-tiny .top-child-name{display:none}
+.top-child-item.top-tiny .top-child-level-tag{font-size:8px;padding:0 2px}
+.top-view-sync-ghost{position:absolute;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:6px;pointer-events:none;z-index:42;display:grid;place-items:center;font-size:10px;font-weight:850;color:var(--ink);box-sizing:border-box}
+.top-view-sync-ghost.stacked{border-color:#2a9d8f;background:color-mix(in srgb,#2a9d8f 32%,transparent)}
+.top-view-sync-ghost.invalid{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 32%,transparent)}
+.dual-splitter{display:flex;align-items:center;justify-content:center;gap:10px;min-height:26px;margin:4px 0;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--soft) 85%,var(--panel));border:1px dashed color-mix(in srgb,var(--line) 55%,transparent);cursor:ns-resize;touch-action:none;user-select:none;position:relative;z-index:10}
+.dual-splitter:hover,.dual-splitter.dragging{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.dual-splitter-grip{width:44px;height:4px;border-radius:999px;background:color-mix(in srgb,var(--line) 65%,transparent);pointer-events:none}
+.dual-collapse-btn{position:absolute;right:8px;min-height:22px;padding:1px 9px;font-size:11px;font-weight:800;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);cursor:pointer}
+.dual-front-inner{padding:6px 8px 8px;box-sizing:border-box;width:100%;min-width:0}
+.dual-front-inner .elev-level{padding:6px 0}
+.dual-front-inner .elev-level-head,.dual-front-inner .level-items-list,.dual-front-inner .layer-split-btn,.dual-front-inner .layer-drag-warn,.dual-front-inner .slot-add-btn{padding-left:6px;padding-right:6px;box-sizing:border-box}
+.dual-front-inner .cabinet-scroll-wrap{padding:0 0 4px;overflow-x:hidden}
+.dual-front-inner .cabinet-columns-grid.dual-aligned{display:flex;align-items:stretch;width:100%;min-width:0;border:0;box-shadow:0 0 0 1.5px var(--line);border-radius:10px;overflow:hidden;position:relative}
+.dual-front-inner .cabinet-columns-grid.dual-aligned .cabinet-col{flex:none;min-width:0;border-right:0;box-shadow:inset 1px 0 0 color-mix(in srgb,var(--line) 55%,transparent),inset -1px 0 0 color-mix(in srgb,var(--line) 55%,transparent)}
+.dual-front-inner .cabinet-columns-grid.dual-aligned .cabinet-seg{padding:5px 0}
+.dual-front-inner .cabinet-columns-grid.dual-aligned .cabinet-seg-head{padding:0 6px}
+.dual-front-inner .cabinet-columns-grid.dual-aligned .cabinet-hanging-rod-zone,.dual-front-inner .cabinet-columns-grid.dual-aligned .cabinet-drawer-face{margin:0 4px}
+.elev-cols.elev-cols-exact{display:block;position:relative;width:100%;padding:0;margin:0;gap:0}
+.elev-cols-drop-bg{position:absolute;inset:0;z-index:0;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.elev-cols-drop-bg.drop-valid{background:color-mix(in srgb,var(--accent) 18%,transparent);cursor:pointer}
+.elev-cols-drop-bg.drop-invalid{background:color-mix(in srgb,var(--danger) 12%,transparent);cursor:not-allowed}
+.elev-col.elev-col-exact{position:absolute;bottom:0;padding:2px 0 0;margin:0;box-sizing:border-box;min-width:0}
+.elev-col.elev-col-exact.stretch-full{top:0}
+.elev-col.elev-col-exact.drag-pass-through{pointer-events:none!important}
+.elev-col.elev-col-exact .elev-col-head{padding:0 2px;pointer-events:none}
+.dual-selected{outline:2.5px solid var(--highlight)!important;outline-offset:-1.5px;box-shadow:inset 0 0 0 2px var(--highlight),0 0 0 2px var(--highlight-bg)!important;z-index:35!important;opacity:1!important}
+.top-child-item.dual-selected{z-index:25!important}
+.dual-align-line{position:absolute;width:0;border-left:2px dashed var(--highlight);pointer-events:none;z-index:45;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--highlight) 55%,transparent))}
+.dual-align-line[hidden]{display:none}
+.dual-align-line::before,.dual-align-line::after{content:"";position:absolute;left:-4.5px;width:7px;height:7px;border-radius:999px;background:var(--highlight)}
+.dual-align-line::before{top:-4px}
+.dual-align-line::after{bottom:-4px}
 </style>
 
 <main>
@@ -8347,6 +8436,11 @@ function createInitialUiState() {
     openBookpileId: null,
     zoomHostId: null,
     zoomLayer: 'all',
+    hostTopViewOpen: true,
+    hostTopViewHeightPx: null,
+    hostTopViewCollapsed: false,
+    hostTopViewLayer: 'all',
+    hostSelectedId: null,
     cabinetColTab: {},
     cabinetMobileAllCols: false,
     roomMergeSelectMode: false,
@@ -10039,8 +10133,10 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
       existing &&
       existingLoc &&
       existingLoc.componentId === shelfObj.id &&
-      Number(existingLoc.level) === Number(spec.level) &&
-      existingLoc.slot !== 'floor'
+      existingLoc.slot !== 'floor' &&
+      (spec.cabInfo
+        ? isSameCabinetAddress(existingLoc, spec.targetKey, shelfObj)
+        : Number(existingLoc.level) === Number(spec.level))
     );
     const origPos = sameHostLevel ? getComponentPosition(existing) : null;
     const stacksForPush = origPos
@@ -12473,7 +12569,7 @@ function findFreeAdjRoomRect(rooms, room, cols, rows, w = 4, h = 4) {
 }
 
 function cleanupFloatingOverlays(keepMini = false) {
-  ['overlap-picker-popup', 'long-quick-menu', 'treasure-tag'].forEach(id => {
+  ['overlap-picker-popup', 'long-quick-menu', 'treasure-tag', 'rack-edit-menu-popup'].forEach(id => {
     const node = byId(id);
     if (node) node.remove();
   });
@@ -12489,6 +12585,7 @@ function render() {
   const prevScrollY = typeof window.scrollY === 'number' ? window.scrollY : (document.documentElement?.scrollTop || 0);
   const prevRackPanel = byId('rack-panel');
   const prevRackKey = prevRackPanel?.dataset?.rackId || null;
+  const prevTopBodyScroll = byId('dual-top-body')?.scrollTop || 0;
   const prevPanelTop = prevRackPanel && prevRackPanel.parentNode && typeof prevRackPanel.getBoundingClientRect === 'function'
     ? prevRackPanel.getBoundingClientRect().top
     : null;
@@ -12542,6 +12639,17 @@ function render() {
   }
   playPendingFlipTransition('#rack-panel');
   playPendingFlipTransition('#group-wall-panel');
+  const nextTopBody = byId('dual-top-body');
+  if (nextTopBody && prevRackKey && nextRackKey === prevRackKey && prevTopBodyScroll > 0) {
+    nextTopBody.scrollTop = prevTopBodyScroll;
+  }
+  if (typeof updateDualSelectionBar === 'function') updateDualSelectionBar(typeof currentSpace === 'function' ? currentSpace() : null);
+  if (typeof syncDualViewLayoutAndLine === 'function') {
+    syncDualViewLayoutAndLine();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => syncDualViewLayoutAndLine());
+    }
+  }
 }
 
 const tileArtwork = {
@@ -14623,18 +14731,32 @@ function getHostDirectChildrenSorted(space, host) {
       const localLv = Number(loc.level) || 1;
       const globalLv = merged.chain.length > 1 ? mapLocalToMergedLevel(space, sec, localLv) : localLv;
       const cabInfo = secIsCab ? normalizeCabinetTarget(sec, loc) : null;
+      if (cabInfo?.isCabinet && !cabInfo.cabKey) {
+        cabInfo.cabKey = makeCabinetRefKey(
+          cabInfo.colId,
+          cabInfo.segId,
+          cabInfo.zone,
+          cabInfo.zone === 'drawer' ? cabInfo.drawerId : cabInfo.level
+        );
+      }
+      const sortRank = cabInfo?.isCabinet
+        ? (cabInfo.segIdx * 1000) + (cabInfo.zone === 'drawer'
+          ? (500 - Math.max(0, cabInfo.drawerIdx || 0))
+          : (cabInfo.zone === 'rod' ? 50 : (cabInfo.zone === 'under' ? 10 : Number(cabInfo.level || 1))))
+        : (globalLv * 1000);
       entries.push({
         comp: c,
         isBox: isBoxComponent(c),
         section: sec,
         localLevel: localLv,
         level: globalLv,
+        sortRank,
         stackOrder: Number(loc.stackOrder ?? c.stackOrder) || 0,
         cabInfo
       });
     }
   }
-  entries.sort((a, b) => a.level - b.level || a.stackOrder - b.stackOrder);
+  entries.sort((a, b) => a.sortRank - b.sortRank || a.level - b.level || a.stackOrder - b.stackOrder);
   return entries;
 }
 
@@ -14728,16 +14850,29 @@ function renderHostFloorplanLayers(space, host, block, rotBody = null) {
 function getOverlappingObjectsAtHostPoint(space, host, u, v, layerFilter = 'all', includeHost = true) {
   if (!space || !host) return [];
   const entries = getHostDirectChildrenSorted(space, host);
+  const merged = getMergedStackLevels(space, host);
+  const filterStr = layerFilter === null || layerFilter === undefined ? 'all' : String(layerFilter);
   const hits = [];
   for (const entry of entries) {
-    if (layerFilter !== 'all' && entry.level !== Number(layerFilter)) continue;
+    if (filterStr !== 'all') {
+      if (filterStr.startsWith('cab:')) {
+        if (!entry.cabInfo?.isCabinet || entry.cabInfo.cabKey !== filterStr) continue;
+      } else if (entry.level !== Number(filterStr)) {
+        continue;
+      }
+    }
     const c = entry.comp;
-    const pos = getComponentPosition(c) || { x: 0, y: 0 };
+    const basePos = getComponentPosition(c) || { x: 0, y: 0 };
+    const colOffsetX = entry.cabInfo?.isCabinet ? getCabinetColumnOffsetX(entry.section, entry.cabInfo.colIdx) : 0;
+    const pos = { x: basePos.x + colOffsetX, y: basePos.y };
     const eff = getComponentEffectiveDimensions(space, c);
     if (u >= pos.x - 1 && u <= pos.x + eff.w + 1 && v >= pos.y - 1 && v <= pos.y + eff.d + 1) {
       const slotHostId = entry.section ? entry.section.id : host.id;
       const slotLocalLv = entry.localLevel ?? entry.level;
       const stack = getSlotComponents(space, slotHostId, slotLocalLv, `col-${getComponentLaneIndex(c)}`);
+      const levelLabel = entry.cabInfo?.isCabinet
+        ? (entry.cabInfo.label || formatHostLevelDisplayLabel(entry.section || host, entry.cabInfo.cabKey))
+        : formatHostLevelDisplayLabel(host, entry.level, merged);
       const baseTitle = entry.isBox ? `${c.code} ${c.name}` : c.name;
       const stackSuffix = stack.length > 1 ? ` · 第 ${entry.stackOrder + 1} 層` : '';
       hits.push({
@@ -14745,19 +14880,22 @@ function getOverlappingObjectsAtHostPoint(space, host, u, v, layerFilter = 'all'
         isBox: entry.isBox,
         host,
         level: entry.level,
+        sortRank: entry.sortRank ?? (entry.level * 1000),
+        cabKey: entry.cabInfo?.cabKey || null,
         stackOrder: entry.stackOrder,
-        label: `${baseTitle}（第 ${entry.level} 層${stackSuffix}）`
+        label: `${baseTitle}（${levelLabel}${stackSuffix}）`
       });
     }
   }
-  // 由上層到下層排序（層數高在前、同層疊在上面的在前）
-  hits.sort((a, b) => b.level - a.level || b.stackOrder - a.stackOrder);
+  // 由上層到下層排序（上層格在前、同格疊在上面的在前）
+  hits.sort((a, b) => (b.sortRank - a.sortRank) || (b.level - a.level) || (b.stackOrder - a.stackOrder));
   if (includeHost) {
     hits.push({
       comp: host,
       isBox: isBoxComponent(host),
       host: null,
       level: 0,
+      sortRank: 0,
       stackOrder: 0,
       label: host.name
     });
@@ -16286,17 +16424,29 @@ function enterHostView(rawHost, opts = {}) {
   if (!rawHost) return;
   const space = typeof currentSpace === 'function' ? currentSpace() : null;
   const host = space ? (getStackBottom(space, rawHost) || rawHost) : rawHost;
-  const fKind = host.kind || furnitureTypeToKind(host.type);
-  const alreadyInside = Boolean(ui.zoomHostId || ui.openRackId);
+  const prevOpenId = ui.openRackId;
+  const alreadyInside = Boolean(prevOpenId);
   if (typeof opts.forceMoveMode === 'boolean') {
     ui.hostMoveMode = opts.forceMoveMode;
   } else if (!opts.preserveMoveMode && !alreadyInside) {
     ui.hostMoveMode = Boolean(ui.roomEdit);
   }
-  ui.zoomHostId = (opts.showZoom && fKind !== 'stack') ? host.id : null;
+  ui.zoomHostId = null;
   ui.openRackId = host.id;
   ui.openGroupId = null;
   ui.zoomLayer = 'all';
+  if (prevOpenId !== host.id) {
+    ui.hostTopViewLayer = 'all';
+    ui.hostSelectedId = null;
+  }
+  if (opts.showZoom) {
+    ui.hostTopViewOpen = true;
+    ui.hostTopViewCollapsed = false;
+  } else if (typeof state?.prefs?.hostTopViewOpen === 'boolean') {
+    ui.hostTopViewOpen = state.prefs.hostTopViewOpen;
+  } else if (typeof ui.hostTopViewOpen !== 'boolean') {
+    ui.hostTopViewOpen = true;
+  }
   ui.movingBoxId = null;
   if (!ui.hostDoorsClosed || typeof ui.hostDoorsClosed !== 'object') ui.hostDoorsClosed = {};
   if (!alreadyInside) ui.hostDoorsClosed[host.id] = false;
@@ -16310,6 +16460,8 @@ function exitHostViewToRoom() {
   ui.rackEdit = false;
   ui.hostMoveMode = false;
   ui.zoomLayer = 'all';
+  ui.hostTopViewLayer = 'all';
+  ui.hostSelectedId = null;
   ui.longSelected = null;
   ui.movingBoxId = null;
 }
@@ -16346,142 +16498,386 @@ function createHostMoveStickyBar(host, titleSuffix, backBtn = null, extraRightBt
   return wrap;
 }
 
-function renderZoomHostView(root, space, room, rawHost) {
+function openDualSelectedCompDetail(space, comp) {
+  if (!comp) return;
+  if (isBoxComponent(comp)) {
+    openBoxDetail(comp.id);
+  } else if ((comp.kind || furnitureTypeToKind(comp.type)) === 'bookpile') {
+    openBookpileView(comp);
+  } else if (isElevationFurniture(comp)) {
+    enterHostView(comp, { preserveMoveMode: true });
+    render();
+  } else {
+    openNestedFurnDialog(comp);
+  }
+}
+
+function getDualViewDefaultTopHeight(board, hostW, hostD, topBodyEl = null) {
+  const vw = window.innerWidth || document.documentElement?.clientWidth || 390;
+  const vh = window.innerHeight || document.documentElement?.clientHeight || 650;
+  const targetCap = Math.round(vh * (vw <= 768 ? 0.30 : 0.35));
+  const bw = board && board.clientWidth > 0 ? board.clientWidth : Math.max(240, vw - 36);
+  const naturalBoardH = bw * (Math.max(1, hostD) / Math.max(1, hostW));
+  const naturalTotalH = Math.ceil(naturalBoardH + 42);
+  let chosen = Math.min(targetCap, naturalTotalH);
+  const topBodyRect = topBodyEl && typeof topBodyEl.getBoundingClientRect === 'function' ? topBodyEl.getBoundingClientRect() : null;
+  if (topBodyRect && topBodyRect.top > 0) {
+    const maxFrontTop = vw <= 768 ? Math.min(508, Math.round(vh * 0.78)) : Math.round(vh * 0.72);
+    const budget = Math.floor(maxFrontTop - topBodyRect.top - 32);
+    if (Number.isFinite(budget)) chosen = Math.min(chosen, budget);
+  }
+  return Math.max(150, chosen);
+}
+
+function syncDualViewLayoutAndLine(overrideCenterX = null) {
+  const shell = byId('dual-view-shell');
+  if (!shell) return;
+  const topPanel = byId('host-top-view-panel');
+  const topBody = byId('dual-top-body');
+  const frontPanel = byId('host-front-view-panel');
+  const line = byId('dual-align-line');
+  if (!topPanel || !topBody || !frontPanel || !line) return;
+
+  const board = topPanel.querySelector('.top-view-board');
+  if (!ui.hostTopViewCollapsed && board) {
+    const hostW = Number(board.dataset.hostW) || 100;
+    const hostD = Number(board.dataset.hostD) || 50;
+    if (Number.isFinite(Number(ui.hostTopViewHeightPx)) && Number(ui.hostTopViewHeightPx) >= 120) {
+      topBody.style.height = `${Math.round(Number(ui.hostTopViewHeightPx))}px`;
+    } else {
+      topBody.style.height = `${getDualViewDefaultTopHeight(board, hostW, hostD, topBody)}px`;
+    }
+  }
+
+  const selId = ui.hostSelectedId;
+  if (!selId || ui.hostTopViewCollapsed) {
+    line.hidden = true;
+    return;
+  }
+  const shellRect = shell.getBoundingClientRect();
+  if (!shellRect || shellRect.width <= 0) {
+    line.hidden = true;
+    return;
+  }
+  const topNode = topPanel.querySelector(`.top-child-item[data-comp-id="${selId}"]`);
+  const topGhost = topPanel.querySelector('.top-view-board .zoom-drag-ghost, .top-view-board .top-view-sync-ghost');
+  const frontNode = frontPanel.querySelector(`[data-box-id="${selId}"], [data-furn-id="${selId}"]`);
+  const topRect = (topGhost && (!topNode || topNode.classList.contains('dragging')))
+    ? topGhost.getBoundingClientRect()
+    : (topNode && !topNode.classList.contains('dimmed') ? topNode.getBoundingClientRect() : null);
+  const frontRect = frontNode ? frontNode.getBoundingClientRect() : null;
+  if ((!topRect || topRect.width <= 0) && (!frontRect || frontRect.width <= 0)) {
+    line.hidden = true;
+    return;
+  }
+  const cx = overrideCenterX !== null
+    ? overrideCenterX
+    : ((topRect && topRect.width > 0)
+      ? (topRect.left + topRect.width / 2)
+      : (frontRect.left + frontRect.width / 2));
+  const topBodyRect = topBody.getBoundingClientRect();
+  const yStart = (topRect && topRect.width > 0)
+    ? Math.max(topBodyRect.top, Math.min(topBodyRect.bottom, topRect.bottom))
+    : topBodyRect.bottom;
+  const yEnd = (frontRect && frontRect.width > 0)
+    ? Math.max(yStart + 8, frontRect.top)
+    : frontPanel.getBoundingClientRect().top;
+
+  line.style.left = `${Math.round((cx - shellRect.left) * 10) / 10}px`;
+  line.style.top = `${Math.round(yStart - shellRect.top)}px`;
+  line.style.height = `${Math.max(8, Math.round(yEnd - yStart))}px`;
+  line.hidden = false;
+}
+
+function updateDualSelectionBar(space) {
+  const bar = byId('dual-selection-bar');
+  if (!bar) return;
+  const selId = ui.hostSelectedId;
+  const comp = (selId && space) ? getComponent(space, selId) : null;
+  const rack = space && ui.openRackId ? getComponent(space, ui.openRackId) : null;
+  const rootHost = (space && rack) ? (getStackBottom(space, rack) || rack) : null;
+  if (!comp || !rootHost) {
+    bar.hidden = true;
+    bar.replaceChildren();
+    return;
+  }
+  const entries = getHostDirectChildrenSorted(space, rootHost);
+  const entry = entries.find(e => e.comp.id === comp.id);
+  if (!entry) {
+    bar.hidden = true;
+    bar.replaceChildren();
+    return;
+  }
+  const merged = getMergedStackLevels(space, rootHost);
+  const levelLabel = entry.cabInfo?.isCabinet
+    ? (entry.cabInfo.label || formatHostLevelDisplayLabel(entry.section || rootHost, entry.cabInfo.cabKey))
+    : formatHostLevelDisplayLabel(rootHost, entry.level, merged);
+  const pos = getComponentPosition(comp) || { x: 0, y: 0 };
+
+  bar.replaceChildren();
+  const info = el('span', `${entry.isBox ? comp.code + ' ' + comp.name : comp.name} · ${levelLabel}（左 ${formatCmValue(pos.x)} / 前後 ${formatCmValue(pos.y)} cm）`);
+  const acts = el('div', '', 'dual-selection-actions');
+  const detailBtn = el('button', '查看／操作', 'btn-primary');
+  detailBtn.type = 'button';
+  detailBtn.id = 'btn-dual-open-detail';
+  detailBtn.onclick = e => {
+    e.stopPropagation();
+    openDualSelectedCompDetail(space, comp);
+  };
+  const clearBtn = el('button', '✕');
+  clearBtn.type = 'button';
+  clearBtn.id = 'btn-dual-clear-select';
+  clearBtn.setAttribute('aria-label', '取消選取');
+  clearBtn.onclick = e => {
+    e.stopPropagation();
+    selectDualViewComp(null, space);
+  };
+  acts.append(detailBtn, clearBtn);
+  bar.append(info, acts);
+  bar.hidden = false;
+}
+
+function selectDualViewComp(compId, space = null) {
+  const nextId = compId || null;
+  ui.hostSelectedId = nextId;
+  const shell = byId('dual-view-shell');
+  if (shell) {
+    shell.querySelectorAll('.dual-selected').forEach(n => n.classList.remove('dual-selected'));
+    if (nextId) {
+      shell.querySelectorAll(`#host-top-view-panel .top-child-item[data-comp-id="${nextId}"], #host-front-view-panel [data-box-id="${nextId}"], #host-front-view-panel [data-furn-id="${nextId}"]`).forEach(n => {
+        n.classList.add('dual-selected');
+      });
+    }
+  }
+  updateDualSelectionBar(space || (typeof currentSpace === 'function' ? currentSpace() : null));
+  syncDualViewLayoutAndLine();
+}
+
+function syncTopViewLiveDrag(space, rawHost, dragComp, evalRes) {
+  const topPanel = byId('host-top-view-panel');
+  const board = topPanel?.querySelector('.top-view-board');
+  if (!board || !dragComp) return;
+  let ghost = board.querySelector('.top-view-sync-ghost');
+  const host = getStackBottom(space, rawHost) || rawHost;
+  const topNode = board.querySelector(`.top-child-item[data-comp-id="${dragComp.id}"]`);
+  if (!evalRes || evalRes.mode === 'inbox' || evalRes.mode === 'pullout' || evalRes.mode === 'none') {
+    if (ghost) ghost.remove();
+    if (topNode) topNode.classList.remove('dragging');
+    if (ui.hostSelectedId === dragComp.id) syncDualViewLayoutAndLine();
+    return;
+  }
+  const destRoot = evalRes.targetRack ? (getStackBottom(space, evalRes.targetRack) || evalRes.targetRack) : null;
+  if (!destRoot || destRoot.id !== host.id) {
+    if (ghost) ghost.remove();
+    if (topNode) topNode.classList.remove('dragging');
+    return;
+  }
+  const hostW = Number(board.dataset.hostW) || 1;
+  const hostD = Number(board.dataset.hostD) || 1;
+  const eff = getComponentEffectiveDimensions(space, dragComp);
+  const basePos = evalRes.fit?.pos || evalRes.desiredPos || getComponentPosition(dragComp) || { x: 0, y: 0 };
+  let px = Number(basePos.x) || 0;
+  const py = Number(basePos.y) || 0;
+  let lvLabel = '';
+  if (isCustomCabinetView(evalRes.targetRack) && typeof evalRes.tLevel === 'string' && evalRes.tLevel.startsWith('cab:')) {
+    const norm = normalizeCabinetTarget(evalRes.targetRack, evalRes.tLevel);
+    if (norm?.isCabinet) {
+      px += getCabinetColumnOffsetX(evalRes.targetRack, norm.colIdx);
+      lvLabel = norm.label;
+    }
+  } else {
+    const merged = getMergedStackLevels(space, host);
+    const gl = merged.chain.length > 1
+      ? mapLocalToMergedLevel(space, evalRes.targetRack, Number(evalRes.tLevel) || 1)
+      : (Number(evalRes.tLevel) || 1);
+    lvLabel = formatHostLevelDisplayLabel(host, gl, merged).replace(/（.*?）/, '');
+  }
+  if (!ghost) {
+    ghost = el('div', '', 'top-view-sync-ghost');
+    board.append(ghost);
+  }
+  if (topNode) topNode.classList.add('dragging');
+  const isValid = Boolean(evalRes.fit?.ok || evalRes.fit?.canOverride);
+  ghost.className = 'top-view-sync-ghost' + (isValid ? (evalRes.fit?.stacked ? ' stacked' : '') : ' invalid');
+  ghost.style.left = `${(px / hostW) * 100}%`;
+  ghost.style.top = `${(py / hostD) * 100}%`;
+  ghost.style.width = `${(eff.w / hostW) * 100}%`;
+  ghost.style.height = `${(eff.d / hostD) * 100}%`;
+  ghost.textContent = lvLabel || `${Math.round(px)},${Math.round(py)}`;
+  if (ui.hostSelectedId === dragComp.id) syncDualViewLayoutAndLine();
+}
+
+function renderHostTopViewPanel(space, room, rawHost) {
   const host = getStackBottom(space, rawHost) || rawHost;
   const hostDim = getShelfDimensions(space, host);
   const hostW = Math.max(1, hostDim.w);
   const hostD = Math.max(1, hostDim.d);
   const merged = getMergedStackLevels(space, host);
   const totalLevels = Math.max(1, merged.levels.length);
+  const isCustomCab = isCustomCabinetView(host) && merged.chain.length <= 1;
 
-  if (ui.zoomLayer !== 'all') {
-    const lvNum = Number(ui.zoomLayer);
-    if (!Number.isFinite(lvNum) || lvNum < 1 || lvNum > totalLevels) {
-      ui.zoomLayer = 'all';
-    }
-  }
-
-  const backBtn = el('button', `← 返回 ${room.name}`, 'back');
-  backBtn.type = 'button';
-  backBtn.onclick = () => {
-    exitHostViewToRoom();
-    render();
-  };
-  root.append(createHostMoveStickyBar(host, ' · 平面放大', backBtn));
-
-  const subMeta = el('div', '', 'zoom-host-submeta');
-  subMeta.append(el('span', `${formatCmValue(hostW)}×${formatCmValue(hostD)} cm`, 'badge'));
-  root.append(subMeta);
-
-  // 巢狀路徑麵包屑
-  const chain = getParentChain(space, host);
-  if (chain.length > 2) {
-    const crumb = el('nav', '', 'rack-breadcrumb');
-    for (const node of chain) {
-      if (Array.isArray(node.rects) && node.cols !== undefined) continue;
-      if (typeof node.level === 'number' || node.slotLabel) {
-        crumb.append(el('span', '›', 'rack-crumb-sep'), el('span', node.slotLabel || `第 ${node.level} 層`, 'muted'));
-      } else if (node.id && node.id !== host.id && isElevationFurniture(node)) {
-        const b = el('button', node.name, 'rack-crumb-btn');
-        b.type = 'button';
-        b.onclick = () => {
-          enterHostView(node, { preserveMoveMode: true });
-          render();
-        };
-        crumb.append(b);
-      } else if (node.id === host.id) {
-        crumb.append(el('span', '›', 'rack-crumb-sep'), el('span', host.name, 'rack-crumb-btn current'));
+  if (ui.hostTopViewLayer !== 'all') {
+    if (isCustomCab) {
+      const targets = getAllCabinetTargets(host, false);
+      if (!targets.some(t => t.key === ui.hostTopViewLayer)) ui.hostTopViewLayer = 'all';
+    } else {
+      const lvNum = Number(ui.hostTopViewLayer);
+      if (!Number.isFinite(lvNum) || lvNum < 1 || lvNum > totalLevels) {
+        ui.hostTopViewLayer = 'all';
       }
     }
-    root.append(crumb);
   }
 
-  // 圖層切換：「全部／第 N 層（名稱）…」＋ 整理按鈕 ＋ 待整理按鈕
-  const tabs = el('div', '', 'zoom-layer-tabs');
-  tabs.setAttribute('role', 'tablist');
-  const allTab = el('button', '全部', 'zoom-layer-tab' + (ui.zoomLayer === 'all' ? ' active' : ''));
+  const panel = el('section', '', 'dual-panel dual-top-panel');
+  panel.id = 'host-top-view-panel';
+  panel.dataset.hostId = host.id;
+
+  const head = el('div', '', 'dual-panel-head');
+  head.append(el('span', '上視圖（從上往下看）', 'dual-panel-title'));
+
+  // 每格篩選小標籤（預設全部）
+  const filterBar = el('div', '', 'top-view-filter-bar');
+  filterBar.setAttribute('role', 'tablist');
+  const allTab = el('button', '全部', 'top-view-filter-tab' + (ui.hostTopViewLayer === 'all' ? ' active' : ''));
   allTab.type = 'button';
   allTab.setAttribute('role', 'tab');
-  allTab.setAttribute('aria-selected', String(ui.zoomLayer === 'all'));
-  allTab.onclick = () => { ui.zoomLayer = 'all'; render(); };
-  tabs.append(allTab);
+  allTab.setAttribute('aria-selected', String(ui.hostTopViewLayer === 'all'));
+  allTab.onclick = e => { e.stopPropagation(); ui.hostTopViewLayer = 'all'; render(); };
+  filterBar.append(allTab);
 
-  for (let l = totalLevels; l >= 1; l--) {
-    const tab = el('button', getHostLevelDisplayLabel(host, l), 'zoom-layer-tab' + (Number(ui.zoomLayer) === l ? ' active' : ''));
-    tab.type = 'button';
-    tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-selected', String(Number(ui.zoomLayer) === l));
-    tab.dataset.level = String(l);
-    tab.onclick = () => { ui.zoomLayer = l; render(); };
-    tabs.append(tab);
-  }
-  root.append(tabs);
-
-  const toolbar = el('div', '', 'toolbar');
-  const tidyLabel = ui.zoomLayer === 'all' ? '✨ 整理全部格' : `✨ 整理 ${getHostLevelDisplayLabel(host, Number(ui.zoomLayer))}`;
-  const tidyBtn = el('button', tidyLabel, 'active');
-  tidyBtn.type = 'button';
-  tidyBtn.onclick = () => {
-    if (ui.zoomLayer === 'all') {
-      for (const mLv of merged.levels) tidyHostLevel(space, mLv.section, mLv.localLevel);
-    } else {
-      const mLv = merged.levels[Number(ui.zoomLayer) - 1];
-      if (mLv) tidyHostLevel(space, mLv.section, mLv.localLevel);
+  if (isCustomCab) {
+    for (const t of getAllCabinetTargets(host, false)) {
+      const active = ui.hostTopViewLayer === t.key;
+      const tab = el('button', t.label, 'top-view-filter-tab' + (active ? ' active' : ''));
+      tab.type = 'button';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(active));
+      tab.onclick = e => { e.stopPropagation(); ui.hostTopViewLayer = t.key; render(); };
+      filterBar.append(tab);
     }
-    saveState();
-    render();
-    showToast('已由左到右、靠後排整齊（間距 1 cm）');
-  };
-  const inboxBtn = makeInboxButton(space, () => {
-    ui.inboxOpen = !ui.inboxOpen;
-    render();
-  }, ui.inboxOpen);
-  toolbar.append(tidyBtn, inboxBtn);
-  root.append(toolbar);
-
-  if (ui.inboxOpen) {
-    renderInboxTray(root, space, room);
+  } else {
+    for (let l = totalLevels; l >= 1; l--) {
+      const active = ui.hostTopViewLayer !== 'all' && Number(ui.hostTopViewLayer) === l;
+      const shortTxt = formatHostLevelDisplayLabel(host, l, merged).replace(/（.*?）/, '');
+      const tab = el('button', shortTxt, 'top-view-filter-tab' + (active ? ' active' : ''));
+      tab.type = 'button';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(active));
+      tab.dataset.level = String(l);
+      tab.onclick = e => { e.stopPropagation(); ui.hostTopViewLayer = l; render(); };
+      filterBar.append(tab);
+    }
   }
+  head.append(filterBar);
+  panel.append(head);
 
-  const vp = el('div', '', 'zoom-host-viewport');
-  vp.append(el('span', '後側（靠牆 y = 0）', 'zoom-edge-label back'));
-  vp.append(el('span', '前側', 'zoom-edge-label front'));
+  const selBar = el('div', '', 'dual-selection-bar');
+  selBar.id = 'dual-selection-bar';
+  selBar.hidden = true;
+  panel.append(selBar);
 
-  const board = el('div', '', 'zoom-host-board');
+  const body = el('div', '', 'dual-top-body' + (ui.hostTopViewCollapsed ? ' collapsed' : ''));
+  body.id = 'dual-top-body';
+  body.addEventListener('scroll', () => syncDualViewLayoutAndLine(), { passive: true });
+
+  const inner = el('div', '', 'dual-top-inner');
+  inner.append(el('span', '後（靠牆）', 'top-view-edge-label edge-back'));
+
+  const board = el('div', '', 'top-view-board');
+  board.id = 'host-top-view-board';
   board.dataset.hostId = host.id;
+  board.dataset.hostW = String(hostW);
+  board.dataset.hostD = String(hostD);
   board.style.aspectRatio = `${hostW} / ${hostD}`;
   board.style.backgroundSize = `${(10 / hostW) * 100}% ${(10 / hostD) * 100}%`;
+
+  // 多欄訂製櫃繪製欄分隔輔助線，使上視圖欄位範圍與正視圖對齊
+  if (isCustomCab) {
+    const cols = host.layout?.columns || [];
+    cols.forEach((col, cIdx) => {
+      const ox = getCabinetColumnOffsetX(host, cIdx);
+      const cw = Number(col.width) || 40;
+      if (ox > 0.1) {
+        const divL = el('div', '', 'top-view-col-divider');
+        divL.style.left = `${(ox / hostW) * 100}%`;
+        board.append(divL);
+      }
+      if (ox + cw < hostW - 0.1) {
+        const divR = el('div', '', 'top-view-col-divider');
+        divR.style.left = `${((ox + cw) / hostW) * 100}%`;
+        board.append(divR);
+      }
+    });
+  }
 
   const entries = getHostDirectChildrenSorted(space, host);
   const stackCountMap = new Map();
   for (const e of entries) {
-    const key = `${e.level}::${getComponentLaneIndex(e.comp)}`;
+    const key = `${e.cabInfo?.cabKey || e.level}::${getComponentLaneIndex(e.comp)}`;
     stackCountMap.set(key, (stackCountMap.get(key) || 0) + 1);
   }
+  const minRank = entries.length ? Math.min(...entries.map(e => e.sortRank)) : 0;
+  const maxRank = entries.length ? Math.max(...entries.map(e => e.sortRank)) : 0;
+
+  // 點空白處取消選取
+  body.addEventListener('click', e => {
+    if (e.target.closest('.top-child-item, button, #overlap-picker-popup')) return;
+    if (ui.hostSelectedId) selectDualViewComp(null, space);
+  });
 
   for (const entry of entries) {
     const c = entry.comp;
     const isBox = entry.isBox;
     const basePos = getComponentPosition(c) || { x: 0, y: 0 };
     const colOffsetX = entry.cabInfo?.isCabinet ? getCabinetColumnOffsetX(entry.section, entry.cabInfo.colIdx) : 0;
+    const colW = entry.cabInfo?.isCabinet
+      ? Math.max(10, Number(entry.section?.layout?.columns?.[entry.cabInfo.colIdx]?.width) || hostW)
+      : hostW;
     const pos = { x: basePos.x + colOffsetX, y: basePos.y };
     const rawDim = isBox ? getBoxDimensions(c) : getShelfDimensions(space, c);
     const cRot = normalizeRotation(c.rotation);
     const eff = getRotatedDimensions(rawDim, cRot);
     const hasCustomRot = !isRightAngleRotation(cRot);
-    const activeMatch = ui.zoomLayer === 'all' || Number(ui.zoomLayer) === entry.level;
 
-    const itemEl = el('div', '', `zoom-child-item ${getChildKindClass(c)} ${getLayerToneClass(entry.level, totalLevels)}${activeMatch ? '' : ' dimmed'}${hasCustomRot ? ' has-custom-rot' : ''}`);
+    const activeMatch = ui.hostTopViewLayer === 'all' || (
+      isCustomCab
+        ? (entry.cabInfo?.cabKey === ui.hostTopViewLayer)
+        : (Number(ui.hostTopViewLayer) === entry.level)
+    );
+
+    let toneClass = getLayerToneClass(entry.level, totalLevels);
+    if (isCustomCab) {
+      if (maxRank <= minRank || entry.sortRank >= maxRank) toneClass = 'layer-top';
+      else if (entry.sortRank <= minRank) toneClass = 'layer-bottom';
+      else toneClass = 'layer-mid';
+    }
+
+    const levelFullLabel = entry.cabInfo?.isCabinet
+      ? (entry.cabInfo.label || formatHostLevelDisplayLabel(entry.section || host, entry.cabInfo.cabKey))
+      : formatHostLevelDisplayLabel(host, entry.level, merged);
+    const levelShortTag = entry.cabInfo?.isCabinet
+      ? levelFullLabel
+      : levelFullLabel.replace(/（.*?）/, '');
+
+    const itemEl = el('div', '', `top-child-item ${getChildKindClass(c)} ${toneClass}${activeMatch ? '' : ' dimmed'}${hasCustomRot ? ' has-custom-rot' : ''}`);
     itemEl.dataset.compId = c.id;
     itemEl.dataset.level = String(entry.level);
+    if (entry.cabInfo?.cabKey) itemEl.dataset.cabKey = entry.cabInfo.cabKey;
     itemEl.style.left = `${(pos.x / hostW) * 100}%`;
     itemEl.style.top = `${(pos.y / hostD) * 100}%`;
     itemEl.style.width = `${(eff.w / hostW) * 100}%`;
     itemEl.style.height = `${(eff.d / hostD) * 100}%`;
-    itemEl.style.zIndex = String(entry.level * 10 + entry.stackOrder);
+    itemEl.style.zIndex = String((isCustomCab ? Math.round(entry.sortRank / 10) : entry.level * 10) + entry.stackOrder + 2);
+    itemEl.title = `${isBox ? c.code + ' ' + c.name : c.name}（${levelFullLabel} · ${formatCmValue(eff.w)}×${formatCmValue(eff.d)} cm）`;
 
+    if (ui.hostSelectedId === c.id) itemEl.classList.add('dual-selected');
     if (ui.longSelected && ui.longSelected.id === c.id) itemEl.classList.add('long-selected');
     if (ui.treasure && ui.treasure.targetCompId === c.id) itemEl.classList.add('treasure-target');
+
+    const wRatio = eff.w / hostW;
+    const dRatio = eff.d / hostD;
+    if (wRatio < 0.08 || dRatio < 0.14) itemEl.classList.add('top-tiny');
+    else if (wRatio < 0.16 || dRatio < 0.24) itemEl.classList.add('top-compact');
 
     if (hasCustomRot) {
       const rotBody = el('div', '', 'zoom-rot-body');
@@ -16493,16 +16889,12 @@ function renderZoomHostView(root, space, room, rawHost) {
 
     itemEl.append(
       createComponentArtNode(c, 'zoom-child-art'),
-      el('span', isBox ? c.code : c.name, 'zoom-child-name'),
-      el('span', `${formatCmValue(eff.w)}×${formatCmValue(eff.d)}${cRot ? ` · ${cRot}°` : ''}`, 'zoom-child-meta')
+      el('span', isBox ? c.code : c.name, 'top-child-name'),
+      el('span', levelShortTag, 'top-child-level-tag')
     );
-    if (c.parent?.fitOverride) {
-      itemEl.append(el('span', '≈', 'zoom-fit-badge'));
-    }
-    if (getComponentTiltStatus(space, c)) {
-      itemEl.append(el('span', '↗', 'zoom-tilt-badge'));
-    }
-    const stCount = stackCountMap.get(`${entry.level}::${getComponentLaneIndex(c)}`) || 1;
+    if (c.parent?.fitOverride) itemEl.append(el('span', '≈', 'zoom-fit-badge'));
+    if (getComponentTiltStatus(space, c)) itemEl.append(el('span', '↗', 'zoom-tilt-badge'));
+    const stCount = stackCountMap.get(`${entry.cabInfo?.cabKey || entry.level}::${getComponentLaneIndex(c)}`) || 1;
     const furnChainLen = !isBox ? getStackChain(space, c).length : 1;
     if (furnChainLen > 1) {
       itemEl.append(el('span', `×${furnChainLen}`, 'zoom-stack-badge'));
@@ -16511,54 +16903,86 @@ function renderZoomHostView(root, space, room, rawHost) {
     }
 
     if (activeMatch) {
-      const canDragZoom = Boolean(ui.hostMoveMode);
-      if (!canDragZoom) itemEl.classList.add('move-disabled');
       itemEl.addEventListener('pointerdown', e => {
         if (e.button !== undefined && e.button !== 0) return;
         e.stopPropagation();
-        if (canDragZoom) { try { itemEl.setPointerCapture(e.pointerId); } catch {} }
+        try { itemEl.setPointerCapture(e.pointerId); } catch {}
         const pid = e.pointerId;
         const startX = e.clientX;
         const startY = e.clientY;
         const bRect = board.getBoundingClientRect();
-        const pxPerCmX = bRect.width > 0 ? bRect.width / hostW : 2;
-        const pxPerCmY = bRect.height > 0 ? bRect.height / hostD : 2;
+        const relStartX = bRect.width > 0 ? Math.max(0, Math.min(1, (startX - bRect.left) / bRect.width)) : (pos.x + eff.w / 2) / hostW;
+        const relStartY = bRect.height > 0 ? Math.max(0, Math.min(1, (startY - bRect.top) / bRect.height)) : (pos.y + eff.d / 2) / hostD;
+        const hitsAtStart = getOverlappingObjectsAtHostPoint(space, host, relStartX * hostW, relStartY * hostD, ui.hostTopViewLayer, false);
+
+        // 若已選取的物件也在重疊點下，拖曳時優先拖動已選取的那個物件
+        const pickedHit = (ui.hostSelectedId ? hitsAtStart.find(h => h.comp.id === ui.hostSelectedId) : null)
+          || hitsAtStart.find(h => h.comp.id === c.id)
+          || null;
+        const dragTarget = pickedHit ? pickedHit.comp : c;
+        const dragEntry = entries.find(en => en.comp.id === dragTarget.id) || entry;
+        const dragIsBox = dragEntry.isBox;
+        const dragBasePos = getComponentPosition(dragTarget) || { x: 0, y: 0 };
+        const dragColOffsetX = dragEntry.cabInfo?.isCabinet ? getCabinetColumnOffsetX(dragEntry.section, dragEntry.cabInfo.colIdx) : 0;
+        const dragColW = dragEntry.cabInfo?.isCabinet
+          ? Math.max(10, Number(dragEntry.section?.layout?.columns?.[dragEntry.cabInfo.colIdx]?.width) || hostW)
+          : hostW;
+        const dragStartGlobalPos = { x: dragBasePos.x + dragColOffsetX, y: dragBasePos.y };
+        const dragRawDim = dragIsBox ? getBoxDimensions(dragTarget) : getShelfDimensions(space, dragTarget);
+        const dragEff = getRotatedDimensions(dragRawDim, normalizeRotation(dragTarget.rotation));
+        const dragSection = dragEntry.section || host;
+        const dragLocalLv = dragEntry.localLevel || dragEntry.level;
+        const dragCabOrLvKey = dragEntry.cabInfo?.isCabinet
+          ? (dragEntry.cabInfo.cabKey || makeCabinetRefKey(
+              dragEntry.cabInfo.colId,
+              dragEntry.cabInfo.segId,
+              dragEntry.cabInfo.zone,
+              dragEntry.cabInfo.zone === 'drawer' ? dragEntry.cabInfo.drawerId : dragLocalLv
+            ))
+          : dragLocalLv;
+        const dragNode = board.querySelector(`.top-child-item[data-comp-id="${dragTarget.id}"]`) || itemEl;
+        const frontPanel = byId('host-front-view-panel');
+        const frontChip = frontPanel?.querySelector(`[data-box-id="${dragTarget.id}"], [data-furn-id="${dragTarget.id}"]`) || null;
+        const frontLane = frontChip?.closest('.elev-col.elev-col-exact') || null;
+        const origFrontLaneLeft = frontLane ? frontLane.style.left : '';
+
         let dragging = false;
         let longFired = false;
         let ghostEl = null;
         let floatGhost = null;
-        let lastDrop = { x: pos.x, y: pos.y, ok: true, stacked: false };
-        let lastZoomHapticKey = '';
+        let lastDrop = { x: dragStartGlobalPos.x, y: dragStartGlobalPos.y, localX: dragBasePos.x, ok: true, stacked: false, pushed: false };
+        let lastTopHapticKey = '';
         const autoScroller = createEdgeAutoScroller();
 
         const longTimer = setTimeout(() => {
           if (dragging) return;
           longFired = true;
-          const relX = bRect.width > 0 ? Math.max(0, Math.min(1, (startX - bRect.left) / bRect.width)) : (pos.x + eff.w / 2) / hostW;
-          const relY = bRect.height > 0 ? Math.max(0, Math.min(1, (startY - bRect.top) / bRect.height)) : (pos.y + eff.d / 2) / hostD;
-          const hits = getOverlappingObjectsAtHostPoint(space, host, relX * hostW, relY * hostD, ui.zoomLayer, false);
-          if (hits.length > 1) {
-            showOverlapPicker(hits, startX, startY, cand => selectLongPressedCandidate(cand));
-          } else {
-            selectLongPressedCandidate({ comp: c, isBox, host, level: entry.level });
-          }
+          const hits = hitsAtStart.length ? hitsAtStart : [{ comp: dragTarget, isBox: dragIsBox, host, level: dragEntry.level, label: `${dragIsBox ? dragTarget.code + ' ' + dragTarget.name : dragTarget.name}（${levelFullLabel}）` }];
+          showOverlapPicker(hits, startX, startY, cand => {
+            triggerHapticSelect();
+            selectDualViewComp(cand.comp.id, space);
+          });
         }, 450);
 
-        const entrySection = entry.section || host;
-        const entryLocalLv = entry.localLevel || entry.level;
-        const updateGhost = (desX, desY) => {
-          const fit = resolvePlacementOnLevel(space, entrySection, entryLocalLv, {
-            ...(isBox ? getBoxDimensions(c) : getShelfDimensions(space, c)),
-            rotation: c.rotation || 0,
-            stackable: isStackableComponent(c),
-            presetId: c.presetId || null,
-            kind: c.kind,
+        const updateGhost = (desGlobalX, desY) => {
+          const desiredLocalX = Math.max(0, Math.min(Math.max(0, dragColW - dragEff.w), desGlobalX - dragColOffsetX));
+          const fit = resolvePlacementOnLevel(space, dragSection, dragCabOrLvKey, {
+            ...dragRawDim,
+            rotation: dragTarget.rotation || 0,
+            stackable: isStackableComponent(dragTarget),
+            presetId: dragTarget.presetId || null,
+            kind: dragTarget.kind,
             exactPos: false
-          }, { x: desX, y: desY }, c.id);
+          }, { x: desiredLocalX, y: desY }, dragTarget.id);
+          const resolvedLocalX = (fit.ok || fit.canOverride) && fit.pos ? fit.pos.x : desiredLocalX;
+          const resolvedGlobalX = dragColOffsetX + resolvedLocalX;
+          const resolvedY = (fit.ok || fit.canOverride) && fit.pos ? fit.pos.y : desY;
           lastDrop = {
-            x: (fit.ok || fit.canOverride) && fit.pos ? fit.pos.x : desX,
-            y: (fit.ok || fit.canOverride) && fit.pos ? fit.pos.y : desY,
+            x: resolvedGlobalX,
+            y: resolvedY,
+            localX: resolvedLocalX,
             ok: fit.ok,
+            pushed: Boolean(fit.pushed),
             canOverride: Boolean(fit.canOverride),
             fitOverrideInfo: fit.fitOverrideInfo || null,
             stacked: Boolean(fit.stacked),
@@ -16573,46 +16997,57 @@ function renderZoomHostView(root, space, room, rawHost) {
           ghostEl.className = 'zoom-drag-ghost' + (fit.ok || fit.canOverride ? (fit.stacked ? ' stacked' : '') : ' invalid');
           ghostEl.style.left = `${(lastDrop.x / hostW) * 100}%`;
           ghostEl.style.top = `${(lastDrop.y / hostD) * 100}%`;
-          ghostEl.style.width = `${(eff.w / hostW) * 100}%`;
-          ghostEl.style.height = `${(eff.d / hostD) * 100}%`;
-          ghostEl.textContent = fit.ok ? (fit.stacked ? '疊放' : `${lastDrop.x},${lastDrop.y}`) : (fit.canOverride ? '≈ 確認放' : '放不下');
+          ghostEl.style.width = `${(dragEff.w / hostW) * 100}%`;
+          ghostEl.style.height = `${(dragEff.d / hostD) * 100}%`;
+          ghostEl.textContent = fit.ok
+            ? (fit.stacked ? '疊放' : (fit.pushed ? `避重疊 ${lastDrop.x},${lastDrop.y}` : `${lastDrop.x},${lastDrop.y}`))
+            : (fit.canOverride ? '≈ 確認放' : '放不下');
+
+          // 即時同步更新正視圖該物件左右位置與對齊虛線
+          if (frontLane && (fit.ok || fit.canOverride) && !fit.stacked) {
+            frontLane.style.left = `${(lastDrop.localX / dragColW) * 100}%`;
+          }
+          if (ui.hostSelectedId === dragTarget.id) {
+            const gRect = ghostEl.getBoundingClientRect();
+            syncDualViewLayoutAndLine(gRect.width > 0 ? gRect.left + gRect.width / 2 : null);
+          }
+
           const hKey = `${lastDrop.x},${lastDrop.y},${lastDrop.ok},${lastDrop.canOverride},${lastDrop.stacked}`;
-          if (hKey !== lastZoomHapticKey) {
-            lastZoomHapticKey = hKey;
+          if (hKey !== lastTopHapticKey) {
+            lastTopHapticKey = hKey;
             triggerDragHaptic(8);
           }
         };
 
         const onMove = ev => {
           if (ev.pointerId !== pid) return;
-          if (!canDragZoom) {
-            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) >= 6) clearTimeout(longTimer);
-            return;
-          }
           if (!dragging) {
             if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
             clearTimeout(longTimer);
             if (longFired) {
-              cleanup();
-              startComponentFloatingDrag(c, isBox, ev);
+              cleanup(false);
               return;
             }
             dragging = true;
+            if (ui.hostSelectedId !== dragTarget.id) {
+              selectDualViewComp(dragTarget.id, space);
+            }
             document.body.classList.add('dragging-game-item');
-            itemEl.classList.add('dragging', 'drag-source-dim');
-            floatGhost = createGameDragGhost(itemEl, isBox ? c.code : c.name, ev.clientX, ev.clientY);
+            dragNode.classList.add('dragging', 'drag-source-dim');
+            floatGhost = createGameDragGhost(dragNode, dragIsBox ? dragTarget.code : dragTarget.name, ev.clientX, ev.clientY);
           }
           moveGameDragGhost(floatGhost, ev.clientX, ev.clientY);
           autoScroller.update(ev.clientY);
           const curRect = board.getBoundingClientRect();
-          const curPxX = curRect.width > 0 ? curRect.width / hostW : pxPerCmX;
-          const curPxY = curRect.height > 0 ? curRect.height / hostD : pxPerCmY;
+          const curPxX = curRect.width > 0 ? curRect.width / hostW : 2;
+          const curPxY = curRect.height > 0 ? curRect.height / hostD : 2;
           const dxCm = (ev.clientX - startX) / curPxX;
           const dyCm = (ev.clientY - startY) / curPxY;
-          const snappedX = Math.round(pos.x + dxCm);
-          const snappedY = Math.round(pos.y + dyCm);
-          const clamped = clampCenterInHostBounds(snappedX, snappedY, eff.w, eff.d, hostW, hostD);
-          updateGhost(clamped.x, clamped.y);
+          const snappedGlobalX = Math.round(dragStartGlobalPos.x + dxCm);
+          const snappedY = Math.round(dragStartGlobalPos.y + dyCm);
+          const clampedLocalX = Math.max(0, Math.min(Math.max(0, Math.round(dragColW - dragEff.w)), snappedGlobalX - dragColOffsetX));
+          const clampedY = Math.max(0, Math.min(Math.max(0, Math.round(hostD - dragEff.d)), snappedY));
+          updateGhost(dragColOffsetX + clampedLocalX, clampedY);
         };
 
         const cleanup = (bounceBack = false) => {
@@ -16621,11 +17056,13 @@ function renderZoomHostView(root, space, room, rawHost) {
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onEnd);
           window.removeEventListener('pointercancel', onEnd);
-          if (canDragZoom) { try { itemEl.releasePointerCapture(pid); } catch {} }
+          try { itemEl.releasePointerCapture(pid); } catch {}
           document.body.classList.remove('dragging-game-item');
-          itemEl.classList.remove('dragging', 'drag-source-dim');
+          dragNode.classList.remove('dragging', 'drag-source-dim');
+          if (frontLane && bounceBack) frontLane.style.left = origFrontLaneLeft;
           if (ghostEl) { ghostEl.remove(); ghostEl = null; }
-          if (floatGhost) { dismissGameDragGhost(floatGhost, bounceBack ? itemEl : null); floatGhost = null; }
+          if (floatGhost) { dismissGameDragGhost(floatGhost, bounceBack ? dragNode : null); floatGhost = null; }
+          syncDualViewLayoutAndLine();
         };
 
         const onEnd = ev => {
@@ -16635,14 +17072,16 @@ function renderZoomHostView(root, space, room, rawHost) {
             const movedDist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
             cleanup(false);
             if (ev.type === 'pointerup' && movedDist < 6) {
-              if (isBox) openBoxDetail(c.id);
-              else if ((c.kind || furnitureTypeToKind(c.type)) === 'bookpile') {
-                openBookpileView(c);
-              } else if (isElevationFurniture(c)) {
-                enterHostView(c, { preserveMoveMode: true });
-                render();
+              const curRect = board.getBoundingClientRect();
+              const rx = curRect.width > 0 ? Math.max(0, Math.min(1, (ev.clientX - curRect.left) / curRect.width)) : relStartX;
+              const ry = curRect.height > 0 ? Math.max(0, Math.min(1, (ev.clientY - curRect.top) / curRect.height)) : relStartY;
+              const tapHits = getOverlappingObjectsAtHostPoint(space, host, rx * hostW, ry * hostD, ui.hostTopViewLayer, false);
+              if (tapHits.length > 1) {
+                showOverlapPicker(tapHits, ev.clientX, ev.clientY, cand => selectDualViewComp(cand.comp.id, space));
+              } else if (tapHits.length === 1) {
+                selectDualViewComp(tapHits[0].comp.id, space);
               } else {
-                openNestedFurnDialog(c);
+                selectDualViewComp(null, space);
               }
             }
             return;
@@ -16653,42 +17092,57 @@ function renderZoomHostView(root, space, room, rawHost) {
               showToast(lastDrop.reason || '無法放置於該位置', true);
               return;
             }
-            const entryCabKey = entry.cabInfo?.isCabinet
-              ? makeCabinetRefKey(
-                  entry.cabInfo.colId,
-                  entry.cabInfo.segId,
-                  entry.cabInfo.zone,
-                  entry.cabInfo.zone === 'drawer' ? entry.cabInfo.drawerId : entryLocalLv
-                )
-              : entryLocalLv;
-            const localDropX = Math.max(0, lastDrop.x - colOffsetX);
-            const attemptZoomDrop = (allowOv = false) => (lastDrop.stackedFurniture && lastDrop.stackTargetFurn)
-              ? stackFurnitureOn(space, c, lastDrop.stackTargetFurn, { allowFitOverride: allowOv })
-              : moveAnyComponentToSlot(space, c, entrySection.id, entryCabKey, 'auto', { x: localDropX, y: lastDrop.y }, { allowFitOverride: allowOv });
-            const res = attemptZoomDrop(false);
+            if (!lastDrop.stackedFurniture &&
+                Math.abs(lastDrop.x - dragStartGlobalPos.x) < 0.1 &&
+                Math.abs(lastDrop.y - dragStartGlobalPos.y) < 0.1) {
+              cleanup(true);
+              return;
+            }
+            const preSnap = captureUndoSnapshot(`調整「${dragTarget.code || dragTarget.name}」位置`);
+            const attemptTopDrop = (allowOv = false) => (lastDrop.stackedFurniture && lastDrop.stackTargetFurn)
+              ? stackFurnitureOn(space, dragTarget, lastDrop.stackTargetFurn, { allowFitOverride: allowOv })
+              : moveAnyComponentToSlot(space, dragTarget, dragSection.id, dragCabOrLvKey, 'auto', { x: lastDrop.localX, y: lastDrop.y }, { allowFitOverride: allowOv });
+            const res = attemptTopDrop(false);
             if (res.ok) {
+              commitUndoSnapshot(preSnap);
               cleanup(false);
+              ui.hostSelectedId = dragTarget.id;
               saveState();
               render();
-              if (lastDrop.stackedFurniture && lastDrop.stackTargetFurn) {
-                showToast(`已將「${c.name}」往上疊放到「${lastDrop.stackTargetFurn.name}」`);
-              }
+              const moveMsg = (lastDrop.stackedFurniture && lastDrop.stackTargetFurn)
+                ? `已將「${dragTarget.name}」往上疊放到「${lastDrop.stackTargetFurn.name}」`
+                : (lastDrop.pushed
+                  ? `已避開同格重疊，移至 ${lastDrop.x},${lastDrop.y}`
+                  : `已調整「${dragTarget.code || dragTarget.name}」位置`);
+              showToast(moveMsg, {
+                variant: 'success',
+                actionLabel: '復原',
+                onAction: () => popAndRestoreUndoSnapshot()
+              });
               return;
             }
             if (res.canOverride) {
-              cleanup(false);
+              cleanup(true);
               promptFitOverrideConfirm(res, () => {
-                const ovRes = attemptZoomDrop(true);
+                const ovSnap = captureUndoSnapshot(`調整「${dragTarget.code || dragTarget.name}」位置`);
+                const ovRes = attemptTopDrop(true);
                 if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
+                commitUndoSnapshot(ovSnap);
+                ui.hostSelectedId = dragTarget.id;
                 saveState();
                 render();
+                showToast(`已調整「${dragTarget.code || dragTarget.name}」位置`, {
+                  variant: 'success',
+                  actionLabel: '復原',
+                  onAction: () => popAndRestoreUndoSnapshot()
+                });
               });
               return;
             }
             cleanup(true);
-            showToast(res.reason, true);
+            showToast(res.reason || '無法放置於該位置', true);
           } else {
-            cleanup(false);
+            cleanup(true);
           }
         };
 
@@ -16701,8 +17155,75 @@ function renderZoomHostView(root, space, room, rawHost) {
     board.append(itemEl);
   }
 
-  vp.append(board);
-  root.append(vp);
+  inner.append(board, el('span', '前', 'top-view-edge-label edge-front'));
+  body.append(inner);
+  panel.append(body);
+  return panel;
+}
+
+function createDualViewSplitter(topBodyEl) {
+  const splitter = el('div', '', 'dual-splitter');
+  splitter.id = 'dual-view-splitter';
+  splitter.setAttribute('role', 'separator');
+  splitter.setAttribute('aria-orientation', 'horizontal');
+  splitter.setAttribute('aria-label', '調整上視圖高度');
+
+  splitter.append(el('span', '', 'dual-splitter-grip'));
+
+  const collapseBtn = el('button', ui.hostTopViewCollapsed ? '▼ 展開上視圖' : '▲ 收合上視圖', 'dual-collapse-btn');
+  collapseBtn.type = 'button';
+  collapseBtn.id = 'btn-collapse-top-view';
+  collapseBtn.setAttribute('aria-expanded', String(!ui.hostTopViewCollapsed));
+  collapseBtn.addEventListener('pointerdown', e => e.stopPropagation());
+  collapseBtn.onclick = e => {
+    e.stopPropagation();
+    ui.hostTopViewCollapsed = !ui.hostTopViewCollapsed;
+    render();
+  };
+  splitter.append(collapseBtn);
+
+  splitter.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest('button')) return;
+    e.preventDefault();
+    if (ui.hostTopViewCollapsed) {
+      ui.hostTopViewCollapsed = false;
+      topBodyEl.classList.remove('collapsed');
+      collapseBtn.textContent = '▲ 收合上視圖';
+      collapseBtn.setAttribute('aria-expanded', 'true');
+    }
+    try { splitter.setPointerCapture(e.pointerId); } catch {}
+    const pid = e.pointerId;
+    const startY = e.clientY;
+    const startH = topBodyEl.getBoundingClientRect().height || 180;
+    const vh = window.innerHeight || document.documentElement?.clientHeight || 650;
+    const maxH = Math.max(260, Math.round(vh * 0.72));
+    splitter.classList.add('dragging');
+
+    const onMove = ev => {
+      if (ev.pointerId !== pid) return;
+      const nextH = Math.max(120, Math.min(maxH, Math.round(startH + (ev.clientY - startY))));
+      ui.hostTopViewHeightPx = nextH;
+      topBodyEl.style.height = `${nextH}px`;
+      syncDualViewLayoutAndLine();
+    };
+
+    const onEnd = ev => {
+      if (ev && ev.pointerId !== undefined && ev.pointerId !== pid) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      try { splitter.releasePointerCapture(pid); } catch {}
+      splitter.classList.remove('dragging');
+      syncDualViewLayoutAndLine();
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+  });
+
+  return splitter;
 }
 
 function renderGroupWallPanel(root, space, room, group) {
@@ -16915,7 +17436,7 @@ function renderGroupWallPanel(root, space, room, group) {
         } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
           layerBox.style.cursor = 'pointer';
           layerBox.onclick = e => {
-            if (e.target.closest('.box-chip, .level-item-pill, button, input, label, select')) return;
+            if (e.target.closest('.box-chip, .furn-chip, .level-item-pill, button, input, label, select')) return;
             openCellActionSheet(mod, lvNum, modCellLabel, lvH);
           };
         }
@@ -17832,29 +18353,14 @@ function renderRoomView(root) {
     ui.openGroupId = null;
   }
 
-  // 若處於宿主放大模式，優先渲染放大俯視圖＋下方立面圖
+  // 若舊狀態帶有 zoomHostId，統一導向家具頁雙視圖並開啟上視圖
   if (ui.zoomHostId && !ui.ghostPlacement) {
-    const zoomedHost = space.furniture.find(f =>
-      f.id === ui.zoomHostId &&
-      isElevationFurniture(f) &&
-      !isComponentInInbox(f) &&
-      getFurnitureRoomId(space, f) === room.id
-    );
-    if (zoomedHost) {
-      renderZoomHostView(root, space, room, zoomedHost);
-      renderRackPanel(root, space, zoomedHost, room);
-      if (ui.openBookpileId) {
-        const bp = space.furniture.find(f => f.id === ui.openBookpileId && (f.kind === 'bookpile' || f.type === 'bookpile') && !isComponentInInbox(f));
-        if (bp) renderBookpilePanel(root, space, bp);
-        else ui.openBookpileId = null;
-      }
-      syncRoomOverlays(space, room);
-      return;
-    }
+    ui.openRackId = ui.zoomHostId;
     ui.zoomHostId = null;
+    ui.hostTopViewOpen = true;
   }
 
-  // 若進入單一家具頁面，全頁聚焦該家具正立面與格子（預設開門）
+  // 若進入單一家具頁面，全頁聚焦該家具正立面與格子（預設同時開上視圖＋正視圖）
   if (ui.openRackId && !ui.ghostPlacement) {
     const rack = space.furniture.find(f =>
       f.id === ui.openRackId &&
@@ -18897,6 +19403,8 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
         lastElevHapticKey = '';
         document.body.classList.add('dragging-game-item');
         chip.classList.add('dragging-box', 'drag-source-dim');
+        const soloCol = chip.closest('.elev-col.elev-col-exact');
+        if (soloCol && soloCol.dataset.soloId === dragComp.id) soloCol.classList.add('drag-pass-through');
         ghost = createGameDragGhost(chip, fallbackLabel, ev.clientX, ev.clientY);
       }
       moveGameDragGhost(ghost, ev.clientX, ev.clientY);
@@ -18904,6 +19412,7 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
       const hit = resolveAt(ev);
       lastEval = hit.evalRes;
       applyElevDropHover(hit.evalRes, hit.slotEl, hit.hitChip);
+      if (typeof syncTopViewLiveDrag === 'function') syncTopViewLiveDrag(space, rack, dragComp, lastEval);
     };
 
     const cleanup = (bounceBack = false) => {
@@ -18915,7 +19424,10 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
       if (draggable) { try { chip.releasePointerCapture(pid); } catch {} }
       document.body.classList.remove('dragging-game-item');
       chip.classList.remove('dragging-box', 'drag-source-dim');
+      const soloCol = chip.closest('.elev-col.elev-col-exact');
+      if (soloCol) soloCol.classList.remove('drag-pass-through');
       clearElevDropHover(true);
+      if (typeof syncTopViewLiveDrag === 'function') syncTopViewLiveDrag(space, rack, dragComp, null);
       if (ghost) {
         dismissGameDragGhost(ghost, bounceBack ? chip : null);
         ghost = null;
@@ -18978,11 +19490,12 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   chip.type = 'button';
   chip.dataset.boxId = box.id;
   chip.style.height = `${boxPx}px`;
-  chip.style.width = `${widthPct.toFixed(1)}%`;
+  chip.style.width = `${widthPct.toFixed(3)}%`;
   chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${rot ? ` · ${rot}°` : ''} · ${itemCount} 件${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}）`;
   chip.setAttribute('aria-label', `${box.code} ${box.name}，${itemCount} 件`);
 
   if (ui.highlightBoxId === box.id) chip.classList.add('highlighted');
+  if (ui.hostSelectedId === box.id) chip.classList.add('dual-selected');
   if (ui.movingBoxId === box.id) chip.classList.add('moving-source');
   if (!hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
 
@@ -19024,7 +19537,15 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
     draggable: Boolean(ui.hostMoveMode) && !ui.movingBoxId && !isStack,
     srcLevel: getBoxSlotLocation(box).level,
     fallbackLabel: box.code,
-    onTap: () => { if (!ui.movingBoxId) openBoxDetail(box.id); },
+    onTap: () => {
+      if (ui.movingBoxId) return;
+      const dualActive = !isStack && ui.hostTopViewOpen !== false && Boolean(byId('host-top-view-panel'));
+      if (dualActive && !ui.carrying && ui.hostSelectedId !== box.id) {
+        selectDualViewComp(box.id, space);
+        return;
+      }
+      openBoxDetail(box.id);
+    },
     onLongPress: () => {
       const roomObj = space.rooms.find(r => r.id === (getFurnitureRoomId(space, getRootFurniture(space, rack)) || ui.roomId)) || null;
       showLongQuickMenu(space, roomObj, box, true);
@@ -19062,7 +19583,7 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
   chip.setAttribute('tabindex', '0');
   chip.dataset.furnId = childFurn.id;
   chip.style.height = `${chipPx}px`;
-  chip.style.width = `${widthPct.toFixed(1)}%`;
+  chip.style.width = `${widthPct.toFixed(3)}%`;
   const noteStr = childFurn.note ? ` · ${childFurn.note}` : '';
   const unitTxt = isBookpile ? '本' : '件';
   chip.title = `${childFurn.name}（${formatCmValue(childDim.w)}×${formatCmValue(childDim.d)}×${formatCmValue(childDim.h)} cm${rot ? ` · ${rot}°` : ''}${isDevice ? '' : ` · 內含 ${innerCount} ${unitTxt}`}${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}${noteStr}）`;
@@ -19070,6 +19591,7 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
 
   const hlSet = new Set(Array.isArray(ui.highlightChainIds) ? ui.highlightChainIds : []);
   if (ui.highlightRackId === childFurn.id || hlSet.has(childFurn.id)) chip.classList.add('highlighted');
+  if (ui.hostSelectedId === childFurn.id) chip.classList.add('dual-selected');
   if (!hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
 
   const codeOnly = chipPx < 28 || chipPxW < 64;
@@ -19147,7 +19669,15 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
     draggable: Boolean(ui.hostMoveMode) && !ui.movingBoxId,
     srcLevel: getComponentSlotLocation(childFurn).level,
     fallbackLabel: childFurn.name,
-    onTap: () => { if (!ui.movingBoxId) openChildElevation(); },
+    onTap: () => {
+      if (ui.movingBoxId) return;
+      const dualActive = ui.hostTopViewOpen !== false && Boolean(byId('host-top-view-panel'));
+      if (dualActive && !ui.carrying && ui.hostSelectedId !== childFurn.id) {
+        selectDualViewComp(childFurn.id, space);
+        return;
+      }
+      openChildElevation();
+    },
     onLongPress: () => openNestedFurnDialog(childFurn)
   });
 
@@ -19662,64 +20192,119 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
   const levelDisplayWhere = cabNorm?.isCabinet ? (cabNorm.shortLabel || cabNorm.label) : `第 ${levelNum} 層`;
   const openingH = Number.isFinite(summary.openingH) ? summary.openingH : levelH;
   const hasLipLimit = openingH < levelH - 1e-6;
-  const levelW = summary.levelW || rackDim.w;
+  const levelW = Math.max(1, summary.levelW || rackDim.w);
   const levelD = cabNorm?.isCabinet ? cabNorm.innerD : rackDim.d;
-  const slots = el('div', '', 'elev-cols');
+  const slots = el('div', '', 'elev-cols elev-cols-exact');
   const slotAreaRefs = [];
 
   const sortedLanes = [...summary.lanes].sort((a, b) => (a.x ?? 0) - (b.x ?? 0) || a.col - b.col);
-  let cursorX = 0;
+  const laneHeights = sortedLanes.map(lane => {
+    let hPx = 16;
+    for (const item of lane.items) {
+      const isFurn = space.furniture.some(f => f.id === item.id);
+      const rawDim = isFurn ? getShelfDimensions(space, item) : getBoxDimensions(item);
+      const effDim = getRotatedDimensions(rawDim, normalizeRotation(item.rotation));
+      hPx += isFurn
+        ? Math.max(22, Math.round((effDim.h || 30) * pxPerCm))
+        : Math.max(14, Math.round((effDim.h || 20) * pxPerCm));
+    }
+    return hPx;
+  });
+  const maxLanePx = laneHeights.length ? Math.max(...laneHeights) : 0;
+  const areaH = Math.max(levelPx + (sortedLanes.length ? 16 : 0), maxLanePx, 48);
+  slots.style.minHeight = `${areaH}px`;
+  slots.style.height = `${areaH}px`;
 
-  for (const lane of sortedLanes) {
-    const laneStart = Math.max(0, Math.min(levelW, Number(lane.x) || 0));
-    const gapW = Math.round((laneStart - cursorX) * 10) / 10;
-    if (gapW > 1.5) {
-      const gapEl = el('div', '', 'elev-col elev-col-gap');
-      gapEl.dataset.rackId = rack.id;
-      gapEl.dataset.level = String(levelNum);
-      if (levelRefIsCab) gapEl.dataset.cabKey = levelNum;
-      gapEl.dataset.slot = 'new';
-      gapEl.dataset.gapX = String(cursorX);
-      gapEl.style.flex = `${gapW} 1 0%`;
-      gapEl.style.minHeight = `${Math.max(48, levelPx)}px`;
-      if (movingBox) {
-        const fitGap = fitsInLevel(space, rack, levelNum, {
-          ...getBoxDimensions(movingBox),
+  const remW = summary.remainingWidth;
+  const bgDrop = el('div', '', 'elev-cols-drop-bg' + (sortedLanes.length === 0 ? ' elev-col-empty' : ''));
+  bgDrop.dataset.rackId = rack.id;
+  bgDrop.dataset.level = String(levelNum);
+  if (levelRefIsCab) bgDrop.dataset.cabKey = levelNum;
+  bgDrop.dataset.slot = 'new';
+
+  if (movingBox && (remW > 0.05 || sortedLanes.length === 0)) {
+    const mLoc = getBoxSlotLocation(movingBox);
+    const fullLanesNow = getLevelStacks2D(space, rack.id, levelNum, null);
+    const selfLaneNow = fullLanesNow.find(ln => ln.items.some(it => it.id === movingBox.id));
+    const sameTargetLevel = levelRefIsCab
+      ? isSameCabinetAddress(mLoc, levelNum, rack)
+      : Number(mLoc.level) === Number(levelNum);
+    const isAlreadySolo = mLoc.componentId === rack.id && sameTargetLevel &&
+      (!selfLaneNow || selfLaneNow.items.length <= 1);
+    const rawDim = getBoxDimensions(movingBox);
+    const fit = isAlreadySolo
+      ? { ok: false, reason: '箱子已在獨立欄中' }
+      : fitsInLevel(space, rack, levelNum, {
+          ...rawDim,
           rotation: movingBox.rotation || 0,
           stackable: isStackableComponent(movingBox),
           presetId: movingBox.presetId || null,
-          kind: movingBox.kind,
-          pos: { x: cursorX, y: 0 },
-          exactPos: false
-        }, 'auto', movingBox.id);
-        gapEl.classList.add(fitGap.ok ? 'drop-valid' : (fitGap.canOverride ? 'drop-valid' : 'drop-invalid'));
-        gapEl.onclick = () => {
-          const finishGap = res => {
-            ui.movingBoxId = null;
-            saveState();
-            render();
-            showPlacementToast(`已將 ${movingBox.code} 移至${levelDisplayWhere}`, res);
-          };
-          const attemptGap = (allowOv = false) => moveBoxToSlot(space, movingBox, rack.id, levelNum, 'auto', { x: cursorX, y: 0 }, { allowFitOverride: allowOv });
-          const res = attemptGap(false);
-          if (res.ok) { finishGap(res); return; }
-          if (res.canOverride) {
-            promptFitOverrideConfirm(res, () => {
-              const ovRes = attemptGap(true);
-              if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
-              finishGap(ovRes);
-            });
-            return;
-          }
-          showToast(res.reason, true);
-        };
+          kind: movingBox.kind
+        }, 'new', movingBox.id);
+    const cls = fit.ok ? (fit.warn === 'tilt' ? 'drop-warn' : 'drop-valid') : (fit.canOverride ? 'drop-valid' : 'drop-invalid');
+    bgDrop.classList.add(cls);
+    bgDrop.dataset.dropAction = fit.ok ? (fit.warn === 'tilt' ? '放入·要斜放' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
+    bgDrop.onclick = ev => {
+      const boxDim = getRotatedDimensions(rawDim, normalizeRotation(movingBox.rotation));
+      const tapX = sortedLanes.length > 0 ? computeElevationDropPosX(space, ev, slots, rack, boxDim.w) : null;
+      const desiredPos = tapX !== null ? { x: tapX, y: 0 } : null;
+      const finishNewLane = res => {
+        ui.movingBoxId = null;
+        saveState();
+        render();
+        const where = levelRefIsCab ? levelDisplayWhere : `${levelDisplayWhere} ${getShelfSlotLabel(rack, res.slot, levelNum)}`;
+        showPlacementToast(`已將 ${movingBox.code} 移至${where}`, res);
+      };
+      const attemptNewLane = (allowOv = false) => moveBoxToSlot(space, movingBox, rack.id, levelNum, desiredPos ? 'auto' : 'new', desiredPos, { allowFitOverride: allowOv });
+      const res = attemptNewLane(false);
+      if (res.ok) { finishNewLane(res); return; }
+      if (res.canOverride) {
+        promptFitOverrideConfirm(res, () => {
+          const ovRes = attemptNewLane(true);
+          if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
+          finishNewLane(ovRes);
+        });
+        return;
       }
-      slots.append(gapEl);
-      cursorX = laneStart;
-    }
+      showToast(res.reason, true);
+    };
+  }
 
+  if (sortedLanes.length === 0) {
+    const isCarryActive = Boolean(ui.carrying);
+    const isNarrowEmpty = availW < 140;
+    if (!isEdit && !movingBox && !isCarryActive) {
+      bgDrop.append(el('span', isNarrowEmpty ? '＋' : '點這格放箱子或物品', 'lane-empty-label'));
+    } else if (isCarryActive) {
+      bgDrop.append(el('span', '點這格放入', 'lane-empty-label'));
+    } else {
+      bgDrop.append(el('span', isNarrowEmpty ? `${formatCmValue(remW)} cm` : `剩 ${formatCmValue(remW)} cm 寬`, 'lane-empty-label'));
+      const addBoxBtn = el('button', isNarrowEmpty ? '＋' : '＋ 加箱子', 'slot-add-btn');
+      addBoxBtn.type = 'button';
+      addBoxBtn.setAttribute('aria-label', '加箱子');
+      addBoxBtn.onclick = e => {
+        e.stopPropagation();
+        openBoxDialog(rack, levelNum, 'auto');
+      };
+      bgDrop.append(addBoxBtn);
+    }
+  }
+  slots.append(bgDrop);
+
+  for (const lane of sortedLanes) {
+    const laneStart = Math.max(0, Math.min(levelW, Number(lane.x) || 0));
     const colKey = lane.slot;
-    const slotEl = el('div', '', 'elev-col');
+    const overlapsX = sortedLanes.some(other =>
+      other !== lane &&
+      (Number(other.x) || 0) < laneStart + lane.width - 0.1 &&
+      (Number(other.x) || 0) + other.width > laneStart + 0.1
+    );
+    const laneRemIntH = Math.max(0, Math.round((levelH - lane.totalHeight) * 10) / 10);
+    const laneRemOpenH = Math.max(0, Math.round((openingH - lane.totalHeight) * 10) / 10);
+    const estLanePx = Math.max(48, Math.round((availW * (lane.width / levelW)) - 8));
+    const isNarrowLane = estLanePx < 85;
+
+    const slotEl = el('div', '', 'elev-col elev-col-exact' + (isNarrowLane ? ' elev-col-narrow' : '') + (movingBox && !overlapsX ? ' stretch-full' : ''));
     slotEl.dataset.rackId = rack.id;
     slotEl.dataset.level = String(levelNum);
     if (levelRefIsCab) slotEl.dataset.cabKey = levelNum;
@@ -19728,13 +20313,10 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     slotEl.dataset.laneX = String(lane.x);
     slotEl.dataset.laneY = String(lane.y);
     slotEl.dataset.targetId = lane.items[0]?.id || '';
-    slotEl.style.flex = `${Math.max(12, lane.width)} 1 0%`;
-
-    const laneRemIntH = Math.max(0, Math.round((levelH - lane.totalHeight) * 10) / 10);
-    const laneRemOpenH = Math.max(0, Math.round((openingH - lane.totalHeight) * 10) / 10);
-    const estLanePx = Math.max(48, Math.round((availW * (lane.width / Math.max(1, levelW))) - 8));
-    const isNarrowLane = estLanePx < 85;
-    if (isNarrowLane) slotEl.classList.add('elev-col-narrow');
+    if (lane.items.length === 1) slotEl.dataset.soloId = lane.items[0].id;
+    slotEl.style.left = `${(laneStart / levelW) * 100}%`;
+    slotEl.style.width = `${(lane.width / levelW) * 100}%`;
+    slotEl.style.zIndex = String(2 + Math.round(Number(lane.y) || 0));
 
     if (movingBox) {
       const mLoc = getBoxSlotLocation(movingBox);
@@ -19798,10 +20380,8 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     const slotArea = el('div', '', 'slot-area');
     slotArea.dataset.levelCm = String(levelH);
     slotArea.dataset.pxPerCm = String(pxPerCm);
-    slotArea.style.minHeight = `${levelPx}px`;
-    if (lane.totalHeight <= levelH + 1e-6) {
-      slotArea.style.height = `${levelPx}px`;
-    }
+    slotArea.style.minHeight = '0';
+    slotArea.style.height = 'auto';
 
     const laneHasFitOverride = lane.items.some(it => Boolean(it?.parent?.fitOverride));
     lane.items.forEach((item, idx) => {
@@ -19813,86 +20393,7 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     });
     slotEl.append(slotArea);
     slots.append(slotEl);
-    slotAreaRefs.push({ slotKey: colKey, slotArea, slotHeadRem, usedH: lane.totalHeight, stackable: lane.stackable });
-    cursorX = Math.max(cursorX + lane.width, laneStart + lane.width);
-  }
-
-  const remW = summary.remainingWidth;
-  const trailW = Math.max(0, Math.round((levelW - cursorX) * 10) / 10);
-  if (remW > 0.05 || sortedLanes.length === 0) {
-    const dispEmptyW = sortedLanes.length === 0 ? levelW : (trailW > 0.5 ? trailW : remW);
-    const estEmptyPx = Math.round(availW * (dispEmptyW / Math.max(1, levelW)));
-    const isNarrowEmpty = estEmptyPx < 68;
-    const emptyLane = el('div', '', 'elev-col elev-col-empty' + (isNarrowEmpty ? ' elev-col-narrow' : ''));
-    emptyLane.dataset.rackId = rack.id;
-    emptyLane.dataset.level = String(levelNum);
-    if (levelRefIsCab) emptyLane.dataset.cabKey = levelNum;
-    emptyLane.dataset.slot = 'new';
-    emptyLane.style.flex = sortedLanes.length === 0 ? '1 1 100%' : `${Math.max(18, dispEmptyW)} 1 0%`;
-    emptyLane.style.minHeight = `${Math.max(48, levelPx)}px`;
-
-    if (movingBox) {
-      const mLoc = getBoxSlotLocation(movingBox);
-      const fullLanesNow = getLevelStacks2D(space, rack.id, levelNum, null);
-      const selfLaneNow = fullLanesNow.find(ln => ln.items.some(it => it.id === movingBox.id));
-      const sameTargetLevel = levelRefIsCab
-        ? isSameCabinetAddress(mLoc, levelNum, rack)
-        : Number(mLoc.level) === Number(levelNum);
-      const isAlreadySolo = mLoc.componentId === rack.id && sameTargetLevel &&
-        (!selfLaneNow || selfLaneNow.items.length <= 1);
-      const rawDim = getBoxDimensions(movingBox);
-      const fit = isAlreadySolo
-        ? { ok: false, reason: '箱子已在獨立欄中' }
-        : fitsInLevel(space, rack, levelNum, {
-            ...rawDim,
-            rotation: movingBox.rotation || 0,
-            stackable: isStackableComponent(movingBox),
-            presetId: movingBox.presetId || null,
-            kind: movingBox.kind
-          }, 'new', movingBox.id);
-      const cls = fit.ok ? (fit.warn === 'tilt' ? 'drop-warn' : 'drop-valid') : (fit.canOverride ? 'drop-valid' : 'drop-invalid');
-      emptyLane.classList.add(cls);
-      emptyLane.dataset.dropAction = fit.ok ? (fit.warn === 'tilt' ? '放入·要斜放' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
-      emptyLane.onclick = () => {
-        const finishNewLane = res => {
-          ui.movingBoxId = null;
-          saveState();
-          render();
-          const where = levelRefIsCab ? levelDisplayWhere : `${levelDisplayWhere} ${getShelfSlotLabel(rack, res.slot, levelNum)}`;
-          showPlacementToast(`已將 ${movingBox.code} 移至${where}`, res);
-        };
-        const attemptNewLane = (allowOv = false) => moveBoxToSlot(space, movingBox, rack.id, levelNum, 'new', null, { allowFitOverride: allowOv });
-        const res = attemptNewLane(false);
-        if (res.ok) { finishNewLane(res); return; }
-        if (res.canOverride) {
-          promptFitOverrideConfirm(res, () => {
-            const ovRes = attemptNewLane(true);
-            if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
-            finishNewLane(ovRes);
-          });
-          return;
-        }
-        showToast(res.reason, true);
-      };
-    }
-
-    const isCarryActive = Boolean(ui.carrying);
-    if (!isEdit && !movingBox && !isCarryActive) {
-      emptyLane.append(el('span', isNarrowEmpty ? '＋' : '點這格放箱子或物品', 'lane-empty-label'));
-    } else if (isCarryActive) {
-      emptyLane.append(el('span', '點這格放入', 'lane-empty-label'));
-    } else {
-      emptyLane.append(el('span', isNarrowEmpty ? `${formatCmValue(remW)} cm` : `剩 ${formatCmValue(remW)} cm 寬`, 'lane-empty-label'));
-      const addBoxBtn = el('button', isNarrowEmpty ? '＋' : '＋ 加箱子', 'slot-add-btn');
-      addBoxBtn.type = 'button';
-      addBoxBtn.setAttribute('aria-label', '加箱子');
-      addBoxBtn.onclick = e => {
-        e.stopPropagation();
-        openBoxDialog(rack, levelNum, 'auto');
-      };
-      emptyLane.append(addBoxBtn);
-    }
-    slots.append(emptyLane);
+    slotAreaRefs.push({ slotKey: colKey, slotArea, slotHeadRem, usedH: lane.totalHeight, stackable: lane.stackable, colsEl: slots });
   }
 
   return { slots, summary, slotAreaRefs };
@@ -21260,7 +21761,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
         } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
           layerBox.style.cursor = 'pointer';
           layerBox.onclick = e => {
-            if (e.target.closest('.box-chip, .level-item-pill, button, input, label, select')) return;
+            if (e.target.closest('.box-chip, .furn-chip, .level-item-pill, button, input, label, select')) return;
             openCellActionSheet(rack, cabKey, tdInfo?.label || cellShortLabel, levelH);
           };
         }
@@ -21478,7 +21979,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
         } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
           underBox.style.cursor = 'pointer';
           underBox.onclick = e => {
-            if (e.target.closest('.box-chip, .level-item-pill, button, input, label, select')) return;
+            if (e.target.closest('.box-chip, .furn-chip, .level-item-pill, button, input, label, select')) return;
             openCellActionSheet(rack, underKey, underLabelFull, underH);
           };
         }
@@ -21575,7 +22076,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
         } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
           face.style.cursor = 'pointer';
           face.onclick = e => {
-            if (e.target.closest('.box-chip, .level-item-pill, button, input, label, select')) return;
+            if (e.target.closest('.box-chip, .furn-chip, .level-item-pill, button, input, label, select')) return;
             openCellActionSheet(rack, dKey, dLabelFull, dDim.h);
           };
         } else {
@@ -21784,29 +22285,17 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
   const doorsClosed = Boolean(hasDoors && ui.hostDoorsClosed?.[rack.id]);
 
   // 家具頁面頂端固定列：← 返回房間 ＋ 名稱 ＋ 搬動開關
-  if (ui.zoomHostId !== rack.id) {
-    const backRoomBtn = room ? el('button', `← 返回 ${room.name}`, 'back') : null;
-    if (backRoomBtn) {
-      backRoomBtn.type = 'button';
-      backRoomBtn.id = 'btn-back-to-room';
-      backRoomBtn.onclick = () => {
-        exitHostViewToRoom();
-        render();
-      };
-    }
-    const extraBtns = [];
-    if (kind !== 'stack') {
-      const zoomToggleBtn = el('button', '🗺 平面放大', 'ghost-btn');
-      zoomToggleBtn.type = 'button';
-      zoomToggleBtn.id = 'btn-toggle-host-zoom';
-      zoomToggleBtn.onclick = () => {
-        ui.zoomHostId = ui.zoomHostId === rack.id ? null : rack.id;
-        render();
-      };
-      extraBtns.push(zoomToggleBtn);
-    }
-    panel.append(createHostMoveStickyBar(rack, isStack ? ' · 地面箱堆' : '', backRoomBtn, extraBtns));
+  const backRoomBtn = room ? el('button', `← 返回 ${room.name}`, 'back') : null;
+  if (backRoomBtn) {
+    backRoomBtn.type = 'button';
+    backRoomBtn.id = 'btn-back-to-room';
+    backRoomBtn.onclick = () => {
+      exitHostViewToRoom();
+      render();
+    };
   }
+  const titleSuffix = isStack ? ' · 地面箱堆' : (isStackedMulti ? ` · 共 ${stackChain.length} 節` : '');
+  panel.append(createHostMoveStickyBar(rack, titleSuffix, backRoomBtn));
 
   if (rack.approxSize) {
     const approxBanner = el('button', '⚠️ 尺寸為估計，點此填實際', 'approx-size-banner');
@@ -21841,19 +22330,31 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
   }
 
   const head = el('div', '', 'view-head');
-  const titleText = isStack
-    ? `${rack.name} · 地面箱堆`
-    : isStackedMulti
-      ? `${rack.name} · 共 ${stackChain.length} 節`
-      : rack.name;
-  const title = el('h2');
-  title.style.display = 'flex';
-  title.style.alignItems = 'center';
-  title.style.gap = '6px';
-  title.append(createComponentArtNode(rack, 'rack-head-art'), el('span', titleText));
+  const layerCtrl = el('div', '', 'rack-compact-ctrl');
 
-  const layerCtrl = el('div', '', 'btn-row');
-  layerCtrl.style.marginTop = '0';
+  const editMenuBtn = el('button', '✎ 編輯 ▾', ui.rackEdit ? 'active' : '');
+  editMenuBtn.type = 'button';
+  editMenuBtn.id = 'btn-rack-edit-menu';
+  editMenuBtn.setAttribute('aria-haspopup', 'menu');
+  editMenuBtn.setAttribute('aria-expanded', 'false');
+  layerCtrl.append(editMenuBtn);
+
+  if (!isStack && !isBed && !isCustomCab) {
+    const layerLabel = el('span', `${merged.levels.length} 層`, 'badge accent');
+    layerLabel.id = 'rack-layer-count-badge';
+    layerCtrl.append(layerLabel);
+  }
+
+  if (ui.rackEdit) {
+    const doneEditBtn = el('button', '✓ 完成層板', 'edit-toggle active');
+    doneEditBtn.type = 'button';
+    doneEditBtn.id = 'btn-rack-edit-done';
+    doneEditBtn.onclick = () => {
+      ui.rackEdit = false;
+      render();
+    };
+    layerCtrl.append(doneEditBtn);
+  }
 
   if (hasDoors) {
     const doorBtn = el('button', doorsClosed ? '🚪 開門' : '🚪 關門', doorsClosed ? 'btn-primary' : '');
@@ -21866,19 +22367,6 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     };
     layerCtrl.append(doorBtn);
   }
-
-  if (!isStack && !isBed) {
-    const interiorBtn = el('button', '✎ 編輯內部');
-    interiorBtn.type = 'button';
-    interiorBtn.id = 'btn-edit-interior';
-    interiorBtn.onclick = () => openInteriorEditor(rack);
-    layerCtrl.append(interiorBtn);
-  }
-
-  const editFurnBtn = el('button', '✎ 編輯');
-  editFurnBtn.type = 'button';
-  editFurnBtn.onclick = () => openEditComponentDialog(rack, false);
-  layerCtrl.append(editFurnBtn);
 
   if (rack.groupId) {
     const wallBtn = el('button', '🧱 整面櫃牆');
@@ -21893,7 +22381,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
   }
 
   if (isNested) {
-    const pullBtn = el('button', '📤 拿出來放到地上');
+    const pullBtn = el('button', '📤 放到地面');
     pullBtn.type = 'button';
     pullBtn.onclick = () => {
       const res = pullOutFurnitureToFloor(space, rack);
@@ -21909,94 +22397,151 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     layerCtrl.append(pullBtn);
   }
 
-  if (!ui.roomEdit && !isStack && !isBed) {
-    const hasAnyShelves = !isCustomCab || rack.layout.columns.some(c => (c.segments || []).some(s => s.type === 'shelves'));
-    if (hasAnyShelves) {
-      const rackEditBtn = el('button', ui.rackEdit ? '✓ 完成' : '✎ 編輯層板', 'edit-toggle' + (ui.rackEdit ? ' active' : ''));
-      rackEditBtn.type = 'button';
-      rackEditBtn.onclick = () => {
+  const hasAnyShelves = !isCustomCab || rack.layout.columns.some(c => (c.segments || []).some(s => s.type === 'shelves'));
+  const editActions = [];
+  if (!isStack && !isBed) {
+    editActions.push({
+      key: 'interior',
+      label: '✎ 編輯內部',
+      run: () => openInteriorEditor(rack)
+    });
+  }
+  editActions.push({
+    key: 'edit-info',
+    label: '✎ 編輯家具資料',
+    run: () => openEditComponentDialog(rack, false)
+  });
+  if (!ui.roomEdit && !isStack && !isBed && hasAnyShelves) {
+    editActions.push({
+      key: 'toggle-rack-edit',
+      label: ui.rackEdit ? '✓ 完成編輯層板' : '✎ 編輯層板',
+      run: () => {
         ui.rackEdit = !ui.rackEdit;
         render();
-      };
-      layerCtrl.append(rackEditBtn);
-    }
+      }
+    });
   }
-
   if (!isStack && !isBed && !isCustomCab) {
     const topLevels = ensureShelfLevels(topSec);
-    const minusBtn = el('button', '− 減一層');
-    minusBtn.type = 'button';
-    minusBtn.onclick = () => {
-      if (topLevels.length <= 1) { showToast('此節至少需保留 1 層', true); return; }
-      const topBoardIdx = topSec.boards.length - 1;
-      if (topSec.hasBottomBoard && topBoardIdx === 0) { showToast('至少需保留 1 層', true); return; }
-      if (!topSec.hasBottomBoard && topSec.boards.length <= 1) { showToast('至少需保留 1 片層板', true); return; }
-      const topLocalLevel = topLevels.length;
-      const topHasBoxes = space.boxes.some(b => {
-        const loc = getBoxSlotLocation(b);
-        return loc.componentId === topSec.id && loc.level === topLocalLevel;
-      });
-      const topHasFurn = space.furniture.some(f => {
-        const loc = getComponentSlotLocation(f);
-        return loc.componentId === topSec.id && loc.level === topLocalLevel;
-      });
-      const topHasItems = getDirectChildItems(space, topSec.id, topLocalLevel).length > 0;
-      if (topHasBoxes || topHasFurn || topHasItems) {
-        showToast(`第 ${merged.levels.length} 層仍有物件，請先移出再減層！`, true);
-        return;
+    editActions.push({
+      key: 'add-level',
+      label: '＋ 加一層',
+      run: () => {
+        if (topLevels.length >= 8) { showToast('單節最多支援 8 層，可按「＋ 往上加一節」繼續往上疊', true); return; }
+        const topLocalLevel = topLevels.length;
+        const res = splitShelfLevel(space, topSec, topLocalLevel);
+        if (!res.ok) { showToast(res.reason, true); return; }
+        saveState();
+        render();
+        showToast(`已新增第 ${merged.levels.length + 1} 層`);
       }
-      const res = removeShelfBoard(space, topSec, topBoardIdx);
-      if (!res.ok) { showToast(res.reason, true); return; }
-      saveState();
-      render();
-    };
-    const layerLabel = el('span', `${merged.levels.length} 層`, 'badge accent');
-    layerLabel.style.alignSelf = 'center';
-    const plusBtn = el('button', '＋ 加一層');
-    plusBtn.type = 'button';
-    plusBtn.onclick = () => {
-      if (topLevels.length >= 8) { showToast('單節最多支援 8 層，可按「＋ 往上加一節」繼續往上疊', true); return; }
-      const topLocalLevel = topLevels.length;
-      const res = splitShelfLevel(space, topSec, topLocalLevel);
-      if (!res.ok) { showToast(res.reason, true); return; }
-      saveState();
-      render();
-      showToast(`已新增第 ${merged.levels.length + 1} 層`);
-    };
-    layerCtrl.append(minusBtn, layerLabel, plusBtn);
-
-    if (isFurnitureStackEligible(rack)) {
-      const addSecBtn = el('button', '＋ 往上加一節');
-      addSecBtn.type = 'button';
-      addSecBtn.onclick = () => {
-        const attemptAddSec = (allowOv = false) => addStackedSection(space, rack, { allowFitOverride: allowOv });
-        const res = attemptAddSec(false);
-        if (res.ok) {
-          saveState();
-          render();
-          showToast(`已往上疊加 ${res.newSec.name}（共 ${res.sectionCount} 節）`);
+    });
+    editActions.push({
+      key: 'remove-level',
+      label: '− 減一層',
+      run: () => {
+        if (topLevels.length <= 1) { showToast('此節至少需保留 1 層', true); return; }
+        const topBoardIdx = topSec.boards.length - 1;
+        if (topSec.hasBottomBoard && topBoardIdx === 0) { showToast('至少需保留 1 層', true); return; }
+        if (!topSec.hasBottomBoard && topSec.boards.length <= 1) { showToast('至少需保留 1 片層板', true); return; }
+        const topLocalLevel = topLevels.length;
+        const topHasBoxes = space.boxes.some(b => {
+          const loc = getBoxSlotLocation(b);
+          return loc.componentId === topSec.id && loc.level === topLocalLevel;
+        });
+        const topHasFurn = space.furniture.some(f => {
+          const loc = getComponentSlotLocation(f);
+          return loc.componentId === topSec.id && loc.level === topLocalLevel;
+        });
+        const topHasItems = getDirectChildItems(space, topSec.id, topLocalLevel).length > 0;
+        if (topHasBoxes || topHasFurn || topHasItems) {
+          showToast(`第 ${merged.levels.length} 層仍有物件，請先移出再減層！`, true);
           return;
         }
-        if (res.canOverride) {
-          promptFitOverrideConfirm(res, () => {
-            const ovRes = attemptAddSec(true);
-            if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
+        const res = removeShelfBoard(space, topSec, topBoardIdx);
+        if (!res.ok) { showToast(res.reason, true); return; }
+        saveState();
+        render();
+      }
+    });
+    if (isFurnitureStackEligible(rack)) {
+      editActions.push({
+        key: 'add-section',
+        label: '＋ 往上加一節',
+        run: () => {
+          const attemptAddSec = (allowOv = false) => addStackedSection(space, rack, { allowFitOverride: allowOv });
+          const res = attemptAddSec(false);
+          if (res.ok) {
             saveState();
             render();
-            showToast(`已往上疊加 ${ovRes.newSec.name}（共 ${res.sectionCount} 節）`);
-          });
-          return;
+            showToast(`已往上疊加 ${res.newSec.name}（共 ${res.sectionCount} 節）`);
+            return;
+          }
+          if (res.canOverride) {
+            promptFitOverrideConfirm(res, () => {
+              const ovRes = attemptAddSec(true);
+              if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
+              saveState();
+              render();
+              showToast(`已往上疊加 ${ovRes.newSec.name}（共 ${res.sectionCount} 節）`);
+            });
+            return;
+          }
+          showToast(res.reason, true);
         }
-        showToast(res.reason, true);
-      };
-      layerCtrl.append(addSecBtn);
+      });
     }
   }
-  head.append(title, layerCtrl);
+
+  editMenuBtn.onclick = e => {
+    e.stopPropagation();
+    const existingMenu = byId('rack-edit-menu-popup');
+    if (existingMenu) {
+      existingMenu.remove();
+      editMenuBtn.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    cleanupFloatingOverlays(true);
+    const menu = el('div', '', 'rack-edit-menu-popup');
+    menu.id = 'rack-edit-menu-popup';
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', '編輯家具選單');
+    for (const act of editActions) {
+      const mi = el('button', act.label, 'rack-edit-menu-item');
+      mi.type = 'button';
+      mi.setAttribute('role', 'menuitem');
+      mi.dataset.editAction = act.key;
+      mi.onclick = ev => {
+        ev.stopPropagation();
+        menu.remove();
+        editMenuBtn.setAttribute('aria-expanded', 'false');
+        act.run();
+      };
+      menu.append(mi);
+    }
+    document.body.append(menu);
+    const br = editMenuBtn.getBoundingClientRect();
+    clampPopupBox(menu, br.left, br.bottom + 6);
+    editMenuBtn.setAttribute('aria-expanded', 'true');
+    const closeMenu = ev => {
+      if (ev.target && (menu.contains(ev.target) || ev.target === editMenuBtn || editMenuBtn.contains(ev.target))) return;
+      menu.remove();
+      editMenuBtn.setAttribute('aria-expanded', 'false');
+      window.removeEventListener('pointerdown', closeMenu, true);
+    };
+    setTimeout(() => window.addEventListener('pointerdown', closeMenu, true), 0);
+  };
+
+  head.append(layerCtrl);
   panel.append(head);
 
   const slotW = Math.round(rackDim.w * 10) / 10;
   const estSlotPx = Math.max(120, Math.round(availW - 12));
+  const topViewPrefOpen = typeof state?.prefs?.hostTopViewOpen === 'boolean'
+    ? state.prefs.hostTopViewOpen
+    : (ui.hostTopViewOpen !== false);
+  ui.hostTopViewOpen = topViewPrefOpen;
+  const topViewOpen = !isStack && Boolean(topViewPrefOpen);
 
   const metaBar = el('div', '', 'rack-meta-bar');
   if (isStack) {
@@ -22012,7 +22557,6 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
       el('span', `可用寬 ${formatCmValue(slotW)} cm`, 'badge')
     );
   } else if (isCustomCab) {
-    const cols = rack.layout.columns || [];
     metaBar.append(
       el('span', `寬 ${formatCmValue(rackDim.w)} × 深 ${formatCmValue(rackDim.d)} × 高 ${formatCmValue(rackDim.h)} cm`, 'badge')
     );
@@ -22022,10 +22566,33 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
       el('span', `寬 ${formatCmValue(rackDim.w)} × 深 ${formatCmValue(rackDim.d)} × 高 ${formatCmValue(shownH)} cm${isStackedMulti ? `（共 ${stackChain.length} 節）` : ''}`, 'badge')
     );
   }
+  if (!isStack) {
+    const topViewToggleBtn = el('button', '', 'top-view-toggle-btn' + (topViewOpen ? ' active' : ''));
+    topViewToggleBtn.type = 'button';
+    topViewToggleBtn.id = 'btn-toggle-top-view';
+    topViewToggleBtn.setAttribute('aria-pressed', String(topViewOpen));
+    topViewToggleBtn.append(
+      el('span', '上視圖'),
+      el('span', topViewOpen ? '開' : '關', 'top-view-toggle-pill')
+    );
+    topViewToggleBtn.onclick = e => {
+      e.stopPropagation();
+      const next = !topViewOpen;
+      ui.hostTopViewOpen = next;
+      if (!state.prefs || typeof state.prefs !== 'object') state.prefs = { soundEnabled: false, hapticEnabled: false };
+      state.prefs.hostTopViewOpen = next;
+      if (!next) ui.hostSelectedId = null;
+      saveState();
+      render();
+    };
+    metaBar.append(topViewToggleBtn);
+  }
   panel.append(metaBar);
   if (rack.note) {
     panel.append(el('p', `備註：${rack.note}`, 'furn-note'));
   }
+
+  const frontContentHost = [];
 
   if (doorsClosed) {
     const closedStage = el('div', '', 'rack-closed-door-stage');
@@ -22039,7 +22606,29 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
       ui.hostDoorsClosed[rack.id] = false;
       render();
     };
-    panel.append(closedStage);
+    frontContentHost.push(closedStage);
+    if (topViewOpen) {
+      const dualShell = el('div', '', 'dual-view-shell');
+      dualShell.id = 'dual-view-shell';
+      const topPanel = renderHostTopViewPanel(space, room, rack);
+      const topBody = topPanel.querySelector('#dual-top-body');
+      const splitter = createDualViewSplitter(topBody);
+      const frontPanel = el('section', '', 'dual-panel dual-front-panel');
+      frontPanel.id = 'host-front-view-panel';
+      const frontHead = el('div', '', 'dual-panel-head');
+      frontHead.append(el('span', '正視圖', 'dual-panel-title'));
+      const frontInner = el('div', '', 'dual-front-inner');
+      frontContentHost.forEach(n => frontInner.append(n));
+      frontPanel.append(frontHead, frontInner);
+      const alignLine = el('div', '', 'dual-align-line');
+      alignLine.id = 'dual-align-line';
+      alignLine.hidden = true;
+      alignLine.setAttribute('aria-hidden', 'true');
+      dualShell.append(topPanel, splitter, frontPanel, alignLine);
+      panel.append(dualShell);
+    } else {
+      frontContentHost.forEach(n => panel.append(n));
+    }
     root.append(panel);
     return;
   }
@@ -22113,7 +22702,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     topLabel.append(topInput, el('span', 'cm'));
 
     settingsBar.append(bottomLabel, thickLabel, topLabel);
-    panel.append(settingsBar);
+    frontContentHost.push(settingsBar);
   }
 
   // 拖曳落點 Dock：「拿到地上」與「放到待整理」（一般檢視／編輯拖曳皆可使用）
@@ -22122,7 +22711,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
   if (isEdit && getDirectChildFurniture(space, rack.id).length > 0) {
     const pullZone = el('div', '📤 拖到這裡放回地面（放置於宿主旁最近空位）', 'rack-pullout-zone');
     pullZone.id = 'rack-pullout-zone';
-    panel.append(pullZone);
+    frontContentHost.push(pullZone);
   } else if (!isStack) {
     const pullPill = el('div', '📤 拖到這裡拿到地上', 'elev-drop-pill');
     pullPill.id = 'rack-pullout-zone';
@@ -22131,7 +22720,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
   const inboxPill = el('div', '📥 拖到這裡放回待整理', 'elev-drop-pill');
   inboxPill.id = 'rack-inbox-dropzone';
   dragDock.append(inboxPill);
-  panel.append(dragDock);
+  frontContentHost.push(dragDock);
 
   // 箱子跨層／跨槽移動提示列
   const movingBox = ui.movingBoxId ? space.boxes.find(b => b.id === ui.movingBoxId) : null;
@@ -22151,7 +22740,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     };
     moveBtns.append(otherBtn, cancelBtn);
     moveBanner.append(moveBtns);
-    panel.append(moveBanner);
+    frontContentHost.push(moveBanner);
   }
 
   const frame = el('div', '', `elev-canvas${(isStack || isBed) ? ' single-level' : ''}`);
@@ -22245,7 +22834,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
       layerBox.style.cursor = 'pointer';
       layerBox.onclick = e => {
-        if (e.target.closest('.box-chip, .level-item-pill, button, input, label, select')) return;
+        if (e.target.closest('.box-chip, .furn-chip, .level-item-pill, button, input, label, select')) return;
         openCellActionSheet(rack, 1, '床下', levelH);
       };
     }
@@ -22295,7 +22884,8 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     }
 
     const scrollWrap = el('div', '', 'cabinet-scroll-wrap');
-    const colsGrid = el('div', '', 'cabinet-columns-grid' + (activeColIdx !== null ? ' single-col-view' : ''));
+    const useDualAlignedCab = topViewOpen && activeColIdx === null;
+    const colsGrid = el('div', '', 'cabinet-columns-grid' + (activeColIdx !== null ? ' single-col-view' : '') + (useDualAlignedCab ? ' dual-aligned' : ''));
 
     const openStoreAtCabKey = cabKey => {
       openStoreDialog();
@@ -22309,14 +22899,25 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     const visibleCols = activeColIdx !== null ? [{ col: cols[activeColIdx], colIdx: activeColIdx }] : cols.map((col, colIdx) => ({ col, colIdx }));
     const colAvailBase = activeColIdx !== null ? availW : Math.max(175, availW / Math.min(cols.length, 3));
     const cabPxPerCm = Math.max(1.2, Math.min(2.2, pxPerCm * 0.88));
+    const outerCabW = Math.max(1, rackDim.w);
+    let prevCabEndCm = 0;
 
     for (const { col, colIdx } of visibleCols) {
       const colW = Math.max(10, Number(col.width) || 40);
       const colEl = el('div', '', 'cabinet-col');
       colEl.dataset.colId = col.id;
-      colEl.style.flex = activeColIdx !== null ? '1 1 100%' : `${colW} 1 0%`;
-      if (activeColIdx === null && cols.length > 1) {
-        colEl.style.minWidth = `${Math.max(170, Math.round((colW / totalColW) * Math.max(availW, cols.length * 185)))}px`;
+      if (useDualAlignedCab) {
+        const colOx = getCabinetColumnOffsetX(rack, colIdx);
+        const gapCm = Math.max(0, colOx - prevCabEndCm);
+        colEl.style.flex = 'none';
+        colEl.style.width = `${(colW / outerCabW) * 100}%`;
+        if (gapCm > 0.05) colEl.style.marginLeft = `${(gapCm / outerCabW) * 100}%`;
+        prevCabEndCm = colOx + colW;
+      } else {
+        colEl.style.flex = activeColIdx !== null ? '1 1 100%' : `${colW} 1 0%`;
+        if (activeColIdx === null && cols.length > 1) {
+          colEl.style.minWidth = `${Math.max(170, Math.round((colW / totalColW) * Math.max(availW, cols.length * 185)))}px`;
+        }
       }
 
       if (cols.length > 1) {
@@ -22352,12 +22953,18 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
         ? `內 ${formatCmValue(nextH)}｜開口 ${formatCmValue(nextOpeningH)} cm｜剩 ${formatCmValue(ref.remW)} cm 寬`
         : `高 ${formatCmValue(nextH)} cm｜剩 ${formatCmValue(ref.remW)} cm 寬`;
       for (const s of ref.slotAreas) {
-        s.slotArea.dataset.levelCm = String(nextH);
-        s.slotArea.style.minHeight = `${nextPx}px`;
-        if (s.usedH <= nextH + 1e-6) {
-          s.slotArea.style.height = `${nextPx}px`;
+        if (s.colsEl) {
+          const minColsH = Math.max(nextPx + 16, Math.round(s.usedH * pxPerCm) + 16, 48);
+          s.colsEl.style.minHeight = `${minColsH}px`;
+          s.colsEl.style.height = `${minColsH}px`;
         } else {
-          s.slotArea.style.height = '';
+          s.slotArea.dataset.levelCm = String(nextH);
+          s.slotArea.style.minHeight = `${nextPx}px`;
+          if (s.usedH <= nextH + 1e-6) {
+            s.slotArea.style.height = `${nextPx}px`;
+          } else {
+            s.slotArea.style.height = '';
+          }
         }
         if (s.stackable) {
           const sRemInt = Math.max(0, Math.round((nextH - s.usedH) * 10) / 10);
@@ -22645,7 +23252,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
       } else if (!isEdit && !movingBox && !ui.hostMoveMode) {
         layerBox.style.cursor = 'pointer';
         layerBox.onclick = e => {
-          if (e.target.closest('.box-chip, .level-item-pill, button, input, label, select')) return;
+          if (e.target.closest('.box-chip, .furn-chip, .level-item-pill, button, input, label, select')) return;
           openCellActionSheet(sec, localLv, cellShortLabel, levelH);
         };
       }
@@ -22711,7 +23318,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
             const res = unstackFurniture(space, sec);
             if (!res.ok) { showToast(res.reason, true); return; }
             ui.openRackId = rack.id;
-            ui.zoomHostId = rack.id;
+            ui.zoomHostId = null;
             saveState();
             render();
             showToast(`已將「${sec.name}」拆開並移到旁邊`);
@@ -22723,7 +23330,37 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     }
   }
 
-  panel.append(frame);
+  frontContentHost.push(frame);
+  if (topViewOpen) {
+    const dualShell = el('div', '', 'dual-view-shell');
+    dualShell.id = 'dual-view-shell';
+    const topPanel = renderHostTopViewPanel(space, room, rack);
+    const topBody = topPanel.querySelector('#dual-top-body');
+    const splitter = createDualViewSplitter(topBody);
+    const frontPanel = el('section', '', 'dual-panel dual-front-panel');
+    frontPanel.id = 'host-front-view-panel';
+    const frontHead = el('div', '', 'dual-panel-head');
+    frontHead.append(el('span', '正視圖', 'dual-panel-title'));
+    const frontInner = el('div', '', 'dual-front-inner');
+    frontContentHost.forEach(n => frontInner.append(n));
+    frontPanel.append(frontHead, frontInner);
+    frontPanel.addEventListener('click', e => {
+      if (e.target.closest('.box-chip, .furn-chip, .elev-level, .cabinet-drawer-face, .cabinet-hanging-rod-zone, button, input, label, select, #overlap-picker-popup')) return;
+      if (ui.hostSelectedId) selectDualViewComp(null, space);
+    });
+    const alignLine = el('div', '', 'dual-align-line');
+    alignLine.id = 'dual-align-line';
+    alignLine.hidden = true;
+    alignLine.setAttribute('aria-hidden', 'true');
+    dualShell.append(topPanel, splitter, frontPanel, alignLine);
+    panel.append(dualShell);
+  } else {
+    frontContentHost.forEach(n => panel.append(n));
+  }
+  panel.addEventListener('click', e => {
+    if (e.target.closest('.dual-view-shell, button, input, label, select, #overlap-picker-popup')) return;
+    if (ui.hostSelectedId) selectDualViewComp(null, space);
+  });
   root.append(panel);
 }
 
@@ -30510,6 +31147,12 @@ if (byId('pack-import-file')) {
       showToast(res.reason, true);
     };
     reader.readAsText(f, 'utf-8');
+  });
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('resize', () => {
+    if (typeof syncDualViewLayoutAndLine === 'function') syncDualViewLayoutAndLine();
   });
 }
 
