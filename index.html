@@ -84,6 +84,17 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 /* 子頁面標頭與卡片 */
 .view-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .view-head h2{margin:0;font-size:clamp(16px,4.6vw,19px);flex:1;min-width:0}
+.elev-panel .view-head{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px}
+.elev-panel .view-head h2{flex:none;width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.3}
+.elev-panel .view-head .btn-row{width:100%;justify-content:flex-start}
+.host-move-sticky{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(6px);padding:6px 0 8px;margin-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 28%,transparent)}
+.host-move-top-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-width:0}
+.host-move-top-row h2{margin:0;font-size:clamp(15px,4.3vw,18px);display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 150px}
+.host-move-top-row h2 span{min-width:0;overflow-wrap:anywhere}
+.move-mode-toggle{min-height:36px;padding:5px 11px;font-size:13px;font-weight:800;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);flex-shrink:0;white-space:nowrap}
+.move-mode-toggle.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.host-move-hint{margin-top:6px;padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 18%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line));font-size:12px;font-weight:750;color:var(--ink)}
+.zoom-host-submeta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .view-head .edit-toggle{min-height:38px;font-size:13px;border:1.5px solid var(--line);background:var(--panel);margin-left:auto;flex-shrink:0}
 .view-head .edit-toggle.active{background:var(--accent);color:var(--on-accent)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -158,11 +169,20 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 .rack-warn-banner{background:color-mix(in srgb,var(--highlight) 24%,var(--panel));border:1.5px solid var(--highlight);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:750;margin-bottom:8px}
 .rack-move-banner{background:color-mix(in srgb,var(--accent) 24%,var(--panel));border:1.5px solid var(--accent);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:750;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .rack-move-banner .btn-row{margin-top:0}
-.elev-level{border:0;border-radius:0;padding:6px 8px;min-width:0;max-width:100%;transition:background .12s ease}
+.elev-level{border:0;border-radius:0;padding:6px 8px;min-width:0;max-width:100%;transition:background .12s ease,box-shadow .12s ease}
 .elev-level-top{background:var(--elev-top-bg);border-radius:8px 8px 0 0}
 .elev-level-mid-a{background:var(--elev-mid-a)}
 .elev-level-mid-b{background:var(--elev-mid-b)}
 .elev-level-bottom{background:var(--elev-bottom-bg)}
+.elev-level.drag-level-valid{background:color-mix(in srgb,var(--accent) 26%,var(--surface))!important;box-shadow:inset 0 0 0 2px var(--accent)}
+.elev-level.drag-level-warn{background:color-mix(in srgb,#e9a825 24%,var(--surface))!important;box-shadow:inset 0 0 0 2px #d49017}
+.elev-level.drag-level-swap{background:color-mix(in srgb,var(--highlight) 24%,var(--surface))!important;box-shadow:inset 0 0 0 2px var(--highlight)}
+.elev-level.drag-level-invalid{background:color-mix(in srgb,var(--danger) 18%,var(--surface))!important;box-shadow:inset 0 0 0 2px var(--danger)}
+.elev-level-drop-tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:850;background:var(--accent);color:var(--on-accent)}
+.elev-level-drop-tag.warn{background:#e9a825;color:#111}
+.elev-level-drop-tag.swap{background:var(--highlight);color:#111}
+.elev-level-drop-tag.invalid{background:var(--danger);color:var(--danger-ink)}
+.elev-level-drop-tag[hidden]{display:none}
 .elev-bottom-zone{background:var(--elev-bottom-bg);border-radius:0 0 8px 8px;padding-bottom:4px;min-width:0;max-width:100%}
 .elev-canvas.single-level .elev-level-bottom,.elev-canvas.single-level .elev-bottom-zone{border-radius:8px}
 .elev-ground-line{border-top:1px solid color-mix(in srgb,var(--line) 48%,transparent);margin:2px 8px 0;padding-top:4px;text-align:center;font-size:11px;color:var(--muted);font-weight:650}
@@ -190,17 +210,21 @@ body.dragging-shelf-board{overscroll-behavior:contain;touch-action:none}
 .lane-empty-label{font-size:10.5px;font-weight:700;color:var(--muted);opacity:.82;line-height:1.25}
 .lane-rem-badge{font-size:10px;color:var(--muted);font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .elev-col.drop-valid{background:color-mix(in srgb,var(--accent) 22%,transparent);cursor:pointer}
+.elev-col.drop-warn{background:color-mix(in srgb,#e9a825 22%,transparent);cursor:pointer;box-shadow:inset 0 0 0 1.5px #d49017}
 .elev-col.drop-invalid{background:color-mix(in srgb,var(--danger) 14%,transparent);cursor:not-allowed}
 .elev-col.drag-hover-valid{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.elev-col.drag-hover-warn{background:color-mix(in srgb,#e9a825 28%,transparent)}
 .elev-col.drag-hover-swap{background:color-mix(in srgb,var(--highlight) 28%,transparent)}
 .elev-col.drag-hover-invalid{background:color-mix(in srgb,var(--danger) 20%,transparent)}
 .box-chip.drag-hover-target,.furn-chip.drag-hover-target{position:relative;overflow:visible;background:color-mix(in srgb,var(--accent) 32%,var(--panel))!important;box-shadow:0 0 0 2px var(--accent);z-index:6}
+.box-chip.drag-hover-warn,.furn-chip.drag-hover-warn{position:relative;overflow:visible;background:color-mix(in srgb,#e9a825 32%,var(--panel))!important;box-shadow:0 0 0 2px #d49017;z-index:6}
 .box-chip.drag-hover-swap,.furn-chip.drag-hover-swap{position:relative;overflow:visible;background:var(--highlight-bg)!important;box-shadow:0 0 0 2px var(--highlight);z-index:6}
 .box-chip.drag-hover-invalid,.furn-chip.drag-hover-invalid{position:relative;overflow:visible;background:color-mix(in srgb,var(--danger) 24%,var(--panel))!important;box-shadow:0 0 0 2px var(--danger);z-index:6}
 .drag-action-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:20;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:850;white-space:nowrap;pointer-events:none;background:var(--accent);color:var(--on-accent);box-shadow:0 2px 6px #0004}
+.drag-action-badge.warn{background:#e9a825;color:#111}
 .drag-action-badge.swap{background:var(--highlight);color:#111}
 .drag-action-badge.invalid{background:var(--danger);color:var(--danger-ink)}
-.elev-col-head{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);opacity:.88;white-space:nowrap;padding:0 2px}
+.elev-col-head{display:inline-flex;justify-content:flex-start;align-items:center;gap:6px;font-size:10px;line-height:1.2;color:var(--muted);opacity:.9;white-space:nowrap;padding:0 2px;max-width:100%;align-self:flex-start}
 .elev-col-head span{overflow:hidden;text-overflow:ellipsis}
 .slot-area{display:flex;flex-direction:column-reverse;justify-content:flex-start;align-items:flex-start;gap:0;width:100%;min-width:0;border-bottom:0;padding-bottom:0}
 .slot-area.stack-area{align-items:center}
@@ -211,7 +235,8 @@ body.dragging-shelf-board{overscroll-behavior:contain;touch-action:none}
 .box-chip.over-limit{border-color:var(--danger)!important;background:color-mix(in srgb,var(--danger) 18%,var(--panel))!important}
 .box-chip.moving-source{outline:2px solid var(--highlight);opacity:.72}
 .box-chip.draggable-box{touch-action:none;cursor:grab}
-.box-chip.dragging-box{opacity:.4;cursor:grabbing;pointer-events:none}
+.box-chip.dragging-box,.drag-source-dim{opacity:.38!important;cursor:grabbing!important}
+.box-chip.dragging-box,.furn-chip.dragging-box,.level-item-pill.dragging-box{pointer-events:none}
 .box-top{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:4px;font-size:11px;font-weight:800;min-width:0;width:100%}
 .box-code{white-space:nowrap;flex-shrink:0}
 .box-top .badge{white-space:nowrap;font-size:10px;padding:1px 5px;flex-shrink:0}
@@ -255,6 +280,7 @@ input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid va
 /* 提示訊息 */
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:750;z-index:9999;box-shadow:0 4px 16px #0004;max-width:90vw;text-align:center}
 .toast.error{background:var(--danger);color:#fff}
+.toast.warn{background:#e9a825;color:#111;border:1.5px solid #8a5c00}
 .storage-warn{background:var(--danger);color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:10px;display:none}
 .storage-warn.show{display:block}
 
@@ -486,17 +512,38 @@ input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid va
 .rack-board-settings label{display:inline-flex;align-items:center;gap:6px;font-weight:750;min-width:0}
 .rack-board-settings input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 .rack-board-settings input[type=number]{width:62px;padding:4px 6px;min-height:30px;font-size:12.5px;font-weight:750;text-align:center}
-.shelf-board-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 10px;border:0;border-top:2px solid var(--elev-board-line);border-bottom:1px solid color-mix(in srgb,var(--elev-board-line) 50%,transparent);border-radius:2px;background:var(--elev-board-bg);font-size:11px;font-weight:800;color:var(--ink);min-height:18px;width:100%}
-.shelf-board-handle{flex-wrap:wrap;gap:4px 6px;padding:3px 8px}
+.shelf-board-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 10px;border:0;border-top:2px solid var(--elev-board-line);border-bottom:1px solid color-mix(in srgb,var(--elev-board-line) 50%,transparent);border-radius:2px;background:var(--elev-board-bg);font-size:11px;font-weight:800;color:var(--ink);min-height:18px;width:100%;overflow:visible}
+.shelf-board-handle{position:relative;flex-wrap:wrap;gap:4px 6px;padding:3px 8px;overflow:visible}
+.board-lip-badge{display:inline-flex;align-items:center;padding:0 5px;border-radius:999px;font-size:10px;font-weight:800;background:color-mix(in srgb,#e9a825 22%,var(--surface));border:1px solid #d49017;color:var(--ink);white-space:nowrap}
+.board-lip-group{display:inline-flex;align-items:center;gap:4px 6px;flex-wrap:wrap;max-width:100%}
+.board-lip-field{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:750;white-space:nowrap}
+.board-lip-input{width:46px!important;min-height:24px;padding:1px 3px;border-radius:6px;border:1px solid var(--line);background:var(--surface);text-align:center;font-size:11.5px;font-weight:800}
+.board-lip-strip-up,.board-lip-strip-down{position:absolute;left:0;right:0;pointer-events:none;z-index:2;box-sizing:border-box}
+.board-lip-strip-up{bottom:100%;background:repeating-linear-gradient(135deg,color-mix(in srgb,#e9a825 46%,var(--elev-board-line)) 0 4px,color-mix(in srgb,var(--elev-board-bg) 82%,transparent) 4px 8px);border-top:1.5px solid #b57b14;border-left:2px solid var(--elev-board-line);border-right:2px solid var(--elev-board-line)}
+.board-lip-strip-down{top:100%;background:repeating-linear-gradient(45deg,color-mix(in srgb,#e9a825 46%,var(--elev-board-line)) 0 4px,color-mix(in srgb,var(--elev-board-bg) 82%,transparent) 4px 8px);border-bottom:1.5px solid #b57b14;border-left:2px solid var(--elev-board-line);border-right:2px solid var(--elev-board-line)}
 .board-cm-ctrl{display:inline-flex;align-items:center;gap:3px;flex-shrink:0;flex-wrap:wrap}
 .board-cm-input{width:56px;min-height:26px;padding:2px 4px;border-radius:6px;border:1px solid var(--line);background:var(--surface);text-align:center;font-size:12px;font-weight:800}
 .board-step-btn{min-width:28px;min-height:26px;padding:0 5px;border-radius:6px;border:1px solid var(--line);background:var(--surface);font-size:11.5px;font-weight:800;line-height:1}
-/* 層內直接存放物品小清單 */
-.level-items-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--line) 55%,transparent)}
-.level-item-pill{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:3px 7px;border-radius:7px;border:1px solid var(--line);background:var(--surface);font-size:11px;font-weight:700;text-align:left}
+/* 層內直接存放物品小清單與遊戲化拖曳 */
+.level-items-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--line) 42%,transparent)}
+.level-item-pill{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:11px;font-weight:750;text-align:left;cursor:pointer;transition:transform .12s ease,background .12s ease}
+.level-item-pill.draggable-item{touch-action:none;cursor:grab;user-select:none}
 .level-item-pill:hover{background:var(--soft)}
 .level-item-pill.highlighted{border-color:var(--highlight);background:var(--highlight-bg);box-shadow:0 0 0 2px var(--highlight)}
+.level-item-pill.drag-hover-swap{box-shadow:0 0 0 2px var(--highlight);background:var(--highlight-bg)}
 .level-item-pill .mini-thumb{width:18px;height:18px;border-radius:4px;object-fit:cover;flex-shrink:0}
+body.dragging-game-item,body.dragging-game-item *{user-select:none!important;-webkit-user-select:none!important}
+.game-drag-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) scale(1.05);opacity:.88;box-shadow:0 12px 28px #0006;border-radius:8px;transition:none}
+.game-drag-ghost.snap-back{transition:left .15s ease-out,top .15s ease-out,opacity .15s ease-out}
+.elev-drag-dock{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
+.elev-drop-pill{flex:1 1 130px;min-height:36px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,var(--panel));border:1.5px solid color-mix(in srgb,var(--accent) 55%,var(--line));font-size:12px;font-weight:800;text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .12s ease,box-shadow .12s ease}
+.elev-drop-pill.drag-hover-valid{background:color-mix(in srgb,var(--accent) 34%,var(--panel));box-shadow:0 0 0 2.5px var(--accent)}
+.box-detail-drop-strip{margin-top:8px;padding:8px;border-radius:10px;background:var(--soft);display:grid;gap:6px}
+.box-detail-drop-list{display:flex;flex-wrap:wrap;gap:5px}
+.box-detail-drop-chip{padding:4px 8px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:11.5px;font-weight:750;transition:background .12s ease,box-shadow .12s ease}
+.box-detail-drop-chip.drag-hover-valid{background:color-mix(in srgb,var(--accent) 30%,var(--panel));box-shadow:0 0 0 2px var(--accent)}
+.item-row.draggable-item{touch-action:none;cursor:grab;user-select:none}
 /* 待整理背包與示範資料說明條 */
 .demo-info-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--highlight);background:var(--highlight-bg);margin-bottom:10px;font-size:13px;font-weight:750;max-width:100%;box-sizing:border-box}
 .demo-info-banner[hidden]{display:none}
@@ -560,6 +607,7 @@ input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid va
 .zoom-edge-label.front{bottom:3px}
 .zoom-host-board{position:relative;width:100%;border:2px solid var(--line);border-radius:8px;background-color:var(--surface);background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 24%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 24%,transparent) 1px,transparent 1px);overflow:visible;user-select:none;touch-action:pan-y}
 .zoom-child-item{position:absolute;box-sizing:border-box;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 4px;cursor:grab;touch-action:none;user-select:none;overflow:hidden;min-width:0;min-height:0;transition:opacity .15s ease,transform .12s ease}
+.zoom-child-item.move-disabled{cursor:pointer;touch-action:auto}
 .zoom-child-item.fp-kind-box{background:color-mix(in srgb,#e09f5a 42%,var(--panel));border-color:#b86b24}
 .zoom-child-item.fp-kind-device{background:color-mix(in srgb,#5b8fb9 44%,var(--panel));border-color:#2c6494}
 .zoom-child-item.fp-kind-furn{background:color-mix(in srgb,var(--accent) 40%,var(--panel));border-color:var(--accent)}
@@ -602,11 +650,14 @@ input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid va
 .mini-elev-layers{display:grid;gap:5px}
 .mini-elev-layer{border:1.5px solid var(--line);border-radius:9px;background:var(--surface);padding:4px 6px;display:flex;flex-direction:column;gap:3px;min-height:26px;position:relative}
 .mini-elev-layer.mini-layer-valid{border-color:#2a9d8f;background:color-mix(in srgb,#2a9d8f 16%,var(--surface))}
+.mini-elev-layer.mini-layer-warn{border-color:#d49017;background:color-mix(in srgb,#e9a825 22%,var(--surface))}
 .mini-elev-layer.mini-layer-invalid{opacity:.55;background:color-mix(in srgb,var(--soft) 80%,var(--surface))}
 .mini-elev-layer.mini-layer-hover{box-shadow:0 0 0 2.5px #2a9d8f;background:color-mix(in srgb,#2a9d8f 26%,var(--surface))}
+.mini-elev-layer.mini-layer-warn.mini-layer-hover{box-shadow:0 0 0 2.5px #d49017;background:color-mix(in srgb,#e9a825 32%,var(--surface))}
 .mini-elev-layer.mini-layer-focused{border-color:var(--highlight);box-shadow:0 0 0 2px var(--highlight)}
 .mini-layer-head{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10.5px;font-weight:800}
 .mini-layer-reason{font-size:10px;font-weight:800;color:var(--danger)}
+.mini-layer-warn-reason{font-size:10px;font-weight:850;padding:0 5px;border-radius:999px;background:#e9a825;color:#111;border:1px solid #8a5c00;white-space:nowrap}
 .mini-layer-body{position:relative;width:100%;border-bottom:2px solid color-mix(in srgb,var(--line) 60%,transparent);min-height:18px;overflow:hidden}
 .mini-elev-chip{position:absolute;bottom:0;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;background:var(--panel);font-size:9.5px;font-weight:750;padding:1px 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;gap:2px;cursor:pointer}
 .mini-elev-chip.fp-kind-box{background:color-mix(in srgb,#e09f5a 38%,var(--panel))}
@@ -614,6 +665,7 @@ input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid va
 .mini-elev-chip.fp-kind-furn{background:color-mix(in srgb,var(--accent) 34%,var(--panel))}
 .mini-elev-chip.highlighted,.mini-elev-chip.long-selected{border-color:var(--highlight)!important;background:var(--highlight-bg)!important;box-shadow:0 0 0 2px var(--highlight);z-index:4}
 .mini-drop-shadow{position:absolute;bottom:0;border:2px dashed #2a9d8f;background:color-mix(in srgb,#2a9d8f 38%,transparent);border-radius:4px;pointer-events:none;z-index:6;box-sizing:border-box}
+.mini-drop-shadow.warn{border-color:#d49017;background:color-mix(in srgb,#e9a825 40%,transparent)}
 .mini-drop-shadow.invalid{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 35%,transparent)}
 
 /* 搜尋尋寶發亮光圈與路徑標籤 */
@@ -639,11 +691,11 @@ input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid va
 
 /* v14 新增：圖示統一元件、依實際擺放標記、任意角度旋轉、編輯、規格庫與擴充包 */
 .fit-status.warn{background:color-mix(in srgb,#e9a825 22%,var(--surface));border:1px solid #d49017;color:var(--ink)}
-.fit-override-badge,.fp-fit-badge,.zoom-fit-badge,.chip-fit-badge{display:inline-flex;align-items:center;justify-content:center;padding:0 4px;border-radius:999px;background:#e9a825;color:#111;font-size:10px;font-weight:900;line-height:1.3;border:1px solid #8a5c00;flex-shrink:0}
+.fit-override-badge,.fp-fit-badge,.zoom-fit-badge,.chip-fit-badge,.chip-tilt-badge,.fp-tilt-badge,.zoom-tilt-badge{display:inline-flex;align-items:center;justify-content:center;padding:0 4px;border-radius:999px;background:#e9a825;color:#111;font-size:10px;font-weight:900;line-height:1.3;border:1px solid #8a5c00;flex-shrink:0}
 .grid-block .fit-override-badge{position:absolute;top:2px;left:3px;z-index:9}
-.fp-child-block .fp-fit-badge{font-size:8.5px;padding:0 2px;line-height:1.15}
-.zoom-child-item .zoom-fit-badge{position:absolute;top:2px;left:2px;z-index:5}
-.fit-override-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;border:1.5px solid #d49017;background:color-mix(in srgb,#e9a825 18%,var(--surface));font-size:12.5px;font-weight:750;margin:6px 0}
+.fp-child-block .fp-fit-badge,.fp-child-block .fp-tilt-badge{font-size:8.5px;padding:0 2px;line-height:1.15}
+.zoom-child-item .zoom-fit-badge,.zoom-child-item .zoom-tilt-badge{position:absolute;top:2px;left:2px;z-index:5}
+.fit-override-note,.fit-tilt-note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;border:1.5px solid #d49017;background:color-mix(in srgb,#e9a825 18%,var(--surface));font-size:12.5px;font-weight:750;margin:6px 0}
 .fit-override-note button{min-height:28px;padding:3px 9px;font-size:12px}
 
 .rot-ctrl-group{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%}
@@ -2353,6 +2405,26 @@ function getLevelLabelsForFurn(furn) {
   return null;
 }
 
+function normalizeBoardLipCm(v) {
+  const num = Math.round((Number(v) || 0) * 2) / 2;
+  return Number.isFinite(num) && num > 0 ? Math.min(30, num) : 0;
+}
+
+function ensureBoardLips(furn, len = Array.isArray(furn?.boards) ? furn.boards.length : 0) {
+  if (!furn || !Number.isInteger(len) || len <= 0) return false;
+  const prevUp = Array.isArray(furn.lipUp) ? furn.lipUp : null;
+  const prevDown = Array.isArray(furn.lipDown) ? furn.lipDown : null;
+  const nextUp = Array.from({ length: len }, (_, i) => normalizeBoardLipCm(prevUp ? prevUp[i] : 0));
+  const nextDown = Array.from({ length: len }, (_, i) => normalizeBoardLipCm(prevDown ? prevDown[i] : 0));
+  const changed = !prevUp || !prevDown ||
+    prevUp.length !== len || prevDown.length !== len ||
+    nextUp.some((v, i) => Number(prevUp[i]) !== v) ||
+    nextDown.some((v, i) => Number(prevDown[i]) !== v);
+  furn.lipUp = nextUp;
+  furn.lipDown = nextDown;
+  return changed;
+}
+
 function computeLevelsFromBoards(furn) {
   if (!furn) return [];
   const t = Number.isFinite(Number(furn.boardThickness)) && Number(furn.boardThickness) >= 0
@@ -2362,8 +2434,20 @@ function computeLevelsFromBoards(furn) {
   const topH = Number.isFinite(Number(furn.topHeight)) && Number(furn.topHeight) > 0
     ? Number(furn.topHeight)
     : 60;
-  const rawBoards = Array.isArray(furn.boards) ? furn.boards.map(Number).filter(Number.isFinite).sort((a, b) => a - b) : [];
-  const boards = rawBoards.length ? rawBoards : (hasBottom ? [0] : [Number(furn.size?.h) || 75]);
+  const rawPairs = Array.isArray(furn.boards)
+    ? furn.boards
+        .map((b, idx) => ({
+          cm: Number(b),
+          up: normalizeBoardLipCm(Array.isArray(furn.lipUp) ? furn.lipUp[idx] : 0),
+          down: normalizeBoardLipCm(Array.isArray(furn.lipDown) ? furn.lipDown[idx] : 0)
+        }))
+        .filter(p => Number.isFinite(p.cm))
+        .sort((a, b) => a.cm - b.cm)
+    : [];
+  const boardPairs = rawPairs.length
+    ? rawPairs
+    : [{ cm: hasBottom ? 0 : (Number(furn.size?.h) || 75), up: 0, down: 0 }];
+  const boards = boardPairs.map(p => p.cm);
   const labels = getLevelLabelsForFurn(furn);
   const kind = furn.kind || furnitureTypeToKind(furn.type);
   const out = [];
@@ -2373,17 +2457,34 @@ function computeLevelsFromBoards(furn) {
       const bottomCm = i === 0 ? 0 : boards[i - 1];
       const topCm = Math.round((boards[i] - t) * 10) / 10;
       const height = Math.max(0, Math.round((topCm - bottomCm) * 10) / 10);
+      const lowerUp = i === 0 ? 0 : boardPairs[i - 1].up;
+      const upperDown = boardPairs[i].down;
+      const openingHeight = Math.max(0, Math.round((height - lowerUp - upperDown) * 10) / 10);
       const label = labels?.[i] || (kind === 'desk' && i === 0 ? '桌下' : '');
-      out.push({ height, bottomCm, topCm, isTop: false, upperBoardIdx: i, ...(label ? { label } : {}) });
+      out.push({
+        height,
+        openingHeight,
+        bottomCm,
+        topCm,
+        isTop: false,
+        ...(i > 0 ? { lowerBoardIdx: i - 1 } : {}),
+        upperBoardIdx: i,
+        ...(label ? { label } : {})
+      });
     }
-    const lastBoard = boards[boards.length - 1];
+    const lastIdx = boards.length - 1;
+    const lastBoard = boards[lastIdx];
+    const height = Math.round(topH * 10) / 10;
+    const lowerUp = boardPairs[lastIdx].up;
+    const openingHeight = Math.max(0, Math.round((height - lowerUp) * 10) / 10);
     const topLabel = labels?.[boards.length] || (kind === 'desk' ? '桌面' : '頂層');
     out.push({
-      height: Math.round(topH * 10) / 10,
+      height,
+      openingHeight,
       bottomCm: lastBoard,
       topCm: Math.round((lastBoard + topH) * 10) / 10,
       isTop: true,
-      lowerBoardIdx: boards.length - 1,
+      lowerBoardIdx: lastIdx,
       ...(topLabel ? { label: topLabel } : {})
     });
   } else {
@@ -2391,17 +2492,34 @@ function computeLevelsFromBoards(furn) {
       const bottomCm = boards[i - 1];
       const topCm = Math.round((boards[i] - t) * 10) / 10;
       const height = Math.max(0, Math.round((topCm - bottomCm) * 10) / 10);
+      const lowerUp = boardPairs[i - 1].up;
+      const upperDown = boardPairs[i].down;
+      const openingHeight = Math.max(0, Math.round((height - lowerUp - upperDown) * 10) / 10);
       const label = labels?.[i - 1] || '';
-      out.push({ height, bottomCm, topCm, isTop: false, lowerBoardIdx: i - 1, upperBoardIdx: i, ...(label ? { label } : {}) });
+      out.push({
+        height,
+        openingHeight,
+        bottomCm,
+        topCm,
+        isTop: false,
+        lowerBoardIdx: i - 1,
+        upperBoardIdx: i,
+        ...(label ? { label } : {})
+      });
     }
-    const lastBoard = boards[boards.length - 1];
+    const lastIdx = boards.length - 1;
+    const lastBoard = boards[lastIdx];
+    const height = Math.round(topH * 10) / 10;
+    const lowerUp = boardPairs[lastIdx].up;
+    const openingHeight = Math.max(0, Math.round((height - lowerUp) * 10) / 10);
     const topLabel = labels?.[boards.length - 1] || '頂層';
     out.push({
-      height: Math.round(topH * 10) / 10,
+      height,
+      openingHeight,
       bottomCm: lastBoard,
       topCm: Math.round((lastBoard + topH) * 10) / 10,
       isTop: true,
-      lowerBoardIdx: boards.length - 1,
+      lowerBoardIdx: lastIdx,
       ...(topLabel ? { label: topLabel } : {})
     });
   }
@@ -2430,9 +2548,12 @@ function migrateShelfToBoards(furn) {
       furn.topHeight = 60;
       updated = true;
     }
+    if (ensureBoardLips(furn, furn.boards.length)) {
+      updated = true;
+    }
     const computed = computeLevelsFromBoards(furn);
-    const prevJson = JSON.stringify((furn.levels || []).map(l => Number(l?.height)));
-    const nextJson = JSON.stringify(computed.map(l => l.height));
+    const prevJson = JSON.stringify((furn.levels || []).map(l => [Number(l?.height), Number(l?.openingHeight)]));
+    const nextJson = JSON.stringify(computed.map(l => [l.height, l.openingHeight]));
     furn.levels = computed;
     furn.layers = computed.length;
     return updated || prevJson !== nextJson;
@@ -2459,6 +2580,7 @@ function migrateShelfToBoards(furn) {
     furn.boards = boards;
     furn.topHeight = Math.max(5, Math.round((Number(oldLevels[oldLevels.length - 1]?.height) || 30) * 10) / 10);
   }
+  ensureBoardLips(furn, furn.boards.length);
   furn.levels = computeLevelsFromBoards(furn);
   furn.layers = furn.levels.length;
   return true;
@@ -2477,6 +2599,8 @@ function createBuiltInPresets() {
     size: { ...p.size },
     ...(p.inner ? { inner: { ...p.inner } } : {}),
     ...(Array.isArray(p.boards) ? { boards: [...p.boards] } : {}),
+    ...(Array.isArray(p.lipUp) ? { lipUp: [...p.lipUp] } : {}),
+    ...(Array.isArray(p.lipDown) ? { lipDown: [...p.lipDown] } : {}),
     ...(Array.isArray(p.levelLabels) ? { levelLabels: [...p.levelLabels] } : {}),
     ...(Array.isArray(p.levels) ? { levels: p.levels.map(l => ({ ...l })) } : {})
   }));
@@ -2691,6 +2815,9 @@ function makeSeedComponentFromPreset(id, presetId, overrides = {}) {
   };
   if (Array.isArray(p?.boards)) {
     comp.boards = [...p.boards];
+    if (Array.isArray(p.lipUp)) comp.lipUp = [...p.lipUp];
+    if (Array.isArray(p.lipDown)) comp.lipDown = [...p.lipDown];
+    ensureBoardLips(comp, comp.boards.length);
     comp.boardThickness = p.boardThickness ?? 2;
     comp.hasBottomBoard = Boolean(p.hasBottomBoard);
     comp.topHeight = p.topHeight ?? 60;
@@ -2937,12 +3064,21 @@ function el(tag, text = '', className = '') {
   return node;
 }
 
-function showToast(msg, isError = false) {
+function showToast(msg, variant = false) {
   const existing = document.querySelector('.toast');
   if (existing) existing.remove();
-  const t = el('div', msg, 'toast' + (isError ? ' error' : ''));
+  const cls = variant === 'warn' ? 'toast warn' : (variant ? 'toast error' : 'toast');
+  const t = el('div', msg, cls);
   document.body.append(t);
-  setTimeout(() => t.remove(), 2600);
+  setTimeout(() => t.remove(), variant === 'warn' ? 3200 : 2600);
+}
+
+function showPlacementToast(defaultMsg, res) {
+  if (res && res.warn === 'tilt') {
+    showToast(`放得進，但要斜放或抬起（開口 ${formatCmValue(res.openingH)} cm）`, 'warn');
+    return;
+  }
+  showToast(defaultMsg);
 }
 
 function uid(prefix) {
@@ -3064,10 +3200,23 @@ function ensurePresets(data) {
       }
       if (Array.isArray(preset.boards) && !Array.isArray(existing.boards)) {
         existing.boards = [...preset.boards];
+        if (Array.isArray(preset.lipUp)) existing.lipUp = [...preset.lipUp];
+        if (Array.isArray(preset.lipDown)) existing.lipDown = [...preset.lipDown];
+        ensureBoardLips(existing, existing.boards.length);
         existing.boardThickness = preset.boardThickness ?? 2;
         existing.hasBottomBoard = Boolean(preset.hasBottomBoard);
         existing.topHeight = preset.topHeight ?? 60;
         changed = true;
+      } else if (Array.isArray(existing.boards)) {
+        if (Array.isArray(preset.lipUp) && !Array.isArray(existing.lipUp)) {
+          existing.lipUp = [...preset.lipUp];
+          changed = true;
+        }
+        if (Array.isArray(preset.lipDown) && !Array.isArray(existing.lipDown)) {
+          existing.lipDown = [...preset.lipDown];
+          changed = true;
+        }
+        if (ensureBoardLips(existing, existing.boards.length)) changed = true;
       }
       if (preset.slotsPerLevel && existing.slotsPerLevel !== preset.slotsPerLevel) {
         existing.slotsPerLevel = preset.slotsPerLevel;
@@ -3570,6 +3719,7 @@ function createInitialUiState() {
     floorEdit: false,
     roomEdit: false,
     rackEdit: false,
+    hostMoveMode: false,
     inboxOpen: false,
     floorZoom: 1,
     roomZoom: 1,
@@ -4091,7 +4241,7 @@ function getDirectChildBoxes(space, parentId) {
 
 function getDirectChildItems(space, parentId, level = null) {
   if (!space || !Array.isArray(space.items) || !parentId) return [];
-  return space.items.filter(it => {
+  const filtered = space.items.filter(it => {
     if (!it || it.inbox) return false;
     const cid = it.containerId || it.boxId;
     if (cid !== parentId) return false;
@@ -4101,6 +4251,65 @@ function getDirectChildItems(space, parentId, level = null) {
     }
     return true;
   });
+  return filtered
+    .map((it, idx) => ({ it, idx, ord: Number.isFinite(Number(it.order)) ? Number(it.order) : Infinity }))
+    .sort((a, b) => a.ord - b.ord || a.idx - b.idx)
+    .map(x => x.it);
+}
+
+function moveItemToTarget(space, item, opts = {}) {
+  if (!space || !item) return { ok: false, reason: '找不到物品' };
+  if (opts.toInbox) {
+    delete item.containerId;
+    delete item.boxId;
+    delete item.level;
+    delete item.order;
+    item.inbox = true;
+    return { ok: true, toInbox: true };
+  }
+  const destId = opts.containerId;
+  const dest = destId ? getComponent(space, destId) : null;
+  if (!dest) return { ok: false, reason: '找不到目標容器' };
+  const isBoxDest = isBoxComponent(dest);
+  if (!isBoxDest && !canContainComponents(dest)) {
+    return { ok: false, reason: `${dest.name} 不能作為容器` };
+  }
+  const levels = !isBoxDest && isElevationFurniture(dest) ? ensureShelfLevels(dest) : [{ height: 1 }];
+  const targetLevel = isBoxDest
+    ? 1
+    : Math.max(1, Math.min(levels.length, Number.isFinite(Number(opts.level)) ? Number(opts.level) : 1));
+  const siblings = getDirectChildItems(space, dest.id, targetLevel).filter(x => x.id !== item.id);
+  delete item.inbox;
+  item.containerId = dest.id;
+  item.boxId = isBoxDest ? dest.id : '';
+  item.level = targetLevel;
+  let maxOrd = -1;
+  siblings.forEach((s, i) => {
+    const o = Number.isFinite(Number(s.order)) ? Number(s.order) : i;
+    if (o > maxOrd) maxOrd = o;
+  });
+  item.order = maxOrd + 1;
+  return { ok: true, dest, isBoxDest, level: targetLevel };
+}
+
+function reorderItemsInLevel(space, parentId, level, dragItemId, targetItemId = null, insertAfter = false) {
+  if (!space || !parentId || !dragItemId) return false;
+  const list = getDirectChildItems(space, parentId, level);
+  const dragIdx = list.findIndex(x => x.id === dragItemId);
+  if (dragIdx < 0) return false;
+  const [dragItem] = list.splice(dragIdx, 1);
+  if (targetItemId) {
+    const tIdx = list.findIndex(x => x.id === targetItemId);
+    if (tIdx >= 0) {
+      list.splice(insertAfter ? tIdx + 1 : tIdx, 0, dragItem);
+    } else {
+      list.push(dragItem);
+    }
+  } else {
+    list.push(dragItem);
+  }
+  list.forEach((it, idx) => { it.order = idx; });
+  return true;
 }
 
 function hasChildComponents(space, parentId) {
@@ -4412,6 +4621,16 @@ function getShelfLevelHeight(shelf, level) {
   return Math.round(totalH / count);
 }
 
+function getShelfLevelOpeningHeight(shelf, level) {
+  if (!shelf) return 0;
+  const levels = ensureShelfLevels(shelf);
+  const idx = Number(level) - 1;
+  if (Array.isArray(levels) && idx >= 0 && levels[idx] && Number.isFinite(Number(levels[idx].openingHeight))) {
+    return Number(levels[idx].openingHeight);
+  }
+  return getShelfLevelHeight(shelf, level);
+}
+
 function getShelfLevelsTotalHeight(shelf) {
   const levels = ensureShelfLevels(shelf);
   return Math.round(levels.reduce((sum, lv) => sum + (Number(lv?.height) || 0), 0) * 10) / 10;
@@ -4433,19 +4652,21 @@ function getSlotSpec(space, shelfObj, level, slot) {
   if (!shelfObj) return null;
   if (isBoxComponent(shelfObj)) {
     const bDim = getBoxDimensions(shelfObj);
+    const bh = Math.round(bDim.h * 10) / 10;
     return {
       level: 1,
       slot: slot && /^col-\d+$/.test(String(slot)) ? slot : 'auto',
       label: '箱內',
       w: Math.round(bDim.w * 10) / 10,
       d: Math.round(bDim.d * 10) / 10,
-      h: Math.round(bDim.h * 10) / 10
+      h: bh,
+      openingH: bh
     };
   }
   const kind = shelfObj.kind || furnitureTypeToKind(shelfObj.type);
   const shelfDim = getShelfDimensions(space, shelfObj);
   if (kind === 'stack' || slot === 'floor') {
-    return { level: null, slot: 'floor', label: '地面堆疊', w: Infinity, d: Infinity, h: Infinity };
+    return { level: null, slot: 'floor', label: '地面堆疊', w: Infinity, d: Infinity, h: Infinity, openingH: Infinity };
   }
   if (isBedFurniture(shelfObj)) {
     const bedH = Number(shelfObj.levels?.[0]?.height) || 25;
@@ -4455,7 +4676,8 @@ function getSlotSpec(space, shelfObj, level, slot) {
       label: '床下',
       w: Math.round(shelfDim.w * 10) / 10,
       d: Math.round(shelfDim.d * 10) / 10,
-      h: bedH
+      h: bedH,
+      openingH: bedH
     };
   }
   const levels = ensureShelfLevels(shelfObj);
@@ -4473,10 +4695,12 @@ function getSlotSpec(space, shelfObj, level, slot) {
       label: getShelfSlotLabel(shelfObj, effSlot, lvlNum),
       w: Math.round(shelfDim.w * 10) / 10,
       d: Math.round(shelfDim.d * 10) / 10,
-      h: getShelfLevelHeight(shelfObj, lvlNum)
+      h: getShelfLevelHeight(shelfObj, lvlNum),
+      openingH: getShelfLevelOpeningHeight(shelfObj, lvlNum)
     };
   }
   const levelH = getShelfLevelHeight(shelfObj, lvlNum);
+  const openingH = getShelfLevelOpeningHeight(shelfObj, lvlNum);
   const effSlot = slot && (/^col-\d+$/.test(String(slot)) || slot === 'new' || slot === 'auto')
     ? slot
     : 'auto';
@@ -4486,7 +4710,8 @@ function getSlotSpec(space, shelfObj, level, slot) {
     label: getShelfSlotLabel(shelfObj, effSlot, lvlNum),
     w: Math.round(shelfDim.w * 10) / 10,
     d: Math.round(shelfDim.d * 10) / 10,
-    h: levelH
+    h: levelH,
+    openingH
   };
 }
 
@@ -4495,6 +4720,7 @@ function getLevelWidthSummary(space, shelfObj, levelNum, ignoreId = null) {
   const levelW = spec ? spec.w : 0;
   const levelD = spec ? spec.d : 0;
   const levelH = spec ? spec.h : 0;
+  const openingH = spec && Number.isFinite(spec.openingH) ? spec.openingH : levelH;
   const lanes = getLevelStacks2D(space, shelfObj.id, spec ? spec.level : levelNum, ignoreId);
 
   // 依 2D X 軸佔用聯集計算參考剩餘寬度
@@ -4526,7 +4752,7 @@ function getLevelWidthSummary(space, shelfObj, levelNum, ignoreId = null) {
     ? Math.max(0, Math.round((levelW - usedWidth) * 10) / 10)
     : Infinity;
   const maxLaneHeight = lanes.length ? Math.max(...lanes.map(ln => ln.totalHeight)) : 0;
-  return { levelW, levelD, levelH, lanes, usedWidth, remainingWidth, maxLaneHeight };
+  return { levelW, levelD, levelH, openingH, lanes, usedWidth, remainingWidth, maxLaneHeight };
 }
 
 function getNextAvailableLaneCol(lanes) {
@@ -4589,6 +4815,36 @@ function measureHostRectExcess(x, y, cw, cd, hostW, hostD) {
   return { centerOk, overW, overD };
 }
 
+function getComponentTiltStatus(space, comp) {
+  if (!space || !comp || comp.parent?.type !== 'slot' || !comp.parent.componentId) return null;
+  if (comp.parent.slot === 'floor') return null;
+  const host = getComponent(space, comp.parent.componentId);
+  if (!host || isBoxComponent(host) || isBedFurniture(host)) return null;
+  const hKind = host.kind || furnitureTypeToKind(host.type);
+  if (hKind === 'stack') return null;
+  const level = Number(comp.parent.level);
+  if (!Number.isFinite(level)) return null;
+  const spec = getSlotSpec(space, host, level, comp.parent.slot || 'auto');
+  if (!spec) return null;
+  const levelH = Number(spec.h) || 0;
+  const openingH = Number.isFinite(spec.openingH) ? spec.openingH : levelH;
+  if (openingH >= levelH - 1e-6) return null;
+  const lanes = getLevelStacks2D(space, host.id, spec.level, null);
+  const myLane = lanes.find(ln => ln.items.some(it => it.id === comp.id));
+  const usedH = myLane ? myLane.totalHeight : getComponentEffectiveDimensions(space, comp).h;
+  if (usedH > openingH + 1e-6 && usedH <= levelH + 1e-6) {
+    return {
+      tilt: true,
+      openingH,
+      levelH,
+      usedH,
+      isStacked: Boolean(myLane && myLane.items.length > 1),
+      reason: `需斜放或抬起放入：推入開口 ${formatCmValue(openingH)} cm，${myLane && myLane.items.length > 1 ? '疊放總高' : '高度'} ${formatCmValue(usedH)} cm（層內高 ${formatCmValue(levelH)} cm）`
+    };
+  }
+  return null;
+}
+
 function evaluateFitWithOverride(opts) {
   const {
     overW = 0,
@@ -4598,6 +4854,8 @@ function evaluateFitWithOverride(opts) {
     allowFitOverride = false,
     level,
     levelH,
+    openingH = levelH,
+    totalH = null,
     hostW,
     hostD,
     remH,
@@ -4624,15 +4882,29 @@ function evaluateFitWithOverride(opts) {
       remainingH: remH,
       levelW: hostW,
       levelH,
+      openingH,
       slotW: hostW,
       shelfD: hostD
     };
   }
 
+  const effOpenH = Number.isFinite(Number(openingH)) ? Number(openingH) : levelH;
+  const effTotalH = Number.isFinite(Number(totalH)) ? Number(totalH) : (Number(eff?.h) || 0);
+  const needsTilt = overH <= 1e-6 && effOpenH < levelH - 1e-6 && effTotalH > effOpenH + 1e-6;
+  const tiltMeta = needsTilt
+    ? {
+        warn: 'tilt',
+        openingH: effOpenH,
+        totalH: effTotalH,
+        tiltReason: `推入開口 ${formatCmValue(effOpenH)} cm，${stacked ? '疊放總高' : '高度'} ${formatCmValue(effTotalH)} cm`
+      }
+    : {};
+
   const maxOver = Math.round(Math.max(overW, overD, overH) * 10) / 10;
   if (maxOver <= 1e-6) {
     return {
       ok: true,
+      ...tiltMeta,
       reason: '',
       pos,
       stackOrder,
@@ -4649,6 +4921,7 @@ function evaluateFitWithOverride(opts) {
       remainingH: remH,
       levelW: hostW,
       levelH,
+      openingH: effOpenH,
       slotW: hostW,
       shelfD: hostD
     };
@@ -4676,6 +4949,7 @@ function evaluateFitWithOverride(opts) {
     if (allowFitOverride) {
       return {
         ok: true,
+        ...tiltMeta,
         reason: '',
         fitOverrideApplied: { axis, over: maxOver },
         pos,
@@ -4693,6 +4967,7 @@ function evaluateFitWithOverride(opts) {
         remainingH: remH,
         levelW: hostW,
         levelH,
+        openingH: effOpenH,
         slotW: hostW,
         shelfD: hostD
       };
@@ -4819,6 +5094,7 @@ function findFree2DPosOnLevel(stacks, cw, cd, hostW, hostD, anchorX = 0, anchorY
 function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos = null, ignoreId = null) {
   const spec = getSlotSpec(space, shelfObj, levelNum, candSpec?.slot || 'auto');
   const levelH = spec ? spec.h : 0;
+  const openingH = spec && Number.isFinite(spec.openingH) ? spec.openingH : levelH;
   const hostW = spec ? spec.w : 0;
   const hostD = spec ? spec.d : 0;
   if (!Number.isFinite(levelH) || levelH <= 0) {
@@ -4879,6 +5155,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
         allowFitOverride,
         level: spec.level,
         levelH,
+        openingH,
+        totalH: eff.h,
         hostW,
         hostD,
         remH: levelH,
@@ -4930,6 +5208,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
         allowFitOverride,
         level: spec.level,
         levelH,
+        openingH,
+        totalH: Math.round((targetStack.totalH + eff.h) * 10) / 10,
         hostW,
         hostD,
         remH,
@@ -4978,6 +5258,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
         allowFitOverride,
         level: spec.level,
         levelH,
+        openingH,
+        totalH: eff.h,
         hostW,
         hostD,
         remH: levelH,
@@ -5025,6 +5307,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
           allowFitOverride,
           level: spec.level,
           levelH,
+          openingH,
+          totalH: Math.round((lane.totalH + eff.h) * 10) / 10,
           hostW,
           hostD,
           remH,
@@ -5055,6 +5339,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
       allowFitOverride,
       level: spec.level,
       levelH,
+      openingH,
+      totalH: eff.h,
       hostW,
       hostD,
       remH: levelH,
@@ -5089,6 +5375,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
           allowFitOverride,
           level: spec.level,
           levelH,
+          openingH,
+          totalH: Math.round((lane.totalH + eff.h) * 10) / 10,
           hostW,
           hostD,
           remH,
@@ -5120,6 +5408,8 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
       allowFitOverride,
       level: spec.level,
       levelH,
+      openingH,
+      totalH: eff.h,
       hostW,
       hostD,
       remH: levelH,
@@ -5443,22 +5733,226 @@ function isPointerInTargetCenterZone(ev, targetEl) {
   return rx >= 0.15 && rx <= 0.85 && ry >= 0.1 && ry <= 0.9;
 }
 
-function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetEl, ev = null, chipEl = null) {
-  if (!space || !dragComp || !targetEl || !targetEl.dataset?.rackId) return null;
-  const targetRack = getComponent(space, targetEl.dataset.rackId) || srcRack;
-  const tLevel = targetEl.dataset.level ? Number(targetEl.dataset.level) : null;
-  const tSlot = targetEl.dataset.slot || 'auto';
+function prefersReducedMotionNow() {
+  try {
+    return typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch { return false; }
+}
+
+function triggerDragHaptic(ms = 8) {
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+    try { navigator.vibrate(ms); } catch {}
+  }
+}
+
+function stepEdgeAutoScroll(clientY) {
+  if (!Number.isFinite(clientY) || typeof window === 'undefined') return 0;
+  const vh = window.innerHeight || document.documentElement?.clientHeight || 667;
+  const edge = 60;
+  let delta = 0;
+  if (clientY < edge) {
+    delta = -Math.max(6, Math.round((edge - clientY) * 0.4));
+  } else if (clientY > vh - edge) {
+    delta = Math.max(6, Math.round((clientY - (vh - edge)) * 0.4));
+  }
+  if (!delta) return 0;
+  const curY = typeof window.scrollY === 'number' ? window.scrollY : (document.documentElement?.scrollTop || 0);
+  const nextY = Math.max(0, curY + delta);
+  if (nextY === curY) return 0;
+  if (typeof window.scrollTo === 'function') {
+    window.scrollTo(window.scrollX || 0, nextY);
+  } else if (document.documentElement) {
+    document.documentElement.scrollTop = nextY;
+  }
+  return delta;
+}
+
+function createEdgeAutoScroller() {
+  let activeY = null;
+  let rafId = 0;
+  const rafFn = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame.bind(window) : null;
+  const cafFn = typeof window.cancelAnimationFrame === 'function' ? window.cancelAnimationFrame.bind(window) : null;
+  const tick = () => {
+    rafId = 0;
+    if (activeY === null) return;
+    const scrolled = stepEdgeAutoScroll(activeY);
+    if (scrolled !== 0 && rafFn) {
+      rafId = rafFn(tick);
+    }
+  };
+  return {
+    update(clientY) {
+      activeY = clientY;
+      const moved = stepEdgeAutoScroll(clientY);
+      if (moved !== 0 && !rafId && rafFn) rafId = rafFn(tick);
+    },
+    stop() {
+      activeY = null;
+      if (rafId && cafFn) { try { cafFn(rafId); } catch {} }
+      rafId = 0;
+    }
+  };
+}
+
+let pendingFlipSnapshot = null;
+
+function captureFlipSnapshot(containerSelector = '#rack-panel') {
+  if (prefersReducedMotionNow()) { pendingFlipSnapshot = null; return; }
+  const root = document.querySelector(containerSelector);
+  if (!root || typeof root.querySelectorAll !== 'function') { pendingFlipSnapshot = null; return; }
+  const map = new Map();
+  for (const node of root.querySelectorAll('[data-box-id], [data-furn-id], [data-item-id]')) {
+    const key = node.dataset.boxId ? `b:${node.dataset.boxId}`
+      : (node.dataset.furnId ? `f:${node.dataset.furnId}` : `i:${node.dataset.itemId}`);
+    if (typeof node.getBoundingClientRect !== 'function') continue;
+    const r = node.getBoundingClientRect();
+    if (r && r.width > 0 && r.height > 0) map.set(key, { left: r.left, top: r.top });
+  }
+  pendingFlipSnapshot = map.size ? map : null;
+}
+
+function playPendingFlipTransition(containerSelector = '#rack-panel') {
+  const snap = pendingFlipSnapshot;
+  pendingFlipSnapshot = null;
+  if (!snap || prefersReducedMotionNow()) return;
+  const root = document.querySelector(containerSelector);
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  const moved = [];
+  for (const node of root.querySelectorAll('[data-box-id], [data-furn-id], [data-item-id]')) {
+    const key = node.dataset.boxId ? `b:${node.dataset.boxId}`
+      : (node.dataset.furnId ? `f:${node.dataset.furnId}` : `i:${node.dataset.itemId}`);
+    const oldR = snap.get(key);
+    if (!oldR || typeof node.getBoundingClientRect !== 'function') continue;
+    const newR = node.getBoundingClientRect();
+    if (!newR || newR.width <= 0) continue;
+    const dx = Math.round(oldR.left - newR.left);
+    const dy = Math.round(oldR.top - newR.top);
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+    node.style.transition = 'none';
+    node.style.transform = `translate(${dx}px, ${dy}px)`;
+    moved.push(node);
+  }
+  if (!moved.length) return;
+  const raf = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame.bind(window) : (cb => setTimeout(cb, 0));
+  raf(() => {
+    for (const node of moved) {
+      node.style.transition = 'transform 150ms cubic-bezier(.22,.85,.32,1)';
+      node.style.transform = '';
+      setTimeout(() => {
+        if (node.style) {
+          node.style.transition = '';
+          node.style.transform = '';
+        }
+      }, 170);
+    }
+  });
+}
+
+function createGameDragGhost(sourceEl, fallbackText, startX, startY) {
+  let ghost = null;
+  if (sourceEl && typeof sourceEl.cloneNode === 'function') {
+    try {
+      ghost = sourceEl.cloneNode(true);
+      ghost.classList.remove('dragging-box', 'drag-source-dim');
+    } catch { ghost = null; }
+  }
+  if (!ghost) {
+    ghost = el('div', fallbackText, 'inbox-drag-ghost');
+  } else {
+    ghost.classList.add('game-drag-ghost');
+    if (typeof sourceEl.getBoundingClientRect === 'function') {
+      const r = sourceEl.getBoundingClientRect();
+      if (r && r.width > 0) ghost.style.width = `${Math.round(r.width)}px`;
+      if (r && r.height > 0) ghost.style.height = `${Math.round(r.height)}px`;
+    }
+  }
+  ghost.classList.add('game-drag-ghost');
+  ghost.style.left = `${Math.round(startX)}px`;
+  ghost.style.top = `${Math.round(startY)}px`;
+  document.body.append(ghost);
+  return ghost;
+}
+
+function moveGameDragGhost(ghost, clientX, clientY) {
+  if (!ghost) return;
+  ghost.style.left = `${Math.round(clientX)}px`;
+  ghost.style.top = `${Math.round(clientY)}px`;
+}
+
+function dismissGameDragGhost(ghost, bounceTargetEl = null) {
+  if (!ghost) return;
+  if (!bounceTargetEl || prefersReducedMotionNow() || typeof bounceTargetEl.getBoundingClientRect !== 'function') {
+    ghost.remove();
+    return;
+  }
+  const r = bounceTargetEl.getBoundingClientRect();
+  if (!r || r.width <= 0 || r.height <= 0) {
+    ghost.remove();
+    return;
+  }
+  ghost.classList.add('snap-back');
+  ghost.style.left = `${Math.round(r.left + r.width / 2)}px`;
+  ghost.style.top = `${Math.round(r.top + r.height / 2)}px`;
+  ghost.style.opacity = '0.2';
+  setTimeout(() => ghost.remove(), 160);
+}
+
+function computeElevationDropPosX(space, ev, levelEl, targetRack, effW) {
+  const hostW = Number(levelEl?.dataset?.hostW) || getShelfDimensions(space, targetRack).w || 0;
+  const colsEl = levelEl?.querySelector('.elev-cols') || levelEl;
+  const r = colsEl && typeof colsEl.getBoundingClientRect === 'function' ? colsEl.getBoundingClientRect() : null;
+  if (!ev || !Number.isFinite(ev.clientX) || !r || r.width <= 0 || hostW <= 0) return null;
+  const relX = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+  const centerCm = relX * hostW;
+  const maxX = Math.max(0, hostW - effW);
+  const rawX = Math.round(centerCm - effW / 2);
+  return Math.max(0, Math.min(Math.round(maxX), rawX));
+}
+
+function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetEl, ev = null, chipEl = null, specialEl = null) {
+  if (!space || !dragComp) return null;
   const isBox = isBoxComponent(dragComp);
+
+  if (specialEl) {
+    if (specialEl.id === 'rack-pullout-zone') {
+      const canPull = isBox || !isFurnitureOnRoomFloor(dragComp);
+      return canPull
+        ? { mode: 'pullout', fit: { ok: true }, targetRack: srcRack, tLevel: srcLevel, tSlot: 'pullout', targetCompId: null, badgeText: '拿到地上', specialEl }
+        : { mode: 'none', fit: { ok: false, reason: '此物件無法拿到地上' }, targetRack: srcRack, tLevel: srcLevel, tSlot: 'pullout', targetCompId: null, badgeText: '無法拿取', specialEl };
+    }
+    if (specialEl.id === 'rack-inbox-dropzone' || specialEl.classList?.contains('inbox-btn') || specialEl.id === 'inbox-tray') {
+      return { mode: 'inbox', fit: { ok: true }, targetRack: srcRack, tLevel: srcLevel, tSlot: 'inbox', targetCompId: null, badgeText: '放回待整理', specialEl };
+    }
+  }
+
+  const slotOrLevel = targetEl || chipEl?.closest('.elev-level[data-rack-id][data-level]');
+  if (!slotOrLevel || !slotOrLevel.dataset?.rackId) return null;
+  const targetRack = getComponent(space, slotOrLevel.dataset.rackId) || srcRack;
+  const levelEl = slotOrLevel.classList?.contains('elev-level') ? slotOrLevel : slotOrLevel.closest('.elev-level');
+  const tLevel = slotOrLevel.dataset.level ? Number(slotOrLevel.dataset.level) : null;
+  const tSlot = slotOrLevel.dataset.slot || 'auto';
   const rawDim = isBox ? getBoxDimensions(dragComp) : getShelfDimensions(space, dragComp);
   const rot = normalizeRotation(dragComp.rotation);
+  const effDim = getRotatedDimensions(rawDim, rot);
   const tCompId = chipEl
     ? (chipEl.dataset.boxId || chipEl.dataset.furnId || null)
-    : (targetEl.dataset.targetId || null);
+    : (slotOrLevel.dataset.targetId || null);
 
-  if (tSlot === 'floor' || tSlot === 'new') {
+  if (tSlot === 'floor') {
     const fit = checkComponentFitInLevel(space, dragComp, targetRack, tLevel, tSlot, null, {});
-    const label = fit.ok ? (fit.stacked ? '疊上去' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
-    return { mode: 'place', fit, targetRack, tLevel, tSlot, targetCompId: null, badgeText: label };
+    const label = fit.ok ? (fit.warn === 'tilt' ? '放入（要斜放）' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
+    return { mode: 'place', fit, targetRack, tLevel, tSlot, levelEl, targetCompId: null, badgeText: label };
+  }
+
+  if (tSlot === 'new' || tSlot === 'auto') {
+    const dropX = computeElevationDropPosX(space, ev, levelEl || slotOrLevel, targetRack, effDim.w);
+    const desiredPos = dropX !== null ? { x: dropX, y: 0 } : null;
+    const fit = checkComponentFitInLevel(space, dragComp, targetRack, tLevel, desiredPos ? 'auto' : 'new', desiredPos, {});
+    const levelTag = tLevel ? `放到第 ${tLevel} 層` : '放入';
+    const baseOkTag = fit.stacked ? '疊上去' : levelTag;
+    const label = fit.ok ? (fit.warn === 'tilt' ? `${baseOkTag}（要斜放）` : baseOkTag) : (fit.canOverride ? `≈ ${levelTag}` : '放不下');
+    return { mode: 'place', fit, targetRack, tLevel, tSlot: desiredPos ? 'auto' : 'new', desiredPos, levelEl, targetCompId: null, badgeText: label };
   }
 
   const fullLanes = getLevelStacks2D(space, targetRack.id, tLevel, null);
@@ -5474,6 +5968,7 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
       targetRack,
       tLevel,
       tSlot,
+      levelEl,
       targetCompId: null,
       badgeText: ''
     };
@@ -5497,8 +5992,9 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
       targetRack,
       tLevel,
       tSlot,
+      levelEl,
       targetCompId: effectiveTargetId,
-      badgeText: fit.ok ? '疊上去' : '≈ 疊上去'
+      badgeText: fit.ok ? (fit.warn === 'tilt' ? '疊上去（要斜放）' : '疊上去') : '≈ 疊上去'
     };
   }
 
@@ -5509,7 +6005,7 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
     Number(tLevel) === Number(srcLevel)
   );
   if (sameLevel && targetStack && !canComponentsStackMutually(space, dragComp, targetStack)) {
-    const anchorEl = chipEl || targetEl;
+    const anchorEl = chipEl || slotOrLevel;
     if (isPointerInTargetCenterZone(ev, anchorEl)) {
       const swapCheck = swapSameLevelGroups(space, targetRack, tLevel, dragComp.id, targetStack.items[0].id, { dryRun: true });
       return {
@@ -5518,20 +6014,24 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
         targetRack,
         tLevel,
         tSlot,
+        levelEl,
         targetCompId: targetStack.items[0].id,
         badgeText: swapCheck.ok ? '互換' : (swapCheck.canOverride ? '≈ 互換' : '放不下')
       };
     }
   }
 
+  const crossTag = tLevel ? `放到第 ${tLevel} 層` : '放入';
+  const placeBase = fit.stacked ? '疊上去' : crossTag;
   return {
     mode: 'place',
     fit,
     targetRack,
     tLevel,
     tSlot,
+    levelEl,
     targetCompId: effectiveTargetId,
-    badgeText: fit.ok ? (fit.stacked ? '疊上去' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下')
+    badgeText: fit.ok ? (fit.warn === 'tilt' ? `${placeBase}（要斜放）` : placeBase) : (fit.canOverride ? `≈ ${crossTag}` : '放不下')
   };
 }
 
@@ -5539,6 +6039,28 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
   if (!space || !dragComp || !evalRes) return { ok: false, reason: '找不到目標位置' };
   const isBox = isBoxComponent(dragComp);
   const compLabel = isBox ? dragComp.code : `「${dragComp.name}」`;
+
+  if (evalRes.mode === 'pullout') {
+    const res = isBox ? pullOutBoxToFloor(space, dragComp) : pullOutFurnitureToFloor(space, dragComp);
+    if (!res.ok) { showToast(res.reason || '無法放到地上', true); return res; }
+    ui.selectedFurnId = dragComp.id;
+    saveState();
+    render();
+    showToast(`已將 ${compLabel} 拿到地上`);
+    return res;
+  }
+
+  if (evalRes.mode === 'inbox') {
+    const res = moveComponentToInbox(space, dragComp, isBox);
+    if (!res.ok) { showToast(res.reason || '無法放回待整理', true); return res; }
+    if (ui.selectedFurnId === dragComp.id) ui.selectedFurnId = null;
+    if (ui.openRackId === dragComp.id) ui.openRackId = null;
+    if (ui.zoomHostId === dragComp.id) ui.zoomHostId = null;
+    saveState();
+    render();
+    showToast(`已將 ${compLabel} 放回待整理`);
+    return res;
+  }
 
   if (evalRes.mode === 'none') {
     const r = evalRes.fit?.reason || '沒有移動';
@@ -5556,6 +6078,7 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
       { allowFitOverride: allowOv }
     );
     const finishSwap = sRes => {
+      captureFlipSnapshot('#rack-panel');
       saveState();
       render();
       showToast(`已互換 ${sRes.labelA} 與 ${sRes.labelB}`);
@@ -5575,13 +6098,14 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
   }
 
   const finishPlace = pRes => {
+    captureFlipSnapshot('#rack-panel');
     saveState();
     render();
     const whereText = isBedFurniture(evalRes.targetRack)
       ? '床下'
       : `第 ${evalRes.tLevel} 層 ${getShelfSlotLabel(evalRes.targetRack, pRes.slot, evalRes.tLevel)}`;
     const verb = pRes.stacked ? '疊放至' : '移至';
-    showToast(`已將 ${compLabel} ${verb}${whereText}`);
+    showPlacementToast(`已將 ${compLabel} ${verb}${whereText}`, pRes);
   };
   const attemptPlace = (allowOv = false) => moveAnyComponentToSlot(
     space,
@@ -5589,7 +6113,7 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
     evalRes.targetRack.id,
     evalRes.tLevel,
     evalRes.tSlot,
-    null,
+    evalRes.desiredPos || null,
     {
       allowFitOverride: allowOv,
       ...(evalRes.targetCompId ? { targetCompId: evalRes.targetCompId } : {})
@@ -5610,45 +6134,94 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
 }
 
 let activeElevHoverState = null;
+let lastElevHapticKey = '';
 
-function clearElevDropHover() {
+function clearElevDropHover(resetHaptic = false) {
+  if (resetHaptic) lastElevHapticKey = '';
   if (!activeElevHoverState) return;
-  const { slotEl, chipEl, badgeEl, pullEl } = activeElevHoverState;
+  const { slotEl, chipEl, badgeEl, levelEl, levelTagEl, pullEl } = activeElevHoverState;
   if (slotEl) {
-    slotEl.classList.remove('drag-hover-valid', 'drag-hover-swap', 'drag-hover-invalid');
+    slotEl.classList.remove('drag-hover-valid', 'drag-hover-warn', 'drag-hover-swap', 'drag-hover-invalid');
     delete slotEl.dataset.dropAction;
   }
   if (chipEl) {
-    chipEl.classList.remove('drag-hover-target', 'drag-hover-swap', 'drag-hover-invalid');
+    chipEl.classList.remove('drag-hover-target', 'drag-hover-warn', 'drag-hover-swap', 'drag-hover-invalid');
     delete chipEl.dataset.dropAction;
   }
   if (badgeEl && badgeEl.parentNode) badgeEl.remove();
-  if (pullEl) pullEl.classList.remove('drag-hover-valid');
+  if (levelEl) levelEl.classList.remove('drag-level-valid', 'drag-level-warn', 'drag-level-swap', 'drag-level-invalid');
+  if (levelTagEl) {
+    levelTagEl.textContent = '';
+    levelTagEl.classList.remove('swap', 'invalid', 'warn');
+    levelTagEl.hidden = true;
+  }
+  if (pullEl) pullEl.classList.remove('drag-hover-valid', 'drop-valid');
   activeElevHoverState = null;
 }
 
 function applyElevDropHover(evalRes, slotEl, chipEl = null) {
-  clearElevDropHover();
-  if (!evalRes || !slotEl) return;
+  clearElevDropHover(false);
+  if (!evalRes) {
+    lastElevHapticKey = '';
+    return;
+  }
+  if (evalRes.specialEl) {
+    const spEl = evalRes.specialEl;
+    spEl.classList.add('drag-hover-valid');
+    const hKey = `${evalRes.mode}:${spEl.id || spEl.className}`;
+    if (hKey !== lastElevHapticKey) {
+      lastElevHapticKey = hKey;
+      triggerDragHaptic(8);
+    }
+    activeElevHoverState = { slotEl: null, chipEl: null, badgeEl: null, levelEl: null, levelTagEl: null, pullEl: spEl };
+    return;
+  }
+
+  const levelEl = evalRes.levelEl || slotEl?.closest('.elev-level') || chipEl?.closest('.elev-level');
+  const levelTagEl = levelEl?.querySelector('.elev-level-drop-tag') || null;
   const valid = Boolean(evalRes.fit?.ok || evalRes.fit?.canOverride);
   const isSwap = evalRes.mode === 'swap';
-  const targetVisual = ((evalRes.mode === 'stack' || isSwap) && chipEl) ? chipEl : slotEl;
-  if (valid) {
-    slotEl.classList.add(isSwap ? 'drag-hover-swap' : 'drag-hover-valid');
-    if (chipEl) chipEl.classList.add(isSwap ? 'drag-hover-swap' : 'drag-hover-target');
-  } else if (evalRes.mode !== 'none') {
-    slotEl.classList.add('drag-hover-invalid');
-    if (chipEl) chipEl.classList.add('drag-hover-invalid');
+  const isTiltWarn = valid && !isSwap && evalRes.fit?.warn === 'tilt';
+
+  if (levelEl && evalRes.mode !== 'none') {
+    levelEl.classList.add(!valid ? 'drag-level-invalid' : (isSwap ? 'drag-level-swap' : (isTiltWarn ? 'drag-level-warn' : 'drag-level-valid')));
+    if (levelTagEl && evalRes.badgeText) {
+      levelTagEl.textContent = evalRes.badgeText;
+      levelTagEl.classList.toggle('swap', isSwap && valid);
+      levelTagEl.classList.toggle('warn', isTiltWarn);
+      levelTagEl.classList.toggle('invalid', !valid);
+      levelTagEl.hidden = false;
+    }
   }
-  slotEl.dataset.dropAction = evalRes.badgeText || '';
-  if (chipEl) chipEl.dataset.dropAction = evalRes.badgeText || '';
+
+  if (slotEl) {
+    if (valid) {
+      slotEl.classList.add(isSwap ? 'drag-hover-swap' : (isTiltWarn ? 'drag-hover-warn' : 'drag-hover-valid'));
+    } else if (evalRes.mode !== 'none') {
+      slotEl.classList.add('drag-hover-invalid');
+    }
+    slotEl.dataset.dropAction = evalRes.badgeText || '';
+  }
+  if (chipEl) {
+    if (valid) chipEl.classList.add(isSwap ? 'drag-hover-swap' : (isTiltWarn ? 'drag-hover-warn' : 'drag-hover-target'));
+    else if (evalRes.mode !== 'none') chipEl.classList.add('drag-hover-invalid');
+    chipEl.dataset.dropAction = evalRes.badgeText || '';
+  }
 
   let badgeEl = null;
-  if (evalRes.badgeText) {
-    badgeEl = el('span', evalRes.badgeText, 'drag-action-badge' + (!valid ? ' invalid' : (isSwap ? ' swap' : '')));
+  const targetVisual = ((evalRes.mode === 'stack' || isSwap) && chipEl) ? chipEl : slotEl;
+  if (targetVisual && evalRes.badgeText) {
+    badgeEl = el('span', evalRes.badgeText, 'drag-action-badge' + (!valid ? ' invalid' : (isSwap ? ' swap' : (isTiltWarn ? ' warn' : ''))));
     targetVisual.append(badgeEl);
   }
-  activeElevHoverState = { slotEl, chipEl, badgeEl, pullEl: null };
+
+  const hKey = `${evalRes.targetRack?.id || ''}:${evalRes.tLevel ?? ''}:${evalRes.tSlot || ''}:${evalRes.targetCompId || ''}:${evalRes.mode}:${evalRes.badgeText || ''}`;
+  if (hKey !== lastElevHapticKey) {
+    lastElevHapticKey = hKey;
+    triggerDragHaptic(8);
+  }
+
+  activeElevHoverState = { slotEl, chipEl, badgeEl, levelEl, levelTagEl, pullEl: null };
 }
 
 function tidyHostLevel(space, host, levelNum) {
@@ -5822,11 +6395,46 @@ function setShelfBoardThickness(space, shelf, rawThickness) {
   return { ok: true, boardThickness: nextT };
 }
 
+function setShelfBoardLip(space, shelf, boardIdx, side, rawCm) {
+  ensureShelfLevels(shelf);
+  const boards = shelf.boards || [];
+  if (boardIdx < 0 || boardIdx >= boards.length) {
+    return { ok: false, reason: '找不到層板' };
+  }
+  if (side !== 'up' && side !== 'down') {
+    return { ok: false, reason: '無效的擋片方向' };
+  }
+  const parsed = Math.round(Number(rawCm) * 2) / 2;
+  if (!Number.isFinite(parsed)) {
+    return { ok: false, reason: '請輸入有效擋片公分數' };
+  }
+  if (parsed < 0 || parsed > 30) {
+    return { ok: false, reason: '擋片高度需在 0～30 cm 之間' };
+  }
+  ensureBoardLips(shelf, boards.length);
+  const simUp = [...shelf.lipUp];
+  const simDown = [...shelf.lipDown];
+  if (side === 'up') simUp[boardIdx] = parsed;
+  else simDown[boardIdx] = parsed;
+  const simLevels = computeLevelsFromBoards({ ...shelf, lipUp: simUp, lipDown: simDown });
+  for (let i = 0; i < simLevels.length; i++) {
+    if (simLevels[i].openingHeight < 1 - 1e-6) {
+      return { ok: false, reason: `第 ${i + 1} 層推入開口至少需留 1 cm（目前剩 ${formatCmValue(simLevels[i].openingHeight)} cm）` };
+    }
+  }
+  shelf.lipUp = simUp;
+  shelf.lipDown = simDown;
+  shelf.levels = simLevels;
+  shelf.layers = simLevels.length;
+  return { ok: true, value: parsed, levels: simLevels };
+}
+
 function toggleShelfBottomBoard(space, shelf, nextHasBottom) {
   ensureShelfLevels(shelf);
   const want = Boolean(nextHasBottom);
   if (Boolean(shelf.hasBottomBoard) === want) return { ok: true };
   const t = Number.isFinite(Number(shelf.boardThickness)) ? Number(shelf.boardThickness) : 2;
+  ensureBoardLips(shelf, shelf.boards.length);
   if (want) {
     const firstBoard = shelf.boards[0];
     const candidateBottom = Number.isFinite(Number(shelf._savedBottomBoardCm)) &&
@@ -5843,13 +6451,18 @@ function toggleShelfBottomBoard(space, shelf, nextHasBottom) {
       return { ok: false, reason: `加入底板後第 1 層僅剩 ${formatCmValue(nextL1H)} cm，${info.blockerLabel || '物件'} 需要 ${formatCmValue(info.maxUsedH)} cm` };
     }
     shelf.boards.unshift(candidateBottom);
+    shelf.lipUp.unshift(normalizeBoardLipCm(shelf._savedBottomLipUp));
+    shelf.lipDown.unshift(0);
     shelf.hasBottomBoard = true;
   } else {
     if (shelf.boards.length <= 1) {
       return { ok: false, reason: '只有底板時無法關閉，請先新增一片上層板' };
     }
     shelf._savedBottomBoardCm = shelf.boards[0];
+    shelf._savedBottomLipUp = normalizeBoardLipCm(shelf.lipUp[0]);
     shelf.boards.shift();
+    shelf.lipUp.shift();
+    shelf.lipDown.shift();
     shelf.hasBottomBoard = false;
   }
   shelf.levels = computeLevelsFromBoards(shelf);
@@ -5896,6 +6509,7 @@ function splitShelfLevel(space, shelf, levelNum) {
   if (levels.length >= 8) return { ok: false, reason: '最多支援 8 層' };
   const lv = levels[levelNum - 1];
   if (!lv) return { ok: false, reason: '找不到指定層' };
+  ensureBoardLips(shelf, shelf.boards.length);
   const t = Number.isFinite(Number(shelf.boardThickness)) ? Number(shelf.boardThickness) : 2;
   if (lv.isTop) {
     const lastBoard = shelf.boards[shelf.boards.length - 1];
@@ -5904,6 +6518,8 @@ function splitShelfLevel(space, shelf, levelNum) {
     const info = getLevelMinHeightInfo(space, shelf, levelNum, 5);
     const fitsNewLower = info.maxUsedH <= newBoard - t - lastBoard + 1e-6;
     shelf.boards.push(newBoard);
+    shelf.lipUp.push(0);
+    shelf.lipDown.push(0);
     if (!fitsNewLower) {
       shiftShelfItemsLevel(space, shelf.id, l => l === levelNum, 1);
     }
@@ -5938,6 +6554,8 @@ function splitShelfLevel(space, shelf, levelNum) {
   const insertIdx = shelf.hasBottomBoard ? levelNum : levelNum - 1;
   shiftShelfItemsLevel(space, shelf.id, l => l > levelNum || (l === levelNum && !fitsLower), 1);
   shelf.boards.splice(insertIdx, 0, midBoard);
+  shelf.lipUp.splice(insertIdx, 0, 0);
+  shelf.lipDown.splice(insertIdx, 0, 0);
   shelf.levels = computeLevelsFromBoards(shelf);
   shelf.layers = shelf.levels.length;
   return { ok: true, lowerH, upperH, placedIn: fitsLower ? 'lower' : 'upper' };
@@ -5970,7 +6588,10 @@ function removeShelfBoard(space, shelf, boardIdx) {
   shiftShelfItemsLevel(space, shelf.id, l => l === upperLevelNum, -1);
   shiftShelfItemsLevel(space, shelf.id, l => l > upperLevelNum, -1);
 
+  ensureBoardLips(shelf, shelf.boards.length);
   shelf.boards.splice(boardIdx, 1);
+  shelf.lipUp.splice(boardIdx, 1);
+  shelf.lipDown.splice(boardIdx, 1);
   shelf.levels = computeLevelsFromBoards(shelf);
   shelf.layers = shelf.levels.length;
   const mergedH = shelf.levels[lowerLevelNum - 1]?.height || 0;
@@ -6153,6 +6774,7 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
     stacked: Boolean(fit.stacked),
     pushed: Boolean(fit.pushed),
     fitOverride: overrideObj,
+    ...(fit.warn ? { warn: fit.warn, openingH: fit.openingH, totalH: fit.totalH } : {}),
     reason: ''
   };
 }
@@ -6165,6 +6787,7 @@ function findFirstFitSlotForBox(space, box, targetFurn, desiredX = null) {
   const candidates = getCandidateSlotsForFurniture(targetFurn);
   const boxDim = getBoxDimensions(box);
   let firstErr = null;
+  let firstTilt = null;
   let firstSoft = null;
   for (const cand of candidates) {
     const fit = fitsInLevel(space, targetFurn, cand.level, {
@@ -6176,12 +6799,25 @@ function findFirstFitSlotForBox(space, box, targetFurn, desiredX = null) {
       isBox: true,
       ...(Number.isFinite(desiredX) ? { pos: { x: desiredX, y: 0 }, exactPos: false } : {})
     }, cand.slot, box.id);
-    if (fit.ok) return { ok: true, level: cand.level, slot: fit.targetSlot || cand.slot, pos: fit.pos || null, reason: '' };
+    if (fit.ok) {
+      const hit = {
+        ok: true,
+        level: cand.level,
+        slot: fit.targetSlot || cand.slot,
+        pos: fit.pos || null,
+        ...(fit.warn ? { warn: fit.warn, openingH: fit.openingH, totalH: fit.totalH } : {}),
+        reason: ''
+      };
+      if (!fit.warn) return hit;
+      if (!firstTilt) firstTilt = hit;
+      continue;
+    }
     if (fit.canOverride && !firstSoft) {
       firstSoft = { ...fit, level: cand.level, slot: fit.targetSlot || cand.slot };
     }
     if (!firstErr) firstErr = fit;
   }
+  if (firstTilt) return firstTilt;
   if (firstSoft) return firstSoft;
   return firstErr || { ok: false, canOverride: false, reason: '沒有可用的位置' };
 }
@@ -6257,6 +6893,7 @@ function findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX = n
   const rawDim = getShelfDimensions(space, childFurn);
   const childDim = getRotatedDimensions(rawDim, childFurn.rotation || 0);
   const results = [];
+  let firstTilt = null;
   for (const cand of candidates) {
     const fit = fitsInLevel(space, targetFurn, cand.level, {
       ...rawDim,
@@ -6267,10 +6904,21 @@ function findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX = n
       ...(Number.isFinite(desiredX) ? { pos: { x: desiredX, y: 0 }, exactPos: false } : {})
     }, cand.slot, childFurn.id);
     if (fit.ok) {
-      return { ok: true, level: cand.level, slot: fit.targetSlot || cand.slot, pos: fit.pos || null, reason: '' };
+      const hit = {
+        ok: true,
+        level: cand.level,
+        slot: fit.targetSlot || cand.slot,
+        pos: fit.pos || null,
+        ...(fit.warn ? { warn: fit.warn, openingH: fit.openingH, totalH: fit.totalH } : {}),
+        reason: ''
+      };
+      if (!fit.warn) return hit;
+      if (!firstTilt) firstTilt = hit;
+      continue;
     }
     results.push({ cand, fit });
   }
+  if (firstTilt) return firstTilt;
 
   if (!results.length) {
     return { ok: false, reason: `${targetFurn.name} 沒有可用的層位` };
@@ -6374,6 +7022,7 @@ function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, t
     lane: childFurn.parent.lane ?? finalLane,
     pos: childFurn.parent.pos || finalPos,
     fitOverride: overrideObj,
+    ...(check.warn ? { warn: check.warn, openingH: check.openingH, totalH: check.totalH } : {}),
     reason: ''
   };
 }
@@ -6913,6 +7562,7 @@ function render() {
       window.scrollTo(0, prevScrollY);
     }
   }
+  playPendingFlipTransition('#rack-panel');
 }
 
 const tileArtwork = {
@@ -9056,11 +9706,21 @@ function openMiniElevationPopup(host, opts = {}) {
   const head = el('div', '', 'mini-elev-head');
   head.append(el('span', `${host.name}（${formatCmValue(hostW)}×${formatCmValue(hostDim.d)} cm）`));
   if (mode === 'inspect') {
+    const miniAct = el('div', '', 'btn-row');
+    miniAct.style.marginTop = '0';
+    const openFullBtn = el('button', '🔍 展開', 'close');
+    openFullBtn.type = 'button';
+    openFullBtn.onclick = () => {
+      popup.remove();
+      enterHostView(host);
+      render();
+    };
     const closeBtn = el('button', '✕', 'close');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', '關閉迷你立面圖');
     closeBtn.onclick = () => popup.remove();
-    head.append(closeBtn);
+    miniAct.append(openFullBtn, closeBtn);
+    head.append(miniAct);
   }
   popup.append(head);
 
@@ -9074,6 +9734,7 @@ function openMiniElevationPopup(host, opts = {}) {
   for (let l = levels.length; l >= 1; l--) {
     const lv = levels[l - 1];
     const lvH = Number(lv?.height) || 30;
+    const lvOpenH = Number.isFinite(Number(lv?.openingHeight)) ? Number(lv.openingHeight) : lvH;
     const lvPx = Math.max(24, Math.round(lvH * pxPerCm));
 
     const layerBox = el('div', '', 'mini-elev-layer');
@@ -9082,16 +9743,24 @@ function openMiniElevationPopup(host, opts = {}) {
     if (focusLevel === l) layerBox.classList.add('mini-layer-focused');
 
     let levelFit = null;
-    if (dragComp) {
+    if (opts.dragItem) {
+      levelFit = { ok: true };
+      layerBox.classList.add('mini-layer-valid');
+    } else if (dragComp) {
       levelFit = checkComponentFitInLevel(space, dragComp, host, l, 'auto');
-      layerBox.classList.add(levelFit.ok ? 'mini-layer-valid' : 'mini-layer-invalid');
+      layerBox.classList.add(!levelFit.ok ? 'mini-layer-invalid' : (levelFit.warn === 'tilt' ? 'mini-layer-warn' : 'mini-layer-valid'));
     }
 
     const lHead = el('div', '', 'mini-layer-head');
     const lblText = getHostLevelDisplayLabel(host, l);
-    lHead.append(el('span', `${lblText} · ${formatCmValue(lvH)}cm`));
+    const dimLabel = lvOpenH < lvH - 1e-6
+      ? `${lblText} · 內${formatCmValue(lvH)}/口${formatCmValue(lvOpenH)}cm`
+      : `${lblText} · ${formatCmValue(lvH)}cm`;
+    lHead.append(el('span', dimLabel));
     if (levelFit && !levelFit.ok) {
       lHead.append(el('span', getShortFitReason(levelFit), 'mini-layer-reason'));
+    } else if (levelFit && levelFit.ok && levelFit.warn === 'tilt') {
+      lHead.append(el('span', '要斜放', 'mini-layer-warn-reason'));
     }
     layerBox.append(lHead);
 
@@ -9122,6 +9791,7 @@ function openMiniElevationPopup(host, opts = {}) {
         chip.append(lblSpan);
         if (itemRot !== 0) chip.append(el('span', `${itemRot}°`, 'mini-rot-badge'));
         if (item.parent?.fitOverride) chip.append(el('span', '≈', 'fp-fit-badge'));
+        if (getComponentTiltStatus(space, item)) chip.append(el('span', '↗', 'fp-tilt-badge'));
         if (highlightId === item.id || hlSet.has(item.id) || (ui.treasure && ui.treasure.targetCompId === item.id)) {
           chip.classList.add('highlighted');
         }
@@ -9236,7 +9906,7 @@ function openMiniElevationPopup(host, opts = {}) {
 
   popup._updateHover = (clientX, clientY, activeDragComp) => {
     popup._clearShadow();
-    if (!activeDragComp) return null;
+    if (!activeDragComp && !opts.dragItem) return null;
     const under = typeof document.elementFromPoint === 'function'
       ? document.elementFromPoint(clientX, clientY)
       : null;
@@ -9245,6 +9915,10 @@ function openMiniElevationPopup(host, opts = {}) {
     const lvl = Number(layerEl.dataset.level);
     const ref = layerRefs.find(r => r.level === lvl);
     if (!ref) return null;
+    if (opts.dragItem) {
+      ref.layerBox.classList.add('mini-layer-hover');
+      return { level: lvl, fit: { ok: true } };
+    }
     const bRect = ref.bodyEl.getBoundingClientRect();
     const eff = getComponentEffectiveDimensions(space, activeDragComp);
     const relX = bRect.width > 0 ? Math.max(0, Math.min(1, (clientX - bRect.left) / bRect.width)) : 0;
@@ -9252,7 +9926,7 @@ function openMiniElevationPopup(host, opts = {}) {
     const fit = checkComponentFitInLevel(space, activeDragComp, host, lvl, 'auto', { x: rawX, y: 0 });
 
     ref.layerBox.classList.add('mini-layer-hover');
-    dropShadowEl = el('div', '', 'mini-drop-shadow' + (fit.ok || fit.canOverride ? '' : ' invalid'));
+    dropShadowEl = el('div', '', 'mini-drop-shadow' + (!(fit.ok || fit.canOverride) ? ' invalid' : (fit.warn === 'tilt' ? ' warn' : '')));
     const shadowX = (fit.ok || fit.canOverride) && fit.pos ? fit.pos.x : Math.max(0, Math.min(hostW - eff.w, rawX));
     const shadowH = Math.max(12, Math.round((eff.h / Math.max(1, ref.lvH)) * ref.lvPx));
     let bottomPx = 0;
@@ -9410,7 +10084,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
         ui.selectedFurnId = targetMiniHost.id;
         saveState();
         render();
-        showToast(`已將「${label}」放到「${targetMiniHost.name}」第 ${res.level} 層`);
+        showPlacementToast(`已將「${label}」放到「${targetMiniHost.name}」第 ${res.level} 層`, res);
       };
       const attemptMini = (allowOv = false) => moveAnyComponentToSlot(space, comp, targetMiniHost.id, miniDrop.level, 'auto', miniDrop.pos, { allowFitOverride: allowOv });
       if (!miniDrop.fit.ok && !miniDrop.fit.canOverride) {
@@ -9455,7 +10129,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
         ui.selectedFurnId = hostCand.id;
         saveState();
         render();
-        showToast(`已將「${label}」放進「${hostCand.name}」${res.level ? `第 ${res.level} 層` : ''}`);
+        showPlacementToast(`已將「${label}」放進「${hostCand.name}」${res.level ? `第 ${res.level} 層` : ''}`, res);
       };
       const attemptHost = (allowOv = false) => moveAnyComponentToSlot(space, comp, hostCand.id, best.level, best.slot, best.pos || { x: desiredX, y: 0 }, { allowFitOverride: allowOv });
       const res = attemptHost(false);
@@ -9823,6 +10497,10 @@ function showLongQuickMenu(space, room, comp, isBox) {
   titleBar.append(closeBtn);
   menu.append(titleBar);
 
+  const tiltStatus = getComponentTiltStatus(space, comp);
+  if (tiltStatus) {
+    menu.append(el('div', `↗ ${tiltStatus.reason}`, 'fit-tilt-note'));
+  }
   if (comp.parent?.fitOverride) {
     const ovNote = el('div', '', 'fit-override-note');
     ovNote.append(el('span', `≈ ${formatFitOverrideDesc(comp.parent.fitOverride)}`));
@@ -9909,9 +10587,7 @@ function showLongQuickMenu(space, room, comp, isBox) {
     elevBtn.type = 'button';
     elevBtn.onclick = () => {
       ui.longSelected = null;
-      ui.zoomHostId = comp.id;
-      ui.openRackId = comp.id;
-      ui.zoomLayer = 'all';
+      enterHostView(comp);
       render();
     };
     btns.append(elevBtn);
@@ -10106,6 +10782,60 @@ function syncRoomOverlays(space, room) {
   }
 }
 
+function enterHostView(host, opts = {}) {
+  if (!host) return;
+  const fKind = host.kind || furnitureTypeToKind(host.type);
+  const alreadyInside = Boolean(ui.zoomHostId || ui.openRackId);
+  if (typeof opts.forceMoveMode === 'boolean') {
+    ui.hostMoveMode = opts.forceMoveMode;
+  } else if (!opts.preserveMoveMode && !alreadyInside) {
+    ui.hostMoveMode = Boolean(ui.roomEdit);
+  }
+  if (fKind !== 'stack') ui.zoomHostId = host.id;
+  ui.openRackId = host.id;
+  ui.zoomLayer = 'all';
+  ui.movingBoxId = null;
+  if (!opts.keepRackEdit) ui.rackEdit = false;
+}
+
+function exitHostViewToRoom() {
+  ui.zoomHostId = null;
+  ui.openRackId = null;
+  ui.rackEdit = false;
+  ui.hostMoveMode = false;
+  ui.zoomLayer = 'all';
+  ui.longSelected = null;
+  ui.movingBoxId = null;
+}
+
+function makeHostMoveToggleBtn() {
+  const active = Boolean(ui.hostMoveMode);
+  const btn = el('button', active ? '✋ 搬動中' : '✋ 搬動', 'move-mode-toggle' + (active ? ' active' : ''));
+  btn.type = 'button';
+  btn.id = 'btn-host-move-toggle';
+  btn.setAttribute('aria-pressed', String(active));
+  btn.onclick = () => {
+    ui.hostMoveMode = !ui.hostMoveMode;
+    render();
+  };
+  return btn;
+}
+
+function createHostMoveStickyBar(host, titleSuffix, backBtn = null) {
+  const wrap = el('div', '', 'host-move-sticky');
+  wrap.id = 'host-move-sticky-bar';
+  const row = el('div', '', 'host-move-top-row');
+  if (backBtn) row.append(backBtn);
+  const title = el('h2');
+  title.append(createComponentArtNode(host, 'rack-head-art'), el('span', `${host.name}${titleSuffix}`));
+  row.append(title, makeHostMoveToggleBtn());
+  wrap.append(row);
+  if (ui.hostMoveMode) {
+    wrap.append(el('div', '搬動模式：拖曳物品到任何一層', 'host-move-hint'));
+  }
+  return wrap;
+}
+
 function renderZoomHostView(root, space, room, host) {
   const hostDim = getShelfDimensions(space, host);
   const hostW = Math.max(1, hostDim.w);
@@ -10120,20 +10850,17 @@ function renderZoomHostView(root, space, room, host) {
     }
   }
 
-  const head = el('div', '', 'zoom-host-head');
   const backBtn = el('button', `← 返回 ${room.name}`, 'back');
   backBtn.type = 'button';
   backBtn.onclick = () => {
-    ui.zoomHostId = null;
-    ui.zoomLayer = 'all';
-    ui.longSelected = null;
+    exitHostViewToRoom();
     render();
   };
-  const title = el('h2');
-  title.append(createComponentArtNode(host, 'rack-head-art'), el('span', `${host.name} · 平面放大`));
-  const dimBadge = el('span', `${formatCmValue(hostW)}×${formatCmValue(hostD)} cm`, 'badge');
-  head.append(backBtn, title, dimBadge);
-  root.append(head);
+  root.append(createHostMoveStickyBar(host, ' · 平面放大', backBtn));
+
+  const subMeta = el('div', '', 'zoom-host-submeta');
+  subMeta.append(el('span', `${formatCmValue(hostW)}×${formatCmValue(hostD)} cm`, 'badge'));
+  root.append(subMeta);
 
   // 巢狀路徑麵包屑
   const chain = getParentChain(space, host);
@@ -10260,16 +10987,21 @@ function renderZoomHostView(root, space, room, host) {
     if (c.parent?.fitOverride) {
       itemEl.append(el('span', '≈', 'zoom-fit-badge'));
     }
+    if (getComponentTiltStatus(space, c)) {
+      itemEl.append(el('span', '↗', 'zoom-tilt-badge'));
+    }
     const stCount = stackCountMap.get(`${entry.level}::${getComponentLaneIndex(c)}`) || 1;
     if (stCount > 1 && entry.stackOrder === stCount - 1) {
       itemEl.append(el('span', `×${stCount}`, 'zoom-stack-badge'));
     }
 
     if (activeMatch) {
+      const canDragZoom = Boolean(ui.hostMoveMode);
+      if (!canDragZoom) itemEl.classList.add('move-disabled');
       itemEl.addEventListener('pointerdown', e => {
         if (e.button !== undefined && e.button !== 0) return;
         e.stopPropagation();
-        try { itemEl.setPointerCapture(e.pointerId); } catch {}
+        if (canDragZoom) { try { itemEl.setPointerCapture(e.pointerId); } catch {} }
         const pid = e.pointerId;
         const startX = e.clientX;
         const startY = e.clientY;
@@ -10279,7 +11011,10 @@ function renderZoomHostView(root, space, room, host) {
         let dragging = false;
         let longFired = false;
         let ghostEl = null;
+        let floatGhost = null;
         let lastDrop = { x: pos.x, y: pos.y, ok: true, stacked: false };
+        let lastZoomHapticKey = '';
+        const autoScroller = createEdgeAutoScroller();
 
         const longTimer = setTimeout(() => {
           if (dragging) return;
@@ -10292,7 +11027,7 @@ function renderZoomHostView(root, space, room, host) {
           } else {
             selectLongPressedCandidate({ comp: c, isBox, host, level: entry.level });
           }
-        }, 400);
+        }, 450);
 
         const updateGhost = (desX, desY) => {
           const fit = resolvePlacementOnLevel(space, host, entry.level, {
@@ -10322,12 +11057,21 @@ function renderZoomHostView(root, space, room, host) {
           ghostEl.style.width = `${(eff.w / hostW) * 100}%`;
           ghostEl.style.height = `${(eff.d / hostD) * 100}%`;
           ghostEl.textContent = fit.ok ? (fit.stacked ? '疊放' : `${lastDrop.x},${lastDrop.y}`) : (fit.canOverride ? '≈ 確認放' : '放不下');
+          const hKey = `${lastDrop.x},${lastDrop.y},${lastDrop.ok},${lastDrop.canOverride},${lastDrop.stacked}`;
+          if (hKey !== lastZoomHapticKey) {
+            lastZoomHapticKey = hKey;
+            triggerDragHaptic(8);
+          }
         };
 
         const onMove = ev => {
           if (ev.pointerId !== pid) return;
+          if (!canDragZoom) {
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) >= 6) clearTimeout(longTimer);
+            return;
+          }
           if (!dragging) {
-            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 5) return;
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
             clearTimeout(longTimer);
             if (longFired) {
               cleanup();
@@ -10335,8 +11079,12 @@ function renderZoomHostView(root, space, room, host) {
               return;
             }
             dragging = true;
-            itemEl.classList.add('dragging');
+            document.body.classList.add('dragging-game-item');
+            itemEl.classList.add('dragging', 'drag-source-dim');
+            floatGhost = createGameDragGhost(itemEl, isBox ? c.code : c.name, ev.clientX, ev.clientY);
           }
+          moveGameDragGhost(floatGhost, ev.clientX, ev.clientY);
+          autoScroller.update(ev.clientY);
           const curRect = board.getBoundingClientRect();
           const curPxX = curRect.width > 0 ? curRect.width / hostW : pxPerCmX;
           const curPxY = curRect.height > 0 ? curRect.height / hostD : pxPerCmY;
@@ -10348,29 +11096,31 @@ function renderZoomHostView(root, space, room, host) {
           updateGhost(clamped.x, clamped.y);
         };
 
-        const cleanup = () => {
+        const cleanup = (bounceBack = false) => {
           clearTimeout(longTimer);
+          autoScroller.stop();
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onEnd);
           window.removeEventListener('pointercancel', onEnd);
-          try { itemEl.releasePointerCapture(pid); } catch {}
-          itemEl.classList.remove('dragging');
+          if (canDragZoom) { try { itemEl.releasePointerCapture(pid); } catch {} }
+          document.body.classList.remove('dragging-game-item');
+          itemEl.classList.remove('dragging', 'drag-source-dim');
           if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+          if (floatGhost) { dismissGameDragGhost(floatGhost, bounceBack ? itemEl : null); floatGhost = null; }
         };
 
         const onEnd = ev => {
           if (ev.pointerId !== pid) return;
-          cleanup();
-          if (longFired) return;
+          if (longFired) { cleanup(false); return; }
           if (!dragging) {
-            if (ev.type === 'pointerup') {
+            const movedDist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+            cleanup(false);
+            if (ev.type === 'pointerup' && movedDist < 6) {
               if (isBox) openBoxDetail(c.id);
               else if ((c.kind || furnitureTypeToKind(c.type)) === 'bookpile') {
                 openBookpileView(c);
               } else if (isElevationFurniture(c)) {
-                ui.zoomHostId = c.id;
-                ui.openRackId = c.id;
-                ui.zoomLayer = 'all';
+                enterHostView(c, { preserveMoveMode: true });
                 render();
               } else {
                 openNestedFurnDialog(c);
@@ -10380,17 +11130,20 @@ function renderZoomHostView(root, space, room, host) {
           }
           if (ev.type === 'pointerup') {
             if (!lastDrop.ok && !lastDrop.canOverride) {
+              cleanup(true);
               showToast(lastDrop.reason || '無法放置於該位置', true);
               return;
             }
             const attemptZoomDrop = (allowOv = false) => moveAnyComponentToSlot(space, c, host.id, entry.level, 'auto', { x: lastDrop.x, y: lastDrop.y }, { allowFitOverride: allowOv });
             const res = attemptZoomDrop(false);
             if (res.ok) {
+              cleanup(false);
               saveState();
               render();
               return;
             }
             if (res.canOverride) {
+              cleanup(false);
               promptFitOverrideConfirm(res, () => {
                 const ovRes = attemptZoomDrop(true);
                 if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
@@ -10399,7 +11152,10 @@ function renderZoomHostView(root, space, room, host) {
               });
               return;
             }
+            cleanup(true);
             showToast(res.reason, true);
+          } else {
+            cleanup(false);
           }
         };
 
@@ -10449,6 +11205,7 @@ function renderRoomView(root) {
   back.onclick = () => {
     ui.view = 'floor';
     ui.roomEdit = false;
+    ui.hostMoveMode = false;
     ui.rackEdit = false;
     ui.movingFurnId = null;
     ui.movingBoxId = null;
@@ -10568,7 +11325,7 @@ function renderRoomView(root) {
             ui.openRackId = targetItem.id;
             saveState();
             render();
-            showToast(`已將「${dragItem.code || dragItem.name}」放入「${targetItem.name}」第 ${res.level} 層`);
+            showPlacementToast(`已將「${dragItem.code || dragItem.name}」放入「${targetItem.name}」第 ${res.level} 層`, res);
           };
           const attemptMini = (allowOv = false) => moveAnyComponentToSlot(space, dragItem, targetItem.id, hover.level, 'auto', hover.pos, { allowFitOverride: allowOv });
           const res = attemptMini(false);
@@ -10596,7 +11353,7 @@ function renderRoomView(root) {
         ui.openRackId = targetItem.id;
         saveState();
         render();
-        showToast(`已將「${dragItem.code || dragItem.name}」放進「${targetItem.name}」第 ${res.level} 層`);
+        showPlacementToast(`已將「${dragItem.code || dragItem.name}」放進「${targetItem.name}」第 ${res.level} 層`, res);
       };
       const attemptHost = (allowOv = false) => moveAnyComponentToSlot(space, dragItem, targetItem.id, best.level, best.slot, best.pos || { x: desiredX, y: 0 }, { allowFitOverride: allowOv });
       const res = attemptHost(false);
@@ -10623,7 +11380,7 @@ function renderRoomView(root) {
           ui.openRackId = targetItem.id;
           saveState();
           render();
-          showToast(`已將 ${dragItem.code} 併入「${targetItem.name}」第 ${res.level} 層`);
+          showPlacementToast(`已將 ${dragItem.code} 併入「${targetItem.name}」第 ${res.level} 層`, res);
         };
         const attemptBox = (allowOv = false) => moveBoxToSlot(space, dragItem, targetItem.id, best.level, best.slot, best.pos || null, { allowFitOverride: allowOv });
         const res = attemptBox(false);
@@ -10647,7 +11404,7 @@ function renderRoomView(root) {
         saveState();
         render();
         const slotText = getShelfSlotLabel(targetItem, res.slot, res.level);
-        showToast(`已將「${dragItem.name}」併入「${targetItem.name}」第 ${res.level} 層 ${slotText}`);
+        showPlacementToast(`已將「${dragItem.name}」併入「${targetItem.name}」第 ${res.level} 層 ${slotText}`, res);
       };
       const res = mergeFurnitureInto(space, dragItem, targetItem);
       if (res.ok) { finishFurn(res); return; }
@@ -10716,16 +11473,12 @@ function renderRoomView(root) {
           return;
         }
         if (fKind === 'stack') {
-          ui.openRackId = f.id;
+          enterHostView(f);
           render();
           return;
         }
         // 點擊有層的宿主：進入放大模式並顯示下方立面圖
-        ui.zoomHostId = f.id;
-        ui.zoomLayer = 'all';
-        ui.openRackId = f.id;
-        ui.movingBoxId = null;
-        ui.rackEdit = false;
+        enterHostView(f);
       }
       render();
     },
@@ -10847,8 +11600,7 @@ function renderRoomView(root) {
         const viewLabel = sKind === 'stack' ? '👀 看箱堆' : '🔍 放大檢視／立面圖';
         const viewRackBtn = el('button', viewLabel, 'btn-primary');
         viewRackBtn.onclick = () => {
-          if (sKind !== 'stack') ui.zoomHostId = selected.id;
-          ui.openRackId = selected.id;
+          enterHostView(selected);
           render();
         };
         actions.append(viewRackBtn);
@@ -11057,7 +11809,121 @@ function deleteFurniture(furn) {
 }
 
 // === 實際公分立面圖（貨架／有層的櫃子／地面箱堆共用） ===
-function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, levelH, stackUsedH, pxPerCm, estSlotPx, isEdit, isStack) {
+function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
+  const draggable = Boolean(opts.draggable);
+  const srcLevel = opts.srcLevel ?? null;
+  const fallbackLabel = opts.fallbackLabel || getComponentShortLabel(dragComp);
+
+  if (draggable) chip.classList.add('draggable-box');
+
+  chip.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target && typeof e.target.closest === 'function' && e.target.closest('.chip-menu-btn')) return;
+    if (draggable) { try { chip.setPointerCapture(e.pointerId); } catch {} }
+    const pid = e.pointerId;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let dragging = false;
+    let longPressFired = false;
+    let lastEval = null;
+    let ghost = null;
+    const autoScroller = createEdgeAutoScroller();
+
+    const longTimer = setTimeout(() => {
+      if (!dragging) {
+        longPressFired = true;
+        clearElevDropHover(true);
+        if (typeof opts.onLongPress === 'function') opts.onLongPress();
+      }
+    }, 450);
+
+    const resolveAt = ev => {
+      const elUnder = typeof document.elementFromPoint === 'function'
+        ? document.elementFromPoint(ev.clientX, ev.clientY)
+        : null;
+      const specialEl = elUnder?.closest('#rack-pullout-zone, #rack-inbox-dropzone, .inbox-btn, #inbox-tray') || null;
+      const targetSlotEl = elUnder?.closest('[data-rack-id][data-slot]') || null;
+      const targetLevelEl = elUnder?.closest('.elev-level[data-rack-id][data-level]') || null;
+      const hitChip = elUnder?.closest('.box-chip, .furn-chip') || null;
+      if (specialEl || targetSlotEl || targetLevelEl) {
+        return {
+          evalRes: evaluateElevationDropAction(space, dragComp, rack, srcLevel, targetSlotEl || targetLevelEl, ev, hitChip, specialEl),
+          slotEl: targetSlotEl,
+          hitChip
+        };
+      }
+      return { evalRes: null, slotEl: null, hitChip: null };
+    };
+
+    const onMove = ev => {
+      if (ev.pointerId !== pid) return;
+      if (!draggable) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) >= 6) clearTimeout(longTimer);
+        return;
+      }
+      if (!dragging) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
+        clearTimeout(longTimer);
+        dragging = true;
+        lastElevHapticKey = '';
+        document.body.classList.add('dragging-game-item');
+        chip.classList.add('dragging-box', 'drag-source-dim');
+        ghost = createGameDragGhost(chip, fallbackLabel, ev.clientX, ev.clientY);
+      }
+      moveGameDragGhost(ghost, ev.clientX, ev.clientY);
+      autoScroller.update(ev.clientY);
+      const hit = resolveAt(ev);
+      lastEval = hit.evalRes;
+      applyElevDropHover(hit.evalRes, hit.slotEl, hit.hitChip);
+    };
+
+    const cleanup = (bounceBack = false) => {
+      clearTimeout(longTimer);
+      autoScroller.stop();
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      if (draggable) { try { chip.releasePointerCapture(pid); } catch {} }
+      document.body.classList.remove('dragging-game-item');
+      chip.classList.remove('dragging-box', 'drag-source-dim');
+      clearElevDropHover(true);
+      if (ghost) {
+        dismissGameDragGhost(ghost, bounceBack ? chip : null);
+        ghost = null;
+      }
+    };
+
+    const onEnd = ev => {
+      if (ev.pointerId !== pid) return;
+      const hit = (dragging && ev.type === 'pointerup') ? resolveAt(ev) : { evalRes: null };
+      if (longPressFired) { cleanup(false); return; }
+      const movedDist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      if (!dragging) {
+        cleanup(false);
+        if (ev.type === 'pointerup' && movedDist < 6 && typeof opts.onTap === 'function') opts.onTap();
+        return;
+      }
+      if (hit.evalRes) {
+        const validPreview = Boolean(
+          hit.evalRes.mode === 'pullout' ||
+          hit.evalRes.mode === 'inbox' ||
+          hit.evalRes.fit?.ok ||
+          hit.evalRes.fit?.canOverride
+        );
+        cleanup(!validPreview);
+        commitElevationDropAction(space, dragComp, rack, hit.evalRes);
+      } else {
+        cleanup(true);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+  });
+}
+
+function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, levelH, stackUsedH, pxPerCm, estSlotPx, isEdit, isStack, laneHasFitOverride = false) {
   const itemCount = space.items.filter(it => (it.containerId || it.boxId) === box.id).length;
   const sizeCode = getBoxSizeCode(box);
   const rawDim = getBoxDimensions(box);
@@ -11076,18 +11942,20 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   const isOverWidth = !isStack && boxDim.w > slotW + 1e-6;
   const isOverDepth = !isStack && boxDim.d > shelfD + 1e-6;
   const isOverHeight = !isStack && levelH > 0 && stackUsedH > levelH + 1e-6;
+  const hasFitAck = Boolean(box.parent?.fitOverride || laneHasFitOverride);
+  const tiltStatus = !isStack ? getComponentTiltStatus(space, box) : null;
 
   const chip = el('button', '', `box-chip size-${sizeCode}`);
   chip.type = 'button';
   chip.dataset.boxId = box.id;
   chip.style.height = `${boxPx}px`;
   chip.style.width = `${widthPct.toFixed(1)}%`;
-  chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${rot ? ` · ${rot}°` : ''} · ${itemCount} 件）`;
+  chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${rot ? ` · ${rot}°` : ''} · ${itemCount} 件${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}）`;
   chip.setAttribute('aria-label', `${box.code} ${box.name}，${itemCount} 件`);
 
   if (ui.highlightBoxId === box.id) chip.classList.add('highlighted');
   if (ui.movingBoxId === box.id) chip.classList.add('moving-source');
-  if (!box.parent?.fitOverride && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
+  if (!hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
 
   const codeOnly = boxPx < 28 || chipPxW < 56;
   const compact = !codeOnly && (boxPx < 48 || chipPxW < 95);
@@ -11098,12 +11966,14 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
     chip.classList.add('chip-code-only');
     const topRow = el('div', '', 'box-top');
     topRow.append(el('span', `${box.code}`, 'box-code'));
+    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
     if (box.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
     body.append(topRow);
   } else if (compact) {
     chip.classList.add('chip-compact');
     const topRow = el('div', '', 'box-top');
     topRow.append(el('span', `${box.code}`, 'box-code'), el('span', `${itemCount} 件`, 'box-count-inline'));
+    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
     if (box.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
     const subRow = el('div', '', 'box-sub');
     subRow.append(el('span', box.name));
@@ -11111,6 +11981,7 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   } else {
     const topRow = el('div', '', 'box-top');
     topRow.append(el('span', `${box.code}`, 'box-code'), el('span', `${SIZE_LABELS[sizeCode]} · ${posText}`, 'badge'));
+    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
     if (box.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
     const subRow = el('div', '', 'box-sub');
     subRow.append(el('span', box.name), el('span', `${itemCount} 件`));
@@ -11118,125 +11989,21 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   }
   chip.append(iconNode, body);
 
-  if (isEdit && !ui.movingBoxId && !isStack) {
-    chip.classList.add('draggable-box');
-    chip.addEventListener('pointerdown', e => {
-      if (e.button !== undefined && e.button !== 0) return;
-      try { chip.setPointerCapture(e.pointerId); } catch {}
-      const pid = e.pointerId;
-      const startX = e.clientX;
-      const startY = e.clientY;
-      let dragging = false;
-      let longPressFired = false;
-      const srcLevel = getBoxSlotLocation(box).level;
-      let lastEval = null;
-
-      const longTimer = setTimeout(() => {
-        if (!dragging) {
-          longPressFired = true;
-          clearElevDropHover();
-          const roomObj = space.rooms.find(r => r.id === (getFurnitureRoomId(space, getRootFurniture(space, rack)) || ui.roomId)) || null;
-          showLongQuickMenu(space, roomObj, box, true);
-        }
-      }, 450);
-
-      const onMove = ev => {
-        if (ev.pointerId !== pid) return;
-        if (!dragging) {
-          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
-          clearTimeout(longTimer);
-          dragging = true;
-          chip.classList.add('dragging-box');
-        }
-        clearElevDropHover();
-        const elUnder = typeof document.elementFromPoint === 'function'
-          ? document.elementFromPoint(ev.clientX, ev.clientY)
-          : null;
-        const target = elUnder?.closest('[data-rack-id][data-slot]');
-        const hitChip = elUnder?.closest('.box-chip, .furn-chip');
-        if (target && target.dataset.rackId) {
-          lastEval = evaluateElevationDropAction(space, box, rack, srcLevel, target, ev, hitChip);
-          applyElevDropHover(lastEval, target, hitChip);
-        } else {
-          lastEval = null;
-        }
-      };
-
-      const cleanup = () => {
-        clearTimeout(longTimer);
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onEnd);
-        window.removeEventListener('pointercancel', onEnd);
-        try { chip.releasePointerCapture(pid); } catch {}
-        chip.classList.remove('dragging-box');
-        clearElevDropHover();
-      };
-
-      const onEnd = ev => {
-        if (ev.pointerId !== pid) return;
-        const elUnder = dragging && typeof document.elementFromPoint === 'function'
-          ? document.elementFromPoint(ev.clientX, ev.clientY)
-          : null;
-        const dropTarget = elUnder?.closest('[data-rack-id][data-slot]');
-        const hitChip = elUnder?.closest('.box-chip, .furn-chip');
-        const evalRes = (dragging && ev.type === 'pointerup' && dropTarget && dropTarget.dataset.rackId)
-          ? evaluateElevationDropAction(space, box, rack, srcLevel, dropTarget, ev, hitChip)
-          : null;
-        cleanup();
-        if (longPressFired) return;
-        if (!dragging) {
-          if (ev.type === 'pointerup') openBoxDetail(box.id);
-          return;
-        }
-        if (evalRes) {
-          commitElevationDropAction(space, box, rack, evalRes);
-        }
-      };
-
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onEnd);
-      window.addEventListener('pointercancel', onEnd);
-    });
-  } else {
-    chip.addEventListener('pointerdown', e => {
-      if (e.button !== undefined && e.button !== 0) return;
-      const pid = e.pointerId;
-      const startX = e.clientX;
-      const startY = e.clientY;
-      let longPressFired = false;
-      const timer = setTimeout(() => {
-        longPressFired = true;
-        const roomObj = space.rooms.find(r => r.id === (getFurnitureRoomId(space, getRootFurniture(space, rack)) || ui.roomId)) || null;
-        showLongQuickMenu(space, roomObj, box, true);
-      }, 450);
-      const cancel = ev => {
-        if (ev.pointerId !== pid) return;
-        if (ev.type === 'pointermove' && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
-        clearTimeout(timer);
-        window.removeEventListener('pointermove', cancel);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', cancel);
-      };
-      const onUp = ev => {
-        if (ev.pointerId !== pid) return;
-        clearTimeout(timer);
-        window.removeEventListener('pointermove', cancel);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', onUp);
-        if (!longPressFired && ev.type === 'pointerup' && !ui.movingBoxId) {
-          openBoxDetail(box.id);
-        }
-      };
-      window.addEventListener('pointermove', cancel);
-      window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', onUp);
-    });
-  }
+  attachElevationComponentDrag(chip, space, rack, box, {
+    draggable: Boolean(ui.hostMoveMode) && !ui.movingBoxId && !isStack,
+    srcLevel: getBoxSlotLocation(box).level,
+    fallbackLabel: box.code,
+    onTap: () => { if (!ui.movingBoxId) openBoxDetail(box.id); },
+    onLongPress: () => {
+      const roomObj = space.rooms.find(r => r.id === (getFurnitureRoomId(space, getRootFurniture(space, rack)) || ui.roomId)) || null;
+      showLongQuickMenu(space, roomObj, box, true);
+    }
+  });
 
   return chip;
 }
 
-function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, stackUsedH, pxPerCm, estSlotPx, isEdit) {
+function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, stackUsedH, pxPerCm, estSlotPx, isEdit, laneHasFitOverride = false) {
   const rawDim = getShelfDimensions(space, childFurn);
   const rot = normalizeRotation(childFurn.rotation);
   const childDim = getRotatedDimensions(rawDim, rot);
@@ -11256,6 +12023,8 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
   const isOverWidth = childDim.w > slotW + 1e-6;
   const isOverDepth = childDim.d > shelfD + 1e-6;
   const isOverHeight = levelH > 0 && stackUsedH > levelH + 1e-6;
+  const hasFitAck = Boolean(childFurn.parent?.fitOverride || laneHasFitOverride);
+  const tiltStatus = getComponentTiltStatus(space, childFurn);
 
   const chip = el('div', '', `furn-chip${isDevice ? ' device-chip' : (isBookpile ? ' bookpile-chip' : '')}`);
   chip.setAttribute('role', 'button');
@@ -11265,12 +12034,12 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
   chip.style.width = `${widthPct.toFixed(1)}%`;
   const noteStr = childFurn.note ? ` · ${childFurn.note}` : '';
   const unitTxt = isBookpile ? '本' : '件';
-  chip.title = `${childFurn.name}（${formatCmValue(childDim.w)}×${formatCmValue(childDim.d)}×${formatCmValue(childDim.h)} cm${rot ? ` · ${rot}°` : ''}${isDevice ? '' : ` · 內含 ${innerCount} ${unitTxt}`}${noteStr}）`;
+  chip.title = `${childFurn.name}（${formatCmValue(childDim.w)}×${formatCmValue(childDim.d)}×${formatCmValue(childDim.h)} cm${rot ? ` · ${rot}°` : ''}${isDevice ? '' : ` · 內含 ${innerCount} ${unitTxt}`}${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}${noteStr}）`;
   chip.setAttribute('aria-label', isDevice ? `${childFurn.name}，器材` : (isBookpile ? `${childFurn.name}，${childBooks} 本書，點選打開書櫃` : `${childFurn.name}，內含 ${innerCount} 件，點選打開立面圖`));
 
   const hlSet = new Set(Array.isArray(ui.highlightChainIds) ? ui.highlightChainIds : []);
   if (ui.highlightRackId === childFurn.id || hlSet.has(childFurn.id)) chip.classList.add('highlighted');
-  if (!childFurn.parent?.fitOverride && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
+  if (!hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
 
   const codeOnly = chipPx < 28 || chipPxW < 64;
   const compact = !codeOnly && (chipPx < 48 || chipPxW < 105);
@@ -11288,18 +12057,21 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
     chip.classList.add('chip-code-only');
     const topRow = el('div', '', 'box-top');
     topRow.append(el('span', childFurn.name, 'box-code'));
-    if (childFurn.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
+    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
+    if (hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) topRow.append(el('span', '≈', 'chip-fit-badge'));
     body.append(topRow);
   } else if (compact) {
     chip.classList.add('chip-compact');
     const topRow = el('div', '', 'box-top');
     topRow.append(el('span', childFurn.name, 'box-code'), el('span', isDevice ? `${formatCmValue(childDim.w)}×${formatCmValue(childDim.h)}` : `${innerCount}${unitTxt}`, 'box-count-inline'));
-    if (childFurn.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
+    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
+    if (hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) topRow.append(el('span', '≈', 'chip-fit-badge'));
     body.append(topRow);
   } else {
     const topRow = el('div', '', 'box-top');
     topRow.append(el('span', childFurn.name, 'box-code'), el('span', layerText, 'badge accent'));
-    if (childFurn.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
+    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
+    if (hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) topRow.append(el('span', '≈', 'chip-fit-badge'));
     const subRow = el('div', '', 'box-sub');
     subRow.append(
       el('span', `${formatCmValue(childDim.w)}×${formatCmValue(childDim.h)} cm${childFurn.note ? ' · ' + childFurn.note : ''}`),
@@ -11326,8 +12098,7 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
     if (childKind === 'bookpile') {
       openBookpileView(childFurn);
     } else if (isElevationFurniture(childFurn)) {
-      ui.openRackId = childFurn.id;
-      ui.movingBoxId = null;
+      enterHostView(childFurn, { preserveMoveMode: true });
       render();
     } else {
       openNestedFurnDialog(childFurn);
@@ -11341,138 +12112,13 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
     }
   });
 
-  if (isEdit && !ui.movingBoxId) {
-    chip.classList.add('draggable-box');
-    chip.addEventListener('pointerdown', e => {
-      if (e.button !== undefined && e.button !== 0) return;
-      if (e.target.closest('.chip-menu-btn')) return;
-      try { chip.setPointerCapture(e.pointerId); } catch {}
-      const pid = e.pointerId;
-      const startX = e.clientX;
-      const startY = e.clientY;
-      let dragging = false;
-      let longPressFired = false;
-      const srcLevel = getComponentSlotLocation(childFurn).level;
-
-      const longTimer = setTimeout(() => {
-        if (!dragging) {
-          longPressFired = true;
-          clearElevDropHover();
-          openNestedFurnDialog(childFurn);
-        }
-      }, 450);
-
-      const onMove = ev => {
-        if (ev.pointerId !== pid) return;
-        if (!dragging) {
-          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
-          clearTimeout(longTimer);
-          dragging = true;
-          chip.classList.add('dragging-box');
-        }
-        clearElevDropHover();
-        const elUnder = typeof document.elementFromPoint === 'function'
-          ? document.elementFromPoint(ev.clientX, ev.clientY)
-          : null;
-        const pullTarget = elUnder?.closest('#rack-pullout-zone');
-        if (pullTarget) {
-          pullTarget.classList.add('drag-hover-valid');
-          activeHoverState = { slotEl: null, chipEl: null, badgeEl: null, pullEl: pullTarget };
-          return;
-        }
-        const target = elUnder?.closest('[data-rack-id][data-slot]');
-        const hitChip = elUnder?.closest('.box-chip, .furn-chip');
-        if (target && target.dataset.rackId) {
-          const evalRes = evaluateElevationDropAction(space, childFurn, rack, srcLevel, target, ev, hitChip);
-          applyElevDropHover(evalRes, target, hitChip);
-        }
-      };
-
-      const cleanup = () => {
-        clearTimeout(longTimer);
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onEnd);
-        window.removeEventListener('pointercancel', onEnd);
-        try { chip.releasePointerCapture(pid); } catch {}
-        chip.classList.remove('dragging-box');
-        clearElevDropHover();
-      };
-
-      const onEnd = ev => {
-        if (ev.pointerId !== pid) return;
-        const elUnder = dragging && typeof document.elementFromPoint === 'function'
-          ? document.elementFromPoint(ev.clientX, ev.clientY)
-          : null;
-        const dropPull = elUnder?.closest('#rack-pullout-zone');
-        const dropSlot = elUnder?.closest('[data-rack-id][data-slot]');
-        const hitChip = elUnder?.closest('.box-chip, .furn-chip');
-        const evalRes = (dragging && ev.type === 'pointerup' && !dropPull && dropSlot && dropSlot.dataset.rackId)
-          ? evaluateElevationDropAction(space, childFurn, rack, srcLevel, dropSlot, ev, hitChip)
-          : null;
-        cleanup();
-        if (longPressFired) return;
-        if (!dragging) {
-          if (ev.type === 'pointerup') openChildElevation();
-          return;
-        }
-        if (ev.type === 'pointerup') {
-          if (dropPull) {
-            const res = pullOutFurnitureToFloor(space, childFurn);
-            if (!res.ok) {
-              showToast(res.reason, true);
-              return;
-            }
-            ui.selectedFurnId = childFurn.id;
-            saveState();
-            render();
-            showToast(`已將「${childFurn.name}」拿到地上`);
-            return;
-          }
-          if (evalRes) {
-            commitElevationDropAction(space, childFurn, rack, evalRes);
-          }
-        }
-      };
-
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onEnd);
-      window.addEventListener('pointercancel', onEnd);
-    });
-  } else {
-    chip.addEventListener('pointerdown', e => {
-      if (e.button !== undefined && e.button !== 0) return;
-      if (e.target.closest('.chip-menu-btn')) return;
-      const pid = e.pointerId;
-      const startX = e.clientX;
-      const startY = e.clientY;
-      let longPressFired = false;
-      const timer = setTimeout(() => {
-        longPressFired = true;
-        openNestedFurnDialog(childFurn);
-      }, 450);
-      const cancel = ev => {
-        if (ev.pointerId !== pid) return;
-        if (ev.type === 'pointermove' && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
-        clearTimeout(timer);
-        window.removeEventListener('pointermove', cancel);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', cancel);
-      };
-      const onUp = ev => {
-        if (ev.pointerId !== pid) return;
-        clearTimeout(timer);
-        window.removeEventListener('pointermove', cancel);
-        window.removeEventListener('pointerup', onUp);
-        window.removeEventListener('pointercancel', onUp);
-        if (!longPressFired && ev.type === 'pointerup' && !ui.movingBoxId) {
-          openChildElevation();
-        }
-      };
-      window.addEventListener('pointermove', cancel);
-      window.addEventListener('pointerup', onUp);
-      window.addEventListener('pointercancel', onUp);
-    });
-  }
+  attachElevationComponentDrag(chip, space, rack, childFurn, {
+    draggable: Boolean(ui.hostMoveMode) && !ui.movingBoxId,
+    srcLevel: getComponentSlotLocation(childFurn).level,
+    fallbackLabel: childFurn.name,
+    onTap: () => { if (!ui.movingBoxId) openChildElevation(); },
+    onLongPress: () => openNestedFurnDialog(childFurn)
+  });
 
   return chip;
 }
@@ -11496,6 +12142,10 @@ function openNestedFurnDialog(furn) {
   );
   if (furn.note) {
     body.append(el('p', `備註：${furn.note}`, 'furn-note'));
+  }
+  const tiltStatus = getComponentTiltStatus(space, furn);
+  if (tiltStatus) {
+    body.append(el('div', `↗ ${tiltStatus.reason}`, 'fit-tilt-note'));
   }
   if (furn.parent?.fitOverride) {
     const ovNote = el('div', '', 'fit-override-note');
@@ -11527,8 +12177,7 @@ function openNestedFurnDialog(furn) {
     openBtn.type = 'button';
     openBtn.onclick = () => {
       byId('nested-furn-dialog').close();
-      ui.openRackId = furn.id;
-      ui.movingBoxId = null;
+      enterHostView(furn);
       render();
     };
     actions.append(openBtn);
@@ -11616,11 +12265,13 @@ function openNestedFurnDialog(furn) {
 function renderRackLevelItemsList(space, rack, levelNum, slotElTarget) {
   const levelItems = getDirectChildItems(space, rack.id, levelNum);
   if (!levelItems.length) return;
+  const canDragItem = Boolean(ui.hostMoveMode) && !ui.movingBoxId;
   const listWrap = el('div', '', 'level-items-list');
   for (const it of levelItems) {
-    const pill = el('button', '', 'level-item-pill' + (ui.highlightItemId === it.id ? ' highlighted' : ''));
+    const pill = el('button', '', 'level-item-pill' + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
     pill.type = 'button';
     pill.dataset.itemId = it.id;
+    pill.dataset.level = String(levelNum);
     if (it.photo) {
       const img = el('img', '', 'mini-thumb');
       img.src = it.photo;
@@ -11630,10 +12281,245 @@ function renderRackLevelItemsList(space, rack, levelNum, slotElTarget) {
       pill.append(renderIcon(resolveItemIconRef(it), null, 'mini-equip-icon'));
     }
     pill.append(el('span', `${it.name}${it.qty ? `（${it.qty}）` : ''}`));
-    pill.onclick = e => {
+
+    pill.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
       e.stopPropagation();
-      openItemDetailDialog(it.id);
-    };
+      if (canDragItem) { try { pill.setPointerCapture(e.pointerId); } catch {} }
+      const pid = e.pointerId;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let dragging = false;
+      let longPressFired = false;
+      let ghost = null;
+      let hoverMiniPopup = null;
+      let hoverPill = null;
+      let hoverContainerEl = null;
+      let hoverInboxEl = null;
+      let hoverLevelEl = null;
+      let hoverLevelTagEl = null;
+      let lastItemHapticKey = '';
+      const autoScroller = createEdgeAutoScroller();
+
+      const clearItemHover = () => {
+        if (hoverPill) { hoverPill.classList.remove('drag-hover-swap'); hoverPill = null; }
+        if (hoverContainerEl) {
+          hoverContainerEl.classList.remove('drag-hover-target');
+          hoverContainerEl.querySelectorAll('.drag-action-badge').forEach(b => b.remove());
+          hoverContainerEl = null;
+        }
+        if (hoverInboxEl) { hoverInboxEl.classList.remove('drag-hover-valid', 'drop-valid'); hoverInboxEl = null; }
+        if (hoverLevelEl) { hoverLevelEl.classList.remove('drag-level-valid'); hoverLevelEl = null; }
+        if (hoverLevelTagEl) { hoverLevelTagEl.textContent = ''; hoverLevelTagEl.hidden = true; hoverLevelTagEl = null; }
+      };
+
+      const longTimer = setTimeout(() => {
+        if (!dragging) {
+          longPressFired = true;
+          clearItemHover();
+          openItemDetailDialog(it.id);
+        }
+      }, 450);
+
+      const resolveItemDrop = ev => {
+        const elUnder = typeof document.elementFromPoint === 'function'
+          ? document.elementFromPoint(ev.clientX, ev.clientY)
+          : null;
+        if (!elUnder) return { kind: 'none' };
+
+        const inboxEl = elUnder.closest('#rack-inbox-dropzone, .inbox-btn, #inbox-tray');
+        if (inboxEl) return { kind: 'inbox', el: inboxEl, label: '放回待整理' };
+
+        const miniLayer = hoverMiniPopup ? elUnder.closest('.mini-elev-layer') : null;
+        if (miniLayer && hoverMiniPopup && hoverMiniPopup.contains(miniLayer)) {
+          const mlvl = Number(miniLayer.dataset.level);
+          const mHost = hoverMiniPopup._host;
+          return { kind: 'container', container: mHost, level: mlvl, label: `放進 ${mHost.name} 第 ${mlvl} 層`, miniHover: true };
+        }
+
+        const chipEl = elUnder.closest('.box-chip[data-box-id], .furn-chip[data-furn-id]');
+        if (chipEl) {
+          const cid = chipEl.dataset.boxId || chipEl.dataset.furnId;
+          const dest = getComponent(space, cid);
+          if (dest && (isBoxComponent(dest) || canContainComponents(dest))) {
+            return { kind: 'container', container: dest, chipEl, level: 1, label: `放進 ${dest.code || dest.name}` };
+          }
+        }
+
+        const targetPillEl = elUnder.closest('.level-item-pill[data-item-id]');
+        if (targetPillEl && targetPillEl.dataset.itemId !== it.id) {
+          const tLvlEl = targetPillEl.closest('.elev-level[data-rack-id][data-level]');
+          const tLevel = tLvlEl ? Number(tLvlEl.dataset.level) : levelNum;
+          let insertAfter = false;
+          if (typeof targetPillEl.getBoundingClientRect === 'function') {
+            const tr = targetPillEl.getBoundingClientRect();
+            if (tr && tr.width > 0) insertAfter = ev.clientX > tr.left + tr.width / 2;
+          }
+          return {
+            kind: 'reorder',
+            targetPillEl,
+            targetItemId: targetPillEl.dataset.itemId,
+            insertAfter,
+            levelEl: tLvlEl,
+            level: tLevel,
+            label: tLevel === levelNum ? '調整順序' : `放到第 ${tLevel} 層`
+          };
+        }
+
+        const lvlEl = elUnder.closest('.elev-level[data-rack-id][data-level]');
+        if (lvlEl && lvlEl.dataset.rackId) {
+          const tLevel = Number(lvlEl.dataset.level);
+          return {
+            kind: 'level',
+            levelEl: lvlEl,
+            rackId: lvlEl.dataset.rackId,
+            level: tLevel,
+            label: tLevel === levelNum ? `移到第 ${tLevel} 層尾端` : `放到第 ${tLevel} 層`
+          };
+        }
+        return { kind: 'none' };
+      };
+
+      const onMove = ev => {
+        if (ev.pointerId !== pid) return;
+        if (!canDragItem) {
+          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) >= 6) clearTimeout(longTimer);
+          return;
+        }
+        if (!dragging) {
+          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
+          clearTimeout(longTimer);
+          dragging = true;
+          document.body.classList.add('dragging-game-item');
+          pill.classList.add('dragging-box', 'drag-source-dim');
+          ghost = createGameDragGhost(pill, it.name, ev.clientX, ev.clientY);
+        }
+        moveGameDragGhost(ghost, ev.clientX, ev.clientY);
+        autoScroller.update(ev.clientY);
+        clearItemHover();
+
+        const res = resolveItemDrop(ev);
+        if (res.kind !== 'container' && !res.miniHover && hoverMiniPopup) {
+          hoverMiniPopup.remove();
+          hoverMiniPopup = null;
+        }
+        if (res.kind === 'inbox') {
+          hoverInboxEl = res.el;
+          hoverInboxEl.classList.add('drag-hover-valid');
+        } else if (res.kind === 'container') {
+          if (res.chipEl) {
+            hoverContainerEl = res.chipEl;
+            hoverContainerEl.classList.add('drag-hover-target');
+            hoverContainerEl.append(el('span', res.label, 'drag-action-badge'));
+            if (!isBoxComponent(res.container) && isElevationFurniture(res.container)) {
+              if (!hoverMiniPopup || hoverMiniPopup.dataset.hostId !== res.container.id) {
+                hoverMiniPopup = openMiniElevationPopup(res.container, {
+                  mode: 'drag',
+                  dragItem: it,
+                  hostEl: res.chipEl,
+                  pointerPos: { x: ev.clientX, y: ev.clientY }
+                });
+              }
+            }
+          }
+          if (hoverMiniPopup && res.miniHover) hoverMiniPopup._updateHover(ev.clientX, ev.clientY, null);
+        } else if (res.kind === 'reorder') {
+          hoverPill = res.targetPillEl;
+          hoverPill.classList.add('drag-hover-swap');
+          if (res.levelEl) {
+            hoverLevelEl = res.levelEl;
+            hoverLevelEl.classList.add('drag-level-valid');
+            hoverLevelTagEl = hoverLevelEl.querySelector('.elev-level-drop-tag');
+            if (hoverLevelTagEl) { hoverLevelTagEl.textContent = res.label; hoverLevelTagEl.hidden = false; }
+          }
+        } else if (res.kind === 'level') {
+          hoverLevelEl = res.levelEl;
+          hoverLevelEl.classList.add('drag-level-valid');
+          hoverLevelTagEl = hoverLevelEl.querySelector('.elev-level-drop-tag');
+          if (hoverLevelTagEl) { hoverLevelTagEl.textContent = res.label; hoverLevelTagEl.hidden = false; }
+        }
+
+        const hKey = `${res.kind}:${res.container?.id || ''}:${res.level || ''}:${res.targetItemId || ''}:${res.insertAfter || ''}`;
+        if (hKey !== lastItemHapticKey) {
+          lastItemHapticKey = hKey;
+          if (res.kind !== 'none') triggerDragHaptic(8);
+        }
+      };
+
+      const cleanup = (bounceBack = false) => {
+        clearTimeout(longTimer);
+        autoScroller.stop();
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+        if (canDragItem) { try { pill.releasePointerCapture(pid); } catch {} }
+        document.body.classList.remove('dragging-game-item');
+        pill.classList.remove('dragging-box', 'drag-source-dim');
+        clearItemHover();
+        if (hoverMiniPopup) { hoverMiniPopup.remove(); hoverMiniPopup = null; }
+        if (ghost) {
+          dismissGameDragGhost(ghost, bounceBack ? pill : null);
+          ghost = null;
+        }
+      };
+
+      const onEnd = ev => {
+        if (ev.pointerId !== pid) return;
+        const dropRes = (dragging && ev.type === 'pointerup') ? resolveItemDrop(ev) : { kind: 'none' };
+        const movedDist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+        if (longPressFired) { cleanup(false); return; }
+        if (!dragging) {
+          cleanup(false);
+          if (ev.type === 'pointerup' && movedDist < 6) openItemDetailDialog(it.id);
+          return;
+        }
+        if (dropRes.kind === 'inbox') {
+          cleanup(false);
+          moveItemToTarget(space, it, { toInbox: true });
+          saveState();
+          render();
+          showToast(`已將「${it.name}」放回待整理`);
+        } else if (dropRes.kind === 'container' && dropRes.container) {
+          cleanup(false);
+          captureFlipSnapshot('#rack-panel');
+          const mRes = moveItemToTarget(space, it, { containerId: dropRes.container.id, level: dropRes.level || 1 });
+          if (!mRes.ok) { showToast(mRes.reason, true); return; }
+          saveState();
+          render();
+          const lvlSuffix = mRes.isBoxDest ? '' : `第 ${mRes.level} 層`;
+          showToast(`已將「${it.name}」放進「${dropRes.container.code || dropRes.container.name}」${lvlSuffix}`);
+        } else if (dropRes.kind === 'reorder') {
+          cleanup(false);
+          captureFlipSnapshot('#rack-panel');
+          if (dropRes.level !== levelNum) {
+            moveItemToTarget(space, it, { containerId: rack.id, level: dropRes.level });
+          }
+          reorderItemsInLevel(space, rack.id, dropRes.level, it.id, dropRes.targetItemId, dropRes.insertAfter);
+          saveState();
+          render();
+          showToast(dropRes.level === levelNum ? `已調整「${it.name}」位置` : `已將「${it.name}」移至第 ${dropRes.level} 層`);
+        } else if (dropRes.kind === 'level') {
+          cleanup(false);
+          captureFlipSnapshot('#rack-panel');
+          if (dropRes.level === levelNum && dropRes.rackId === rack.id) {
+            reorderItemsInLevel(space, rack.id, levelNum, it.id, null, true);
+          } else {
+            moveItemToTarget(space, it, { containerId: dropRes.rackId, level: dropRes.level });
+          }
+          saveState();
+          render();
+          showToast(`已將「${it.name}」移至第 ${dropRes.level} 層`);
+        } else {
+          cleanup(true);
+          showToast('請拖到目標層、容器方塊或待整理', true);
+        }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+    });
+
     listWrap.append(pill);
   }
   slotElTarget.append(listWrap);
@@ -11641,6 +12527,8 @@ function renderRackLevelItemsList(space, rack, levelNum, slotElTarget) {
 
 function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm, availW, rackDim, movingBox, isEdit) {
   const summary = getLevelWidthSummary(space, rack, levelNum);
+  const openingH = Number.isFinite(summary.openingH) ? summary.openingH : levelH;
+  const hasLipLimit = openingH < levelH - 1e-6;
   const levelW = summary.levelW || rackDim.w;
   const slots = el('div', '', 'elev-cols');
   const slotAreaRefs = [];
@@ -11657,7 +12545,8 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     slotEl.dataset.targetId = lane.items[0]?.id || '';
     slotEl.style.flex = `${Math.max(12, lane.width)} 1 0%`;
 
-    const laneRemH = Math.max(0, Math.round((levelH - lane.totalHeight) * 10) / 10);
+    const laneRemIntH = Math.max(0, Math.round((levelH - lane.totalHeight) * 10) / 10);
+    const laneRemOpenH = Math.max(0, Math.round((openingH - lane.totalHeight) * 10) / 10);
     const estLanePx = Math.max(48, Math.round((availW * (lane.width / Math.max(1, levelW))) - 8));
 
     if (movingBox) {
@@ -11675,14 +12564,17 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
             kind: movingBox.kind,
             targetCompId: lane.items[0]?.id || null
           }, colKey, movingBox.id);
-      slotEl.classList.add(fit.ok || fit.canOverride ? 'drop-valid' : 'drop-invalid');
-      slotEl.dataset.dropAction = fit.ok ? (fit.stacked ? '疊上去' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
+      const cls = fit.ok ? (fit.warn === 'tilt' ? 'drop-warn' : 'drop-valid') : (fit.canOverride ? 'drop-valid' : 'drop-invalid');
+      slotEl.classList.add(cls);
+      slotEl.dataset.dropAction = fit.ok
+        ? (fit.warn === 'tilt' ? (fit.stacked ? '疊上去·要斜放' : '放入·要斜放') : (fit.stacked ? '疊上去' : '放入'))
+        : (fit.canOverride ? '≈ 放入' : '放不下');
       slotEl.onclick = () => {
         const finishLaneMove = res => {
           ui.movingBoxId = null;
           saveState();
           render();
-          showToast(`已將 ${movingBox.code} 移至第 ${levelNum} 層 ${getShelfSlotLabel(rack, res.slot, levelNum)}`);
+          showPlacementToast(`已將 ${movingBox.code} 移至第 ${levelNum} 層 ${getShelfSlotLabel(rack, res.slot, levelNum)}`, res);
         };
         const attemptLaneMove = (allowOv = false) => moveBoxToSlot(
           space, movingBox, rack.id, levelNum, colKey, null,
@@ -11703,7 +12595,10 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     }
 
     const sHead = el('div', '', 'elev-col-head');
-    const slotHeadRem = el('span', lane.stackable ? `高剩 ${formatCmValue(laneRemH)} cm` : `${formatCmValue(lane.totalHeight)} cm`);
+    const remLabelText = lane.stackable
+      ? (hasLipLimit ? `高剩 ${formatCmValue(laneRemOpenH)} cm（內 ${formatCmValue(laneRemIntH)}）` : `高剩 ${formatCmValue(laneRemIntH)} cm`)
+      : `${formatCmValue(lane.totalHeight)} cm`;
+    const slotHeadRem = el('span', remLabelText);
     sHead.append(el('span', `${formatCmValue(lane.width)} cm`), slotHeadRem);
     slotEl.append(sHead);
 
@@ -11715,11 +12610,12 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
       slotArea.style.height = `${levelPx}px`;
     }
 
+    const laneHasFitOverride = lane.items.some(it => Boolean(it?.parent?.fitOverride));
     lane.items.forEach((item, idx) => {
       const isFurn = space.furniture.some(f => f.id === item.id);
       const chip = isFurn
-        ? renderElevationFurnChip(space, rack, item, lane.width, rackDim.d, levelH, lane.totalHeight, pxPerCm, estLanePx, isEdit)
-        : renderElevationBoxChip(space, rack, item, idx, lane.items.length, lane.width, rackDim.d, levelH, lane.totalHeight, pxPerCm, estLanePx, isEdit, false);
+        ? renderElevationFurnChip(space, rack, item, lane.width, rackDim.d, levelH, lane.totalHeight, pxPerCm, estLanePx, isEdit, laneHasFitOverride)
+        : renderElevationBoxChip(space, rack, item, idx, lane.items.length, lane.width, rackDim.d, levelH, lane.totalHeight, pxPerCm, estLanePx, isEdit, false, laneHasFitOverride);
       slotArea.append(chip);
     });
     slotEl.append(slotArea);
@@ -11752,14 +12648,15 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
             presetId: movingBox.presetId || null,
             kind: movingBox.kind
           }, 'new', movingBox.id);
-      emptyLane.classList.add(fit.ok || fit.canOverride ? 'drop-valid' : 'drop-invalid');
-      emptyLane.dataset.dropAction = fit.ok ? '放入' : (fit.canOverride ? '≈ 放入' : '放不下');
+      const cls = fit.ok ? (fit.warn === 'tilt' ? 'drop-warn' : 'drop-valid') : (fit.canOverride ? 'drop-valid' : 'drop-invalid');
+      emptyLane.classList.add(cls);
+      emptyLane.dataset.dropAction = fit.ok ? (fit.warn === 'tilt' ? '放入·要斜放' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
       emptyLane.onclick = () => {
         const finishNewLane = res => {
           ui.movingBoxId = null;
           saveState();
           render();
-          showToast(`已將 ${movingBox.code} 移至第 ${levelNum} 層 ${getShelfSlotLabel(rack, res.slot, levelNum)}`);
+          showPlacementToast(`已將 ${movingBox.code} 移至第 ${levelNum} 層 ${getShelfSlotLabel(rack, res.slot, levelNum)}`, res);
         };
         const attemptNewLane = (allowOv = false) => moveBoxToSlot(space, movingBox, rack.id, levelNum, 'new', null, { allowFitOverride: allowOv });
         const res = attemptNewLane(false);
@@ -11823,8 +12720,7 @@ function renderRackPanel(root, space, rack) {
         const b = el('button', node.name, 'rack-crumb-btn');
         b.type = 'button';
         b.onclick = () => {
-          ui.openRackId = null;
-          ui.movingBoxId = null;
+          exitHostViewToRoom();
           render();
         };
         crumbNav.append(b);
@@ -11834,8 +12730,7 @@ function renderRackPanel(root, space, rack) {
         b.type = 'button';
         b.onclick = () => {
           if (!isCurrent && isElevationFurniture(node)) {
-            ui.openRackId = node.id;
-            ui.movingBoxId = null;
+            enterHostView(node, { preserveMoveMode: true });
             render();
           }
         };
@@ -11843,6 +12738,11 @@ function renderRackPanel(root, space, rack) {
       }
     });
     panel.append(crumbNav);
+  }
+
+  // 若為箱堆或未透過放大模式單獨顯示立面圖，也要提供「✋ 搬動」sticky 開關與提示條
+  if (ui.zoomHostId !== rack.id) {
+    panel.append(createHostMoveStickyBar(rack, isStack ? ' · 地面箱堆' : ' · 立面圖'));
   }
 
   const head = el('div', '', 'view-head');
@@ -12037,12 +12937,22 @@ function renderRackPanel(root, space, rack) {
     panel.append(settingsBar);
   }
 
-  // 編輯模式下若立面內含有家具，顯示「拖到這裡放回地面」區域
+  // 拖曳落點 Dock：「拿到地上」與「放到待整理」（一般檢視／編輯拖曳皆可使用）
+  const dragDock = el('div', '', 'elev-drag-dock' + (!isStack ? ' has-targets' : ''));
+  dragDock.id = 'elev-drag-dock';
   if (isEdit && getDirectChildFurniture(space, rack.id).length > 0) {
     const pullZone = el('div', '📤 拖到這裡放回地面（放置於宿主旁最近空位）', 'rack-pullout-zone');
     pullZone.id = 'rack-pullout-zone';
     panel.append(pullZone);
+  } else if (!isStack) {
+    const pullPill = el('div', '📤 拖到這裡拿到地上', 'elev-drop-pill');
+    pullPill.id = 'rack-pullout-zone';
+    dragDock.append(pullPill);
   }
+  const inboxPill = el('div', '📥 拖到這裡放回待整理', 'elev-drop-pill');
+  inboxPill.id = 'rack-inbox-dropzone';
+  dragDock.append(inboxPill);
+  panel.append(dragDock);
 
   // 箱子跨層／跨槽移動提示列
   const movingBox = ui.movingBoxId ? space.boxes.find(b => b.id === ui.movingBoxId) : null;
@@ -12132,11 +13042,17 @@ function renderRackPanel(root, space, rack) {
 
     const bottomZone = el('div', '', 'elev-bottom-zone');
     const layerBox = el('div', '', 'elev-level elev-level-bottom');
+    layerBox.dataset.rackId = rack.id;
     layerBox.dataset.level = '1';
     layerBox.dataset.levelCm = String(levelH);
+    layerBox.dataset.hostW = String(rackDim.w);
 
     const lHead = el('div', '', 'elev-level-head');
-    lHead.append(el('span', '床下'), el('span', `高上限 ${formatCmValue(levelH)} cm｜剩 ${formatCmValue(summary.remainingWidth)} cm 寬`, 'badge'));
+    const titleGroup = el('div', '', 'elev-level-title');
+    const dropTag = el('span', '', 'elev-level-drop-tag');
+    dropTag.hidden = true;
+    titleGroup.append(el('span', '床下'), dropTag);
+    lHead.append(titleGroup, el('span', `高上限 ${formatCmValue(levelH)} cm｜剩 ${formatCmValue(summary.remainingWidth)} cm 寬`, 'badge'));
     layerBox.append(lHead, slots);
     if (summary.remainingWidth <= 0.05 && summary.lanes.length > 0) {
       const addBoxBtn = el('button', '＋ 加箱子（疊放到現有欄）', 'slot-add-btn');
@@ -12157,12 +13073,15 @@ function renderRackPanel(root, space, rack) {
     const layerRefs = new Map();
     const boardInputRefs = new Map();
 
-    const updateLayerDom = (levelNum, nextH, warnText = '') => {
+    const updateLayerDom = (levelNum, nextH, warnText = '', nextOpeningH = nextH) => {
       const ref = layerRefs.get(levelNum);
       if (!ref) return;
       const nextPx = Math.max(24, Math.round(nextH * pxPerCm));
+      const openDiff = Number.isFinite(nextOpeningH) && nextOpeningH < nextH - 1e-6;
       ref.layerBox.dataset.levelCm = String(nextH);
-      ref.headBadge.textContent = `高 ${formatCmValue(nextH)} cm｜剩 ${formatCmValue(ref.remW)} cm 寬`;
+      ref.headBadge.textContent = openDiff
+        ? `內 ${formatCmValue(nextH)}｜開口 ${formatCmValue(nextOpeningH)} cm｜剩 ${formatCmValue(ref.remW)} cm 寬`
+        : `高 ${formatCmValue(nextH)} cm｜剩 ${formatCmValue(ref.remW)} cm 寬`;
       for (const s of ref.slotAreas) {
         s.slotArea.dataset.levelCm = String(nextH);
         s.slotArea.style.minHeight = `${nextPx}px`;
@@ -12172,8 +13091,11 @@ function renderRackPanel(root, space, rack) {
           s.slotArea.style.height = '';
         }
         if (s.stackable) {
-          const sRem = Math.max(0, Math.round((nextH - s.usedH) * 10) / 10);
-          s.slotHeadRem.textContent = `高剩 ${formatCmValue(sRem)} cm`;
+          const sRemInt = Math.max(0, Math.round((nextH - s.usedH) * 10) / 10);
+          const sRemOpen = Math.max(0, Math.round((nextOpeningH - s.usedH) * 10) / 10);
+          s.slotHeadRem.textContent = openDiff
+            ? `高剩 ${formatCmValue(sRemOpen)} cm（內 ${formatCmValue(sRemInt)}）`
+            : `高剩 ${formatCmValue(sRemInt)} cm`;
         }
       }
       if (warnText) {
@@ -12187,19 +13109,44 @@ function renderRackPanel(root, space, rack) {
       }
     };
 
+    const appendBoardLipVisuals = (node, upCm, downCm) => {
+      if (upCm > 0) {
+        const upStrip = el('div', '', 'board-lip-strip-up');
+        upStrip.style.height = `${Math.max(3, Math.round(upCm * pxPerCm))}px`;
+        upStrip.title = `上擋片 +${formatCmValue(upCm)} cm`;
+        node.append(upStrip);
+      }
+      if (downCm > 0) {
+        const downStrip = el('div', '', 'board-lip-strip-down');
+        downStrip.style.height = `${Math.max(3, Math.round(downCm * pxPerCm))}px`;
+        downStrip.title = `下擋片 −${formatCmValue(downCm)} cm`;
+        node.append(downStrip);
+      }
+    };
+
     const createBoardNode = boardIdx => {
+      ensureBoardLips(rack, rack.boards.length);
       const boardCm = rack.boards[boardIdx];
       const isBottomBoard = hasBottom && boardIdx === 0;
       const boardKindLabel = isBottomBoard ? '底板' : '層板';
+      const lipUpCm = normalizeBoardLipCm(rack.lipUp?.[boardIdx]);
+      const lipDownCm = isBottomBoard ? 0 : normalizeBoardLipCm(rack.lipDown?.[boardIdx]);
 
       if (!isEdit) {
         const bar = el('div', '', 'shelf-board-bar');
         bar.dataset.boardIdx = String(boardIdx);
         bar.style.minHeight = `${Math.max(18, Math.round(t * pxPerCm))}px`;
-        bar.append(
-          el('span', boardKindLabel),
-          el('span', `離地 ${formatCmValue(boardCm)} cm`)
-        );
+        const leftPart = el('span', boardKindLabel);
+        const rightGroup = el('span', '', 'board-cm-ctrl');
+        if (lipUpCm > 0 || lipDownCm > 0) {
+          const lipParts = [];
+          if (lipUpCm > 0) lipParts.push(`+${formatCmValue(lipUpCm)}`);
+          if (lipDownCm > 0) lipParts.push(`−${formatCmValue(lipDownCm)}`);
+          rightGroup.append(el('span', `擋 ${lipParts.join('／')}`, 'board-lip-badge'));
+        }
+        rightGroup.append(el('span', `離地 ${formatCmValue(boardCm)} cm`));
+        bar.append(leftPart, rightGroup);
+        appendBoardLipVisuals(bar, lipUpCm, lipDownCm);
         return bar;
       }
 
@@ -12260,6 +13207,39 @@ function renderRackPanel(root, space, rack) {
       ctrl.append(cmInput, el('span', 'cm'), minus1, plus1);
       handle.append(ctrl);
 
+      const lipGroup = el('div', '', 'board-lip-group');
+      const createLipField = (side, labelPrefix, curVal) => {
+        const lbl = el('label', '', 'board-lip-field');
+        lbl.append(el('span', labelPrefix));
+        const inp = document.createElement('input');
+        inp.type = 'number';
+        inp.min = '0';
+        inp.max = '30';
+        inp.step = '0.5';
+        inp.className = 'board-lip-input';
+        inp.dataset.boardIdx = String(boardIdx);
+        inp.dataset.lipSide = side;
+        inp.value = formatCmValue(curVal);
+        inp.setAttribute('aria-label', `${boardKindLabel}${side === 'up' ? '上擋片' : '下擋片'}公分`);
+        inp.onchange = () => {
+          const res = setShelfBoardLip(space, rack, boardIdx, side, inp.value);
+          if (!res.ok) {
+            inp.value = formatCmValue(side === 'up' ? (rack.lipUp?.[boardIdx] || 0) : (rack.lipDown?.[boardIdx] || 0));
+            showToast(res.reason, true);
+            return;
+          }
+          saveState();
+          render();
+        };
+        lbl.append(inp, el('span', 'cm'));
+        return lbl;
+      };
+      lipGroup.append(createLipField('up', '上擋 +', lipUpCm));
+      if (!isBottomBoard) {
+        lipGroup.append(createLipField('down', '下擋 −', lipDownCm));
+      }
+      handle.append(lipGroup);
+
       if (!isBottomBoard && (hasBottom || rack.boards.length > 1)) {
         const delBtn = el('button', '×', 'shelf-board-del');
         delBtn.type = 'button';
@@ -12305,11 +13285,13 @@ function renderRackPanel(root, space, rack) {
           cmInput.value = formatCmValue(nextVal);
           if (lowerLvlNum !== null && nextLevels[lowerLvlNum - 1]) {
             const warn = !check.ok && (!check.blockerLevel || check.blockerLevel === lowerLvlNum) ? check.reason : '';
-            updateLayerDom(lowerLvlNum, nextLevels[lowerLvlNum - 1].height, warn);
+            const nLv = nextLevels[lowerLvlNum - 1];
+            updateLayerDom(lowerLvlNum, nLv.height, warn, nLv.openingHeight);
           }
           if (upperLvlNum !== null && nextLevels[upperLvlNum - 1]) {
             const warn = !check.ok && (!check.blockerLevel || check.blockerLevel === upperLvlNum) ? check.reason : '';
-            updateLayerDom(upperLvlNum, nextLevels[upperLvlNum - 1].height, warn);
+            const nLv = nextLevels[upperLvlNum - 1];
+            updateLayerDom(upperLvlNum, nLv.height, warn, nLv.openingHeight);
           }
         };
 
@@ -12330,6 +13312,7 @@ function renderRackPanel(root, space, rack) {
         window.addEventListener('pointercancel', onEnd);
       });
 
+      appendBoardLipVisuals(handle, lipUpCm, lipDownCm);
       return handle;
     };
 
@@ -12337,6 +13320,7 @@ function renderRackPanel(root, space, rack) {
     for (let l = levels.length; l >= 1; l--) {
       const lv = levels[l - 1];
       const levelH = lv.height;
+      const openingH = Number.isFinite(Number(lv.openingHeight)) ? Number(lv.openingHeight) : levelH;
       const levelPx = Math.max(24, Math.round(levelH * pxPerCm));
       const { slots, summary, slotAreaRefs } = renderLevelLanesSection(space, rack, l, levelH, levelPx, pxPerCm, availW, rackDim, movingBox, isEdit);
 
@@ -12344,14 +13328,22 @@ function renderRackPanel(root, space, rack) {
         ? 'elev-level-bottom'
         : (l === levels.length ? 'elev-level-top' : (l % 2 === 0 ? 'elev-level-mid-a' : 'elev-level-mid-b'));
       const layerBox = el('div', '', `elev-level ${bandClass}`);
+      layerBox.dataset.rackId = rack.id;
       layerBox.dataset.level = String(l);
       layerBox.dataset.levelCm = String(levelH);
+      layerBox.dataset.openingCm = String(openingH);
+      layerBox.dataset.hostW = String(rackDim.w);
 
       const lHead = el('div', '', 'elev-level-head');
       const titleGroup = el('div', '', 'elev-level-title');
       const lvTag = lv.label ? `（${lv.label}）` : (lv.isTop ? '（頂層）' : '');
-      titleGroup.append(el('span', `第 ${l} 層${lvTag}`));
-      const headBadge = el('span', `高 ${formatCmValue(levelH)} cm｜剩 ${formatCmValue(summary.remainingWidth)} cm 寬`, 'badge');
+      const dropTag = el('span', '', 'elev-level-drop-tag');
+      dropTag.hidden = true;
+      titleGroup.append(el('span', `第 ${l} 層${lvTag}`), dropTag);
+      const heightText = openingH < levelH - 1e-6
+        ? `內 ${formatCmValue(levelH)}｜開口 ${formatCmValue(openingH)} cm`
+        : `高 ${formatCmValue(levelH)} cm`;
+      const headBadge = el('span', `${heightText}｜剩 ${formatCmValue(summary.remainingWidth)} cm 寬`, 'badge');
       lHead.append(titleGroup, headBadge);
       layerBox.append(lHead);
 
@@ -12892,7 +13884,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
                 ui.openRackId = miniHost.id;
                 saveState();
                 render();
-                showToast(`已將「${entry.code || entry.name}」放入「${miniHost.name}」第 ${res.level} 層`);
+                showPlacementToast(`已將「${entry.code || entry.name}」放入「${miniHost.name}」第 ${res.level} 層`, res);
               };
               const res = attemptMini(false);
               if (!res.ok) {
@@ -12921,7 +13913,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
                     ui.openRackId = target.id;
                     saveState();
                     render();
-                    showToast(`已將 ${entry.code} 放入「${target.name}」第 ${res.level} 層`);
+                    showPlacementToast(`已將 ${entry.code} 放入「${target.name}」第 ${res.level} 層`, res);
                   };
                   const res = attemptBox(false);
                   if (!res.ok) {
@@ -12944,7 +13936,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
                     ui.openRackId = target.id;
                     saveState();
                     render();
-                    showToast(`已將「${entry.name}」放入「${target.name}」第 ${res.level} 層`);
+                    showPlacementToast(`已將「${entry.name}」放入「${target.name}」第 ${res.level} 層`, res);
                   };
                   const res = mergeFurnitureInto(space, entry, target);
                   if (!res.ok) {
@@ -13261,9 +14253,9 @@ function openInboxPlaceDialog(entryType, entryId) {
           presetId: entry.presetId || null,
           kind: entry.kind
         }, tSlot, entry.id);
-    fitStatus.className = 'fit-status ' + (fit.ok ? 'ok' : (fit.canOverride ? 'warn' : 'err'));
+    fitStatus.className = 'fit-status ' + (fit.ok ? (fit.warn === 'tilt' ? 'warn' : 'ok') : (fit.canOverride ? 'warn' : 'err'));
     fitStatus.textContent = fit.ok
-      ? '✓ 此層位放得下'
+      ? (fit.warn === 'tilt' ? `↗ 可放入，但要斜放或抬起（開口 ${formatCmValue(fit.openingH)} cm）` : '✓ 此層位放得下')
       : (fit.canOverride ? `≈ ${fit.reason}（放入時可確認依實際擺放）` : `✗ ${fit.reason}`);
   };
 
@@ -13288,7 +14280,10 @@ function openInboxPlaceDialog(entryType, entryId) {
       for (let l = 1; l <= levels.length; l++) {
         const lbl = levels[l - 1]?.label ? `（${levels[l - 1].label}）` : '';
         const sum = getLevelWidthSummary(space, furn, l, entry.id);
-        const opt = el('option', `第 ${l} 層${lbl}（剩 ${formatCmValue(sum.remainingWidth)} cm 寬｜高 ${formatCmValue(getShelfLevelHeight(furn, l))} cm）`);
+        const lvH = getShelfLevelHeight(furn, l);
+        const lvOpenH = getShelfLevelOpeningHeight(furn, l);
+        const hDesc = lvOpenH < lvH - 1e-6 ? `內 ${formatCmValue(lvH)}／開口 ${formatCmValue(lvOpenH)} cm` : `高 ${formatCmValue(lvH)} cm`;
+        const opt = el('option', `第 ${l} 層${lbl}（剩 ${formatCmValue(sum.remainingWidth)} cm 寬｜${hDesc}）`);
         opt.value = String(l);
         levelSel.append(opt);
       }
@@ -13345,7 +14340,7 @@ function openInboxPlaceDialog(entryType, entryId) {
     const attemptInboxSlot = (allowOv = false) => isFurn
       ? moveFurnitureToSlot(space, entry, furn.id, tLevel, tSlot, null, { allowFitOverride: allowOv })
       : moveBoxToSlot(space, entry, furn.id, tLevel, tSlot, null, { allowFitOverride: allowOv });
-    const finishInboxSlot = () => {
+    const finishInboxSlot = placeRes => {
       saveState();
       byId('inbox-place-dialog').close();
       if (byId('inbox-dialog').open) byId('inbox-dialog').close();
@@ -13358,7 +14353,7 @@ function openInboxPlaceDialog(entryType, entryId) {
         if (!isBoxTarget) ui.openRackId = furn.id;
       }
       render();
-      showToast(`已將「${entry.code || entry.name}」放入「${furn.name}」`);
+      showPlacementToast(`已將「${entry.code || entry.name}」放入「${furn.name}」`, placeRes);
     };
     const res = attemptInboxSlot(false);
     if (!res.ok) {
@@ -13366,7 +14361,7 @@ function openInboxPlaceDialog(entryType, entryId) {
         promptFitOverrideConfirm(res, () => {
           const ovRes = attemptInboxSlot(true);
           if (!ovRes.ok) { updateInboxSlotStatus(); showToast(ovRes.reason, true); return; }
-          finishInboxSlot();
+          finishInboxSlot(ovRes);
         });
         return;
       }
@@ -13374,7 +14369,7 @@ function openInboxPlaceDialog(entryType, entryId) {
       showToast(res.reason, true);
       return;
     }
-    finishInboxSlot();
+    finishInboxSlot(res);
   };
   slotBox.append(placeSlotBtn);
   body.append(slotBox);
@@ -13600,6 +14595,10 @@ function openBoxDetail(boxId) {
   if (box.note) {
     body.append(el('p', `備註：${box.note}`, 'muted'));
   }
+  const tiltStatus = getComponentTiltStatus(space, box);
+  if (tiltStatus) {
+    body.append(el('div', `↗ ${tiltStatus.reason}`, 'fit-tilt-note'));
+  }
   if (box.parent?.fitOverride) {
     const ovBox = el('div', '', 'fit-override-note');
     ovBox.append(el('span', `≈ ${formatFitOverrideDesc(box.parent.fitOverride)}`));
@@ -13640,7 +14639,8 @@ function openBoxDetail(boxId) {
       list.append(row);
     }
     for (const it of items) {
-      const row = el('div', '', 'item-row' + (ui.highlightItemId === it.id ? ' highlighted' : ''));
+      const row = el('div', '', 'item-row draggable-item' + (ui.highlightItemId === it.id ? ' highlighted' : ''));
+      row.dataset.itemId = it.id;
       if (ui.highlightItemId === it.id) {
         row.style.background = 'var(--highlight-bg)';
         row.style.borderRadius = '8px';
@@ -13673,10 +14673,113 @@ function openBoxDetail(boxId) {
         render();
       };
       row.append(info, del);
+
+      row.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target && typeof e.target.closest === 'function' && e.target.closest('button')) return;
+        try { row.setPointerCapture(e.pointerId); } catch {}
+        const pid = e.pointerId;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let dragging = false;
+        let ghost = null;
+        let hoverTarget = null;
+        let lastKey = '';
+        const clearH = () => { if (hoverTarget) { hoverTarget.classList.remove('drag-hover-valid'); hoverTarget = null; } };
+        const onMove = ev => {
+          if (ev.pointerId !== pid) return;
+          if (!dragging) {
+            if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
+            dragging = true;
+            document.body.classList.add('dragging-game-item');
+            row.classList.add('drag-source-dim');
+            ghost = createGameDragGhost(row, it.name, ev.clientX, ev.clientY);
+          }
+          moveGameDragGhost(ghost, ev.clientX, ev.clientY);
+          clearH();
+          const under = typeof document.elementFromPoint === 'function' ? document.elementFromPoint(ev.clientX, ev.clientY) : null;
+          const chip = under?.closest('.box-detail-drop-chip[data-drop-box-id], .box-detail-drop-chip[data-drop-inbox]');
+          if (chip) {
+            hoverTarget = chip;
+            chip.classList.add('drag-hover-valid');
+            const k = chip.dataset.dropBoxId || 'inbox';
+            if (k !== lastKey) { lastKey = k; triggerDragHaptic(8); }
+          } else {
+            lastKey = '';
+          }
+        };
+        const cleanup = (bounce = false) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onEnd);
+          window.removeEventListener('pointercancel', onEnd);
+          try { row.releasePointerCapture(pid); } catch {}
+          document.body.classList.remove('dragging-game-item');
+          row.classList.remove('drag-source-dim');
+          clearH();
+          if (ghost) { dismissGameDragGhost(ghost, bounce ? row : null); ghost = null; }
+        };
+        const onEnd = ev => {
+          if (ev.pointerId !== pid) return;
+          const under = dragging && typeof document.elementFromPoint === 'function' ? document.elementFromPoint(ev.clientX, ev.clientY) : null;
+          const dropChip = dragging && ev.type === 'pointerup'
+            ? under?.closest('.box-detail-drop-chip[data-drop-box-id], .box-detail-drop-chip[data-drop-inbox]')
+            : null;
+          if (!dragging || ev.type !== 'pointerup') { cleanup(false); return; }
+          if (dropChip?.dataset?.dropInbox === '1') {
+            cleanup(false);
+            moveItemToTarget(space, it, { toInbox: true });
+            saveState();
+            openBoxDetail(box.id);
+            render();
+            showToast(`已將「${it.name}」放回待整理`);
+          } else if (dropChip?.dataset?.dropBoxId) {
+            const targetBoxId = dropChip.dataset.dropBoxId;
+            const targetBox = space.boxes.find(b => b.id === targetBoxId);
+            cleanup(false);
+            moveItemToTarget(space, it, { containerId: targetBoxId, level: 1 });
+            saveState();
+            openBoxDetail(box.id);
+            render();
+            showToast(`已將「${it.name}」移至 ${targetBox?.code || targetBox?.name || '目標箱'}`);
+          } else {
+            cleanup(true);
+          }
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onEnd);
+        window.addEventListener('pointercancel', onEnd);
+      });
+
       list.append(row);
     }
   }
   body.append(list);
+
+  if (items.length) {
+    const roomId = isBoxOnRoomFloor(box)
+      ? box.parent?.roomId
+      : getFurnitureRoomId(space, getRootFurniture(space, box));
+    const siblingBoxes = space.boxes.filter(b => {
+      if (!b || b.id === box.id || isComponentInInbox(b)) return false;
+      const bRoomId = isBoxOnRoomFloor(b)
+        ? b.parent?.roomId
+        : getFurnitureRoomId(space, getRootFurniture(space, b));
+      return !roomId || bRoomId === roomId;
+    });
+    const dropStrip = el('div', '', 'box-detail-drop-strip');
+    dropStrip.append(el('small', '拖曳上方物品到其他箱子或待整理：', 'muted'));
+    const dropList = el('div', '', 'box-detail-drop-list');
+    for (const sb of siblingBoxes) {
+      const chip = el('span', `📦 ${sb.code} ${sb.name}`, 'box-detail-drop-chip');
+      chip.dataset.dropBoxId = sb.id;
+      dropList.append(chip);
+    }
+    const inboxChip = el('span', '📥 待整理', 'box-detail-drop-chip');
+    inboxChip.dataset.dropInbox = '1';
+    dropList.append(inboxChip);
+    dropStrip.append(dropList);
+    body.append(dropStrip);
+  }
   if (projects.length) {
     body.append(el('h3', '暫放專案'));
     for (const project of projects) body.append(el('p', project.name + ' · ' + projectStatusLabels[project.status]));
@@ -13892,7 +14995,10 @@ function updateMoveBoxTargets() {
       for (let l = 1; l <= levels.length; l++) {
         const lvLbl = levels[l - 1]?.label ? `（${levels[l - 1].label}）` : '';
         const sum = getLevelWidthSummary(space, furn, l, comp.id);
-        const opt = el('option', `第 ${l} 層${lvLbl}（剩 ${formatCmValue(sum.remainingWidth)} cm 寬｜層高 ${formatCmValue(getShelfLevelHeight(furn, l))} cm）`);
+        const lvH = getShelfLevelHeight(furn, l);
+        const lvOpenH = getShelfLevelOpeningHeight(furn, l);
+        const hDesc = lvOpenH < lvH - 1e-6 ? `內 ${formatCmValue(lvH)}／開口 ${formatCmValue(lvOpenH)} cm` : `層高 ${formatCmValue(lvH)} cm`;
+        const opt = el('option', `第 ${l} 層${lvLbl}（剩 ${formatCmValue(sum.remainingWidth)} cm 寬｜${hDesc}）`);
         opt.value = String(l);
         levelSel.append(opt);
       }
@@ -13928,9 +15034,9 @@ function updateMoveBoxFitStatus() {
         presetId: comp.presetId || null,
         kind: comp.kind
       }, targetSlot, comp.id);
-  fitEl.className = 'fit-status ' + (fit.ok ? 'ok' : (fit.canOverride ? 'warn' : 'err'));
+  fitEl.className = 'fit-status ' + (fit.ok ? (fit.warn === 'tilt' ? 'warn' : 'ok') : (fit.canOverride ? 'warn' : 'err'));
   fitEl.textContent = fit.ok
-    ? '✓ 此層位放得下'
+    ? (fit.warn === 'tilt' ? `↗ 可放入，但要斜放或抬起（開口 ${formatCmValue(fit.openingH)} cm）` : '✓ 此層位放得下')
     : (fit.canOverride ? `≈ ${fit.reason}（儲存時可確認依實際擺放）` : `✗ ${fit.reason}`);
 }
 
@@ -13958,13 +15064,13 @@ byId('move-box-form').addEventListener('submit', e => {
   const attemptMove = (allowOv = false) => activeMoveKind === 'furniture'
     ? moveFurnitureToSlot(space, comp, furn.id, targetLevel, targetSlot, null, { allowFitOverride: allowOv })
     : moveBoxToSlot(space, comp, furn.id, targetLevel, targetSlot, null, { allowFitOverride: allowOv });
-  const finishMove = () => {
+  const finishMove = moveRes => {
     ui.movingBoxId = null;
     if (getFurnitureRoomId(space, furn) === ui.roomId) ui.openRackId = furn.id;
     saveState();
     byId('move-box-dialog').close();
     render();
-    showToast(`已將 ${comp.code || comp.name} 移至 ${furn.name}`);
+    showPlacementToast(`已將 ${comp.code || comp.name} 移至 ${furn.name}`, moveRes);
   };
   const res = attemptMove(false);
   if (!res.ok) {
@@ -13972,7 +15078,7 @@ byId('move-box-form').addEventListener('submit', e => {
       promptFitOverrideConfirm(res, () => {
         const ovRes = attemptMove(true);
         if (!ovRes.ok) { updateMoveBoxFitStatus(); showToast(ovRes.reason, true); return; }
-        finishMove();
+        finishMove(ovRes);
       });
       return;
     }
@@ -13980,7 +15086,7 @@ byId('move-box-form').addEventListener('submit', e => {
     showToast(res.reason, true);
     return;
   }
-  finishMove();
+  finishMove(res);
 });
 
 // === 書堆、書籍、ISBN 驗證與自動帶入 ===
@@ -14582,6 +15688,7 @@ function locateBook(book, spaceKey = state.mode) {
   ui.view = 'room';
   ui.roomId = targetRoomId;
   ui.roomEdit = false;
+  ui.hostMoveMode = false;
   ui.zoomHostId = null;
   ui.openRackId = null;
   ui.openBookpileId = pile.id;
@@ -15741,6 +16848,7 @@ function locateItem(item, spaceKey = state.mode) {
   ui.view = 'room';
   ui.roomId = targetRoomId;
   ui.roomEdit = false;
+  ui.hostMoveMode = false;
   ui.zoomHostId = null;
   ui.openRackId = null;
   ui.longSelected = null;
@@ -15791,6 +16899,7 @@ function locateComponent(comp, spaceKey = state.mode, itemHighlightId = null) {
   ui.view = 'room';
   ui.roomId = targetRoomId;
   ui.roomEdit = false;
+  ui.hostMoveMode = false;
   ui.zoomHostId = null;
   ui.openRackId = null;
   ui.longSelected = null;
@@ -16281,6 +17390,8 @@ function getSelectedFurnSpec() {
       defaultName: KIND_LABELS[kind] || '自訂家具',
       size: { w, d, h },
       boards: tmpFurn.boards,
+      lipUp: tmpFurn.lipUp,
+      lipDown: tmpFurn.lipDown,
       boardThickness: tmpFurn.boardThickness,
       hasBottomBoard: tmpFurn.hasBottomBoard,
       topHeight: tmpFurn.topHeight,
@@ -16302,6 +17413,8 @@ function getSelectedFurnSpec() {
     };
   }
   let boards = Array.isArray(preset.boards) ? [...preset.boards] : null;
+  let lipUp = Array.isArray(preset.lipUp) ? [...preset.lipUp] : null;
+  let lipDown = Array.isArray(preset.lipDown) ? [...preset.lipDown] : null;
   let boardThickness = preset.boardThickness;
   let hasBottomBoard = preset.hasBottomBoard;
   let topHeight = preset.topHeight;
@@ -16311,12 +17424,14 @@ function getSelectedFurnSpec() {
       kind: preset.kind,
       presetId: preset.id,
       size: { ...preset.size },
-      ...(boards ? { boards, boardThickness, hasBottomBoard, topHeight } : {}),
+      ...(boards ? { boards, ...(lipUp ? { lipUp } : {}), ...(lipDown ? { lipDown } : {}), boardThickness, hasBottomBoard, topHeight } : {}),
       ...(Array.isArray(preset.levels) ? { levels: preset.levels.map(l => ({ ...l })) } : {}),
       ...(preset.levelLabels ? { levelLabels: [...preset.levelLabels] } : {})
     };
     migrateShelfToBoards(tmp);
     boards = tmp.boards;
+    lipUp = tmp.lipUp;
+    lipDown = tmp.lipDown;
     boardThickness = tmp.boardThickness;
     hasBottomBoard = tmp.hasBottomBoard;
     topHeight = tmp.topHeight;
@@ -16333,6 +17448,8 @@ function getSelectedFurnSpec() {
     levelLabels: preset.levelLabels ? [...preset.levelLabels] : null,
     size: { ...preset.size },
     boards,
+    lipUp,
+    lipDown,
     boardThickness,
     hasBottomBoard,
     topHeight,
@@ -16565,6 +17682,8 @@ byId('furn-form').addEventListener('submit', e => {
     ...(spec.note ? { note: spec.note } : {}),
     ...(Array.isArray(spec.boards) ? {
       boards: [...spec.boards],
+      ...(Array.isArray(spec.lipUp) ? { lipUp: [...spec.lipUp] } : {}),
+      ...(Array.isArray(spec.lipDown) ? { lipDown: [...spec.lipDown] } : {}),
       boardThickness: spec.boardThickness ?? 2,
       hasBottomBoard: Boolean(spec.hasBottomBoard),
       topHeight: spec.topHeight ?? 60
@@ -16657,9 +17776,9 @@ function updateBoxDialogPreview() {
     presetId: spec.presetId || null,
     kind: spec.kind || 'box'
   }, slot);
-  fitEl.className = 'fit-status ' + (fit.ok ? 'ok' : (fit.canOverride ? 'warn' : 'err'));
+  fitEl.className = 'fit-status ' + (fit.ok ? (fit.warn === 'tilt' ? 'warn' : 'ok') : (fit.canOverride ? 'warn' : 'err'));
   fitEl.textContent = fit.ok
-    ? '✓ 尺寸檢查通過，可放入此層位'
+    ? (fit.warn === 'tilt' ? `↗ 可放入，但要斜放或抬起（開口 ${formatCmValue(fit.openingH)} cm）` : '✓ 尺寸檢查通過，可放入此層位')
     : (fit.canOverride ? `≈ ${fit.reason}（加入時可確認依實際擺放）` : `✗ ${fit.reason}`);
   return fit;
 }
@@ -16831,7 +17950,7 @@ byId('box-form').addEventListener('submit', e => {
     saveState();
     byId('box-dialog').close();
     render();
-    showToast(`已加入箱子 ${code}`);
+    showPlacementToast(`已加入箱子 ${code}`, fit);
   };
 
   if (!fit.ok) {
@@ -17801,7 +18920,11 @@ function applyPresetPatchAcrossSpaces(preset, patch) {
       obj.stackable = Boolean(patch.stackable);
       obj.iconRef = cloneIconRef(patch.iconRef);
       if (!isBoxComponent(obj) && Array.isArray(obj.boards)) {
+        if (Array.isArray(patch.lipUp)) obj.lipUp = [...patch.lipUp];
+        if (Array.isArray(patch.lipDown)) obj.lipDown = [...patch.lipDown];
         applyNewHeightToFurnitureBoards(obj, oldH, patch.size.h);
+        ensureBoardLips(obj, obj.boards.length);
+        obj.levels = computeLevelsFromBoards(obj);
       }
       affectedBySpace[spKey].push(obj.id);
     }
@@ -17876,7 +18999,7 @@ if (byId('preset-edit-form')) {
         stackable,
         iconRef,
         ...(note ? { note } : {}),
-        ...(kind === 'desk' ? { boards: [h], boardThickness: 2, hasBottomBoard: false, topHeight: 60 } : {}),
+        ...(kind === 'desk' ? { boards: [h], lipUp: [0], lipDown: [0], boardThickness: 2, hasBottomBoard: false, topHeight: 60 } : {}),
         ...(ELEVATION_KINDS.includes(kind) && kind !== 'desk' && kind !== 'stack' ? { levels: buildUniformLevels(h, 4) } : {}),
         order: (state.presets.reduce((m, x) => Math.max(m, Number(x?.order) || 0), 0)) + 1
       };
