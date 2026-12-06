@@ -11,6 +11,13 @@
   --highlight:#ffb703;--highlight-bg:#ffb70328;--danger:#c94a4a;--danger-ink:#fff;
   --accent-warm:#e07a22;--elev-board-bg:color-mix(in srgb,#e07a22 38%,var(--panel));--elev-board-line:#e07a22;
   --elev-top-bg:color-mix(in srgb,var(--accent) 18%,var(--surface));--elev-mid-a:color-mix(in srgb,#5b8fb9 16%,var(--surface));--elev-mid-b:color-mix(in srgb,var(--accent) 14%,var(--surface));--elev-bottom-bg:color-mix(in srgb,#e07a22 20%,var(--surface));
+  /* v24：六色層格色票（綠、藍、橘、紫、粉、青，每色含淡bg/中fill/深stroke） */
+  --lv-1-bg:#122b22;--lv-1-fill:#1b4536;--lv-1-stroke:#56cf8c;
+  --lv-2-bg:#11273d;--lv-2-fill:#193d61;--lv-2-stroke:#5db3ff;
+  --lv-3-bg:#2f2113;--lv-3-fill:#493118;--lv-3-stroke:#f6a244;
+  --lv-4-bg:#241c38;--lv-4-fill:#382b57;--lv-4-stroke:#ba92ff;
+  --lv-5-bg:#31192a;--lv-5-fill:#4a253f;--lv-5-stroke:#f480b8;
+  --lv-6-bg:#102a30;--lv-6-fill:#18424a;--lv-6-stroke:#4ed6cc;
   color-scheme:dark;font-family:system-ui,-apple-system,"PingFang TC",sans-serif;
   background:var(--page);color:var(--ink);
 }
@@ -21,18 +28,36 @@
   --highlight:#e07a22;--highlight-bg:#ffe5b4;--danger:#c94a4a;--danger-ink:#fff;
   --accent-warm:#e07a22;--elev-board-bg:color-mix(in srgb,#e07a22 26%,#fff5e6);--elev-board-line:#e07a22;
   --elev-top-bg:color-mix(in srgb,var(--accent) 24%,#fff8ec);--elev-mid-a:color-mix(in srgb,#7ea8c4 15%,#fff8ec);--elev-mid-b:color-mix(in srgb,var(--accent) 18%,#fff8ec);--elev-bottom-bg:color-mix(in srgb,#e07a22 18%,#fff7ec);
+  --lv-1-bg:#e2f3e8;--lv-1-fill:#bfe6cd;--lv-1-stroke:#227a4b;
+  --lv-2-bg:#e2eefc;--lv-2-fill:#c1daf8;--lv-2-stroke:#22629e;
+  --lv-3-bg:#fdebd6;--lv-3-fill:#fbd2a4;--lv-3-stroke:#b85610;
+  --lv-4-bg:#ede5fa;--lv-4-fill:#d8c7f5;--lv-4-stroke:#6b3ca3;
+  --lv-5-bg:#fbe4ef;--lv-5-fill:#f6c3db;--lv-5-stroke:#b0326a;
+  --lv-6-bg:#dff4f6;--lv-6-fill:#bae7ec;--lv-6-stroke:#12767e;
 }
 :root[data-theme=pixel]{
   --page:#111638;--surface:#1a274d;--soft:#303e6a;--panel:#212c57;--line:#62739d;
   --accent:#2f5b93;--on-accent:#fff;--muted:#d9deff;--hero:#1c2859;--hero-accent:#fff19b;--card-radius:3px;
   --accent-warm:#e89b3c;--elev-board-bg:color-mix(in srgb,#e89b3c 36%,var(--panel));--elev-board-line:#e89b3c;
   --elev-top-bg:color-mix(in srgb,#4ea8de 20%,var(--surface));--elev-mid-a:color-mix(in srgb,#5b6db8 22%,var(--surface));--elev-mid-b:color-mix(in srgb,#3a8f88 20%,var(--surface));--elev-bottom-bg:color-mix(in srgb,#e89b3c 22%,var(--surface));
+  --lv-1-bg:#183029;--lv-1-fill:#20473c;--lv-1-stroke:#5ae098;
+  --lv-2-bg:#192a4c;--lv-2-fill:#223b6e;--lv-2-stroke:#6ab8ff;
+  --lv-3-bg:#362319;--lv-3-fill:#4f3320;--lv-3-stroke:#ffab4c;
+  --lv-4-bg:#2a1f4a;--lv-4-fill:#3d2d6b;--lv-4-stroke:#c49aff;
+  --lv-5-bg:#391d38;--lv-5-fill:#52284f;--lv-5-stroke:#ff87c6;
+  --lv-6-bg:#15303c;--lv-6-fill:#1c4554;--lv-6-stroke:#52e3da;
 }
 :root[data-theme=blueprint]{
   --page:#031523;--surface:#08263c;--soft:#12344b;--panel:#092334;--line:#416d84;
   --accent:#135971;--on-accent:#fff;--muted:#bde2f2;--hero:#0b2c45;--hero-accent:#96eaff;--card-radius:9px;
   --accent-warm:#38bdf8;--elev-board-bg:color-mix(in srgb,#38bdf8 26%,var(--panel));--elev-board-line:#55c4ec;
   --elev-top-bg:color-mix(in srgb,#1b7ea3 24%,var(--surface));--elev-mid-a:color-mix(in srgb,#145a78 24%,var(--surface));--elev-mid-b:color-mix(in srgb,#23708e 20%,var(--surface));--elev-bottom-bg:color-mix(in srgb,#e08a3c 18%,var(--surface));
+  --lv-1-bg:#0b2928;--lv-1-fill:#11423e;--lv-1-stroke:#4fd6a0;
+  --lv-2-bg:#0b2542;--lv-2-fill:#133a66;--lv-2-stroke:#66baff;
+  --lv-3-bg:#2b2015;--lv-3-fill:#42301b;--lv-3-stroke:#f5a54a;
+  --lv-4-bg:#1d1b3c;--lv-4-fill:#2d295c;--lv-4-stroke:#b798ff;
+  --lv-5-bg:#2c182c;--lv-5-fill:#422342;--lv-5-stroke:#f282bd;
+  --lv-6-bg:#092b36;--lv-6-fill:#104152;--lv-6-stroke:#4ce0dc;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink)}
@@ -1267,10 +1292,12 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .dual-panel-title{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
 .top-view-filter-bar{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100%;margin-left:auto}
 .top-view-filter-bar::-webkit-scrollbar{display:none}
-.top-view-filter-tab{min-height:24px;padding:2px 7px;font-size:11px;font-weight:800;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);flex-shrink:0;white-space:nowrap}
+.top-view-filter-tab{min-height:24px;padding:2px 8px;font-size:11px;font-weight:800;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);flex-shrink:0;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
 .top-view-filter-tab.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.dual-selection-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:4px 8px;background:var(--highlight-bg);border-bottom:1px solid color-mix(in srgb,var(--highlight) 55%,transparent);font-size:11.5px;font-weight:800}
+.top-filter-dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex-shrink:0;background:var(--lv-stroke);border:1.5px solid var(--lv-fill);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
+.dual-selection-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:4px 8px;background:color-mix(in srgb,var(--soft) 88%,var(--panel));border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);font-size:11.5px;font-weight:800;color:var(--ink)}
 .dual-selection-bar[hidden]{display:none}
+.dual-selection-info{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .dual-selection-actions{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
 .dual-selection-actions button{min-height:24px;padding:2px 8px;font-size:11px;border-radius:7px;border:1px solid var(--line);background:var(--panel)}
 .dual-selection-actions button.btn-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
@@ -1283,28 +1310,59 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .top-view-edge-label.edge-front{margin:3px 0 0}
 .top-view-board{position:relative;width:100%;border:0;box-shadow:0 0 0 1.5px var(--line);border-radius:6px;background-color:var(--surface);background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 22%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 22%,transparent) 1px,transparent 1px);overflow:hidden;user-select:none;touch-action:pan-y;box-sizing:border-box}
 .top-view-col-divider{position:absolute;top:0;bottom:0;border-left:1.5px dashed color-mix(in srgb,var(--line) 50%,transparent);pointer-events:none;z-index:1}
-.top-child-item{position:absolute;box-sizing:border-box;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px 3px;cursor:grab;touch-action:none;user-select:none;overflow:hidden;min-width:0;min-height:0;transition:opacity .12s ease,box-shadow .12s ease}
-.top-child-item.fp-kind-box{background:color-mix(in srgb,#e09f5a 42%,var(--panel));border-color:#b86b24}
-.top-child-item.fp-kind-device{background:color-mix(in srgb,#5b8fb9 44%,var(--panel));border-color:#2c6494}
-.top-child-item.fp-kind-furn{background:color-mix(in srgb,var(--accent) 40%,var(--panel));border-color:var(--accent)}
-.top-child-item.fp-kind-bookpile{background:color-mix(in srgb,#8d5b4c 42%,var(--panel));border-color:#6d4235}
-.top-child-item.layer-top{border-width:2px;border-style:solid;opacity:.96}
-.top-child-item.layer-mid{border-width:1.7px;border-style:dashed;opacity:.76}
-.top-child-item.layer-bottom{border-width:1.5px;border-style:dotted;opacity:.56}
+/* v24：六色層格變數對應表 */
+.lv-tone-1{--lv-bg:var(--lv-1-bg);--lv-fill:var(--lv-1-fill);--lv-stroke:var(--lv-1-stroke)}
+.lv-tone-2{--lv-bg:var(--lv-2-bg);--lv-fill:var(--lv-2-fill);--lv-stroke:var(--lv-2-stroke)}
+.lv-tone-3{--lv-bg:var(--lv-3-bg);--lv-fill:var(--lv-3-fill);--lv-stroke:var(--lv-3-stroke)}
+.lv-tone-4{--lv-bg:var(--lv-4-bg);--lv-fill:var(--lv-4-fill);--lv-stroke:var(--lv-4-stroke)}
+.lv-tone-5{--lv-bg:var(--lv-5-bg);--lv-fill:var(--lv-5-fill);--lv-stroke:var(--lv-5-stroke)}
+.lv-tone-6{--lv-bg:var(--lv-6-bg);--lv-fill:var(--lv-6-fill);--lv-stroke:var(--lv-6-stroke)}
+/* v24：物件種類邊框樣式（實線器材、虛線箱子、點線物品/書堆、雙線巢狀家具） */
+.kind-border-device,.kind-border-device .zoom-rot-body{border-width:2px;border-style:solid!important}
+.kind-border-box,.kind-border-box .zoom-rot-body{border-width:2px;border-style:dashed!important}
+.kind-border-item,.kind-border-item .zoom-rot-body{border-width:2px;border-style:dotted!important}
+.kind-border-furn,.kind-border-furn .zoom-rot-body{border-width:3px;border-style:double!important}
+/* 上視圖物件方塊：背景採該格中色 86% 半透明，邊框採該格深色；不對 .layer-* 套用整體 opacity 以免隔離 blend mode */
+.top-child-item{position:absolute;box-sizing:border-box;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;padding:2px;cursor:grab;touch-action:none;user-select:none;overflow:hidden;min-width:0;min-height:0;background:color-mix(in srgb,var(--lv-fill,var(--panel)) 86%,transparent);border-color:var(--lv-stroke,var(--line));color:var(--ink);transition:box-shadow .12s ease}
+.top-child-item.layer-top{background:color-mix(in srgb,var(--lv-fill,var(--panel)) 92%,transparent)}
+.top-child-item.layer-mid{background:color-mix(in srgb,var(--lv-fill,var(--panel)) 86%,transparent)}
+.top-child-item.layer-bottom{background:color-mix(in srgb,var(--lv-fill,var(--panel)) 80%,transparent)}
 .top-child-item.dimmed{opacity:.18!important;pointer-events:none!important}
 .top-child-item.dragging{opacity:.42;cursor:grabbing}
 .top-child-item.has-custom-rot{background:transparent!important;border-color:transparent!important;overflow:visible}
 .top-child-item.has-custom-rot > *:not(.zoom-rot-body){position:relative;z-index:2}
-.top-child-item.fp-kind-box .zoom-rot-body{background:color-mix(in srgb,#e09f5a 42%,var(--panel));border-color:#b86b24}
-.top-child-item.fp-kind-device .zoom-rot-body{background:color-mix(in srgb,#5b8fb9 44%,var(--panel));border-color:#2c6494}
-.top-child-item.fp-kind-furn .zoom-rot-body{background:color-mix(in srgb,var(--accent) 40%,var(--panel));border-color:var(--accent)}
-.top-child-item.fp-kind-bookpile .zoom-rot-body{background:color-mix(in srgb,#8d5b4c 42%,var(--panel));border-color:#6d4235}
-.top-child-name{font-size:10.5px;font-weight:800;line-height:1.12;max-width:100%;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;pointer-events:none}
-.top-child-level-tag{font-size:9px;font-weight:850;line-height:1.1;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid color-mix(in srgb,var(--line) 40%,transparent);color:var(--ink);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.top-child-item.top-compact .zoom-child-art{height:15px}
-.top-child-item.top-tiny .zoom-child-art,.top-child-item.top-tiny .top-child-name{display:none}
-.top-child-item.top-tiny .top-child-level-tag{font-size:8px;padding:0 2px}
-.top-view-sync-ghost{position:absolute;border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:6px;pointer-events:none;z-index:42;display:grid;place-items:center;font-size:10px;font-weight:850;color:var(--ink);box-sizing:border-box}
+.top-child-item.has-custom-rot .zoom-rot-body{background:color-mix(in srgb,var(--lv-fill,var(--panel)) 86%,transparent);border-color:var(--lv-stroke,var(--line))}
+/* 正視圖層格與物件分色 */
+.elev-level[class*="lv-tone-"]:not(.drag-level-valid):not(.drag-level-warn):not(.drag-level-swap):not(.drag-level-invalid):not(.drag-blocked):not(.carry-target-valid):not(.carry-target-invalid){background:var(--lv-bg)}
+.cabinet-hanging-rod-zone[class*="lv-tone-"]:not(.drag-level-valid):not(.carry-target-valid):not(.carry-target-invalid){background:var(--lv-bg);border-color:var(--lv-stroke)}
+.cabinet-drawer-face[class*="lv-tone-"]:not(.drag-hover-valid):not(.drop-valid):not(.drag-level-valid):not(.drag-hover-warn):not(.drop-warn):not(.drag-hover-invalid):not(.drop-invalid):not(.highlighted):not(.carry-target-valid):not(.carry-target-invalid){background:var(--lv-bg);border-color:var(--lv-stroke);border-left:4px solid var(--lv-stroke)}
+.cabinet-drawer-face.is-basket[class*="lv-tone-"]:not(.drag-hover-valid):not(.drop-valid):not(.drag-level-valid):not(.drag-hover-warn):not(.drop-warn):not(.drag-hover-invalid):not(.drop-invalid):not(.highlighted):not(.carry-target-valid):not(.carry-target-invalid){background:repeating-linear-gradient(135deg,var(--lv-bg) 0 6px,color-mix(in srgb,var(--lv-fill) 32%,var(--lv-bg)) 6px 12px)}
+.box-chip[class*="lv-tone-"]:not(.drag-hover-target):not(.drag-hover-warn):not(.drag-hover-swap):not(.drag-hover-invalid):not(.over-limit):not(.highlighted),
+.furn-chip[class*="lv-tone-"]:not(.drag-hover-target):not(.drag-hover-warn):not(.drag-hover-swap):not(.drag-hover-invalid):not(.over-limit):not(.highlighted){background:var(--lv-fill);border-color:var(--lv-stroke);border-left-width:4px;border-left-color:var(--lv-stroke);color:var(--ink)}
+.level-item-pill[class*="lv-tone-"]:not(.highlighted):not(.drag-hover-swap){background:color-mix(in srgb,var(--lv-fill) 78%,var(--panel));border-color:var(--lv-stroke);border-left:4px solid var(--lv-stroke);color:var(--ink)}
+/* v24：正視圖卡片改以大圖示為核心；.dual-icon-frame 不設 transform/z-index 以讓 mix-blend-mode 直透父層背景 */
+.box-chip[class*="lv-tone-"],.furn-chip[class*="lv-tone-"]{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:2px;text-align:center;gap:1px}
+.box-chip.mini-drawer-box[class*="lv-tone-"]{min-width:42px;min-height:28px;height:28px;padding:1px 2px}
+.dual-icon-frame{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;display:flex;align-items:center;justify-content:center;pointer-events:none;box-sizing:border-box}
+.dual-icon-frame > *{pointer-events:none;flex-shrink:0}
+.dual-trimmed-icon{display:block;object-fit:contain;pointer-events:none;flex-shrink:0}
+[data-theme=pixel] .dual-trimmed-icon{image-rendering:pixelated}
+.dual-abbr-icon{display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:color-mix(in srgb,var(--lv-stroke,var(--accent)) 24%,var(--panel));border:1.5px solid var(--lv-stroke,var(--line));color:var(--ink);font-weight:900;line-height:1;letter-spacing:.02em;padding:2px 4px;box-sizing:border-box}
+.dual-card-labels{position:absolute;left:2px;right:2px;bottom:2px;margin:0 auto;width:fit-content;max-width:calc(100% - 4px);z-index:2;display:inline-flex;flex-direction:column;align-items:center;gap:1px;padding:1px 4px;border-radius:4px;background:color-mix(in srgb,var(--panel) 84%,transparent);border:1px solid color-mix(in srgb,var(--lv-stroke,var(--line)) 42%,transparent);pointer-events:none;box-sizing:border-box}
+.top-child-name,.dual-chip-name{font-size:9px;font-weight:850;line-height:1.08;color:var(--ink);white-space:nowrap;text-align:center;pointer-events:none;max-width:100%}
+.dual-long-bar-h .top-child-name,.dual-long-bar-h .dual-chip-name{text-align:left}
+.top-child-level-tag,.dual-chip-sub{font-size:8px;font-weight:800;line-height:1.05;padding:0 3px;border-radius:999px;background:color-mix(in srgb,var(--lv-fill,var(--soft)) 58%,var(--panel));color:var(--ink);white-space:nowrap;pointer-events:none;max-width:100%}
+.dual-chip-meta-row{display:inline-flex;align-items:center;justify-content:center;gap:2px;max-width:100%;flex-wrap:nowrap}
+.dual-chip-meta-row .badge{font-size:8px;padding:0 3px;line-height:1.15;white-space:nowrap;flex-shrink:0}
+.dual-compact-row .dual-card-labels{flex-direction:row;align-items:center;gap:3px;padding:0 4px}
+.furn-chip .chip-menu-btn{position:absolute;top:2px;right:2px;z-index:4;min-width:20px;min-height:18px;padding:0 4px;font-size:10px;opacity:.88}
+/* 橫長條方塊（寬高比 > 3）：圖示按短邊置左，名稱放在圖示旁 */
+.dual-long-bar-h{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;padding:0 5px!important;text-align:left!important}
+.dual-long-bar-h .dual-icon-frame{position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0;flex-shrink:0}
+.dual-long-bar-h .dual-card-labels{position:relative;left:auto;right:auto;bottom:auto;margin:0;width:auto;flex-direction:row;align-items:center;gap:4px;min-width:0;max-width:none;flex:0 1 auto;overflow:hidden}
+/* 小方塊（高 < 36px 或寬 < 36px）：只顯示置中大圖示，不顯示文字 */
+.dual-icon-only .dual-card-labels,.dual-icon-only .top-child-name,.dual-icon-only .top-child-level-tag,.dual-icon-only .chip-menu-btn,.dual-icon-only .zoom-fit-badge,.dual-icon-only .zoom-tilt-badge,.dual-icon-only .zoom-stack-badge{display:none!important}
+.top-view-sync-ghost{position:absolute;border:2px dashed #111827;background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:6px;pointer-events:none;z-index:42;display:grid;place-items:center;font-size:10px;font-weight:850;color:var(--ink);box-sizing:border-box}
 .top-view-sync-ghost.stacked{border-color:#2a9d8f;background:color-mix(in srgb,#2a9d8f 32%,transparent)}
 .top-view-sync-ghost.invalid{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 32%,transparent)}
 .dual-splitter{display:flex;align-items:center;justify-content:center;gap:10px;min-height:26px;margin:4px 0;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--soft) 85%,var(--panel));border:1px dashed color-mix(in srgb,var(--line) 55%,transparent);cursor:ns-resize;touch-action:none;user-select:none;position:relative;z-index:10}
@@ -1328,13 +1386,14 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .elev-col.elev-col-exact.stretch-full{top:0}
 .elev-col.elev-col-exact.drag-pass-through{pointer-events:none!important}
 .elev-col.elev-col-exact .elev-col-head{padding:0 2px;pointer-events:none}
-.dual-selected{outline:2.5px solid var(--highlight)!important;outline-offset:-1.5px;box-shadow:inset 0 0 0 2px var(--highlight),0 0 0 2px var(--highlight-bg)!important;z-index:35!important;opacity:1!important}
+/* v24：選取外框改為深黑3px外框＋白色2px外暈＋高對比外線，不與任何格色撞色 */
+.dual-selected{outline:3px solid #111827!important;outline-offset:-1px;box-shadow:0 0 0 4.5px #ffffff,0 0 0 6px #111827,0 4px 12px rgba(0,0,0,.42)!important;transition:none!important;z-index:35!important;opacity:1!important}
 .top-child-item.dual-selected{z-index:25!important}
-.dual-align-line{position:absolute;width:0;border-left:2px dashed var(--highlight);pointer-events:none;z-index:45;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--highlight) 55%,transparent))}
+.dual-align-line{position:absolute;width:0;border-left:2.5px dashed #111827;pointer-events:none;z-index:45;filter:drop-shadow(0 0 1.5px #ffffff) drop-shadow(0 0 1.5px #ffffff)}
 .dual-align-line[hidden]{display:none}
-.dual-align-line::before,.dual-align-line::after{content:"";position:absolute;left:-4.5px;width:7px;height:7px;border-radius:999px;background:var(--highlight)}
-.dual-align-line::before{top:-4px}
-.dual-align-line::after{bottom:-4px}
+.dual-align-line::before,.dual-align-line::after{content:"";position:absolute;left:-5.5px;width:9px;height:9px;border-radius:999px;background:#ffffff;border:2.5px solid #111827;box-sizing:border-box}
+.dual-align-line::before{top:-4.5px}
+.dual-align-line::after{bottom:-4.5px}
 </style>
 
 <main>
@@ -2869,7 +2928,17 @@ function resolveComponentIconRef(compOrPreset, presets = typeof state !== 'undef
   if (compOrPreset.kind === 'bookpile') return { src: 'equip3', index: 0 };
 
   const kind = compOrPreset.kind || furnitureTypeToKind(compOrPreset.type);
-  if (kind === 'device') return { src: 'equip', index: 0 };
+  if (kind === 'device') {
+    const catName = String(compOrPreset.category || (Array.isArray(compOrPreset.categoryPath) ? compOrPreset.categoryPath[0] : '') || '').trim();
+    if (catName && catName !== '未分類' && catName !== '待整理') {
+      return resolveCategoryIconRef(catName);
+    }
+    const inferred = inferCategoryIconRef(compOrPreset.name || '');
+    if (inferred && (inferred.src !== GENERIC_ITEM_ICON_REF.src || inferred.index !== GENERIC_ITEM_ICON_REF.index)) {
+      return inferred;
+    }
+    return { src: 'equip', index: 0 };
+  }
   if (BOX_PRESET_KINDS.includes(kind) || compOrPreset.code !== undefined) {
     if (kind === 'carton') return { src: 'furn', index: 11 };
     if (kind === 'case') return { src: 'furn', index: 8 };
@@ -3008,6 +3077,257 @@ function createEquipArtNode(equipIdx, extraClass = '') {
 
 function createComponentArtNode(compOrPreset, extraClass = '') {
   return renderIcon(resolveComponentIconRef(compOrPreset), null, extraClass);
+}
+
+/** 判斷元件是否擁有專屬或可推論的圖示素材；完全無圖示的器材改顯示文字縮寫。 */
+function resolveDualComponentArtNode(comp, extraClass = '', presets = typeof state !== 'undefined' ? state?.presets : BUILT_IN_PRESETS) {
+  if (!comp || typeof comp !== 'object') return renderIcon({ src: 'furn', index: 0 }, null, extraClass);
+  const kind = comp.kind || furnitureTypeToKind(comp.type);
+  if (kind === 'device') {
+    const hasExplicitIcon = isValidIconRef(comp.iconRef) || Boolean(comp.iconSheet && ICON_SOURCES[comp.iconSheet])
+      || Number.isInteger(comp.equipIcon) || Number.isInteger(comp.icon)
+      || (comp.id && Object.hasOwn(SEED_FURN_ICON_BY_ID, comp.id));
+    let hasPresetIcon = false;
+    if (!hasExplicitIcon && comp.presetId) {
+      const list = Array.isArray(presets) && presets.length ? presets : BUILT_IN_PRESETS;
+      const p = list.find(item => item && item.id === comp.presetId) || PRESET_BY_ID[comp.presetId];
+      if (p) hasPresetIcon = isValidIconRef(p.iconRef) || Boolean(p.iconSheet) || Number.isInteger(p.equipIcon) || Number.isInteger(p.icon);
+    }
+    const catName = String(comp.category || (Array.isArray(comp.categoryPath) ? comp.categoryPath[0] : '') || '').trim();
+    const hasCat = Boolean(catName && catName !== '未分類' && catName !== '待整理');
+    const inferred = !hasExplicitIcon && !hasPresetIcon && !hasCat ? inferCategoryIconRef(comp.name || '') : null;
+    const hasInferred = Boolean(inferred && (inferred.src !== GENERIC_ITEM_ICON_REF.src || inferred.index !== GENERIC_ITEM_ICON_REF.index));
+    if (!hasExplicitIcon && !hasPresetIcon && !hasCat && !hasInferred) {
+      const abbr = String(comp.name || '器').trim().slice(0, 2) || '器';
+      const node = el('span', abbr, `dual-abbr-icon${extraClass ? ' ' + extraClass : ''}`);
+      node.setAttribute('aria-hidden', 'true');
+      return node;
+    }
+  }
+  return renderIcon(resolveComponentIconRef(comp, presets), null, extraClass);
+}
+
+const DUAL_TRIMMED_ICON_CACHE = new Map();
+const DUAL_TRIMMED_SHEET_STATE = new Map();
+
+function resolveSpriteSheetDataUrl(srcId, theme) {
+  const source = ICON_SOURCES[srcId];
+  if (!source) return null;
+  let expr = (source.perTheme && (source.perTheme[theme] || source.perTheme.illustration)) || '';
+  if (!expr) return null;
+  const varMatch = expr.match(/var\(\s*(--[a-z0-9-]+)\s*\)/i);
+  if (varMatch && typeof getComputedStyle === 'function') {
+    expr = getComputedStyle(document.documentElement).getPropertyValue(varMatch[1]).trim();
+  }
+  const urlMatch = expr.match(/url\(\s*["']?(data:[^"')]+)["']?\s*\)/i);
+  return urlMatch ? urlMatch[1] : null;
+}
+
+function buildTrimmedCellPngFromCanvas(sheetCtx, sx, sy, sw, sh, stripWhiteBg) {
+  const cellImgData = sheetCtx.getImageData(sx, sy, sw, sh);
+  const d = cellImgData.data;
+
+  // 若為無透明通道的白底圖片（例如插畫風格 JPEG），自四邊進行連通白底去背並保留防鋸齒邊緣
+  if (stripWhiteBg) {
+    const total = sw * sh;
+    const bgMask = new Uint8Array(total);
+    const stack = new Int32Array(total);
+    let sp = 0;
+    const isNearWhite = p => {
+      const i = p * 4;
+      return d[i + 3] > 200 && d[i] >= 232 && d[i + 1] >= 232 && d[i + 2] >= 232;
+    };
+    for (let x = 0; x < sw; x++) {
+      const top = x;
+      const bot = (sh - 1) * sw + x;
+      if (!bgMask[top] && isNearWhite(top)) { bgMask[top] = 1; stack[sp++] = top; }
+      if (!bgMask[bot] && isNearWhite(bot)) { bgMask[bot] = 1; stack[sp++] = bot; }
+    }
+    for (let y = 1; y < sh - 1; y++) {
+      const lft = y * sw;
+      const rgt = y * sw + sw - 1;
+      if (!bgMask[lft] && isNearWhite(lft)) { bgMask[lft] = 1; stack[sp++] = lft; }
+      if (!bgMask[rgt] && isNearWhite(rgt)) { bgMask[rgt] = 1; stack[sp++] = rgt; }
+    }
+    while (sp > 0) {
+      const p = stack[--sp];
+      const px = p % sw;
+      const py = (p - px) / sw;
+      if (px > 0) { const np = p - 1; if (!bgMask[np] && isNearWhite(np)) { bgMask[np] = 1; stack[sp++] = np; } }
+      if (px < sw - 1) { const np = p + 1; if (!bgMask[np] && isNearWhite(np)) { bgMask[np] = 1; stack[sp++] = np; } }
+      if (py > 0) { const np = p - sw; if (!bgMask[np] && isNearWhite(np)) { bgMask[np] = 1; stack[sp++] = np; } }
+      if (py < sh - 1) { const np = p + sw; if (!bgMask[np] && isNearWhite(np)) { bgMask[np] = 1; stack[sp++] = np; } }
+    }
+    for (let p = 0; p < total; p++) {
+      const i = p * 4;
+      if (bgMask[p]) {
+        d[i + 3] = 0;
+      } else {
+        const px = p % sw;
+        const py = (p - px) / sw;
+        const adjBg = (px > 0 && bgMask[p - 1]) || (px < sw - 1 && bgMask[p + 1]) || (py > 0 && bgMask[p - sw]) || (py < sh - 1 && bgMask[p + sw]);
+        if (adjBg) {
+          const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;
+          if (lum > 195) {
+            d[i + 3] = Math.max(0, Math.min(255, Math.round((255 - lum) * 3.2)));
+          }
+        }
+      }
+    }
+  }
+
+  let minX = sw, minY = sh, maxX = -1, maxY = -1;
+  for (let y = 0; y < sh; y++) {
+    for (let x = 0; x < sw; x++) {
+      if (d[(y * sw + x) * 4 + 3] > 20) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) return null;
+  minX = Math.max(0, minX - 1);
+  minY = Math.max(0, minY - 1);
+  maxX = Math.min(sw - 1, maxX + 1);
+  maxY = Math.min(sh - 1, maxY + 1);
+  const tw = maxX - minX + 1;
+  const th = maxY - minY + 1;
+
+  const tmp = document.createElement('canvas');
+  tmp.width = sw;
+  tmp.height = sh;
+  tmp.getContext('2d').putImageData(cellImgData, 0, 0);
+
+  const out = document.createElement('canvas');
+  out.width = tw;
+  out.height = th;
+  out.getContext('2d').drawImage(tmp, minX, minY, tw, th, 0, 0, tw, th);
+  return {
+    dataUrl: out.toDataURL('image/png'),
+    natW: tw,
+    natH: th,
+    aspect: tw / Math.max(1, th)
+  };
+}
+
+function ensureDualSpriteSheetTrimmed(srcId, theme = ((typeof state !== 'undefined' && state?.theme) || defaultTheme), onReady = null) {
+  const source = ICON_SOURCES[srcId];
+  if (!source) return;
+  const sheetKey = `${theme}::${srcId}`;
+  const st = DUAL_TRIMMED_SHEET_STATE.get(sheetKey);
+  if (st === 'done') {
+    if (onReady) onReady();
+    return;
+  }
+  if (st && Array.isArray(st.waiters)) {
+    if (onReady) st.waiters.push(onReady);
+    return;
+  }
+  const dataUrl = resolveSpriteSheetDataUrl(srcId, theme);
+  if (!dataUrl) return;
+  const waiters = onReady ? [onReady] : [];
+  DUAL_TRIMMED_SHEET_STATE.set(sheetKey, { waiters });
+
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const cv = document.createElement('canvas');
+      cv.width = w;
+      cv.height = h;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0);
+      const cols = Math.max(1, source.cols || 1);
+      const rows = Math.max(1, source.rows || 1);
+      const cw = w / cols;
+      const ch = h / rows;
+      const stripWhite = dataUrl.startsWith('data:image/jpeg') || dataUrl.startsWith('data:image/jpg');
+      const total = cols * rows;
+      for (let i = 0; i < total; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const sx = Math.round(col * cw);
+        const sy = Math.round(row * ch);
+        const sw = Math.max(1, Math.round((col + 1) * cw) - sx);
+        const sh = Math.max(1, Math.round((row + 1) * ch) - sy);
+        const entry = buildTrimmedCellPngFromCanvas(ctx, sx, sy, sw, sh, stripWhite);
+        if (entry) DUAL_TRIMMED_ICON_CACHE.set(`${theme}::${srcId}::${i}`, entry);
+      }
+      DUAL_TRIMMED_SHEET_STATE.set(sheetKey, 'done');
+      waiters.forEach(fn => { try { fn(); } catch {} });
+      upgradeMountedDualTrimmedFrames(theme, srcId);
+    } catch {
+      DUAL_TRIMMED_SHEET_STATE.set(sheetKey, 'err');
+    }
+  };
+  img.onerror = () => DUAL_TRIMMED_SHEET_STATE.set(sheetKey, 'err');
+  img.src = dataUrl;
+}
+
+function upgradeMountedDualTrimmedFrames(theme, srcId) {
+  const frames = document.querySelectorAll(`.dual-icon-frame[data-trim-theme="${theme}"][data-trim-src="${srcId}"]`);
+  let updated = false;
+  for (const frame of frames) {
+    const idx = Number(frame.dataset.trimIdx);
+    const entry = DUAL_TRIMMED_ICON_CACHE.get(`${theme}::${srcId}::${idx}`);
+    if (!entry) continue;
+    const imgNode = document.createElement('img');
+    imgNode.className = 'dual-trimmed-icon';
+    imgNode.src = entry.dataUrl;
+    imgNode.alt = '';
+    imgNode.setAttribute('aria-hidden', 'true');
+    imgNode.dataset.trimAspect = String(entry.aspect);
+    imgNode.dataset.iconSrc = srcId;
+    imgNode.dataset.iconIndex = String(idx);
+    frame.replaceChildren(imgNode);
+    updated = true;
+  }
+  if (updated && typeof syncDualCardIconsAndLabels === 'function') {
+    syncDualCardIconsAndLabels();
+  }
+}
+
+function warmupDualSpriteSheets(theme = ((typeof state !== 'undefined' && state?.theme) || defaultTheme)) {
+  if (typeof document === 'undefined' || !ICON_SOURCES) return;
+  for (const srcId of ['furn', 'equip', 'equip2', 'cat', 'equip3', 'cat2']) {
+    if (ICON_SOURCES[srcId]) ensureDualSpriteSheetTrimmed(srcId, theme);
+  }
+}
+
+/** 建立置中縮放且去白底的大圖示外接框（用於上視圖與正視圖卡片）。 */
+function wrapDualIconNode(comp, extraClass = '') {
+  const frame = el('span', '', 'dual-icon-frame');
+  frame.setAttribute('aria-hidden', 'true');
+  const art = resolveDualComponentArtNode(comp, extraClass);
+  const srcId = art?.dataset?.iconSrc;
+  const idxStr = art?.dataset?.iconIndex;
+  const theme = (typeof state !== 'undefined' && state?.theme) || defaultTheme;
+  if (srcId && idxStr !== undefined && ICON_SOURCES[srcId]) {
+    const idx = Number(idxStr);
+    const key = `${theme}::${srcId}::${idx}`;
+    frame.dataset.trimTheme = theme;
+    frame.dataset.trimSrc = srcId;
+    frame.dataset.trimIdx = String(idx);
+    const cached = DUAL_TRIMMED_ICON_CACHE.get(key);
+    if (cached) {
+      const imgNode = document.createElement('img');
+      imgNode.className = 'dual-trimmed-icon';
+      imgNode.src = cached.dataUrl;
+      imgNode.alt = '';
+      imgNode.setAttribute('aria-hidden', 'true');
+      imgNode.dataset.trimAspect = String(cached.aspect);
+      imgNode.dataset.iconSrc = srcId;
+      imgNode.dataset.iconIndex = String(idx);
+      frame.append(imgNode);
+      return frame;
+    }
+    ensureDualSpriteSheetTrimmed(srcId, theme);
+  }
+  frame.append(art);
+  return frame;
 }
 
 function normalizeRotation(rot) {
@@ -3780,6 +4100,7 @@ function getCabinetColTopDownMap(furn, col) {
   let shelfCount = 0;
   let drawerCount = 0;
   let basketCount = 0;
+  let cellColorOrder = 0;
   const segs = col.segments;
   for (let sIdx = segs.length - 1; sIdx >= 0; sIdx--) {
     const seg = segs[sIdx];
@@ -3789,6 +4110,7 @@ function getCabinetColTopDownMap(furn, col) {
       for (let lIdx = lvs.length - 1; lIdx >= 0; lIdx--) {
         const lvNum = lIdx + 1;
         shelfCount++;
+        cellColorOrder++;
         const cabKey = makeCabinetRefKey(col.id, seg.id, 'shelves', lvNum);
         const shortLabel = `第 ${shelfCount} 格`;
         map.set(cabKey, {
@@ -3799,6 +4121,8 @@ function getCabinetColTopDownMap(furn, col) {
           level: lvNum,
           lvObj: lvs[lIdx],
           displayNum: shelfCount,
+          colorNum: cellColorOrder,
+          colorIdx: ((cellColorOrder - 1) % 6) + 1,
           shortLabel,
           label: `${colTag}${shortLabel}`
         });
@@ -3809,6 +4133,7 @@ function getCabinetColTopDownMap(furn, col) {
       (seg.drawers || []).forEach((drw, dIdx) => {
         if (!drw) return;
         const num = isBasket ? (++basketCount) : (++drawerCount);
+        cellColorOrder++;
         const cabKey = makeCabinetRefKey(col.id, seg.id, 'drawer', drw.id);
         const shortLabel = `${typeName} ${num}`;
         map.set(cabKey, {
@@ -3819,6 +4144,8 @@ function getCabinetColTopDownMap(furn, col) {
           drawer: drw,
           drawerIdx: dIdx,
           displayNum: num,
+          colorNum: cellColorOrder,
+          colorIdx: ((cellColorOrder - 1) % 6) + 1,
           shortLabel,
           label: `${colTag}${shortLabel}`
         });
@@ -3826,8 +4153,12 @@ function getCabinetColTopDownMap(furn, col) {
     } else if (seg.type === 'hanging') {
       const rodKey = makeCabinetRefKey(col.id, seg.id, 'rod', 1);
       const underKey = makeCabinetRefKey(col.id, seg.id, 'under', 1);
-      map.set(rodKey, { cabKey: rodKey, seg, segIdx: sIdx, zone: 'rod', shortLabel: '吊衣', label: `${colTag}吊衣` });
-      map.set(underKey, { cabKey: underKey, seg, segIdx: sIdx, zone: 'under', shortLabel: '吊衣桿下', label: `${colTag}吊衣桿下` });
+      cellColorOrder++;
+      const rodColorIdx = ((cellColorOrder - 1) % 6) + 1;
+      cellColorOrder++;
+      const underColorIdx = ((cellColorOrder - 1) % 6) + 1;
+      map.set(rodKey, { cabKey: rodKey, seg, segIdx: sIdx, zone: 'rod', colorNum: cellColorOrder - 1, colorIdx: rodColorIdx, shortLabel: '吊衣', label: `${colTag}吊衣` });
+      map.set(underKey, { cabKey: underKey, seg, segIdx: sIdx, zone: 'under', colorNum: cellColorOrder, colorIdx: underColorIdx, shortLabel: '吊衣桿下', label: `${colTag}吊衣桿下` });
     }
   }
   return map;
@@ -3888,6 +4219,8 @@ function normalizeCabinetTarget(furn, levelOrTarget) {
     const shortLabel = td?.shortLabel || `${typeName} ${drwIdx + 1}`;
     return {
       isCabinet: true,
+      cabKey: dKey,
+      colorIdx: td?.colorIdx || 1,
       col, colIdx, seg, segIdx,
       drawer: drw, drawerIdx: drwIdx,
       colId: col.id, segId: seg.id, drawerId: drw?.id || '',
@@ -3905,9 +4238,13 @@ function normalizeCabinetTarget(furn, levelOrTarget) {
   if (seg.type === 'hanging') {
     const stats = getHangingSegmentStats(seg);
     const zone = req.zone === 'rod' ? 'rod' : 'under';
+    const hKey = makeCabinetRefKey(col.id, seg.id, zone, 1);
+    const td = tdMap.get(hKey);
     const shortLabel = zone === 'rod' ? '吊衣' : '吊衣桿下';
     return {
       isCabinet: true,
+      cabKey: hKey,
+      colorIdx: td?.colorIdx || 1,
       col, colIdx, seg, segIdx,
       drawer: null, drawerIdx: -1,
       colId: col.id, segId: seg.id, drawerId: '',
@@ -3933,6 +4270,8 @@ function normalizeCabinetTarget(furn, levelOrTarget) {
   const shortLabel = td?.shortLabel || `第 ${dispNum} 格`;
   return {
     isCabinet: true,
+    cabKey: sKey,
+    colorIdx: td?.colorIdx || 1,
     col, colIdx, seg, segIdx,
     drawer: null, drawerIdx: -1,
     colId: col.id, segId: seg.id, drawerId: '',
@@ -12165,6 +12504,7 @@ function applyTheme(key) {
   document.documentElement.dataset.theme = selected;
   themeSelect.value = selected;
   state.theme = selected;
+  if (typeof warmupDualSpriteSheets === 'function') warmupDualSpriteSheets(selected);
 }
 
 applyTheme(state.theme);
@@ -14719,6 +15059,48 @@ function getChildKindClass(comp) {
   return k === 'device' ? 'fp-kind-device' : 'fp-kind-furn';
 }
 
+/** 依由上往下編號計算循環層格色碼（1:綠 2:藍 3:橘 4:紫 5:粉 6:青）。 */
+function getTopDownLevelColorIdx(topDownNum) {
+  const n = Math.max(1, Math.round(Number(topDownNum) || 1));
+  return ((n - 1) % 6) + 1;
+}
+
+/** 取得家具指定格子（一般層、垂直合併層、或訂製櫃目標）的一致分色索引（1..6）。 */
+function getHostLevelColorIdx(host, levelRef, merged = null) {
+  if (!host) return 1;
+  if (typeof levelRef === 'string' && levelRef.startsWith('cab:')) {
+    const cabNorm = normalizeCabinetTarget(host, levelRef);
+    if (cabNorm?.isCabinet) {
+      if (cabNorm.colorIdx) return cabNorm.colorIdx;
+      if (cabNorm.col) {
+        const tdMap = getCabinetColTopDownMap(host, cabNorm.col);
+        const td = tdMap.get(cabNorm.cabKey || levelRef);
+        if (td?.colorIdx) return td.colorIdx;
+      }
+    }
+    return 1;
+  }
+  const lvNum = Math.max(1, Number(levelRef) || 1);
+  const total = merged
+    ? Math.max(1, merged.levels.length)
+    : Math.max(1, (Array.isArray(host.levels) ? host.levels.length : 1));
+  const dispNum = Math.max(1, total - lvNum + 1);
+  return getTopDownLevelColorIdx(dispNum);
+}
+
+/** 依物件種類回傳對應邊框樣式類名（器材實線、箱子虛線、物品／書堆點線、巢狀家具雙線）。 */
+function getKindBorderClass(compOrKind) {
+  if (compOrKind === 'item') return 'kind-border-item';
+  if (compOrKind && typeof compOrKind === 'object') {
+    if (isBoxComponent(compOrKind)) return 'kind-border-box';
+    const k = compOrKind.kind || furnitureTypeToKind(compOrKind.type);
+    if (k === 'device') return 'kind-border-device';
+    if (k === 'bookpile') return 'kind-border-item';
+    return 'kind-border-furn';
+  }
+  return 'kind-border-device';
+}
+
 function getHostDirectChildrenSorted(space, host) {
   const merged = getMergedStackLevels(space, host);
   const entries = [];
@@ -16529,14 +16911,229 @@ function getDualViewDefaultTopHeight(board, hostW, hostD, topBodyEl = null) {
   return Math.max(150, chosen);
 }
 
+function applySpriteAspectSizeInFrame(artEl, fw, fh, cardW = fw, cardH = fh, isLongBar = false) {
+  if (!artEl) return { w: fw, h: fh };
+  if (artEl.classList.contains('dual-abbr-icon')) {
+    const s = Math.max(14, Math.round(Math.min(fw, fh)));
+    artEl.style.width = `${Math.round(fw)}px`;
+    artEl.style.height = `${Math.round(fh)}px`;
+    artEl.style.fontSize = `${Math.max(10, Math.min(20, Math.round(s * 0.44)))}px`;
+    return { w: Math.round(fw), h: Math.round(fh) };
+  }
+  if (artEl.classList.contains('dual-trimmed-icon')) {
+    const tAspect = Math.max(0.25, Math.min(4, Number(artEl.dataset.trimAspect) || 1));
+    if (isLongBar) {
+      const targetH = Math.max(12, Math.round(Math.min(cardH - 2, cardH * 0.88) * 10) / 10);
+      const targetW = Math.min(Math.round(cardW * 0.42 * 10) / 10, Math.max(targetH, Math.round(targetH * tAspect * 10) / 10));
+      artEl.style.width = `${targetW}px`;
+      artEl.style.height = `${targetH}px`;
+      return { w: targetW, h: targetH };
+    }
+    const availW = Math.max(10, cardW - 4);
+    const availH = Math.max(10, cardH - 4);
+    let fitH = availH;
+    let fitW = fitH * tAspect;
+    if (fitW > availW) {
+      fitW = availW;
+      fitH = fitW / tAspect;
+    }
+    const cardArea = cardW * cardH;
+    if ((fitW * fitH) >= cardArea * 0.52) {
+      const rw = Math.round(fitW * 10) / 10;
+      const rh = Math.round(fitH * 10) / 10;
+      artEl.style.width = `${rw}px`;
+      artEl.style.height = `${rh}px`;
+      return { w: rw, h: rh };
+    }
+    const rw = Math.max(fitW, Math.round(cardW * 0.78 * 10) / 10);
+    const rh = Math.max(fitH, Math.round(cardH * 0.78 * 10) / 10);
+    artEl.style.width = `${rw}px`;
+    artEl.style.height = `${rh}px`;
+    return { w: rw, h: rh };
+  }
+  if (artEl.classList.contains('custom-icon-art') || artEl.classList.contains('emoji-icon-art')) {
+    const s = Math.max(12, Math.round(Math.min(fw, fh)));
+    const rw = isLongBar ? s : Math.round(fw);
+    const rh = isLongBar ? s : Math.round(fh);
+    artEl.style.width = `${rw}px`;
+    artEl.style.height = `${rh}px`;
+    if (artEl.classList.contains('custom-icon-art')) artEl.style.objectFit = 'contain';
+    if (artEl.classList.contains('emoji-icon-art')) {
+      artEl.style.fontSize = `${Math.max(10, Math.round(s * 0.72))}px`;
+    }
+    return { w: rw, h: rh };
+  }
+  const aspect = 0.75;
+  let spriteH = fh;
+  let spriteW = spriteH * aspect;
+  if (spriteW > fw) {
+    spriteW = fw;
+    spriteH = spriteW / aspect;
+  }
+  const rw = Math.max(9, Math.round(spriteW * 10) / 10);
+  const rh = Math.max(12, Math.round(spriteH * 10) / 10);
+  artEl.style.width = `${rw}px`;
+  artEl.style.height = `${rh}px`;
+  return { w: rw, h: rh };
+}
+
+/** 依卡片實際尺寸同步大圖示外接框（≥50% 面積或長條短邊）與零截斷標籤顯示。 */
+function syncDualCardIconsAndLabels(scopeRoot = null) {
+  const roots = [];
+  if (scopeRoot) {
+    roots.push(scopeRoot);
+  } else {
+    const s = byId('dual-view-shell');
+    const w = byId('group-wall-panel');
+    const e = !s ? document.querySelector('.elev-panel') : null;
+    if (s) roots.push(s);
+    if (w) roots.push(w);
+    if (e) roots.push(e);
+  }
+  if (!roots.length) return;
+
+  for (const root of roots) {
+    const cards = root.querySelectorAll('.top-child-item, .box-chip, .furn-chip');
+    for (const card of cards) {
+      const rect = card.getBoundingClientRect();
+      const cardW = rect.width;
+      const cardH = rect.height;
+      if (cardW <= 0 || cardH <= 0) continue;
+
+      const frame = card.querySelector('.dual-icon-frame');
+      const labels = card.querySelector('.dual-card-labels');
+      card.classList.remove('dual-icon-only', 'dual-long-bar-h', 'dual-long-bar-v', 'dual-compact-row');
+      if (labels) {
+        labels.style.display = '';
+        labels.querySelectorAll('.top-child-level-tag, .dual-chip-meta-row, .dual-chip-sub').forEach(sub => {
+          sub.style.display = '';
+        });
+        const nm = labels.querySelector('.top-child-name, .dual-chip-name');
+        if (nm && nm.dataset.fullName) nm.textContent = nm.dataset.fullName;
+      }
+
+      const ratio = Math.max(cardW / cardH, cardH / cardW);
+      const isLongH = ratio > 3 && cardW > cardH;
+      const isLongV = ratio > 3 && cardH > cardW;
+      // 任一邊 < 36 px 時原則只顯示圖示；僅橫向夠寬且高 >= 20 的長條保留圖示＋旁側名稱
+      const smallIconOnly = (cardW < 36 || cardH < 36) && !(isLongH && cardW >= 84 && cardH >= 20);
+
+      const syncFrameNormal = () => {
+        if (!frame) return;
+        const fw = Math.max(10, Math.round(cardW * 0.78 * 10) / 10);
+        const fh = Math.max(10, Math.round(cardH * 0.78 * 10) / 10);
+        const sz = applySpriteAspectSizeInFrame(
+          frame.firstElementChild,
+          Math.max(8, Math.min(fw, cardW - 4)),
+          Math.max(8, Math.min(fh, cardH - 4)),
+          cardW,
+          cardH,
+          false
+        );
+        frame.style.width = `${Math.max(fw, sz.w)}px`;
+        frame.style.height = `${Math.max(fh, sz.h)}px`;
+      };
+
+      if (isLongH && !smallIconOnly) {
+        card.classList.add('dual-long-bar-h');
+        if (frame) {
+          const s = Math.max(12, Math.round(Math.min(cardH - 2, cardH * 0.88)));
+          const sz = applySpriteAspectSizeInFrame(frame.firstElementChild, s, s, cardW, cardH, true);
+          frame.style.width = `${sz.w}px`;
+          frame.style.height = `${sz.h}px`;
+        }
+      } else if (isLongV && !smallIconOnly) {
+        card.classList.add('dual-long-bar-v');
+        if (frame) {
+          const s = Math.max(12, Math.round(Math.min(cardW - 2, cardW * 0.88)));
+          const sz = applySpriteAspectSizeInFrame(frame.firstElementChild, s, s, cardW, cardH, true);
+          frame.style.width = `${sz.w}px`;
+          frame.style.height = `${sz.h}px`;
+        }
+      } else {
+        syncFrameNormal();
+      }
+
+      const fallbackToIconOnly = () => {
+        card.classList.add('dual-icon-only');
+        card.classList.remove('dual-long-bar-h', 'dual-long-bar-v', 'dual-compact-row');
+        syncFrameNormal();
+      };
+
+      if (smallIconOnly || !labels) {
+        fallbackToIconOnly();
+        continue;
+      }
+
+      const nameEl = labels.querySelector('.top-child-name, .dual-chip-name');
+      const secondaryEls = labels.querySelectorAll('.top-child-level-tag, .dual-chip-meta-row, .dual-chip-sub');
+      const availTextW = isLongH
+        ? Math.max(0, cardW - (frame ? (parseFloat(frame.style.width) || 0) : 0) - 16)
+        : Math.max(0, cardW - 6);
+      const availTextH = isLongH ? Math.max(0, cardH - 4) : Math.max(12, Math.round(cardH * 0.45));
+
+      // 高 36～58px 的方塊先切換為緊湊單行水平標籤，避免換成多行蓋住上方箱子／器材圖示
+      if (!isLongH && cardH < 58) {
+        card.classList.add('dual-compact-row');
+        labels.querySelectorAll('.chip-tilt-badge, .chip-fit-badge').forEach(b => { b.style.display = ''; });
+        const countBadge = labels.querySelector('.dual-chip-meta-row .dual-chip-sub:nth-child(2)');
+        if (countBadge) countBadge.style.display = 'none';
+      }
+
+      const isLabelsClipped = () => (
+        labels.scrollWidth > labels.clientWidth + 1 ||
+        labels.scrollHeight > labels.clientHeight + 1 ||
+        labels.scrollWidth > availTextW + 1 ||
+        labels.scrollHeight > availTextH + 1 ||
+        labels.getBoundingClientRect().height > Math.max(15, cardH * 0.48)
+      );
+
+      if (isLongH || isLabelsClipped()) {
+        secondaryEls.forEach(s => { s.style.display = 'none'; });
+      }
+
+      if (nameEl && nameEl.dataset.shortName && (isLabelsClipped() || nameEl.scrollWidth > nameEl.clientWidth + 1 || nameEl.scrollWidth > availTextW - 2)) {
+        nameEl.textContent = nameEl.dataset.shortName;
+      }
+
+      if (nameEl) {
+        const textOverflow = isLabelsClipped() || nameEl.scrollWidth > nameEl.clientWidth + 1 || nameEl.scrollWidth > availTextW - 2;
+        if (textOverflow || availTextW < 18) {
+          fallbackToIconOnly();
+        }
+      } else if (isLabelsClipped()) {
+        fallbackToIconOnly();
+      }
+    }
+
+    const colHeads = root.querySelectorAll('.elev-col-head');
+    for (const ch of colHeads) {
+      const spans = ch.querySelectorAll('span');
+      spans.forEach(sp => { sp.style.display = ''; });
+      if (ch.scrollWidth > ch.clientWidth + 1 && spans.length > 1) {
+        spans[spans.length - 1].style.display = 'none';
+      }
+      if (ch.scrollWidth > ch.clientWidth + 1 && spans.length > 0) {
+        spans[0].style.display = 'none';
+      }
+    }
+  }
+}
+
 function syncDualViewLayoutAndLine(overrideCenterX = null) {
   const shell = byId('dual-view-shell');
-  if (!shell) return;
+  if (!shell) {
+    syncDualCardIconsAndLabels();
+    return;
+  }
   const topPanel = byId('host-top-view-panel');
   const topBody = byId('dual-top-body');
   const frontPanel = byId('host-front-view-panel');
   const line = byId('dual-align-line');
-  if (!topPanel || !topBody || !frontPanel || !line) return;
+  if (!topPanel || !topBody || !frontPanel || !line) {
+    syncDualCardIconsAndLabels(shell);
+    return;
+  }
 
   const board = topPanel.querySelector('.top-view-board');
   if (!ui.hostTopViewCollapsed && board) {
@@ -16548,6 +17145,8 @@ function syncDualViewLayoutAndLine(overrideCenterX = null) {
       topBody.style.height = `${getDualViewDefaultTopHeight(board, hostW, hostD, topBody)}px`;
     }
   }
+
+  syncDualCardIconsAndLabels(shell);
 
   const selId = ui.hostSelectedId;
   if (!selId || ui.hostTopViewCollapsed) {
@@ -16615,7 +17214,14 @@ function updateDualSelectionBar(space) {
   const pos = getComponentPosition(comp) || { x: 0, y: 0 };
 
   bar.replaceChildren();
-  const info = el('span', `${entry.isBox ? comp.code + ' ' + comp.name : comp.name} · ${levelLabel}（左 ${formatCmValue(pos.x)} / 前後 ${formatCmValue(pos.y)} cm）`);
+  const selColorIdx = entry.cabInfo?.isCabinet
+    ? getHostLevelColorIdx(entry.section || rootHost, entry.cabInfo.cabKey)
+    : getHostLevelColorIdx(rootHost, entry.level, merged);
+  const info = el('span', '', 'dual-selection-info');
+  info.append(
+    el('span', '', `top-filter-dot lv-tone-${selColorIdx}`),
+    el('span', `${entry.isBox ? comp.code + ' ' + comp.name : comp.name} · ${levelLabel}（左 ${formatCmValue(pos.x)} / 前後 ${formatCmValue(pos.y)} cm）`)
+  );
   const acts = el('div', '', 'dual-selection-actions');
   const detailBtn = el('button', '查看／操作', 'btn-primary');
   detailBtn.type = 'button';
@@ -16748,10 +17354,14 @@ function renderHostTopViewPanel(space, room, rawHost) {
   if (isCustomCab) {
     for (const t of getAllCabinetTargets(host, false)) {
       const active = ui.hostTopViewLayer === t.key;
-      const tab = el('button', t.label, 'top-view-filter-tab' + (active ? ' active' : ''));
+      const cIdx = getHostLevelColorIdx(host, t.key);
+      const tab = el('button', '', `top-view-filter-tab lv-tone-${cIdx}${active ? ' active' : ''}`);
       tab.type = 'button';
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-selected', String(active));
+      tab.dataset.cabKey = t.key;
+      tab.dataset.colorIdx = String(cIdx);
+      tab.append(el('span', '', 'top-filter-dot'), el('span', t.label));
       tab.onclick = e => { e.stopPropagation(); ui.hostTopViewLayer = t.key; render(); };
       filterBar.append(tab);
     }
@@ -16759,11 +17369,14 @@ function renderHostTopViewPanel(space, room, rawHost) {
     for (let l = totalLevels; l >= 1; l--) {
       const active = ui.hostTopViewLayer !== 'all' && Number(ui.hostTopViewLayer) === l;
       const shortTxt = formatHostLevelDisplayLabel(host, l, merged).replace(/（.*?）/, '');
-      const tab = el('button', shortTxt, 'top-view-filter-tab' + (active ? ' active' : ''));
+      const cIdx = getHostLevelColorIdx(host, l, merged);
+      const tab = el('button', '', `top-view-filter-tab lv-tone-${cIdx}${active ? ' active' : ''}`);
       tab.type = 'button';
       tab.setAttribute('role', 'tab');
       tab.setAttribute('aria-selected', String(active));
       tab.dataset.level = String(l);
+      tab.dataset.colorIdx = String(cIdx);
+      tab.append(el('span', '', 'top-filter-dot'), el('span', shortTxt));
       tab.onclick = e => { e.stopPropagation(); ui.hostTopViewLayer = l; render(); };
       filterBar.append(tab);
     }
@@ -16859,9 +17472,15 @@ function renderHostTopViewPanel(space, room, rawHost) {
       ? levelFullLabel
       : levelFullLabel.replace(/（.*?）/, '');
 
-    const itemEl = el('div', '', `top-child-item ${getChildKindClass(c)} ${toneClass}${activeMatch ? '' : ' dimmed'}${hasCustomRot ? ' has-custom-rot' : ''}`);
+    const colorIdx = entry.cabInfo?.isCabinet
+      ? getHostLevelColorIdx(entry.section || host, entry.cabInfo.cabKey)
+      : getHostLevelColorIdx(host, entry.level, merged);
+    const kindBorderCls = getKindBorderClass(c);
+
+    const itemEl = el('div', '', `top-child-item ${getChildKindClass(c)} ${kindBorderCls} lv-tone-${colorIdx} ${toneClass}${activeMatch ? '' : ' dimmed'}${hasCustomRot ? ' has-custom-rot' : ''}`);
     itemEl.dataset.compId = c.id;
     itemEl.dataset.level = String(entry.level);
+    itemEl.dataset.colorIdx = String(colorIdx);
     if (entry.cabInfo?.cabKey) itemEl.dataset.cabKey = entry.cabInfo.cabKey;
     itemEl.style.left = `${(pos.x / hostW) * 100}%`;
     itemEl.style.top = `${(pos.y / hostD) * 100}%`;
@@ -16874,11 +17493,6 @@ function renderHostTopViewPanel(space, room, rawHost) {
     if (ui.longSelected && ui.longSelected.id === c.id) itemEl.classList.add('long-selected');
     if (ui.treasure && ui.treasure.targetCompId === c.id) itemEl.classList.add('treasure-target');
 
-    const wRatio = eff.w / hostW;
-    const dRatio = eff.d / hostD;
-    if (wRatio < 0.08 || dRatio < 0.14) itemEl.classList.add('top-tiny');
-    else if (wRatio < 0.16 || dRatio < 0.24) itemEl.classList.add('top-compact');
-
     if (hasCustomRot) {
       const rotBody = el('div', '', 'zoom-rot-body');
       rotBody.style.width = `${Math.min(100, (rawDim.w / Math.max(1, eff.w)) * 100)}%`;
@@ -16887,10 +17501,14 @@ function renderHostTopViewPanel(space, room, rawHost) {
       itemEl.append(rotBody);
     }
 
-    itemEl.append(
-      createComponentArtNode(c, 'zoom-child-art'),
+    const labelBox = el('div', '', 'dual-card-labels');
+    labelBox.append(
       el('span', isBox ? c.code : c.name, 'top-child-name'),
       el('span', levelShortTag, 'top-child-level-tag')
+    );
+    itemEl.append(
+      wrapDualIconNode(c, 'zoom-child-art'),
+      labelBox
     );
     if (c.parent?.fitOverride) itemEl.append(el('span', '≈', 'zoom-fit-badge'));
     if (getComponentTiltStatus(space, c)) itemEl.append(el('span', '↗', 'zoom-tilt-badge'));
@@ -17400,13 +18018,15 @@ function renderGroupWallPanel(root, space, room, group) {
         const lv = levels[idx];
         const lvH = Number(lv.height) || 35;
         const lvPx = Math.max(24, Math.round(lvH * modPxPerCm));
+        const modColorIdx = getHostLevelColorIdx(mod, lvNum);
         const { slots, summary } = renderLevelLanesSection(
           space, mod, lvNum, lvH, lvPx, modPxPerCm, Math.max(90, modDim.w * pxPerCm),
-          modDim, movingBox, isEdit
+          modDim, movingBox, isEdit, modColorIdx
         );
-        const layerBox = el('div', '', 'elev-level ' + (idx === 0 ? 'elev-level-bottom' : 'elev-level-mid-a'));
+        const layerBox = el('div', '', `elev-level lv-tone-${modColorIdx} ` + (idx === 0 ? 'elev-level-bottom' : 'elev-level-mid-a'));
         layerBox.dataset.rackId = mod.id;
         layerBox.dataset.level = String(lvNum);
+        layerBox.dataset.colorIdx = String(modColorIdx);
         layerBox.dataset.levelCm = String(lvH);
         layerBox.dataset.hostW = String(modDim.w);
 
@@ -17423,7 +18043,7 @@ function renderGroupWallPanel(root, space, room, group) {
         titleGroup.append(el('span', modCellLabel), dropTag);
         lHead.append(titleGroup, el('span', `高 ${formatCmValue(lvH)} cm｜放了 ${modBoxCount} 箱`, 'badge'));
         layerBox.append(lHead, slots);
-        renderRackLevelItemsList(space, mod, lvNum, layerBox);
+        renderRackLevelItemsList(space, mod, lvNum, layerBox, modColorIdx);
         if (ui.carrying) {
           const v = isCellValidCarryTarget(space, mod, lvNum);
           layerBox.classList.add(v.ok ? 'carry-target-valid' : 'carry-target-invalid');
@@ -17451,6 +18071,7 @@ function renderGroupWallPanel(root, space, room, group) {
   panel.append(scrollWrap);
   panel.append(el('div', `地面 0 cm（可左右捲動整面櫃牆；開啟「✋ 搬動」可直接拖曳物品／箱子跨模組移動）`, 'group-wall-ground-line'));
   root.append(panel);
+  requestAnimationFrame(() => syncDualCardIconsAndLabels(panel));
 }
 
 // === v22b：外觀選家具全螢幕頁 & 半透明試擺 ===
@@ -19464,21 +20085,22 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
   });
 }
 
-function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, levelH, stackUsedH, pxPerCm, estSlotPx, isEdit, isStack, laneHasFitOverride = false) {
+function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, levelH, stackUsedH, pxPerCm, estSlotPx, isEdit, isStack, laneHasFitOverride = false, lvColorIdxOverride = null) {
   const itemCount = space.items.filter(it => (it.containerId || it.boxId) === box.id).length;
   const sizeCode = getBoxSizeCode(box);
   const rawDim = getBoxDimensions(box);
   const rot = normalizeRotation(box.rotation);
   const boxDim = getRotatedDimensions(rawDim, rot);
-  const posText = isStack
+  const loc = getBoxSlotLocation(box);
+  const locRef = loc.cabKey || loc.level || 1;
+  const colorIdx = lvColorIdxOverride || getHostLevelColorIdx(rack, locRef);
+  const cabNorm = (typeof locRef === 'string' && locRef.startsWith('cab:')) ? normalizeCabinetTarget(rack, locRef) : null;
+  const levelShortTag = isStack
     ? `第${idx + 1}箱`
-    : (stackLen > 1
-      ? (idx === 0 ? '下層' : idx === stackLen - 1 ? '上層' : `第${idx + 1}層`)
-      : '單箱');
+    : (cabNorm?.isCabinet ? (cabNorm.shortLabel || '第 1 格') : formatHostLevelDisplayLabel(rack, Number(locRef) || 1).replace(/（.*?）/, ''));
 
   const boxPx = Math.max(14, Math.round((boxDim.h || 20) * pxPerCm));
   const widthPct = slotW > 0 && boxDim.w > 0 ? Math.min(100, (boxDim.w / slotW) * 100) : 100;
-  const chipPxW = (estSlotPx * widthPct) / 100;
 
   const isOverWidth = !isStack && boxDim.w > slotW + 1e-6;
   const isOverDepth = !isStack && boxDim.d > shelfD + 1e-6;
@@ -19486,9 +20108,10 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   const hasFitAck = Boolean(box.parent?.fitOverride || laneHasFitOverride);
   const tiltStatus = !isStack ? getComponentTiltStatus(space, box) : null;
 
-  const chip = el('button', '', `box-chip size-${sizeCode}`);
+  const chip = el('button', '', `box-chip size-${sizeCode} kind-border-box lv-tone-${colorIdx}`);
   chip.type = 'button';
   chip.dataset.boxId = box.id;
+  chip.dataset.colorIdx = String(colorIdx);
   chip.style.height = `${boxPx}px`;
   chip.style.width = `${widthPct.toFixed(3)}%`;
   chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${rot ? ` · ${rot}°` : ''} · ${itemCount} 件${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}）`;
@@ -19499,39 +20122,21 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   if (ui.movingBoxId === box.id) chip.classList.add('moving-source');
   if (!hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
 
-  const codeOnly = boxPx < 28 || chipPxW < 56;
-  const compact = !codeOnly && (boxPx < 48 || chipPxW < 95);
-  const narrowBadge = !compact && chipPxW < 135;
-  const iconNode = createComponentArtNode(box, 'box-icon-art');
-  const body = el('div', '', 'box-chip-body');
+  const iconFrame = wrapDualIconNode(box, 'dual-elev-art');
+  const labels = el('div', '', 'dual-card-labels');
+  const displayBoxLabel = box.code || box.name;
+  const nameEl = el('span', displayBoxLabel, 'dual-chip-name');
+  nameEl.dataset.fullName = displayBoxLabel;
+  labels.append(nameEl);
 
-  if (codeOnly) {
-    chip.classList.add('chip-code-only');
-    const topRow = el('div', '', 'box-top');
-    topRow.append(el('span', `${box.code}`, 'box-code'));
-    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
-    if (box.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
-    body.append(topRow);
-  } else if (compact) {
-    chip.classList.add('chip-compact');
-    const topRow = el('div', '', 'box-top');
-    topRow.append(el('span', `${box.code}`, 'box-code'), el('span', `${itemCount} 件`, 'box-count-inline'));
-    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
-    if (box.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
-    const subRow = el('div', '', 'box-sub');
-    subRow.append(el('span', box.name));
-    body.append(topRow, subRow);
-  } else {
-    const topRow = el('div', '', 'box-top');
-    const badgeTxt = narrowBadge ? SIZE_LABELS[sizeCode] : `${SIZE_LABELS[sizeCode]} · ${posText}`;
-    topRow.append(el('span', `${box.code}`, 'box-code'), el('span', badgeTxt, narrowBadge ? 'badge badge-narrow' : 'badge'));
-    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
-    if (box.parent?.fitOverride) topRow.append(el('span', '≈', 'chip-fit-badge'));
-    const subRow = el('div', '', 'box-sub');
-    subRow.append(el('span', box.name), el('span', `${itemCount} 件`));
-    body.append(topRow, subRow);
-  }
-  chip.append(iconNode, body);
+  const metaRow = el('div', '', 'dual-chip-meta-row');
+  metaRow.append(el('span', levelShortTag, 'dual-chip-sub'));
+  if (itemCount > 0) metaRow.append(el('span', `${itemCount}件`, 'dual-chip-sub'));
+  if (tiltStatus) metaRow.append(el('span', '↗', 'chip-tilt-badge'));
+  if (box.parent?.fitOverride) metaRow.append(el('span', '≈', 'chip-fit-badge'));
+  labels.append(metaRow);
+
+  chip.append(iconFrame, labels);
 
   attachElevationComponentDrag(chip, space, rack, box, {
     draggable: Boolean(ui.hostMoveMode) && !ui.movingBoxId && !isStack,
@@ -19555,7 +20160,7 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   return chip;
 }
 
-function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, stackUsedH, pxPerCm, estSlotPx, isEdit, laneHasFitOverride = false) {
+function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, stackUsedH, pxPerCm, estSlotPx, isEdit, laneHasFitOverride = false, lvColorIdxOverride = null) {
   const rawDim = getShelfDimensions(space, childFurn);
   const rot = normalizeRotation(childFurn.rotation);
   const childDim = getRotatedDimensions(rawDim, rot);
@@ -19572,16 +20177,26 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
   const widthPct = slotW > 0 && childDim.w > 0 ? Math.min(100, (childDim.w / slotW) * 100) : 100;
   const chipPxW = (estSlotPx * widthPct) / 100;
 
+  const loc = getComponentSlotLocation(childFurn);
+  const locRef = loc.cabKey || loc.level || 1;
+  const colorIdx = lvColorIdxOverride || getHostLevelColorIdx(rack, locRef);
+  const cabNorm = (typeof locRef === 'string' && locRef.startsWith('cab:')) ? normalizeCabinetTarget(rack, locRef) : null;
+  const levelShortTag = cabNorm?.isCabinet
+    ? (cabNorm.shortLabel || '第 1 格')
+    : formatHostLevelDisplayLabel(rack, Number(locRef) || 1).replace(/（.*?）/, '');
+
   const isOverWidth = childDim.w > slotW + 1e-6;
   const isOverDepth = childDim.d > shelfD + 1e-6;
   const isOverHeight = levelH > 0 && stackUsedH > levelH + 1e-6;
   const hasFitAck = Boolean(childFurn.parent?.fitOverride || laneHasFitOverride);
   const tiltStatus = getComponentTiltStatus(space, childFurn);
 
-  const chip = el('div', '', `furn-chip${isDevice ? ' device-chip' : (isBookpile ? ' bookpile-chip' : '')}`);
+  const kindBorderCls = getKindBorderClass(childFurn);
+  const chip = el('div', '', `furn-chip${isDevice ? ' device-chip' : (isBookpile ? ' bookpile-chip' : '')} ${kindBorderCls} lv-tone-${colorIdx}`);
   chip.setAttribute('role', 'button');
   chip.setAttribute('tabindex', '0');
   chip.dataset.furnId = childFurn.id;
+  chip.dataset.colorIdx = String(colorIdx);
   chip.style.height = `${chipPx}px`;
   chip.style.width = `${widthPct.toFixed(3)}%`;
   const noteStr = childFurn.note ? ` · ${childFurn.note}` : '';
@@ -19595,44 +20210,20 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
   if (!hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
 
   const codeOnly = chipPx < 28 || chipPxW < 64;
-  const compact = !codeOnly && (chipPx < 48 || chipPxW < 105);
-  const iconNode = createComponentArtNode(childFurn, 'box-icon-art');
-  const body = el('div', '', 'box-chip-body');
+  const iconFrame = wrapDualIconNode(childFurn, 'dual-elev-art');
+  const labels = el('div', '', 'dual-card-labels');
+  const nameEl = el('span', childFurn.name, 'dual-chip-name');
+  nameEl.dataset.fullName = childFurn.name;
+  labels.append(nameEl);
 
-  const layerText = isDevice
-    ? (rot ? `器材 ${rot}°` : '器材')
-    : isBookpile
-      ? `${childBooks}本`
-      : (Array.isArray(childFurn.levels) && childFurn.levels.length
-        ? `${childFurn.levels.length}層`
-        : (KIND_LABELS[childKind] || '容器'));
-  if (codeOnly) {
-    chip.classList.add('chip-code-only');
-    const topRow = el('div', '', 'box-top');
-    topRow.append(el('span', childFurn.name, 'box-code'));
-    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
-    if (hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) topRow.append(el('span', '≈', 'chip-fit-badge'));
-    body.append(topRow);
-  } else if (compact) {
-    chip.classList.add('chip-compact');
-    const topRow = el('div', '', 'box-top');
-    topRow.append(el('span', childFurn.name, 'box-code'), el('span', isDevice ? `${formatCmValue(childDim.w)}×${formatCmValue(childDim.h)}` : `${innerCount}${unitTxt}`, 'box-count-inline'));
-    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
-    if (hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) topRow.append(el('span', '≈', 'chip-fit-badge'));
-    body.append(topRow);
-  } else {
-    const topRow = el('div', '', 'box-top');
-    topRow.append(el('span', childFurn.name, 'box-code'), el('span', layerText, 'badge accent'));
-    if (tiltStatus) topRow.append(el('span', '↗', 'chip-tilt-badge'));
-    if (hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) topRow.append(el('span', '≈', 'chip-fit-badge'));
-    const subRow = el('div', '', 'box-sub');
-    subRow.append(
-      el('span', `${formatCmValue(childDim.w)}×${formatCmValue(childDim.h)} cm${childFurn.note ? ' · ' + childFurn.note : ''}`),
-      el('span', isDevice ? `${formatCmValue(childDim.d)}深` : `${innerCount} ${unitTxt}`)
-    );
-    body.append(topRow, subRow);
-  }
-  chip.append(iconNode, body);
+  const metaRow = el('div', '', 'dual-chip-meta-row');
+  metaRow.append(el('span', levelShortTag, 'dual-chip-sub'));
+  if (!isDevice && innerCount > 0) metaRow.append(el('span', `${innerCount}${unitTxt}`, 'dual-chip-sub'));
+  if (tiltStatus) metaRow.append(el('span', '↗', 'chip-tilt-badge'));
+  if (hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) metaRow.append(el('span', '≈', 'chip-fit-badge'));
+  labels.append(metaRow);
+
+  chip.append(iconFrame, labels);
 
   if (!codeOnly) {
     const menuBtn = el('button', '⋯', 'chip-menu-btn');
@@ -20158,17 +20749,19 @@ function attachItemPillDrag(pill, space, rack, levelNum, it, canDragItem, opts =
   });
 }
 
-function renderRackLevelItemsList(space, rack, levelNum, slotElTarget) {
+function renderRackLevelItemsList(space, rack, levelNum, slotElTarget, lvColorIdxOverride = null) {
   const levelItems = getDirectChildItems(space, rack.id, levelNum);
   if (!levelItems.length) return;
   const canDragItem = Boolean(ui.hostMoveMode) && !ui.movingBoxId;
   const isCabKey = typeof levelNum === 'string' && levelNum.startsWith('cab:');
+  const colorIdx = lvColorIdxOverride || getHostLevelColorIdx(rack, levelNum);
   const listWrap = el('div', '', 'level-items-list');
   for (const it of levelItems) {
-    const pill = el('button', '', 'level-item-pill' + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
+    const pill = el('button', '', `level-item-pill kind-border-item lv-tone-${colorIdx}` + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
     pill.type = 'button';
     pill.dataset.itemId = it.id;
     pill.dataset.level = String(levelNum);
+    pill.dataset.colorIdx = String(colorIdx);
     if (isCabKey) pill.dataset.cabKey = levelNum;
     if (it.photo) {
       const img = el('img', '', 'mini-thumb');
@@ -20185,10 +20778,11 @@ function renderRackLevelItemsList(space, rack, levelNum, slotElTarget) {
   slotElTarget.append(listWrap);
 }
 
-function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm, availW, rackDim, movingBox, isEdit) {
+function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm, availW, rackDim, movingBox, isEdit, lvColorIdxOverride = null) {
   const summary = getLevelWidthSummary(space, rack, levelNum);
   const levelRefIsCab = typeof levelNum === 'string' && levelNum.startsWith('cab:');
   const cabNorm = levelRefIsCab ? normalizeCabinetTarget(rack, levelNum) : null;
+  const levelColorIdx = lvColorIdxOverride || getHostLevelColorIdx(rack, levelNum);
   const levelDisplayWhere = cabNorm?.isCabinet ? (cabNorm.shortLabel || cabNorm.label) : `第 ${levelNum} 層`;
   const openingH = Number.isFinite(summary.openingH) ? summary.openingH : levelH;
   const hasLipLimit = openingH < levelH - 1e-6;
@@ -20387,8 +20981,8 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     lane.items.forEach((item, idx) => {
       const isFurn = space.furniture.some(f => f.id === item.id);
       const chip = isFurn
-        ? renderElevationFurnChip(space, rack, item, lane.width, levelD, levelH, lane.totalHeight, pxPerCm, estLanePx, isEdit, laneHasFitOverride)
-        : renderElevationBoxChip(space, rack, item, idx, lane.items.length, lane.width, levelD, levelH, lane.totalHeight, pxPerCm, estLanePx, isEdit, false, laneHasFitOverride);
+        ? renderElevationFurnChip(space, rack, item, lane.width, levelD, levelH, lane.totalHeight, pxPerCm, estLanePx, isEdit, laneHasFitOverride, levelColorIdx)
+        : renderElevationBoxChip(space, rack, item, idx, lane.items.length, lane.width, levelD, levelH, lane.totalHeight, pxPerCm, estLanePx, isEdit, false, laneHasFitOverride, levelColorIdx);
       slotArea.append(chip);
     });
     slotEl.append(slotArea);
@@ -21715,19 +22309,21 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
         const cabKey = makeCabinetRefKey(col.id, seg.id, 'shelves', lvNum);
         const tdInfo = colTopDownMap.get(cabKey);
         const cellShortLabel = tdInfo ? tdInfo.shortLabel : `第 ${segLevels.length - lvNum + 1} 格`;
+        const cabColorIdx = tdInfo?.colorIdx || getHostLevelColorIdx(rack, cabKey);
         const levelH = lv.height;
         const openingH = Number.isFinite(Number(lv.openingHeight)) ? Number(lv.openingHeight) : levelH;
         const levelPx = Math.max(24, Math.round(levelH * cabPxPerCm));
         const { slots, summary } = renderLevelLanesSection(
           space, rack, cabKey, levelH, levelPx, cabPxPerCm, colAvailBase,
-          { w: colW, d: rackDim.d, h: levelH }, movingBox, isEdit
+          { w: colW, d: rackDim.d, h: levelH }, movingBox, isEdit, cabColorIdx
         );
 
         const cellBoxCount = getDirectChildBoxes(space, rack.id).filter(b => isSameCabinetAddress(getBoxSlotLocation(b), cabKey, rack)).length;
         const cellItemCount = getDirectChildItems(space, rack.id, cabKey).length;
-        const layerBox = el('div', '', 'elev-level ' + (lIdx === 0 ? 'elev-level-bottom' : 'elev-level-mid-a'));
+        const layerBox = el('div', '', `elev-level lv-tone-${cabColorIdx} ` + (lIdx === 0 ? 'elev-level-bottom' : 'elev-level-mid-a'));
         layerBox.dataset.rackId = rack.id;
         layerBox.dataset.cabKey = cabKey;
+        layerBox.dataset.colorIdx = String(cabColorIdx);
         layerBox.dataset.level = String(lvNum);
         layerBox.dataset.levelCm = String(levelH);
         layerBox.dataset.openingCm = String(openingH);
@@ -21880,10 +22476,14 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
       const rodLabelFull = rodTd?.label || '吊衣';
       const underLabelFull = underTd?.label || '吊衣桿下';
 
-      const rodZone = el('div', '', 'cabinet-hanging-rod-zone');
+      const rodColorIdx = rodTd?.colorIdx || getHostLevelColorIdx(rack, rodKey);
+      const underColorIdx = underTd?.colorIdx || getHostLevelColorIdx(rack, underKey);
+
+      const rodZone = el('div', '', `cabinet-hanging-rod-zone lv-tone-${rodColorIdx}`);
       rodZone.dataset.rackId = rack.id;
       rodZone.dataset.cabKey = rodKey;
       rodZone.dataset.level = rodKey;
+      rodZone.dataset.colorIdx = String(rodColorIdx);
       if (cellMatchesFlashOrTreasure(space, rack, rodKey, 1)) {
         rodZone.classList.add('cell-treasure-flash');
       }
@@ -21947,12 +22547,13 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
         const underPx = Math.max(36, Math.round(underH * cabPxPerCm));
         const { slots: uSlots, summary: uSum } = renderLevelLanesSection(
           space, rack, underKey, underH, underPx, cabPxPerCm, colAvailBase,
-          { w: colW, d: rackDim.d, h: underH }, movingBox, isEdit
+          { w: colW, d: rackDim.d, h: underH }, movingBox, isEdit, underColorIdx
         );
-        const underBox = el('div', '', 'elev-level elev-level-bottom cabinet-hanging-under');
+        const underBox = el('div', '', `elev-level elev-level-bottom cabinet-hanging-under lv-tone-${underColorIdx}`);
         underBox.dataset.rackId = rack.id;
         underBox.dataset.cabKey = underKey;
         underBox.dataset.level = underKey;
+        underBox.dataset.colorIdx = String(underColorIdx);
         underBox.dataset.levelCm = String(underH);
         underBox.dataset.hostW = String(colW);
         if (cellMatchesFlashOrTreasure(space, rack, underKey, 1)) {
@@ -22012,10 +22613,12 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
         const dDim = getDrawerDimensions(rack, col, seg, drw);
         const dBoxes = getDirectChildBoxes(space, rack.id).filter(b => isSameCabinetAddress(getBoxSlotLocation(b), dKey, rack));
         const dItems = getDirectChildItems(space, rack.id, dKey);
-        const face = el('div', '', 'cabinet-drawer-face' + (segType === 'baskets' ? ' is-basket' : ''));
+        const dColorIdx = dTd?.colorIdx || getHostLevelColorIdx(rack, dKey);
+        const face = el('div', '', `cabinet-drawer-face lv-tone-${dColorIdx}` + (segType === 'baskets' ? ' is-basket' : ''));
         face.dataset.rackId = rack.id;
         face.dataset.cabKey = dKey;
         face.dataset.level = dKey;
+        face.dataset.colorIdx = String(dColorIdx);
         face.dataset.slot = 'auto';
         face.dataset.hostW = String(dDim.w);
         face.style.minHeight = `${Math.max(38, Math.round((Number(drw.height) || 18) * cabPxPerCm))}px`;
@@ -22088,9 +22691,18 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
           contents.append(el('span', `空${typeName}（點擊開啟／新增內容）`, 'muted'));
         } else {
           for (const bx of dBoxes) {
-            const bxPill = el('button', `📦 ${bx.code || bx.name}`, 'box-chip mini-drawer-box');
+            const bxPill = el('button', '', `box-chip mini-drawer-box kind-border-box lv-tone-${dColorIdx}`);
             bxPill.type = 'button';
             bxPill.dataset.boxId = bx.id;
+            bxPill.dataset.colorIdx = String(dColorIdx);
+            bxPill.title = `${bx.code || ''} ${bx.name || ''}`.trim();
+            bxPill.setAttribute('aria-label', bxPill.title || '箱子');
+            const dIconFrame = wrapDualIconNode(bx, 'dual-elev-art');
+            const dLabels = el('div', '', 'dual-card-labels');
+            const dName = el('span', bx.code || bx.name, 'dual-chip-name');
+            dName.dataset.fullName = bx.code || bx.name;
+            dLabels.append(dName);
+            bxPill.append(dIconFrame, dLabels);
             bxPill.onclick = e => {
               e.stopPropagation();
               if (!movingBox) openBoxDetail(bx.id);
@@ -22105,7 +22717,7 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
             contents.append(bxPill);
           }
           for (const it of dItems) {
-            const dPill = el('button', `${it.name}${it.qty ? `（${it.qty}）` : ''}`, 'level-item-pill' + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
+            const dPill = el('button', `${it.name}${it.qty ? `（${it.qty}）` : ''}`, `level-item-pill kind-border-item lv-tone-${dColorIdx}` + (canDragItem ? ' draggable-item' : '') + (ui.highlightItemId === it.id ? ' highlighted' : ''));
             dPill.type = 'button';
             dPill.dataset.itemId = it.id;
             dPill.dataset.cabKey = dKey;
@@ -22747,7 +23359,8 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
 
   if (isStack) {
     const bottomZone = el('div', '', 'elev-bottom-zone');
-    const layerBox = el('div', '', 'elev-level elev-level-bottom');
+    const layerBox = el('div', '', 'elev-level elev-level-bottom lv-tone-1');
+    layerBox.dataset.colorIdx = '1';
     const stack = getSlotStack(space, rack.id, null, 'floor');
     const totalH = Math.round(stack.reduce((sum, b) => sum + getBoxDimensions(b).h, 0) * 10) / 10;
     const areaH = Math.max(80, Math.round(Math.max(40, totalH) * pxPerCm));
@@ -22809,9 +23422,10 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     const { slots, summary } = renderLevelLanesSection(space, rack, 1, levelH, levelPx, pxPerCm, availW, rackDim, movingBox, isEdit);
 
     const bottomZone = el('div', '', 'elev-bottom-zone');
-    const layerBox = el('div', '', 'elev-level elev-level-bottom');
+    const layerBox = el('div', '', 'elev-level elev-level-bottom lv-tone-1');
     layerBox.dataset.rackId = rack.id;
     layerBox.dataset.level = '1';
+    layerBox.dataset.colorIdx = '1';
     layerBox.dataset.levelCm = String(levelH);
     layerBox.dataset.hostW = String(rackDim.w);
 
@@ -23206,15 +23820,17 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
       const levelH = lv.height;
       const openingH = Number.isFinite(Number(lv.openingHeight)) ? Number(lv.openingHeight) : levelH;
       const levelPx = Math.max(24, Math.round(levelH * pxPerCm));
-      const { slots, summary, slotAreaRefs } = renderLevelLanesSection(space, sec, localLv, levelH, levelPx, pxPerCm, availW, secDim, movingBox, isEdit);
+      const glColorIdx = getHostLevelColorIdx(rack, gl, merged);
+      const { slots, summary, slotAreaRefs } = renderLevelLanesSection(space, sec, localLv, levelH, levelPx, pxPerCm, availW, secDim, movingBox, isEdit, glColorIdx);
 
       const bandClass = gl === 1
         ? 'elev-level-bottom'
         : (gl === mergedLevels.length ? 'elev-level-top' : (gl % 2 === 0 ? 'elev-level-mid-a' : 'elev-level-mid-b'));
-      const layerBox = el('div', '', `elev-level ${bandClass}`);
+      const layerBox = el('div', '', `elev-level ${bandClass} lv-tone-${glColorIdx}`);
       layerBox.dataset.rackId = sec.id;
       layerBox.dataset.level = String(localLv);
       layerBox.dataset.globalLevel = String(gl);
+      layerBox.dataset.colorIdx = String(glColorIdx);
       layerBox.dataset.levelCm = String(levelH);
       layerBox.dataset.openingCm = String(openingH);
       layerBox.dataset.hostW = String(secDim.w);
@@ -23289,7 +23905,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
         };
         layerBox.append(addBoxBtn);
       }
-      renderRackLevelItemsList(space, sec, localLv, layerBox);
+      renderRackLevelItemsList(space, sec, localLv, layerBox, glColorIdx);
       layerRefs.set(`${sec.id}:${localLv}`, { layerBox, headBadge, maxUsedH: summary.maxLaneHeight, remW: summary.remainingWidth, slotAreas: slotAreaRefs, warnEl });
 
       const belowBoardIdx = secHasBottom ? localLv - 1 : localLv - 2;
