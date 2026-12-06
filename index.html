@@ -84,9 +84,9 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 /* 子頁面標頭與卡片 */
 .view-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .view-head h2{margin:0;font-size:clamp(16px,4.6vw,19px);flex:1;min-width:0}
-.elev-panel .view-head{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px}
-.elev-panel .view-head h2{flex:none;width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.3}
-.elev-panel .view-head .btn-row{width:100%;justify-content:flex-start}
+.elev-panel .view-head,.group-wall-panel .view-head{flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px}
+.elev-panel .view-head h2,.group-wall-panel .view-head h2{flex:none;width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word;line-height:1.3}
+.elev-panel .view-head .btn-row,.group-wall-panel .view-head .btn-row{width:100%;justify-content:flex-start}
 .host-move-sticky{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(6px);padding:4px 0;margin-bottom:6px;border-bottom:1px solid color-mix(in srgb,var(--line) 28%,transparent)}
 .host-move-top-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;min-width:0;min-height:36px}
 .host-move-top-row .back{min-height:34px;padding:4px 8px;font-size:12.5px;flex-shrink:0;white-space:nowrap}
@@ -1052,8 +1052,14 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .group-wall-slot-body{flex:1;display:flex;flex-direction:column;overflow-y:auto;padding:4px;gap:4px;min-height:0}
 .group-wall-under-ghost{position:absolute;box-sizing:border-box;border:1.5px dashed color-mix(in srgb,var(--muted) 55%,transparent);border-radius:8px;background:color-mix(in srgb,var(--soft) 30%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center;color:var(--muted);font-size:11.5px;font-weight:750;z-index:1;cursor:pointer}
 .group-wall-under-ghost:hover{background:color-mix(in srgb,var(--soft) 55%,transparent);color:var(--ink)}
+.group-wall-under-ghost.designer-under-ghost{pointer-events:none;z-index:1}
+.group-wall-under-ghost.designer-under-ghost.is-conflict{border-color:color-mix(in srgb,var(--danger) 75%,transparent);color:var(--danger)}
 /* 系統櫃設計頁 */
 .designer-page{display:grid;gap:10px;min-width:0;max-width:100%}
+.designer-page .view-head{flex-wrap:nowrap;gap:6px}
+.designer-page .view-head button{flex-shrink:0;white-space:nowrap}
+.designer-page .view-head h2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(13.5px,3.8vw,18px);text-align:center}
+@media (max-width:480px){.designer-page .view-head button{padding:6px 8px;font-size:12.5px;min-height:36px}}
 .designer-top-card{border:1.5px solid var(--line);border-radius:var(--card-radius);background:var(--panel);padding:10px;display:grid;gap:8px;min-width:0}
 .designer-params-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end}
 .designer-tpl-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -4129,14 +4135,97 @@ function getRoomDisplayItems(space, roomId) {
   return [...standalone, ...proxies];
 }
 
-function getOverlappingRoomItemsAtPoint(space, room, clientX, clientY, canvas) {
-  if (!space || !room || !canvas || typeof canvas.getBoundingClientRect !== 'function') return [];
+function clientPointToRoomGrid(room, clientX, clientY, canvas) {
+  if (!room || !canvas || typeof canvas.getBoundingClientRect !== 'function') return null;
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
   const r = canvas.getBoundingClientRect();
-  if (!r || r.width <= 0 || r.height <= 0) return [];
+  if (!r || r.width <= 0 || r.height <= 0) return null;
   const cols = room.cols || room.w || 12;
   const rows = room.rows || room.h || 12;
-  const gx = ((clientX - r.left) / r.width) * cols;
-  const gy = ((clientY - r.top) / r.height) * rows;
+  return {
+    gx: ((clientX - r.left) / r.width) * cols,
+    gy: ((clientY - r.top) / r.height) * rows
+  };
+}
+
+function pointHitsRoomRect(gx, gy, rect, eps = 0.02) {
+  if (!rect) return false;
+  return gx >= rect.x - eps && gx <= rect.x + rect.w + eps && gy >= rect.y - eps && gy <= rect.y + rect.h + eps;
+}
+
+/** 點擊群組方塊時，若點在實際模組範圍內回傳群組；若僅點在群組外框下方露出之獨立家具（如書桌）上，回傳該獨立家具 */
+function resolveRoomFloorPointTarget(space, room, group, clientX, clientY, canvas) {
+  if (!group) return null;
+  const pt = clientPointToRoomGrid(room, clientX, clientY, canvas);
+  if (!pt) return { kind: 'group', group };
+  const cellCm = getSpaceCellCm(space);
+  const bounds = computeGroupBoundsCm(space, group);
+  const members = getGroupMembers(space, group);
+  const hitMod = members.some(m => pointHitsRoomRect(pt.gx, pt.gy, getGroupMemberRoomRectCm(group, m, bounds, cellCm), 0.02));
+  if (hitMod) return { kind: 'group', group };
+
+  const standalone = getRoomFloorComponents(space, room.id).filter(x => x && !x.groupId);
+  const standHits = standalone.filter(it => getItemRects(it).some(ir => pointHitsRoomRect(pt.gx, pt.gy, ir, 0.02)));
+  if (standHits.length) {
+    standHits.sort((a, b) => (getFurnitureMount(b) === 'wall' ? 1 : 0) - (getFurnitureMount(a) === 'wall' ? 1 : 0));
+    return { kind: 'item', item: standHits[0] };
+  }
+  return { kind: 'group', group };
+}
+
+/** 計算壁掛模組下方重疊到的同房間家具（供整面櫃牆與系統櫃設計畫布共用） */
+function collectWallUnderGhosts(space, room, proxyGroup, members, bounds, minX = 0, allowAbove = false) {
+  if (!space || !room || !proxyGroup || !Array.isArray(members)) return [];
+  const cellCm = getSpaceCellCm(space);
+  const otherRoomItems = getRoomFloorComponents(space, room.id).filter(
+    x => x && !isBoxComponent(x) && (!proxyGroup.id || x.groupId !== proxyGroup.id)
+  );
+  const renderedUnderIds = new Set();
+  const out = [];
+  for (const wallMod of members) {
+    if (getFurnitureMount(wallMod) !== 'wall') continue;
+    const wMh = getFurnitureMountHeight(wallMod, space);
+    if (wMh < 30) continue;
+    const rawRelX = Number(wallMod.groupRel?.x ?? wallMod.relX) || 0;
+    const relL = rawRelX - minX;
+    const relR = relL + (Number(wallMod.size?.w) || 60);
+    const hasFloorBelow = members.some(fm => {
+      if (fm.id === wallMod.id || getFurnitureMount(fm) === 'wall') return false;
+      const fl = (Number(fm.groupRel?.x ?? fm.relX) || 0) - minX;
+      const fr = fl + (Number(fm.size?.w) || 60);
+      return fl < relR - 2 && fr > relL + 2;
+    });
+    if (hasFloorBelow) continue;
+
+    const wmRect = getGroupMemberRoomRectCm(
+      proxyGroup,
+      { size: wallMod.size, groupRel: { x: rawRelX, y: Number(wallMod.groupRel?.y ?? wallMod.relY) || 0 } },
+      { minX, minY: bounds?.minY || 0, totalW: bounds?.totalW || 60, maxD: bounds?.maxD || 35 },
+      cellCm
+    );
+    for (const other of otherRoomItems) {
+      if (renderedUnderIds.has(other.id)) continue;
+      const oRect = getItemRects(other)[0];
+      if (!oRect || !rectOverlapsEps(wmRect, oRect, 0.05)) continue;
+      const oH = Number(getShelfDimensions(space, other).h) || 75;
+      if (!allowAbove && oH > wMh + 5) continue;
+      renderedUnderIds.add(other.id);
+      out.push({
+        other,
+        leftCm: relL,
+        widthCm: Math.max(20, relR - relL),
+        heightCm: oH,
+        heightConflict: oH > wMh
+      });
+    }
+  }
+  return out;
+}
+
+function getOverlappingRoomItemsAtPoint(space, room, clientX, clientY, canvas) {
+  const pt = clientPointToRoomGrid(room, clientX, clientY, canvas);
+  if (!space || !room || !pt) return [];
+  const { gx, gy } = pt;
   const cellCm = getSpaceCellCm(space);
   const floorItems = getRoomFloorComponents(space, room.id);
   const hits = [];
@@ -4152,7 +4241,7 @@ function getOverlappingRoomItemsAtPoint(space, room, clientX, clientY, canvas) {
       }
     }
     if (!rect) continue;
-    if (gx >= rect.x - 0.15 && gx <= rect.x + rect.w + 0.15 && gy >= rect.y - 0.15 && gy <= rect.y + rect.h + 0.15) {
+    if (pointHitsRoomRect(gx, gy, rect, 0.02)) {
       const hRange = getFurnitureHeightRange(space, item, true);
       const isWall = !isBox && getFurnitureMount(item) === 'wall';
       const mh = isWall ? getFurnitureMountHeight(item, space) : 0;
@@ -4174,6 +4263,31 @@ function getOverlappingRoomItemsAtPoint(space, room, clientX, clientY, canvas) {
     }
   }
   hits.sort((a, b) => (b.isWall ? 1 : 0) - (a.isWall ? 1 : 0) || b.topH - a.topH || b.bottomH - a.bottomH);
+  if (hits.length > 1) {
+    const seenGroups = new Set();
+    const wallRows = [];
+    for (const h of hits) {
+      const gid = h.comp?.groupId;
+      if (!gid || seenGroups.has(gid)) continue;
+      const grp = getFurnitureGroupById(space, gid);
+      if (!grp) continue;
+      seenGroups.add(gid);
+      wallRows.push({
+        comp: { id: grp.id, isFurnitureGroup: true, group: grp, name: grp.name },
+        isBox: false,
+        isGroupWall: true,
+        group: grp,
+        host: grp,
+        level: 0,
+        stackOrder: 0,
+        isWall: false,
+        topH: 99999,
+        bottomH: 0,
+        label: `🧱 整面櫃牆（${grp.name}）`
+      });
+    }
+    if (wallRows.length) return [...wallRows, ...hits];
+  }
   return hits;
 }
 
@@ -5364,6 +5478,34 @@ function renderSystemCabinetDesigner(root) {
   ceilLine.title = `天花板 ${formatCmValue(draft.ceilingCm)} cm`;
   stage.append(ceilLine);
 
+  // 吊櫃下方若有同房間家具（例如示範書桌），於畫布繪出淡色虛線參考方塊
+  const existingGroup = draft.groupId ? getFurnitureGroupById(space, draft.groupId) : null;
+  if (existingGroup || !draft.autoPlace) {
+    const refGroup = {
+      id: existingGroup?.id || null,
+      x: Number(!draft.autoPlace ? draft.placeX : existingGroup?.x) || 0,
+      y: Number(!draft.autoPlace ? draft.placeY : existingGroup?.y) || 0,
+      rotation: normalizeRotation(draft.rotation ?? existingGroup?.rotation ?? 0)
+    };
+    const maxModD = draft.modules.reduce((mx, m) => Math.max(mx, Number(m.size?.d) || 0), Number(draft.defaultDepth) || 58);
+    const refBounds = {
+      minX: 0,
+      minY: 0,
+      totalW: Math.max(Number(draft.wallWidth) || 60, maxModX, 60),
+      maxD: Math.max(10, maxModD)
+    };
+    for (const u of collectWallUnderGhosts(space, room, refGroup, draft.modules, refBounds, 0, true)) {
+      const ghost = el('div', '', 'group-wall-under-ghost designer-under-ghost' + (u.heightConflict ? ' is-conflict' : ''));
+      ghost.dataset.underFurnId = u.other.id;
+      ghost.style.left = `${Math.round(u.leftCm * pxPerCm)}px`;
+      ghost.style.bottom = '0px';
+      ghost.style.width = `${Math.max(40, Math.round(u.widthCm * pxPerCm))}px`;
+      ghost.style.height = `${Math.max(28, Math.round(u.heightCm * pxPerCm))}px`;
+      ghost.append(el('span', `🪑 ${u.other.name}`), el('small', `房間內家具（高 ${formatCmValue(u.heightCm)} cm）`));
+      stage.append(ghost);
+    }
+  }
+
   let snapGuideEl = null;
   const showSnapGuide = xCm => {
     if (snapGuideEl) { snapGuideEl.remove(); snapGuideEl = null; }
@@ -5539,7 +5681,7 @@ function renderSystemCabinetDesigner(root) {
     mountRow.append(mTypeF);
 
     const mhF = el('div', '', 'field');
-    mhF.append(el('label', '離地 height cm'));
+    mhF.append(el('label', '離地 cm'));
     const mhInp = el('input');
     mhInp.id = 'designer-mod-mount-h';
     mhInp.type = 'number'; mhInp.min = '0'; mhInp.max = '400'; mhInp.step = '1';
@@ -13810,7 +13952,8 @@ function showOverlapPicker(candidates, clientX, clientY, onPick) {
     const row = el('button', '', 'overlap-picker-row');
     row.type = 'button';
     row.dataset.compId = cand.comp.id;
-    row.append(createComponentArtNode(cand.comp), el('span', cand.label));
+    if (!cand.isGroupWall) row.append(createComponentArtNode(cand.comp));
+    row.append(el('span', cand.label));
     const activateRow = () => {
       rows.forEach(r => r.classList.remove('active'));
       row.classList.add('active');
@@ -15775,48 +15918,23 @@ function renderGroupWallPanel(root, space, room, group) {
   stage.append(ceilLine);
 
   // 顯示空隙中（例如吊櫃下方）同房間內的其他家具名稱（淡色）
-  const otherRoomItems = getRoomFloorComponents(space, room.id).filter(x => x && !isBoxComponent(x) && x.groupId !== group.id);
-  const renderedUnderIds = new Set();
-  for (const wallMod of members) {
-    if (getFurnitureMount(wallMod) !== 'wall') continue;
-    const wMh = getFurnitureMountHeight(wallMod, space);
-    if (wMh < 30) continue;
-    const wmRect = getGroupMemberRoomRectCm(group, wallMod, bounds, cellCm);
-    // 檢查是否有同一 X 的地面模組擋住
-    const relL = (Number(wallMod.groupRel?.x) || 0) - bounds.minX;
-    const relR = relL + (Number(wallMod.size?.w) || 60);
-    const hasFloorBelow = members.some(fm => {
-      if (fm.id === wallMod.id || getFurnitureMount(fm) === 'wall') return false;
-      const fl = (Number(fm.groupRel?.x) || 0) - bounds.minX;
-      const fr = fl + (Number(fm.size?.w) || 60);
-      return fl < relR - 2 && fr > relL + 2;
-    });
-    if (hasFloorBelow) continue;
-
-    for (const other of otherRoomItems) {
-      if (renderedUnderIds.has(other.id)) continue;
-      const oRect = getItemRects(other)[0];
-      if (!oRect || !rectOverlapsEps(wmRect, oRect, 0.05)) continue;
-      const oH = Number(getShelfDimensions(space, other).h) || 75;
-      if (oH > wMh + 5) continue;
-      renderedUnderIds.add(other.id);
-      const ghost = el('button', '', 'group-wall-under-ghost');
-      ghost.type = 'button';
-      ghost.dataset.underFurnId = other.id;
-      ghost.style.left = `${Math.round(relL * pxPerCm)}px`;
-      ghost.style.bottom = '0px';
-      ghost.style.width = `${Math.max(40, Math.round((relR - relL) * pxPerCm))}px`;
-      ghost.style.height = `${Math.max(36, Math.round(oH * pxPerCm))}px`;
-      ghost.append(el('span', `🪑 ${other.name}`), el('small', `房間內家具（高 ${formatCmValue(oH)} cm）`));
-      ghost.onclick = () => {
-        ui.openGroupId = null;
-        ui.selectedFurnId = other.id;
-        if (isElevationFurniture(other)) enterHostView(other);
-        else openNestedFurnDialog(other);
-        render();
-      };
-      stage.append(ghost);
-    }
+  for (const u of collectWallUnderGhosts(space, room, group, members, bounds, bounds.minX, false)) {
+    const ghost = el('button', '', 'group-wall-under-ghost');
+    ghost.type = 'button';
+    ghost.dataset.underFurnId = u.other.id;
+    ghost.style.left = `${Math.round(u.leftCm * pxPerCm)}px`;
+    ghost.style.bottom = '0px';
+    ghost.style.width = `${Math.max(40, Math.round(u.widthCm * pxPerCm))}px`;
+    ghost.style.height = `${Math.max(36, Math.round(u.heightCm * pxPerCm))}px`;
+    ghost.append(el('span', `🪑 ${u.other.name}`), el('small', `房間內家具（高 ${formatCmValue(u.heightCm)} cm）`));
+    ghost.onclick = () => {
+      ui.openGroupId = null;
+      ui.selectedFurnId = u.other.id;
+      if (isElevationFurniture(u.other)) enterHostView(u.other);
+      else openNestedFurnDialog(u.other);
+      render();
+    };
+    stage.append(ghost);
   }
 
   for (const mod of members) {
@@ -16286,9 +16404,25 @@ function renderRoomView(root) {
       showToast(res.reason, true);
     },
     onBlockLongPress: (f, ev, canvas) => {
+      const pickLongCandidate = cand => {
+        if (cand?.isGroupWall && cand.group) {
+          ui.selectedFurnId = cand.group.id;
+          ui.openGroupId = cand.group.id;
+          ui.openRackId = null;
+          ui.openBookpileId = null;
+          ui.longSelected = null;
+          render();
+          return;
+        }
+        selectLongPressedCandidate(cand);
+      };
       const roomHits = getOverlappingRoomItemsAtPoint(space, room, ev.clientX, ev.clientY, canvas);
       if (roomHits.length > 1) {
-        showOverlapPicker(roomHits, ev.clientX, ev.clientY, cand => selectLongPressedCandidate(cand));
+        showOverlapPicker(roomHits, ev.clientX, ev.clientY, pickLongCandidate);
+        return;
+      }
+      if (roomHits.length === 1 && roomHits[0].comp && !roomHits[0].comp.isFurnitureGroup) {
+        selectLongPressedCandidate(roomHits[0]);
         return;
       }
       if (f.isFurnitureGroup) {
@@ -16397,13 +16531,11 @@ function renderRoomView(root) {
       ui.selectedFurnId = f.id;
       ui.movingFurnId = null;
       if (!ui.roomEdit) {
-        const canvasEl = ev?.currentTarget?.closest?.('.map-canvas') || document.querySelector('.map-canvas');
-        if (ev && Number.isFinite(ev.clientX) && canvasEl) {
-          const hits = getOverlappingRoomItemsAtPoint(space, room, ev.clientX, ev.clientY, canvasEl);
-          if (hits.length > 1) {
-            showOverlapPicker(hits, ev.clientX, ev.clientY, cand => {
-              openSingleTarget(cand.comp);
-            });
+        if (f.isFurnitureGroup && f.group) {
+          const canvasEl = ev?.currentTarget?.closest?.('.map-canvas') || document.querySelector('.map-canvas');
+          const resolved = resolveRoomFloorPointTarget(space, room, f.group, ev?.clientX, ev?.clientY, canvasEl);
+          if (resolved?.kind === 'item' && resolved.item) {
+            openSingleTarget(resolved.item);
             return;
           }
         }
