@@ -1330,8 +1330,9 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .top-child-item.dimmed{opacity:.18!important;pointer-events:none!important}
 .top-child-item.dragging{opacity:.42;cursor:grabbing}
 .top-child-item.has-custom-rot{background:transparent!important;border-color:transparent!important;overflow:visible}
-.top-child-item.has-custom-rot > *:not(.zoom-rot-body){position:relative;z-index:2}
-.top-child-item.has-custom-rot .zoom-rot-body{background:color-mix(in srgb,var(--lv-fill,var(--panel)) 86%,transparent);border-color:var(--lv-stroke,var(--line))}
+.top-child-item.has-custom-rot .zoom-rot-body{background:color-mix(in srgb,var(--lv-fill,var(--panel)) 86%,transparent);border-color:var(--lv-stroke,var(--line));overflow:hidden}
+.top-child-item.has-custom-rot.dual-selected{outline:none!important;box-shadow:none!important}
+.top-child-item.has-custom-rot.dual-selected .zoom-rot-body{outline:3px solid #111827!important;outline-offset:-1px;box-shadow:0 0 0 4.5px #ffffff,0 0 0 6px #111827,0 4px 12px rgba(0,0,0,.42)!important}
 /* 正視圖層格與物件分色 */
 .elev-level[class*="lv-tone-"]:not(.drag-level-valid):not(.drag-level-warn):not(.drag-level-swap):not(.drag-level-invalid):not(.drag-blocked):not(.carry-target-valid):not(.carry-target-invalid){background:var(--lv-bg)}
 .cabinet-hanging-rod-zone[class*="lv-tone-"]:not(.drag-level-valid):not(.carry-target-valid):not(.carry-target-invalid){background:var(--lv-bg);border-color:var(--lv-stroke)}
@@ -1356,11 +1357,7 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .dual-chip-meta-row .badge{font-size:8px;padding:0 3px;line-height:1.15;white-space:nowrap;flex-shrink:0}
 .dual-compact-row .dual-card-labels{flex-direction:row;align-items:center;gap:3px;padding:0 4px}
 .furn-chip .chip-menu-btn{position:absolute;top:2px;right:2px;z-index:4;min-width:20px;min-height:18px;padding:0 4px;font-size:10px;opacity:.88}
-/* 橫長條方塊（寬高比 > 3）：圖示按短邊置左，名稱放在圖示旁 */
-.dual-long-bar-h{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;padding:0 5px!important;text-align:left!important}
-.dual-long-bar-h .dual-icon-frame{position:static;left:auto;right:auto;top:auto;bottom:auto;margin:0;flex-shrink:0}
-.dual-long-bar-h .dual-card-labels{position:relative;left:auto;right:auto;bottom:auto;margin:0;width:auto;flex-direction:row;align-items:center;gap:4px;min-width:0;max-width:none;flex:0 1 auto;overflow:hidden}
-/* 小方塊（高 < 36px 或寬 < 36px）：只顯示置中大圖示，不顯示文字 */
+/* 小方塊（高 < 36px 或寬 < 36px）：只顯示置中圖示，不顯示文字 */
 .dual-icon-only .dual-card-labels,.dual-icon-only .top-child-name,.dual-icon-only .top-child-level-tag,.dual-icon-only .chip-menu-btn,.dual-icon-only .zoom-fit-badge,.dual-icon-only .zoom-tilt-badge,.dual-icon-only .zoom-stack-badge{display:none!important}
 .top-view-sync-ghost{position:absolute;border:2px dashed #111827;background:color-mix(in srgb,var(--accent) 30%,transparent);border-radius:6px;pointer-events:none;z-index:42;display:grid;place-items:center;font-size:10px;font-weight:850;color:var(--ink);box-sizing:border-box}
 .top-view-sync-ghost.stacked{border-color:#2a9d8f;background:color-mix(in srgb,#2a9d8f 32%,transparent)}
@@ -16911,73 +16908,56 @@ function getDualViewDefaultTopHeight(board, hostW, hostD, topBodyEl = null) {
   return Math.max(150, chosen);
 }
 
-function applySpriteAspectSizeInFrame(artEl, fw, fh, cardW = fw, cardH = fh, isLongBar = false) {
-  if (!artEl) return { w: fw, h: fh };
+function applySpriteAspectSizeInFrame(artEl, maxBoxW, maxBoxH, cardW = maxBoxW, cardH = maxBoxH) {
+  if (!artEl) return { w: maxBoxW, h: maxBoxH };
+  const safeMaxW = Math.max(4, Math.min(maxBoxW, Math.max(4, cardW - 4)));
+  const safeMaxH = Math.max(4, Math.min(maxBoxH, Math.max(4, cardH - 4)));
+
   if (artEl.classList.contains('dual-abbr-icon')) {
-    const s = Math.max(14, Math.round(Math.min(fw, fh)));
-    artEl.style.width = `${Math.round(fw)}px`;
-    artEl.style.height = `${Math.round(fh)}px`;
-    artEl.style.fontSize = `${Math.max(10, Math.min(20, Math.round(s * 0.44)))}px`;
-    return { w: Math.round(fw), h: Math.round(fh) };
+    const s = Math.max(8, Math.round(Math.min(safeMaxW, safeMaxH) * 10) / 10);
+    artEl.style.width = `${s}px`;
+    artEl.style.height = `${s}px`;
+    artEl.style.fontSize = `${Math.max(8, Math.min(18, Math.round(s * 0.44)))}px`;
+    return { w: s, h: s };
   }
+
+  let natAspect = 1;
   if (artEl.classList.contains('dual-trimmed-icon')) {
-    const tAspect = Math.max(0.25, Math.min(4, Number(artEl.dataset.trimAspect) || 1));
-    if (isLongBar) {
-      const targetH = Math.max(12, Math.round(Math.min(cardH - 2, cardH * 0.88) * 10) / 10);
-      const targetW = Math.min(Math.round(cardW * 0.42 * 10) / 10, Math.max(targetH, Math.round(targetH * tAspect * 10) / 10));
-      artEl.style.width = `${targetW}px`;
-      artEl.style.height = `${targetH}px`;
-      return { w: targetW, h: targetH };
-    }
-    const availW = Math.max(10, cardW - 4);
-    const availH = Math.max(10, cardH - 4);
-    let fitH = availH;
-    let fitW = fitH * tAspect;
-    if (fitW > availW) {
-      fitW = availW;
-      fitH = fitW / tAspect;
-    }
-    const cardArea = cardW * cardH;
-    if ((fitW * fitH) >= cardArea * 0.52) {
-      const rw = Math.round(fitW * 10) / 10;
-      const rh = Math.round(fitH * 10) / 10;
-      artEl.style.width = `${rw}px`;
-      artEl.style.height = `${rh}px`;
-      return { w: rw, h: rh };
-    }
-    const rw = Math.max(fitW, Math.round(cardW * 0.78 * 10) / 10);
-    const rh = Math.max(fitH, Math.round(cardH * 0.78 * 10) / 10);
-    artEl.style.width = `${rw}px`;
-    artEl.style.height = `${rh}px`;
-    return { w: rw, h: rh };
+    natAspect = Math.max(0.25, Math.min(4, Number(artEl.dataset.trimAspect) || 1));
+  } else if (artEl.classList.contains('custom-icon-art') || artEl.classList.contains('emoji-icon-art')) {
+    natAspect = 1;
+  } else {
+    natAspect = 0.75;
   }
-  if (artEl.classList.contains('custom-icon-art') || artEl.classList.contains('emoji-icon-art')) {
-    const s = Math.max(12, Math.round(Math.min(fw, fh)));
-    const rw = isLongBar ? s : Math.round(fw);
-    const rh = isLongBar ? s : Math.round(fh);
-    artEl.style.width = `${rw}px`;
-    artEl.style.height = `${rh}px`;
-    if (artEl.classList.contains('custom-icon-art')) artEl.style.objectFit = 'contain';
-    if (artEl.classList.contains('emoji-icon-art')) {
-      artEl.style.fontSize = `${Math.max(10, Math.round(s * 0.72))}px`;
-    }
-    return { w: rw, h: rh };
+
+  let fitH = safeMaxH;
+  let fitW = fitH * natAspect;
+  if (fitW > safeMaxW) {
+    fitW = safeMaxW;
+    fitH = fitW / natAspect;
   }
-  const aspect = 0.75;
-  let spriteH = fh;
-  let spriteW = spriteH * aspect;
-  if (spriteW > fw) {
-    spriteW = fw;
-    spriteH = spriteW / aspect;
+  const maxIntW = safeMaxW >= 4 ? Math.floor(safeMaxW) : safeMaxW;
+  const maxIntH = safeMaxH >= 4 ? Math.floor(safeMaxH) : safeMaxH;
+  if (fitW > maxIntW) {
+    fitW = maxIntW;
+    fitH = fitW / natAspect;
   }
-  const rw = Math.max(9, Math.round(spriteW * 10) / 10);
-  const rh = Math.max(12, Math.round(spriteH * 10) / 10);
+  if (fitH > maxIntH) {
+    fitH = maxIntH;
+    fitW = fitH * natAspect;
+  }
+  const rw = Math.max(4, Math.floor(fitW * 10) / 10);
+  const rh = Math.max(4, Math.floor(fitH * 10) / 10);
   artEl.style.width = `${rw}px`;
   artEl.style.height = `${rh}px`;
+  if (artEl.classList.contains('custom-icon-art')) artEl.style.objectFit = 'contain';
+  if (artEl.classList.contains('emoji-icon-art')) {
+    artEl.style.fontSize = `${Math.max(8, Math.round(Math.min(rw, rh) * 0.72))}px`;
+  }
   return { w: rw, h: rh };
 }
 
-/** 依卡片實際尺寸同步大圖示外接框（≥50% 面積或長條短邊）與零截斷標籤顯示。 */
+/** 依卡片實際尺寸同步置中圖示（一般 50%×50%、長條 30%×70%）與不溢出標籤。 */
 function syncDualCardIconsAndLabels(scopeRoot = null) {
   const roots = [];
   if (scopeRoot) {
@@ -16995,9 +16975,10 @@ function syncDualCardIconsAndLabels(scopeRoot = null) {
   for (const root of roots) {
     const cards = root.querySelectorAll('.top-child-item, .box-chip, .furn-chip');
     for (const card of cards) {
+      const rotBody = card.classList.contains('has-custom-rot') ? card.querySelector('.zoom-rot-body') : null;
       const rect = card.getBoundingClientRect();
-      const cardW = rect.width;
-      const cardH = rect.height;
+      const cardW = rotBody ? (rotBody.offsetWidth || rect.width) : rect.width;
+      const cardH = rotBody ? (rotBody.offsetHeight || rect.height) : rect.height;
       if (cardW <= 0 || cardH <= 0) continue;
 
       const frame = card.querySelector('.dual-icon-frame');
@@ -17013,69 +16994,30 @@ function syncDualCardIconsAndLabels(scopeRoot = null) {
       }
 
       const ratio = Math.max(cardW / cardH, cardH / cardW);
-      const isLongH = ratio > 3 && cardW > cardH;
-      const isLongV = ratio > 3 && cardH > cardW;
-      // 任一邊 < 36 px 時原則只顯示圖示；僅橫向夠寬且高 >= 20 的長條保留圖示＋旁側名稱
-      const smallIconOnly = (cardW < 36 || cardH < 36) && !(isLongH && cardW >= 84 && cardH >= 20);
+      const isLong = ratio > 3;
+      const maxBoxW = isLong ? (cardW >= cardH ? cardW * 0.30 : cardW * 0.70) : (cardW * 0.50);
+      const maxBoxH = isLong ? (cardW >= cardH ? cardH * 0.70 : cardH * 0.30) : (cardH * 0.50);
 
-      const syncFrameNormal = () => {
-        if (!frame) return;
-        const fw = Math.max(10, Math.round(cardW * 0.78 * 10) / 10);
-        const fh = Math.max(10, Math.round(cardH * 0.78 * 10) / 10);
-        const sz = applySpriteAspectSizeInFrame(
-          frame.firstElementChild,
-          Math.max(8, Math.min(fw, cardW - 4)),
-          Math.max(8, Math.min(fh, cardH - 4)),
-          cardW,
-          cardH,
-          false
-        );
-        frame.style.width = `${Math.max(fw, sz.w)}px`;
-        frame.style.height = `${Math.max(fh, sz.h)}px`;
-      };
-
-      if (isLongH && !smallIconOnly) {
-        card.classList.add('dual-long-bar-h');
-        if (frame) {
-          const s = Math.max(12, Math.round(Math.min(cardH - 2, cardH * 0.88)));
-          const sz = applySpriteAspectSizeInFrame(frame.firstElementChild, s, s, cardW, cardH, true);
-          frame.style.width = `${sz.w}px`;
-          frame.style.height = `${sz.h}px`;
-        }
-      } else if (isLongV && !smallIconOnly) {
-        card.classList.add('dual-long-bar-v');
-        if (frame) {
-          const s = Math.max(12, Math.round(Math.min(cardW - 2, cardW * 0.88)));
-          const sz = applySpriteAspectSizeInFrame(frame.firstElementChild, s, s, cardW, cardH, true);
-          frame.style.width = `${sz.w}px`;
-          frame.style.height = `${sz.h}px`;
-        }
-      } else {
-        syncFrameNormal();
+      if (frame) {
+        const sz = applySpriteAspectSizeInFrame(frame.firstElementChild, maxBoxW, maxBoxH, cardW, cardH);
+        frame.style.width = `${sz.w}px`;
+        frame.style.height = `${sz.h}px`;
       }
 
-      const fallbackToIconOnly = () => {
-        card.classList.add('dual-icon-only');
-        card.classList.remove('dual-long-bar-h', 'dual-long-bar-v', 'dual-compact-row');
-        syncFrameNormal();
-      };
-
+      // 高 < 36px 或寬 < 36px 的方塊只顯示置中圖示，不顯示文字
+      const smallIconOnly = cardW < 36 || cardH < 36;
       if (smallIconOnly || !labels) {
-        fallbackToIconOnly();
+        card.classList.add('dual-icon-only');
         continue;
       }
 
       const nameEl = labels.querySelector('.top-child-name, .dual-chip-name');
       const secondaryEls = labels.querySelectorAll('.top-child-level-tag, .dual-chip-meta-row, .dual-chip-sub');
-      const availTextW = isLongH
-        ? Math.max(0, cardW - (frame ? (parseFloat(frame.style.width) || 0) : 0) - 16)
-        : Math.max(0, cardW - 6);
-      const availTextH = isLongH ? Math.max(0, cardH - 4) : Math.max(12, Math.round(cardH * 0.45));
+      const availTextW = Math.max(0, cardW - 6);
+      const availTextH = Math.max(12, Math.round(cardH * 0.44));
 
-      // 高 36～58px 的方塊先切換為緊湊單行水平標籤，避免換成多行蓋住上方箱子／器材圖示
-      if (!isLongH && cardH < 58) {
+      if (cardH < 58 || isLong) {
         card.classList.add('dual-compact-row');
-        labels.querySelectorAll('.chip-tilt-badge, .chip-fit-badge').forEach(b => { b.style.display = ''; });
         const countBadge = labels.querySelector('.dual-chip-meta-row .dual-chip-sub:nth-child(2)');
         if (countBadge) countBadge.style.display = 'none';
       }
@@ -17088,7 +17030,7 @@ function syncDualCardIconsAndLabels(scopeRoot = null) {
         labels.getBoundingClientRect().height > Math.max(15, cardH * 0.48)
       );
 
-      if (isLongH || isLabelsClipped()) {
+      if (isLabelsClipped()) {
         secondaryEls.forEach(s => { s.style.display = 'none'; });
       }
 
@@ -17099,10 +17041,12 @@ function syncDualCardIconsAndLabels(scopeRoot = null) {
       if (nameEl) {
         const textOverflow = isLabelsClipped() || nameEl.scrollWidth > nameEl.clientWidth + 1 || nameEl.scrollWidth > availTextW - 2;
         if (textOverflow || availTextW < 18) {
-          fallbackToIconOnly();
+          card.classList.add('dual-icon-only');
+          card.classList.remove('dual-compact-row');
         }
       } else if (isLabelsClipped()) {
-        fallbackToIconOnly();
+        card.classList.add('dual-icon-only');
+        card.classList.remove('dual-compact-row');
       }
     }
 
@@ -17493,23 +17437,22 @@ function renderHostTopViewPanel(space, room, rawHost) {
     if (ui.longSelected && ui.longSelected.id === c.id) itemEl.classList.add('long-selected');
     if (ui.treasure && ui.treasure.targetCompId === c.id) itemEl.classList.add('treasure-target');
 
-    if (hasCustomRot) {
-      const rotBody = el('div', '', 'zoom-rot-body');
-      rotBody.style.width = `${Math.min(100, (rawDim.w / Math.max(1, eff.w)) * 100)}%`;
-      rotBody.style.height = `${Math.min(100, (rawDim.d / Math.max(1, eff.d)) * 100)}%`;
-      rotBody.style.transform = `translate(-50%, -50%) rotate(${cRot}deg)`;
-      itemEl.append(rotBody);
-    }
-
+    const iconFrame = wrapDualIconNode(c, 'zoom-child-art');
     const labelBox = el('div', '', 'dual-card-labels');
     labelBox.append(
       el('span', isBox ? c.code : c.name, 'top-child-name'),
       el('span', levelShortTag, 'top-child-level-tag')
     );
-    itemEl.append(
-      wrapDualIconNode(c, 'zoom-child-art'),
-      labelBox
-    );
+    if (hasCustomRot) {
+      const rotBody = el('div', '', 'zoom-rot-body');
+      rotBody.style.width = `${Math.min(100, (rawDim.w / Math.max(1, eff.w)) * 100)}%`;
+      rotBody.style.height = `${Math.min(100, (rawDim.d / Math.max(1, eff.d)) * 100)}%`;
+      rotBody.style.transform = `translate(-50%, -50%) rotate(${cRot}deg)`;
+      rotBody.append(iconFrame, labelBox);
+      itemEl.append(rotBody);
+    } else {
+      itemEl.append(iconFrame, labelBox);
+    }
     if (c.parent?.fitOverride) itemEl.append(el('span', '≈', 'zoom-fit-badge'));
     if (getComponentTiltStatus(space, c)) itemEl.append(el('span', '↗', 'zoom-tilt-badge'));
     const stCount = stackCountMap.get(`${entry.cabInfo?.cabKey || entry.level}::${getComponentLaneIndex(c)}`) || 1;
