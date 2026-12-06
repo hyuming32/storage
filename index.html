@@ -1090,6 +1090,45 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .designer-palette-item strong{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .designer-palette-item small{font-size:11px;color:var(--muted)}
 .designer-drag-ghost{position:fixed;z-index:120;pointer-events:none;transform:translate(-50%,-50%);padding:6px 10px;border-radius:8px;border:2px solid var(--accent);background:var(--panel);box-shadow:0 8px 20px #0004;font-size:12px;font-weight:850}
+.designer-settings-summary,.designer-sheet-close{display:none}
+.designer-settings-summary{cursor:pointer;list-style:none}
+.designer-settings-summary::-webkit-details-marker{display:none}
+.designer-settings-summary::after{content:' ▾'}
+.designer-top-card[open] > .designer-settings-summary::after{content:' ▴'}
+.designer-hint{font-size:12px;min-width:0}
+.designer-hint summary{cursor:pointer}
+.designer-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.designer-palette-item,.designer-mod{user-select:none;-webkit-touch-callout:none}
+.designer-palette-item small{white-space:nowrap}
+.designer-drag-ghost{box-sizing:border-box;display:grid;place-items:center;text-align:center;opacity:.7;overflow:hidden;user-select:none}
+@media (min-width:781px){
+  main:has(> #app-view > .designer-page){max-width:980px}
+  .designer-canvas-card,.designer-palette-card{grid-column:1}
+  .designer-inspector{grid-column:2;grid-row:1 / span 2}
+}
+@media (max-width:600px){
+  .designer-page,.designer-main-split{gap:6px}
+  .designer-page .view-head{margin:0}
+  .designer-top-card{padding:6px 8px}
+  .designer-settings-summary{display:list-item;font-size:13px;font-weight:800}
+  .designer-top-card[open] > :not(summary){margin-top:8px}
+  .designer-top-card:not([open]) > :not(summary){display:none}
+  .designer-canvas-card{padding:5px;gap:4px;max-height:45vh;max-height:45dvh;grid-template-rows:auto minmax(0,1fr)}
+  .designer-canvas-card .map-controls{margin:0;flex-wrap:nowrap}
+  .designer-canvas-scroll{padding:4px 4px 3px 36px;overscroll-behavior:contain}
+  .designer-canvas-label,.designer-palette-card .section-title{display:none}
+  .designer-palette-card{padding:4px;gap:0}
+  .designer-palette-grid{display:flex;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x}
+  .designer-palette-item{flex:0 0 88px;height:64px;padding:4px;gap:1px;align-content:center}
+  .designer-palette-item strong{font-size:11px}
+  .designer-palette-item small{font-size:10px}
+  .designer-inspector{display:none;position:fixed;z-index:70;bottom:0;left:0;right:0;max-height:50vh;max-height:50dvh;overflow:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;box-shadow:0 -5px 24px #0004;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .designer-inspector.is-open{display:grid;animation:designer-sheet-in .18s ease-out}
+  .designer-inspector-head{position:sticky;top:-10px;background:var(--panel);touch-action:none;user-select:none;z-index:1}
+  .designer-sheet-close{display:block;flex-shrink:0}
+}
+@keyframes designer-sheet-in{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.designer-inspector.is-open{animation:none}}
 .designer-snap-guide{position:absolute;top:0;bottom:0;border-left:1.5px dashed #2a9d8f;pointer-events:none;z-index:6}
 .designer-warn-bar{padding:6px 10px;border-radius:8px;border:1.5px solid var(--danger);background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger);font-size:12px;font-weight:800}
 </style>
@@ -5211,8 +5250,13 @@ function openSystemCabinetDesigner(opts = {}) {
 
   ui.designerDraft = draft;
   ui.designerZoom = 1;
+  ui.designerSettingsOpen = false;
+  ui.designerInspectorOpen = false;
+  ui.designerPaletteLeft = 0;
+  ui.designerCanvasScroll = null;
   ui.view = 'cabinet-designer';
   render();
+  window.scrollTo(0, 0);
 }
 
 function renderSystemCabinetDesigner(root) {
@@ -5227,6 +5271,9 @@ function renderSystemCabinetDesigner(root) {
 
   const page = el('div', '', 'designer-page');
   page.id = 'system-cabinet-designer';
+  const compact = matchMedia('(max-width:600px)').matches;
+  const selMod = draft.modules.find(m => m.id === draft.selectedModId) || draft.modules[0] || null;
+  if (selMod) draft.selectedModId = selMod.id;
 
   // Top header
   const head = el('div', '', 'view-head');
@@ -5284,7 +5331,15 @@ function renderSystemCabinetDesigner(root) {
   page.append(head);
 
   // 上方參數＋範本卡
-  const topCard = el('section', '', 'designer-top-card');
+  const topCard = el('details', '', 'designer-top-card');
+  topCard.open = !compact || Boolean(ui.designerSettingsOpen);
+  const settingsSummary = el('summary',
+    `⚙︎ 牆面 ${formatCmValue(draft.wallWidth)} × ${formatCmValue(draft.ceilingCm)} cm · 範本`,
+    'designer-settings-summary');
+  topCard.append(settingsSummary);
+  topCard.ontoggle = () => {
+    if (compact && topCard.isConnected) ui.designerSettingsOpen = topCard.open;
+  };
   const paramsGrid = el('div', '', 'designer-params-grid');
 
   const mkNumField = (id, labelTxt, val, min, max, onChg) => {
@@ -5399,12 +5454,15 @@ function renderSystemCabinetDesigner(root) {
     page.append(wBar);
   }
 
-  // 主工作區：左（正面立面畫布）＋右／下（點選模組屬性面板）
+  // 工作區：畫布、模組清單與編輯面板
   const split = el('div', '', 'designer-main-split');
   const canvasCard = el('section', '', 'designer-canvas-card');
 
   const zBar = el('div', '', 'map-controls');
-  zBar.append(el('span', `正面立面畫布｜牆寬 ${formatCmValue(draft.wallWidth)} × 天花板 ${formatCmValue(draft.ceilingCm)} cm`, 'badge'));
+  zBar.append(el('span', `正面立面畫布｜牆寬 ${formatCmValue(draft.wallWidth)} × 天花板 ${formatCmValue(draft.ceilingCm)} cm`, 'badge designer-canvas-label'));
+  const hint = el('details', '', 'designer-hint');
+  hint.append(el('summary', 'ⓘ 貼齊提示'), el('div', '5 cm 內貼齊相鄰模組，吊櫃可對齊頂／底。'));
+  zBar.append(hint);
   const zCtrl = el('div', '', 'zoom-ctrl');
   const zMinus = el('button', '－');
   zMinus.type = 'button';
@@ -5421,11 +5479,15 @@ function renderSystemCabinetDesigner(root) {
 
   const canvasScroll = el('div', '', 'designer-canvas-scroll');
   canvasScroll.id = 'designer-canvas-scroll';
-  const pxPerCm = Math.round(1.35 * (ui.designerZoom || 1) * 100) / 100;
   const maxModX = draft.modules.reduce((mx, m) => Math.max(mx, (Number(m.relX) || 0) + (Number(m.size?.w) || 0)), 0);
   const stageCmW = Math.max(draft.wallWidth + 40, maxModX + 30);
   const maxModTop = draft.modules.reduce((mx, m) => Math.max(mx, (Number(m.mountHeight) || 0) + (Number(m.size?.h) || 0)), 0);
   const stageCmH = Math.max(draft.ceilingCm + 20, maxModTop + 15);
+  const visibleHeight = window.visualViewport?.height || window.innerHeight;
+  const fitScale = compact
+    ? Math.min((root.clientWidth - 54) / stageCmW, (visibleHeight * 0.45 - 68) / stageCmH, 1.35)
+    : 1.35;
+  const pxPerCm = Math.max(0.05, fitScale) * (ui.designerZoom || 1);
 
   const stage = el('div', '', 'designer-stage');
   stage.id = 'designer-stage';
@@ -5515,6 +5577,19 @@ function renderSystemCabinetDesigner(root) {
     stage.append(snapGuideEl);
   };
 
+  const createDragGhost = (name, size) => {
+    const ghost = el('div', name, 'designer-drag-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.style.width = `${Math.max(24, Math.round(size.w * pxPerCm))}px`;
+    ghost.style.height = `${Math.max(22, Math.round(size.h * pxPerCm))}px`;
+    document.body.append(ghost);
+    return ghost;
+  };
+  const moveDragGhost = (ghost, x, y) => {
+    ghost.style.left = `${x}px`;
+    ghost.style.top = `${y}px`;
+  };
+
   for (const mod of draft.modules) {
     const mw = Number(mod.size?.w) || 60;
     const mh = Number(mod.size?.h) || 70;
@@ -5556,13 +5631,14 @@ function renderSystemCabinetDesigner(root) {
       const startY = e.clientY;
       const origX = mx;
       const origMH = mmh;
-      let dragging = false;
+      let ghost = null;
       let latestSnap = { ok: true, relX: origX, mountHeight: origMH, stackOnModId: mod.stackOnModId };
 
       const onMv = mv => {
-        if (mv.pointerId !== pid) return;
-        if (!dragging && Math.hypot(mv.clientX - startX, mv.clientY - startY) < 6) return;
-        dragging = true;
+        if (mv.pointerId !== pid || !modEl.isConnected) return;
+        if (!ghost && Math.hypot(mv.clientX - startX, mv.clientY - startY) < 6) return;
+        if (!ghost) ghost = createDragGhost(mod.name, mod.size);
+        moveDragGhost(ghost, mv.clientX, mv.clientY);
         const dxCm = (mv.clientX - startX) / pxPerCm;
         const dyCm = (startY - mv.clientY) / pxPerCm;
         const candX = Math.max(0, origX + dxCm);
@@ -5582,8 +5658,15 @@ function renderSystemCabinetDesigner(root) {
         window.removeEventListener('pointercancel', onUp);
         try { modEl.releasePointerCapture(pid); } catch {}
         showSnapGuide(null);
+        ghost?.remove();
+        if (!modEl.isConnected) return;
+        if (up.type === 'pointercancel') {
+          if (ghost) render();
+          return;
+        }
         draft.selectedModId = mod.id;
-        if (dragging) {
+        ui.designerInspectorOpen = !ghost;
+        if (ghost) {
           if (!latestSnap.ok) {
             showToast(latestSnap.reason || '不可重疊放置', true);
           } else {
@@ -5606,19 +5689,46 @@ function renderSystemCabinetDesigner(root) {
 
   canvasScroll.append(stage);
   canvasCard.append(canvasScroll);
-  canvasCard.append(el('p', '提示：拖曳畫布上的模組可左右貼齊相鄰模組（5 cm 吸附），吊櫃會自動對齊頂／底，不可重疊。', 'muted'));
   split.append(canvasCard);
 
-  // 右側（手機為下方抽屜）：選中模組屬性與段編輯器
+  // 桌機側欄與手機底部面板共用編輯控制
   const inspector = el('aside', '', 'designer-inspector');
+  inspector.classList.toggle('is-open', Boolean(ui.designerInspectorOpen && draft.modules.length));
   inspector.id = 'designer-inspector';
-  const selMod = draft.modules.find(m => m.id === draft.selectedModId) || draft.modules[0] || null;
-  if (selMod) draft.selectedModId = selMod.id;
 
   if (!selMod) {
     inspector.append(el('strong', '模組設定'), el('p', '請從下方拖入或點選模組到畫布上。', 'muted'));
   } else {
-    inspector.append(el('strong', `編輯模組：${selMod.name}`));
+    const sheetHead = el('div', '', 'designer-inspector-head');
+    const sheetTitle = el('strong', selMod.name);
+    sheetTitle.id = 'designer-inspector-title';
+    inspector.setAttribute('aria-labelledby', sheetTitle.id);
+    const closeSheet = () => {
+      ui.designerInspectorOpen = false;
+      inspector.classList.remove('is-open');
+    };
+    const closeBtn = el('button', '✕', 'designer-sheet-close');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', '收起編輯模組');
+    closeBtn.onclick = closeSheet;
+    sheetHead.append(sheetTitle, closeBtn);
+    inspector.append(sheetHead);
+
+    sheetHead.addEventListener('pointerdown', e => {
+      if (!compact || e.button !== 0 || e.target.closest('button')) return;
+      const startY = e.clientY;
+      try { sheetHead.setPointerCapture(e.pointerId); } catch {}
+      sheetHead.onpointermove = mv => {
+        if (mv.pointerId !== e.pointerId) return;
+        inspector.style.transform = `translateY(${Math.max(0, mv.clientY - startY)}px)`;
+      };
+      sheetHead.onpointerup = sheetHead.onpointercancel = up => {
+        if (up.pointerId !== e.pointerId) return;
+        sheetHead.onpointermove = sheetHead.onpointerup = sheetHead.onpointercancel = null;
+        inspector.style.transform = '';
+        if (up.type === 'pointerup' && up.clientY - startY >= 55) closeSheet();
+      };
+    });
 
     const mnField = el('div', '', 'field');
     mnField.append(el('label', '模組名稱'));
@@ -5805,9 +5915,6 @@ function renderSystemCabinetDesigner(root) {
     modActions.append(leftBtn, rightBtn, dupBtn, saveSpecBtn, delModBtn);
     inspector.append(modActions);
   }
-  split.append(inspector);
-  page.append(split);
-
   // 下方：模組清單（可拖到畫布或點擊加入）
   const paletteCard = el('section', '', 'designer-palette-card');
   const pHead = el('div', '', 'section-title');
@@ -5824,14 +5931,17 @@ function renderSystemCabinetDesigner(root) {
     const mLabel = spec.mount === 'wall' ? '吊掛' : '地面';
     itemBtn.append(
       el('strong', `${spec.mount === 'wall' ? '⬆️' : '🗄️'} ${spec.name}`),
-      el('small', `${formatCmValue(spec.size.w)}×${formatCmValue(spec.size.d)}×${formatCmValue(spec.size.h)} cm · ${mLabel}`)
+      el('small', `${formatCmValue(spec.size.w)}×${formatCmValue(spec.size.d)}×${formatCmValue(spec.size.h)} cm${compact ? '' : ` · ${mLabel}`}`)
     );
 
     const addSpecAt = (dropX = null, dropMH = null) => {
       const mod = buildDesignerModuleFromSpec(spec, {
         d: spec.mount === 'wall' ? spec.size.d : (Number(draft.defaultDepth) || spec.size.d)
       });
-      const targetX = dropX !== null ? dropX : 0;
+      const targetX = dropX ?? draft.modules.reduce((right, other) => {
+        const sameBand = other.mount === mod.mount && (mod.mount === 'wall' || !other.mountHeight);
+        return sameBand ? Math.max(right, Number(other.relX) + Number(other.size.w)) : right;
+      }, 0);
       const snap = snapDesignerModulePlacement(draft, mod, targetX, dropMH, {
         findFreeIfBlocked: dropX === null,
         rejectOverlap: dropX !== null
@@ -5848,44 +5958,67 @@ function renderSystemCabinetDesigner(root) {
       render();
     };
 
+    itemBtn.onclick = e => { if (e.detail === 0) addSpecAt(); };
     itemBtn.addEventListener('pointerdown', e => {
       if (e.button !== undefined && e.button !== 0) return;
       const pid = e.pointerId;
       const startX = e.clientX;
       const startY = e.clientY;
-      let dragging = false;
+      const scrollableGesture = compact && e.pointerType === 'touch';
+      const startLeft = pGrid.scrollLeft;
+      let horizontal = false;
+      let moved = false;
       let ghost = null;
+      try { itemBtn.setPointerCapture(pid); } catch {}
+      const beginDrag = (x, y) => {
+        clearTimeout(holdTimer);
+        ghost = createDragGhost(spec.name, spec.size);
+        moveDragGhost(ghost, x, y);
+      };
+      const holdTimer = scrollableGesture
+        ? setTimeout(() => { if (itemBtn.isConnected) beginDrag(startX, startY); }, 200)
+        : null;
 
       const onMv = mv => {
-        if (mv.pointerId !== pid) return;
-        if (!dragging && Math.hypot(mv.clientX - startX, mv.clientY - startY) >= 8) {
-          dragging = true;
-          ghost = el('div', `${spec.name}（${spec.size.w}×${spec.size.h}）`, 'designer-drag-ghost');
-          document.body.append(ghost);
+        if (mv.pointerId !== pid || !itemBtn.isConnected) return;
+        const dx = mv.clientX - startX;
+        const dy = mv.clientY - startY;
+        if (Math.hypot(dx, dy) > 10) moved = true;
+        if (!ghost && !horizontal) {
+          if (scrollableGesture && Math.abs(dx) > 10 && Math.abs(dx) >= Math.abs(dy)) {
+            horizontal = true;
+            clearTimeout(holdTimer);
+          } else if (scrollableGesture ? dy < -10 : Math.hypot(dx, dy) >= 8) {
+            beginDrag(mv.clientX, mv.clientY);
+          } else if (moved) {
+            clearTimeout(holdTimer);
+          }
         }
-        if (ghost) {
-          ghost.style.left = `${mv.clientX}px`;
-          ghost.style.top = `${mv.clientY}px`;
-        }
+        if (horizontal) pGrid.scrollLeft = startLeft - dx;
+        if (ghost) moveDragGhost(ghost, mv.clientX, mv.clientY);
       };
 
       const onUp = up => {
         if (up.pointerId !== pid) return;
+        clearTimeout(holdTimer);
         window.removeEventListener('pointermove', onMv);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
-        if (ghost) { ghost.remove(); ghost = null; }
-        if (!dragging) {
-          if (up.type === 'pointerup') addSpecAt(null, null);
+        ghost?.remove();
+        if (up.type !== 'pointerup' || !itemBtn.isConnected) return;
+        if (!ghost) {
+          if (!moved && !horizontal && itemBtn.contains(document.elementFromPoint(up.clientX, up.clientY))) addSpecAt();
           return;
         }
         const stRect = stage.getBoundingClientRect();
-        if (up.clientX >= stRect.left - 20 && up.clientX <= stRect.right + 20 &&
-            up.clientY >= stRect.top - 20 && up.clientY <= stRect.bottom + 20) {
-          const dropX = Math.max(0, (up.clientX - stRect.left) / pxPerCm - spec.size.w / 2);
-          const dropMH = spec.mount === 'wall'
-            ? Math.max(0, (stRect.bottom - up.clientY) / pxPerCm - spec.size.h / 2)
-            : Math.max(0, (stRect.bottom - up.clientY) / pxPerCm);
+        const canvasRect = canvasScroll.getBoundingClientRect();
+        if (up.clientX >= Math.max(stRect.left - 4, canvasRect.left) &&
+            up.clientX <= Math.min(stRect.right + 4, canvasRect.right) &&
+            up.clientY >= Math.max(stRect.top - 4, canvasRect.top) &&
+            up.clientY <= Math.min(stRect.bottom + 4, canvasRect.bottom)) {
+          const dropX = Math.max(0, (up.clientX - stRect.left - stage.clientLeft) / pxPerCm - spec.size.w / 2);
+          const floorY = stRect.top + stage.clientTop + stage.clientHeight;
+          const dropMH = Math.max(0, (floorY - up.clientY) / pxPerCm - (spec.mount === 'wall' ? spec.size.h / 2 : 0));
           addSpecAt(dropX, dropMH);
         }
       };
@@ -5898,9 +6031,20 @@ function renderSystemCabinetDesigner(root) {
     pGrid.append(itemBtn);
   }
   paletteCard.append(pGrid);
-  page.append(paletteCard);
-
+  split.append(paletteCard, inspector);
+  page.append(split);
   root.append(page);
+  if (ui.designerCanvasScroll) {
+    canvasScroll.scrollLeft = ui.designerCanvasScroll.left;
+    canvasScroll.scrollTop = ui.designerCanvasScroll.top;
+  }
+  canvasScroll.onscroll = () => {
+    if (canvasScroll.isConnected) {
+      ui.designerCanvasScroll = { left: canvasScroll.scrollLeft, top: canvasScroll.scrollTop };
+    }
+  };
+  pGrid.scrollLeft = ui.designerPaletteLeft || 0;
+  pGrid.onscroll = () => { if (pGrid.isConnected) ui.designerPaletteLeft = pGrid.scrollLeft; };
 }
 
 /** 判斷家具是否可參與「家具往上疊放」（排除床、沙發、冰箱、洗衣機、洞洞板、地面箱堆、器材、書堆）。 */
