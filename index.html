@@ -1244,9 +1244,13 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .furn-picker-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
 .furn-picker-head h2{margin:0;font-size:clamp(16px,4.5vw,19px);flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .furn-picker-adv{background:transparent;border:0;padding:4px 6px;min-height:34px;font-size:12px;font-weight:750;color:var(--muted);text-decoration:underline;flex-shrink:0;white-space:nowrap}
-.furn-picker-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.furn-picker-tabs::-webkit-scrollbar{display:none}
-.furn-picker-tab{flex:0 0 auto;min-height:36px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font-size:13px;font-weight:800;white-space:nowrap}
+.furn-picker-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:2px 0 4px}
+.furn-picker-tab{min-width:0;min-height:36px;padding:6px 2px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font-size:13px;font-weight:800;white-space:nowrap}
+.furn-picker-jumps{display:flex;flex-wrap:wrap;gap:6px}
+.furn-picker-jumps button{min-height:30px;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:12px;color:var(--muted)}
+.furn-picker-section{display:grid;min-width:0;gap:8px}
+.furn-picker-section-title{margin:0;padding-bottom:5px;border-bottom:1px solid var(--line);font-size:12px;font-weight:750;color:var(--muted);scroll-margin-top:8px}
+.furn-card-mine{position:absolute;top:0;right:0;padding:2px 5px;border-radius:6px;background:var(--soft);color:var(--ink);font-size:10px;font-weight:750}
 .furn-picker-tab[aria-selected=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .furn-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:350px){.furn-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1771,7 +1775,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v47</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v48</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -21921,141 +21925,146 @@ function renderGroupWallPanel(root, space, room, group) {
 // === v22b：外觀選家具全螢幕頁 & 半透明試擺 ===
 const FURN_PICKER_TABS = [
   { key: 'box', label: '整理箱' },
-  { key: 'cabinet', label: '櫃子' },
+  { key: 'cabinet', label: '櫃子', sections: [
+    { key: 'cabinet', label: '櫃子' },
+    { key: 'drycab', label: '箱櫃' },
+    { key: 'syscab', label: '系統櫃' }
+  ] },
   { key: 'shelf', label: '層架' },
-  { key: 'desk', label: '桌子' },
-  { key: 'drycab', label: '箱櫃' },
-  { key: 'chair', label: '椅子' },
-  { key: 'device', label: '器材' },
-  { key: 'syscab', label: '系統櫃' },
-  { key: 'mine', label: '我的規格' }
+  { key: 'deskchair', label: '桌椅', sections: [
+    { key: 'desk', label: '桌子' },
+    { key: 'chair', label: '椅子' }
+  ] },
+  { key: 'device', label: '器材' }
 ];
 
 const FURN_PICKER_CATALOG = [
   {
-    id: 'cat-double-door-4', tab: 'cabinet', title: '雙門四格櫃', defaultName: '雙門櫃',
+    id: 'cat-double-door-4', section: 'cabinet', title: '雙門四格櫃', defaultName: '雙門櫃',
     kind: 'wardrobe', w: 80, d: 38, h: 180, layers: 4, door: 'double',
     iconRef: { src: 'furn', index: 5 },
     hasCountOption: true, hasDoorOption: true, countLabel: '格'
   },
   {
-    id: 'cat-single-door-4', tab: 'cabinet', title: '單門櫃', defaultName: '單門櫃',
+    id: 'cat-single-door-4', section: 'cabinet', title: '單門櫃', defaultName: '單門櫃',
     kind: 'wardrobe', w: 45, d: 38, h: 180, layers: 4, door: 'left',
     iconRef: { src: 'furn2', index: 0 },
     hasCountOption: true, hasDoorOption: true, countLabel: '格'
   },
   {
-    id: 'cat-wardrobe-hang-drw', tab: 'cabinet', title: '衣櫃（吊衣＋抽屜）', defaultName: '衣櫃',
+    id: 'cat-wardrobe-hang-drw', section: 'cabinet', title: '衣櫃（吊衣＋抽屜）', defaultName: '衣櫃',
     kind: 'wardrobe', w: 90, d: 58, h: 200, cabinetTemplate: 'hanging-drawers', door: 'double',
     iconRef: { src: 'furn2', index: 1 },
     hasCountOption: false, hasDoorOption: true
   },
   {
-    id: 'cat-drawers-4', tab: 'cabinet', title: '抽屜櫃', defaultName: '抽屜櫃',
+    id: 'cat-drawers-4', section: 'cabinet', title: '抽屜櫃', defaultName: '抽屜櫃',
     kind: 'drawers', w: 60, d: 45, h: 90, layers: 4, drawerMode: true, door: 'none',
     iconRef: { src: 'furn', index: 3 },
     hasCountOption: true, hasDoorOption: false, countLabel: '抽'
   },
   {
-    id: 'cat-low-cabinet-2', tab: 'cabinet', title: '矮櫃', defaultName: '矮櫃',
+    id: 'cat-low-cabinet-2', section: 'cabinet', title: '矮櫃', defaultName: '矮櫃',
     kind: 'wardrobe', w: 80, d: 40, h: 90, layers: 2, door: 'double',
     iconRef: { src: 'furn', index: 1 },
     hasCountOption: true, hasDoorOption: true, countLabel: '格'
   },
   {
-    id: 'cat-wardrobe-3col', tab: 'cabinet', title: '三門大衣櫃', defaultName: '大衣櫃',
+    id: 'cat-wardrobe-3col', section: 'cabinet', title: '三門大衣櫃', defaultName: '大衣櫃',
     kind: 'wardrobe', w: 150, d: 58, h: 200, cabinetTemplate: 'shelves-drawers-shelves', door: 'double',
     iconRef: { src: 'furn2', index: 2 },
     hasCountOption: false, hasDoorOption: false
   },
   {
-    id: 'cat-open-shelf-4', tab: 'shelf', title: '開放層架', defaultName: '開放層架',
+    id: 'cat-open-shelf-4', section: 'shelf', title: '開放層架', defaultName: '開放層架',
     kind: 'shelf', w: 80, d: 35, h: 160, layers: 4, door: 'none',
     iconRef: { src: 'furn2', index: 3 },
     hasCountOption: true, hasDoorOption: false, countLabel: '格'
   },
   {
-    id: 'cat-angle-rack-4', tab: 'shelf', title: '角鋼架', defaultName: '角鋼架',
+    id: 'cat-angle-rack-4', section: 'shelf', title: '角鋼架', defaultName: '角鋼架',
     kind: 'shelf', w: 120, d: 45, h: 180, layers: 4, door: 'none',
     iconRef: { src: 'equip', index: 14 },
     hasCountOption: true, hasDoorOption: false, countLabel: '格'
   },
   {
-    id: 'cat-bookshelf-5', tab: 'shelf', title: '書櫃', defaultName: '書櫃',
+    id: 'cat-bookshelf-5', section: 'shelf', title: '書櫃', defaultName: '書櫃',
     kind: 'shelf', w: 80, d: 30, h: 180, layers: 5, door: 'none',
     iconRef: { src: 'furn', index: 12 },
     hasCountOption: true, hasDoorOption: false, countLabel: '格'
   },
   {
-    id: 'cat-desk-120', tab: 'desk', title: '書桌', defaultName: '書桌',
+    id: 'cat-desk-120', section: 'desk', title: '書桌', defaultName: '書桌',
     kind: 'desk', w: 120, d: 60, h: 75, layers: 2, door: 'none',
     iconRef: { src: 'furn', index: 2 },
     hasCountOption: false, hasDoorOption: false
   },
   {
-    id: 'cat-desk-stand', tab: 'desk', title: '電動升降桌', defaultName: '升降桌',
+    id: 'cat-desk-stand', section: 'desk', title: '電動升降桌', defaultName: '升降桌',
     kind: 'desk', w: 140, d: 70, h: 75, layers: 2, door: 'none',
     iconRef: { src: 'equip3', index: 1 },
     hasCountOption: false, hasDoorOption: false
   },
   {
-    id: 'cat-drycab-70', tab: 'drycab', title: '防潮箱（中）', defaultName: '防潮箱',
+    id: 'cat-drycab-70', section: 'drycab', title: '防潮箱（中）', defaultName: '防潮箱',
     kind: 'drycab', w: 40, d: 38, h: 60, layers: 3, door: 'left',
     iconRef: { src: 'furn', index: 4 },
     hasCountOption: true, hasDoorOption: true, countLabel: '格'
   },
   {
-    id: 'cat-drycab-120', tab: 'drycab', title: '防潮箱（大）', defaultName: '防潮箱',
+    id: 'cat-drycab-120', section: 'drycab', title: '防潮箱（大）', defaultName: '防潮箱',
     kind: 'drycab', w: 42, d: 40, h: 86, layers: 4, door: 'left',
     iconRef: { src: 'furn', index: 4 },
     hasCountOption: true, hasDoorOption: true, countLabel: '格'
   },
   {
-    id: 'cat-stack-floor', tab: 'drycab', title: '地面箱堆', defaultName: '地面箱堆',
+    id: 'cat-stack-floor', section: 'drycab', title: '地面箱堆', defaultName: '地面箱堆',
     kind: 'stack', w: 50, d: 50, h: 150, layers: 1, door: 'none',
     iconRef: { src: 'furn', index: 7 },
     hasCountOption: false, hasDoorOption: false
   },
   {
-    id: 'cat-bookpile', tab: 'drycab', title: '書堆', defaultName: '書堆',
+    id: 'cat-bookpile', section: 'drycab', title: '書堆', defaultName: '書堆',
     kind: 'bookpile', w: 30, d: 22, h: 30, layers: 1, door: 'none',
     iconRef: { src: 'equip3', index: 0 },
     hasCountOption: false, hasDoorOption: false
   }
 ];
 
-function getFurnPickerPresetsForTab(tabKey) {
-  if (tabKey === 'box') {
+function getFurnPickerPresetSection(preset) {
+  const k = preset.kind || 'shelf';
+  if (BOX_PRESET_KINDS.includes(k)) return 'box';
+  if (k === 'device' || preset.group === 'device') return 'device';
+  if (k === 'desk' || k === 'chair') return k;
+  if (k === 'drycab' || k === 'stack' || k === 'bookpile') return 'drycab';
+  if (k === 'shelf' || k === 'pegboard') return 'shelf';
+  return 'cabinet';
+}
+
+function normalizeFurnPickerTab(picker) {
+  let key = picker.tab;
+  if (key === 'mine') {
+    const item = picker.selectedItem;
+    const preset = item?.presetId ? state.presets?.find(p => p?.id === item.presetId) : null;
+    const selected = preset || item;
+    key = selected ? getFurnPickerPresetSection(selected) : 'box';
+  }
+  return FURN_PICKER_TABS.find(t => t.key === key || t.sections?.some(section => section.key === key))
+    || FURN_PICKER_TABS[0];
+}
+
+function getFurnPickerPresetsForSection(sectionKey, space) {
+  if (sectionKey === 'box') {
     const usage = new Map();
-    for (const box of getBoxSequenceInventory(currentSpace())) {
+    for (const box of getBoxSequenceInventory(space)) {
       const id = box.presetId || box.specId;
       usage.set(id, (usage.get(id) || 0) + 1);
     }
-    const rank = p => p.builtIn ? 1 : (usage.has(p.id) ? 0 : 2);
     return getBoxPresetsSorted().sort((a, b) =>
-      rank(a) - rank(b) || (rank(a) === 0 ? usage.get(b.id) - usage.get(a.id) : 0));
+      Number(Boolean(a.builtIn)) - Number(Boolean(b.builtIn)) ||
+      (!a.builtIn ? (usage.get(b.id) || 0) - (usage.get(a.id) || 0) : 0));
   }
-  const all = getFurniturePresetsByKind();
-  const mapped = [];
-  for (const p of all) {
-    if (!p) continue;
-    const k = p.kind || 'shelf';
-    let pTab = 'cabinet';
-    if (!p.builtIn) {
-      if (tabKey === 'mine') pTab = 'mine';
-    }
-    if (tabKey === 'mine') {
-      if (!p.builtIn) mapped.push(p);
-      continue;
-    }
-    if (k === 'device' || p.group === 'device') pTab = 'device';
-    else if (k === 'desk' || k === 'chair') pTab = k;
-    else if (k === 'drycab' || k === 'stack' || k === 'bookpile') pTab = 'drycab';
-    else if (k === 'shelf' || k === 'pegboard') pTab = 'shelf';
-    else pTab = 'cabinet';
-    if (pTab === tabKey) mapped.push(p);
-  }
-  return mapped;
+  return getFurniturePresetsByKind().filter(p => getFurnPickerPresetSection(p) === sectionKey);
 }
 
 function buildFurnDraftFromPickerState(picker, space, room) {
@@ -22222,12 +22231,57 @@ function openFurnPicker(roomId) {
   render();
 }
 
+function appendFurnPickerSystemCards(grid, room) {
+  const sysDesignCard = el('button', '', 'furn-svg-card furn-design-card');
+  sysDesignCard.id = 'picker-design-syscab-card';
+  sysDesignCard.type = 'button';
+  const dThumb = el('div', '', 'furn-svg-thumb');
+  dThumb.append(renderIcon({ src: 'design', index: 1 }, 60));
+  sysDesignCard.append(
+    dThumb,
+    el('span', '✏️ 自己組系統櫃', 'furn-svg-card-name'),
+    el('span', '拼裝高櫃、地櫃、吊櫃', 'furn-svg-card-dim')
+  );
+  sysDesignCard.onclick = () => {
+    ui.furnPicker = null;
+    openSystemCabinetDesigner({ roomId: room.id });
+  };
+  grid.append(sysDesignCard);
+
+  const sysCards = [
+    { key: null, name: '空白系統櫃設計', desc: '自由組合地櫃／高櫃／吊櫃' },
+    { key: 'wardrobe', name: '衣櫃牆範本', desc: '高櫃×3 ＋ 上方吊櫃×3' },
+    { key: 'kitchen', name: '廚房系統櫃', desc: '地櫃×4 ＋ 吊櫃×4' },
+    { key: 'desk', name: '書桌區系統櫃', desc: '兩側高櫃 ＋ 中間吊櫃' }
+  ];
+  for (const sc of sysCards) {
+    const card = el('button', '', 'furn-svg-card');
+    card.type = 'button';
+    const thumb = el('div', '', 'furn-svg-thumb');
+    const sysBadge = el('span', '', 'furn-card-icon-badge');
+    sysBadge.append(renderIcon({ src: 'furn2', index: 9 }));
+    thumb.append(sysBadge, createFurnitureFrontSvg({
+      kind: 'wardrobe',
+      size: { w: 150, d: 58, h: 200 },
+      layout: buildCabinetLayoutFromTemplate('shelves-drawers-shelves', 150, 58, 200, 2)
+    }, { compact: true, showNumbers: false }));
+    card.append(thumb, el('span', sc.name, 'furn-svg-card-name'), el('span', sc.desc, 'furn-svg-card-dim'));
+    card.onclick = () => {
+      ui.furnPicker = null;
+      openSystemCabinetDesigner({ roomId: room.id, templateKey: sc.key || undefined });
+    };
+    grid.append(card);
+  }
+}
+
 function renderFurnPickerView(root) {
   const space = currentSpace();
   const room = space.rooms.find(r => r.id === ui.roomId);
   if (!room) { ui.view = 'floor'; render(); return; }
   if (!ui.furnPicker) openFurnPicker(room.id);
   const picker = ui.furnPicker;
+  const tab = normalizeFurnPickerTab(picker);
+  picker.tab = tab.key;
 
   const page = el('section', '', 'furn-picker-page');
   const head = el('div', '', 'furn-picker-head');
@@ -22288,89 +22342,7 @@ function renderFurnPickerView(root) {
     });
   };
 
-  if (picker.tab === 'syscab') {
-    const grid = el('div', '', 'furn-picker-grid');
-    const sysDesignCard = el('button', '', 'furn-svg-card furn-design-card');
-    sysDesignCard.id = 'picker-design-syscab-card';
-    sysDesignCard.type = 'button';
-    const dThumb = el('div', '', 'furn-svg-thumb');
-    dThumb.append(renderIcon({ src: 'design', index: 1 }, 60));
-    sysDesignCard.append(
-      dThumb,
-      el('span', '✏️ 自己組系統櫃', 'furn-svg-card-name'),
-      el('span', '拼裝高櫃、地櫃、吊櫃', 'furn-svg-card-dim')
-    );
-    sysDesignCard.onclick = () => {
-      ui.furnPicker = null;
-      openSystemCabinetDesigner({ roomId: room.id });
-    };
-    grid.append(sysDesignCard);
-
-    const sysCards = [
-      { key: null, name: '空白系統櫃設計', desc: '自由組合地櫃／高櫃／吊櫃' },
-      { key: 'wardrobe', name: '衣櫃牆範本', desc: '高櫃×3 ＋ 上方吊櫃×3' },
-      { key: 'kitchen', name: '廚房系統櫃', desc: '地櫃×4 ＋ 吊櫃×4' },
-      { key: 'desk', name: '書桌區系統櫃', desc: '兩側高櫃 ＋ 中間吊櫃' }
-    ];
-    for (const sc of sysCards) {
-      const card = el('button', '', 'furn-svg-card');
-      card.type = 'button';
-      const thumb = el('div', '', 'furn-svg-thumb');
-      const sysBadge = el('span', '', 'furn-card-icon-badge');
-      sysBadge.append(renderIcon({ src: 'furn2', index: 9 }));
-      thumb.append(sysBadge, createFurnitureFrontSvg({
-        kind: 'wardrobe',
-        size: { w: 150, d: 58, h: 200 },
-        layout: buildCabinetLayoutFromTemplate('shelves-drawers-shelves', 150, 58, 200, 2)
-      }, { compact: true, showNumbers: false }));
-      card.append(thumb, el('span', sc.name, 'furn-svg-card-name'), el('span', sc.desc, 'furn-svg-card-dim'));
-      card.onclick = () => {
-        ui.furnPicker = null;
-        openSystemCabinetDesigner({ roomId: room.id, templateKey: sc.key || undefined });
-      };
-      grid.append(card);
-    }
-    page.append(grid);
-    root.append(page);
-    return;
-  }
-
-  // 組合本頁卡片（日常精選 + 規格庫）
-  const grid = el('div', '', 'furn-picker-grid');
-  const catalogCards = FURN_PICKER_CATALOG.filter(c => c.tab === picker.tab);
-  const presetCards = getFurnPickerPresetsForTab(picker.tab);
-  const usedNames = new Set(catalogCards.map(c => c.title));
-
-  const cards = [
-    ...catalogCards,
-    ...presetCards.filter(p => !usedNames.has(p.name)).map(p => ({
-      id: `preset:${p.id}`,
-      presetId: p.id,
-      ...(picker.tab === 'box' ? { boxPreset: p } : {}),
-      tab: picker.tab,
-      title: p.name,
-      defaultName: p.name.replace(/\s*\d+(?:\.\d+)?×\d+(?:\.\d+)?×\d+(?:\.\d+)?.*$/, '').trim() || p.name,
-      kind: p.kind || 'shelf',
-      w: Number(p.size?.w) || 80,
-      d: Number(p.size?.d) || 35,
-      h: Number(p.size?.h) || 180,
-      layers: Array.isArray(p.levels) && p.levels.length ? p.levels.length : 4,
-      cabinetTemplate: p.cabinetTemplate || null,
-      layout: p.layout ? JSON.parse(JSON.stringify(p.layout)) : null,
-      boardThickness: p.boardThickness,
-      hasBottomBoard: p.hasBottomBoard,
-      drawerMode: p.kind === 'drawers',
-      door: p.kind === 'drycab' ? 'left' : (p.cabinetTemplate ? 'double' : 'none'),
-      hasCountOption: ['shelf', 'wardrobe', 'cabinet', 'drawers', 'drycab'].includes(p.kind) && !p.cabinetTemplate && !(p.layout && Array.isArray(p.layout.columns)),
-      hasDoorOption: ['wardrobe', 'cabinet', 'drycab'].includes(p.kind),
-      countLabel: p.kind === 'drawers' ? '抽' : '格',
-      iconRef: p.iconRef ? cloneIconRef(p.iconRef) : null,
-      stackable: Boolean(p.stackable),
-      ...(p.kind === 'chair' ? { noCollide: Boolean(p.noCollide) } : {})
-    }))
-  ];
-
-  if (picker.tab === 'cabinet') {
+  const createCabinetDesignCard = () => {
     const cabDesignCard = el('button', '', 'furn-svg-card furn-design-card' + (picker.designMode ? ' selected' : ''));
     cabDesignCard.id = 'picker-design-cabinet-card';
     cabDesignCard.type = 'button';
@@ -22393,10 +22365,10 @@ function renderFurnPickerView(root) {
         }
       });
     };
-    grid.append(cabDesignCard);
-  }
+    return cabDesignCard;
+  };
 
-  for (const item of cards) {
+  const createItemCard = item => {
     const isSel = picker.selectedItem && picker.selectedItem.id === item.id;
     const card = el('button', '', 'furn-svg-card' + (isSel ? ' selected' : ''));
     card.type = 'button';
@@ -22412,30 +22384,83 @@ function renderFurnPickerView(root) {
     const iconBadge = el('span', '', 'furn-card-icon-badge');
     iconBadge.append(createComponentArtNode(previewDraft));
     thumb.append(iconBadge, createFurnitureFrontSvg(previewDraft, { compact: true, doorsClosed: true, showNumbers: true }));
+    if (item.isMine) thumb.append(el('span', '我的', 'furn-card-mine'));
     card.append(
       thumb,
       el('span', item.title, 'furn-svg-card-name'),
       el('span', `${formatCmValue(item.w)}×${formatCmValue(item.d)}×${formatCmValue(item.h)}`, 'furn-svg-card-dim')
     );
     card.onclick = () => selectPickerItem(item);
-    grid.append(card);
-  }
+    return card;
+  };
 
-  if (picker.tab === 'mine') {
-    const manageCard = el('button', '', 'furn-svg-card');
-    manageCard.type = 'button';
-    manageCard.append(
-      el('span', '⚙️', 'preset-custom-plus'),
-      el('span', '管理規格庫', 'furn-svg-card-name'),
-      el('span', '新增／編輯規格', 'furn-svg-card-dim')
-    );
-    manageCard.onclick = () => openPresetManagerDialog();
-    grid.append(manageCard);
+  const jumps = tab.sections ? el('nav', '', 'furn-picker-jumps') : null;
+  if (jumps) {
+    jumps.setAttribute('aria-label', '段落跳轉');
+    page.append(jumps);
   }
-  page.append(grid);
+  for (const section of tab.sections || [tab]) {
+    const sectionKey = section.key;
+    const body = el('section', '', 'furn-picker-section');
+    if (jumps) {
+      const title = el('h3', section.label, 'furn-picker-section-title');
+      title.id = `picker-section-${sectionKey}`;
+      title.tabIndex = -1;
+      body.setAttribute('aria-labelledby', title.id);
+      body.append(title);
+      const jump = el('button', section.label);
+      jump.type = 'button';
+      jump.setAttribute('aria-controls', title.id);
+      jump.onclick = () => {
+        title.focus({ preventScroll: true });
+        title.scrollIntoView({ behavior: prefersReducedMotionNow() ? 'auto' : 'smooth', block: 'start' });
+      };
+      jumps.append(jump);
+    }
+    const grid = el('div', '', 'furn-picker-grid');
+    body.append(grid);
+    page.append(body);
+    if (sectionKey === 'syscab') {
+      appendFurnPickerSystemCards(grid, room);
+      grid.append(createCabinetDesignCard());
+      if (picker.designMode && typeof renderInlineCustomCabinetDesigner === 'function') {
+        renderInlineCustomCabinetDesigner(body, picker, space, room);
+      }
+      continue;
+    }
 
-  if (picker.tab === 'cabinet' && picker.designMode && typeof renderInlineCustomCabinetDesigner === 'function') {
-    renderInlineCustomCabinetDesigner(page, picker, space, room);
+    const catalog = FURN_PICKER_CATALOG.filter(c => c.section === sectionKey);
+    const usedNames = new Set(catalog.map(c => c.title));
+    const presets = getFurnPickerPresetsForSection(sectionKey, space)
+      .filter(p => !p.builtIn || !usedNames.has(p.name))
+      .map(p => ({
+        id: `preset:${p.id}`,
+        presetId: p.id,
+        ...(sectionKey === 'box' ? { boxPreset: p } : {}),
+        isMine: !p.builtIn,
+        title: p.name,
+        defaultName: p.name.replace(/\s*\d+(?:\.\d+)?×\d+(?:\.\d+)?×\d+(?:\.\d+)?.*$/, '').trim() || p.name,
+        kind: p.kind || 'shelf',
+        w: Number(p.size?.w) || 80,
+        d: Number(p.size?.d) || 35,
+        h: Number(p.size?.h) || 180,
+        layers: Array.isArray(p.levels) && p.levels.length ? p.levels.length : 4,
+        cabinetTemplate: p.cabinetTemplate || null,
+        layout: p.layout ? JSON.parse(JSON.stringify(p.layout)) : null,
+        boardThickness: p.boardThickness,
+        hasBottomBoard: p.hasBottomBoard,
+        drawerMode: p.kind === 'drawers',
+        door: p.kind === 'drycab' ? 'left' : (p.cabinetTemplate ? 'double' : 'none'),
+        hasCountOption: ['shelf', 'wardrobe', 'cabinet', 'drawers', 'drycab'].includes(p.kind) && !p.cabinetTemplate && !(p.layout && Array.isArray(p.layout.columns)),
+        hasDoorOption: ['wardrobe', 'cabinet', 'drycab'].includes(p.kind),
+        countLabel: p.kind === 'drawers' ? '抽' : '格',
+        iconRef: p.iconRef ? cloneIconRef(p.iconRef) : null,
+        stackable: Boolean(p.stackable),
+        ...(p.kind === 'chair' ? { noCollide: Boolean(p.noCollide) } : {})
+      }));
+    for (const item of [...presets.filter(p => p.isMine), ...catalog, ...presets.filter(p => !p.isMine)]) {
+      grid.append(createItemCard(item));
+    }
   }
 
   // 下半部展開「確認」區（不跳頁）
@@ -22618,6 +22643,11 @@ function renderFurnPickerView(root) {
     page.append(confirmBox);
   }
 
+  const manageLibrary = el('button', '⚙ 規格庫', 'furn-picker-adv');
+  manageLibrary.type = 'button';
+  manageLibrary.setAttribute('aria-label', '⚙ 規格庫（管理規格庫）');
+  manageLibrary.onclick = () => openPresetManagerDialog();
+  page.append(manageLibrary);
   root.append(page);
 }
 
