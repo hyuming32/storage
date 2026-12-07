@@ -1692,11 +1692,14 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .room-contents .room-contents-box-list{padding-left:28px}
 .room-contents-row:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .group-mod-cell.picker-hover-hl{outline:3px solid var(--highlight);outline-offset:-3px;z-index:5}
+#top-bar{padding-top:12px}
+.app-version-tag{position:absolute;left:8px;top:2px;z-index:1;font-size:9px;line-height:1;font-weight:700;color:var(--muted,#888);letter-spacing:.02em;white-space:nowrap;pointer-events:none}
 </style>
 
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v34</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
