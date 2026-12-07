@@ -1287,9 +1287,19 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .ghost-front-indicator.side-top{top:2px;left:20%;right:20%;height:4px}
 .ghost-front-indicator.side-left{left:2px;top:20%;bottom:20%;width:4px}
 .ghost-front-indicator.side-right{right:2px;top:20%;bottom:20%;width:4px}
-.ghost-align-guide{position:absolute;pointer-events:none;z-index:15}
-.ghost-align-guide.vertical{top:0;bottom:0;border-left:2px dashed #2a9d8f}
-.ghost-align-guide.horizontal{left:0;right:0;border-top:2px dashed #2a9d8f}
+.room-snap-guides{position:absolute;inset:0;z-index:16;pointer-events:none;color:#e32181}
+.room-snap-line,.room-snap-measure{position:absolute;border-color:currentColor;border-style:solid;border-width:0}
+.room-snap-line.horizontal,.room-snap-measure.horizontal{border-top-width:1px}
+.room-snap-line.vertical,.room-snap-measure.vertical{border-left-width:1px}
+.room-snap-line.dashed{border-style:dashed}
+.room-snap-measure::before,.room-snap-measure::after{content:"";position:absolute;width:4px;height:4px;border:solid currentColor;border-width:1px 1px 0 0}
+.room-snap-measure.horizontal::before{left:0;top:0;transform:translateY(-50%) rotate(-135deg)}
+.room-snap-measure.horizontal::after{right:0;top:0;transform:translateY(-50%) rotate(45deg)}
+.room-snap-measure.vertical::before{top:0;left:0;transform:translateX(-50%) rotate(-45deg)}
+.room-snap-measure.vertical::after{bottom:0;left:0;transform:translateX(-50%) rotate(135deg)}
+.room-snap-label{position:absolute;padding:1px 4px;border-radius:4px;background:#ae125d;color:white;font:700 10px/14px system-ui,sans-serif;white-space:nowrap}
+.room-snap-measure.horizontal .room-snap-label{left:50%;top:-3px;transform:translate(-50%,-100%)}
+.room-snap-measure.vertical .room-snap-label{left:4px;top:50%;transform:translateY(-50%)}
 .ghost-place-bar{position:sticky;top:var(--sticky-top-offset,48px);z-index:185;width:100%;max-width:100%;background:var(--panel);border:2px solid var(--accent);border-radius:12px;box-shadow:0 6px 18px #0003;padding:7px 9px;display:grid;gap:5px;margin-bottom:8px;box-sizing:border-box}
 .ghost-place-bar.is-invalid{border-color:var(--danger)}
 .ghost-place-info{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;padding:0 2px;flex-wrap:wrap}
@@ -1760,7 +1770,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v45</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v46</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -14690,7 +14700,7 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
     isBox: true,
     allowFitOverride: Boolean(opts?.allowFitOverride),
     ...(opts?.targetCompId ? { targetCompId: opts.targetCompId } : {}),
-    ...(targetPos ? { pos: targetPos, exactPos: false } : {})
+    ...(targetPos ? { pos: targetPos, exactPos: Boolean(opts?.exactPos) } : {})
   }, reqSlot, box.id);
   if (!fit.ok) return fit;
 
@@ -14701,7 +14711,8 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
 
   if (oldLoc.componentId === targetComponentId && oldLoc.slot !== 'floor' && finalSlot !== 'floor' && sameTargetLevel) {
     const origPos = getComponentPosition(box);
-    if (origPos && Math.abs(finalPos.x - origPos.x) < 1 && Math.abs(finalPos.y - origPos.y) < 1 && oldLoc.stackOrder === nextOrder) {
+    const moveEps = opts?.exactPos ? ROOM_GRID_EPS : 1;
+    if (origPos && Math.abs(finalPos.x - origPos.x) < moveEps && Math.abs(finalPos.y - origPos.y) < moveEps && oldLoc.stackOrder === nextOrder) {
       return { ok: false, noMove: true, reason: '沒有移動：位置與原位相同' };
     }
   }
@@ -14864,7 +14875,7 @@ function canMoveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel
     isBox: false,
     allowFitOverride: Boolean(opts?.allowFitOverride),
     ...(opts?.targetCompId ? { targetCompId: opts.targetCompId } : {}),
-    ...(targetPos ? { pos: targetPos, exactPos: false } : {})
+    ...(targetPos ? { pos: targetPos, exactPos: Boolean(opts?.exactPos) } : {})
   }, spec.slot, childFurn.id);
 }
 
@@ -15000,7 +15011,8 @@ function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, t
 
   if (oldLoc.componentId === targetComponentId && oldLoc.slot !== 'floor' && sameTargetLevel) {
     const origPos = getComponentPosition(childFurn);
-    if (origPos && Math.abs(finalPos.x - origPos.x) < 1 && Math.abs(finalPos.y - origPos.y) < 1 && oldLoc.stackOrder === nextOrder) {
+    const moveEps = opts?.exactPos ? ROOM_GRID_EPS : 1;
+    if (origPos && Math.abs(finalPos.x - origPos.x) < moveEps && Math.abs(finalPos.y - origPos.y) < moveEps && oldLoc.stackOrder === nextOrder) {
       return { ok: false, noMove: true, reason: '沒有移動：位置與原位相同' };
     }
   }
@@ -15082,7 +15094,7 @@ function checkComponentFitInLevel(space, comp, targetFurn, level, targetSlot = '
     isBox: true,
     allowFitOverride: Boolean(opts?.allowFitOverride),
     ...(opts?.targetCompId ? { targetCompId: opts.targetCompId } : {}),
-    ...(targetPos ? { pos: targetPos, exactPos: false } : {})
+    ...(targetPos ? { pos: targetPos, exactPos: Boolean(opts?.exactPos) } : {})
   }, targetSlot, comp.id);
 }
 
@@ -15602,14 +15614,8 @@ function getRoomCollisionTargetsForItem(space, item, rect, opts = {}) {
   }];
 }
 
-function canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, rows, opts = {}) {
-  if (!rect || ![rect.x, rect.y, rect.w, rect.h].every(Number.isFinite) ||
-      rect.x < -ROOM_GRID_EPS || rect.y < -ROOM_GRID_EPS ||
-      rect.x + rect.w > cols + ROOM_GRID_EPS || rect.y + rect.h > rows + ROOM_GRID_EPS) return false;
-  if (!isRectInsideLocalRects(rect, localRects)) return false;
+function* roomCollisionObstacles(roomFurn, ignoreId, movingItem, opts) {
   const space = opts.space || null;
-  const movingItem = opts.item || (ignoreId ? (roomFurn || []).find(x => x && x.id === ignoreId) : null);
-  const movingTargets = getRoomCollisionTargetsForItem(space, movingItem, rect, opts);
   const ignoreIds = Array.isArray(opts.ignoreIds) ? opts.ignoreIds : null;
 
   for (const other of (roomFurn || [])) {
@@ -15630,20 +15636,63 @@ function canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, row
     if (isNoCollideComponent(movingItem) || isNoCollideComponent(other)) continue;
     const oRect = getItemRects(other)[0];
     if (!oRect) continue;
-    const otherTargets = getRoomCollisionTargetsForItem(space, other, oRect, opts);
-    for (const mt of movingTargets) {
-      for (const ot of otherTargets) {
-        if (mt.id && ot.id && mt.id === ot.id) continue;
-        if (movingItem?.pegMount?.type === 'wall' && !ot.wall) continue;
-        if (other.pegMount?.type === 'wall' && !mt.wall) continue;
-        if (mt.groupId && ot.groupId && mt.groupId === ot.groupId) continue;
-        if (rectOverlapsEps(mt.rect, ot.rect) && heightRangesOverlap(mt.hRange, ot.hRange)) {
-          return false;
-        }
-      }
+    for (const target of getRoomCollisionTargetsForItem(space, other, oRect, opts)) {
+      if (movingItem?.pegMount?.type === 'wall' && !target.wall) continue;
+      yield { target, wallPegboard: other.pegMount?.type === 'wall' };
+    }
+  }
+}
+
+function roomCollisionTargetsMatch(moving, obstacle) {
+  const { target, wallPegboard } = obstacle;
+  return !(moving.id && target.id && moving.id === target.id) &&
+    !(wallPegboard && !moving.wall) &&
+    !(moving.groupId && target.groupId && moving.groupId === target.groupId) &&
+    heightRangesOverlap(moving.hRange, target.hRange);
+}
+
+function canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, rows, opts = {}) {
+  if (!rect || ![rect.x, rect.y, rect.w, rect.h].every(Number.isFinite) ||
+      rect.x < -ROOM_GRID_EPS || rect.y < -ROOM_GRID_EPS ||
+      rect.x + rect.w > cols + ROOM_GRID_EPS || rect.y + rect.h > rows + ROOM_GRID_EPS) return false;
+  if (opts.dragCollision?.(rect.x, rect.y) || !isRectInsideLocalRects(rect, localRects)) return false;
+  if (opts.dragCollision) return true;
+  const space = opts.space || null;
+  const movingItem = opts.item || (ignoreId ? (roomFurn || []).find(x => x && x.id === ignoreId) : null);
+  const movingTargets = getRoomCollisionTargetsForItem(space, movingItem, rect, opts);
+  for (const obstacle of roomCollisionObstacles(roomFurn, ignoreId, movingItem, opts)) {
+    for (const target of movingTargets) {
+      if (rectOverlapsEps(target.rect, obstacle.target.rect) && roomCollisionTargetsMatch(target, obstacle)) return false;
     }
   }
   return true;
+}
+
+function roomDragPlacementValidator(roomFurn, ignoreId, footprint, localRects, cols, rows, opts) {
+  // Each collision pair defines the range of top-left positions that overlap.
+  // During a drag the footprint and its height stay fixed, even for grouped furniture.
+  const moving = getRoomCollisionTargetsForItem(opts.space, opts.item, { ...footprint, x: 0, y: 0 }, opts);
+  const blocked = [];
+  const eps = ROOM_GRID_EPS + 1e-9;
+  for (const obstacle of roomCollisionObstacles(roomFurn, ignoreId, opts.item, opts)) {
+    const b = obstacle.target.rect;
+    for (const target of moving) {
+      if (!roomCollisionTargetsMatch(target, obstacle)) continue;
+      const a = target.rect;
+      blocked.push({
+        left: b.x + eps - a.x - a.w,
+        right: b.x + b.w - eps - a.x,
+        top: b.y + eps - a.y - (a.d ?? a.h),
+        bottom: b.y + (b.d ?? b.h) - eps - a.y
+      });
+    }
+  }
+  const dragCollision = (x, y) => blocked.some(b => x > b.left && x < b.right && y > b.top && y < b.bottom);
+  const validationOpts = { ...opts, dragCollision };
+  const isValid = rect => canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, rows, validationOpts);
+  isValid.allBlocked = (left, right, top, bottom) =>
+    blocked.some(b => left > b.left && right < b.right && top > b.top && bottom < b.bottom);
+  return isValid;
 }
 
 function roomPlacementEdges(items, localRects, ignoreId) {
@@ -15672,33 +15721,230 @@ function roomPlacementEdges(items, localRects, ignoreId) {
   return edges;
 }
 
-function snapRoomPlacement(rect, edges, isValid) {
-  const grid = { ...rect, x: Math.round(rect.x), y: Math.round(rect.y), guides: [] };
-  const candidates = (axis, size, crossAxis, crossSize) => {
-    const options = new Map();
-    for (const { pos, start, end } of edges[axis]) {
-      if (rect[crossAxis] + rect[crossSize] < start - 0.5 || rect[crossAxis] > end + 0.5) continue;
-      for (const value of [pos, pos - rect[size]]) {
-        if (Math.abs(value - rect[axis]) >= 0.5) continue;
-        options.set(value, { value, guide: { axis, pos } });
+function roomDragReferences(items, localRects, ignoreId) {
+  const objects = items.filter(item => ignoreId == null || item.id !== ignoreId).flatMap(getItemRects);
+  const walls = { x: [], y: [] };
+  localRects.forEach((rect, index) => {
+    const edges = computeRectOuterEdges(localRects, index);
+    const add = (axis, pos, side, spans) => {
+      for (const [start, end] of spans) walls[axis].push({ pos, side, start, end });
+    };
+    add('x', rect.x, 0, edges.left);
+    add('x', rect.x + rect.w, 1, edges.right);
+    add('y', rect.y, 0, edges.top);
+    add('y', rect.y + rect.h, 1, edges.bottom);
+  });
+  return { objects, walls };
+}
+
+function roomSnapCandidates(rect, { objects, walls, alignmentBounds }, axis, scale) {
+  const cross = axis === 'x' ? 'y' : 'x';
+  const size = axis === 'x' ? 'w' : 'h';
+  const crossSize = axis === 'x' ? 'h' : 'w';
+  const start = rect[axis];
+  const extent = rect[size];
+  const crossStart = rect[cross];
+  const crossEnd = crossStart + rect[crossSize];
+  const tolerance = 8 / scale[axis];
+  const near = 112;
+  const gap = (a, b, c, d) => Math.max(c - b, a - d, 0);
+  const nearby = objects.filter(other =>
+    gap(start, start + extent, other[axis], other[axis] + other[size]) * scale[axis] <= near &&
+    gap(crossStart, crossEnd, other[cross], other[cross] + other[crossSize]) * scale[cross] <= near);
+  const options = new Map();
+  const rank = { spacing: 0, wallDistance: 1, edge: 2, wall: 2, center: 3 };
+  const add = (value, guide, proximity = 0) => {
+    const distance = Math.abs(value - start) * scale[axis];
+    if (distance > 8 + 1e-7) return;
+    const key = Math.round(value * 1e7);
+    const previous = options.get(key);
+    if (!previous || rank[guide.type] < rank[previous.guide.type] ||
+        (rank[guide.type] === rank[previous.guide.type] && proximity < previous.proximity)) {
+      options.set(key, { value, distance, proximity, guide: { ...guide, axis } });
+    }
+  };
+
+  for (const other of alignmentBounds ? [...nearby, alignmentBounds] : nearby) {
+    const from = other[cross];
+    const to = from + other[crossSize];
+    const proximity = gap(crossStart, crossEnd, from, to);
+    for (const own of [0, 0.5, 1]) {
+      for (const ref of [0, 0.5, 1]) {
+        const pos = other[axis] + other[size] * ref;
+        add(pos - extent * own, { type: own === 0.5 || ref === 0.5 ? 'center' : 'edge', pos, from, to }, proximity);
       }
     }
-    return [...options.values()].sort((a, b) => Math.abs(a.value - rect[axis]) - Math.abs(b.value - rect[axis]));
+  }
+
+  const overlapsLane = (a, b) => Math.min(a[cross] + a[crossSize], b[cross] + b[crossSize]) >
+    Math.max(a[cross], b[cross]) + ROOM_GRID_EPS;
+  const lane = nearby.filter(other => overlapsLane(rect, other));
+  const neighbors = (lo, hi, item) => {
+    let before = null;
+    let after = null;
+    for (const other of lane) {
+      if (other === item || !overlapsLane(item, other)) continue;
+      const a = other[axis];
+      const b = a + other[size];
+      if (b <= lo + tolerance && (!before || b > before[axis] + before[size])) before = other;
+      if (a >= hi - tolerance && (!after || a < after[axis])) after = other;
+    }
+    return { before, after };
   };
-  const xs = candidates('x', 'w', 'y', 'h');
-  const ys = candidates('y', 'h', 'x', 'w');
-  for (const x of xs) {
-    for (const y of ys) {
-      const candidate = { ...grid, x: x.value, y: y.value, guides: [x.guide, y.guide] };
-      if (isValid(candidate)) return candidate;
+  const { before, after } = neighbors(start, start + extent, rect);
+  const addSpacing = (value, distance, segments) => {
+    if (distance > ROOM_GRID_EPS && distance * scale[axis] <= near) {
+      add(value, { type: 'spacing', distance, segments });
+    }
+  };
+  if (before && after && before !== after && overlapsLane(before, after)) {
+    const left = before[axis] + before[size];
+    const right = after[axis];
+    const distance = (right - left - extent) / 2;
+    const value = left + distance;
+    addSpacing(value, distance, [[left, value, before], [value + extent, right, after]]);
+  }
+  if (before) {
+    const previous = neighbors(before[axis], before[axis] + before[size], before).before;
+    if (previous) {
+      const end = before[axis] + before[size];
+      const previousEnd = previous[axis] + previous[size];
+      const distance = before[axis] - previousEnd;
+      addSpacing(end + distance, distance, [[previousEnd, before[axis], previous, before], [end, end + distance, before]]);
     }
   }
-  for (const option of [...xs, ...ys].sort((a, b) =>
-    Math.abs(a.value - rect[a.guide.axis]) - Math.abs(b.value - rect[b.guide.axis]))) {
-    const candidate = { ...grid, [option.guide.axis]: option.value, guides: [option.guide] };
-    if (isValid(candidate)) return candidate;
+  if (after) {
+    const end = after[axis] + after[size];
+    const next = neighbors(after[axis], end, after).after;
+    if (next) {
+      const distance = next[axis] - end;
+      const value = after[axis] - distance - extent;
+      addSpacing(value, distance, [[end, next[axis], next, after], [value + extent, after[axis], after]]);
+    }
   }
-  return grid;
+
+  for (const wall of walls[axis]) {
+    if (gap(crossStart, crossEnd, wall.start, wall.end) > tolerance) continue;
+    const pos = wall.pos;
+    const direction = wall.side ? -1 : 1;
+    const offset = wall.side * extent;
+    const crossPoint = Math.max(wall.start, Math.min(wall.end, (crossStart + crossEnd) / 2));
+    add(pos - offset, { type: 'wall', pos, from: crossPoint, to: crossPoint });
+    for (const other of nearby) {
+      const from = Math.max(wall.start, other[cross]);
+      const to = Math.min(wall.end, other[cross] + other[crossSize]);
+      if (to <= from) continue;
+      const edge = other[axis] + wall.side * other[size];
+      const distance = (edge - pos) * direction;
+      if (distance <= ROOM_GRID_EPS || distance * scale[axis] > near) continue;
+      add(edge - offset, { type: 'wallDistance', distance, pos: edge, from, to, segments: [
+        [Math.min(pos, edge), Math.max(pos, edge), other, other],
+        [Math.min(pos, edge), Math.max(pos, edge)]
+      ] });
+    }
+  }
+
+  return [...options.values()].sort((a, b) => a.distance - b.distance ||
+    rank[a.guide.type] - rank[b.guide.type] || a.proximity - b.proximity);
+}
+
+function snapRoomPlacement(rect, refs, isValid, scale, gridFallback = true) {
+  const raw = { ...rect, guides: [] };
+  if (!scale || !(scale.x > 0 && scale.y > 0)) return raw;
+  const grid = gridFallback ? { ...raw, x: Math.round(rect.x), y: Math.round(rect.y) } : raw;
+  const xs = roomSnapCandidates(rect, refs, 'x', scale);
+  const ys = refs.horizontalOnly ? [] : roomSnapCandidates(rect, refs, 'y', scale);
+  if (isValid.allBlocked) {
+    const x = [raw.x, grid.x, ...xs.map(option => option.value)];
+    const y = [raw.y, grid.y, ...ys.map(option => option.value)];
+    if (isValid.allBlocked(Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y))) return raw;
+  }
+  let best = null;
+  let bestDistance = Infinity;
+  for (const x of xs) {
+    if (x.distance + (ys[0]?.distance || 0) >= bestDistance) break;
+    for (const y of ys) {
+      const distance = x.distance + y.distance;
+      if (distance >= bestDistance) break;
+      const candidate = { ...raw, x: x.value, y: y.value, guides: [x.guide, y.guide] };
+      if (!isValid(candidate)) continue;
+      best = candidate;
+      bestDistance = distance;
+      break;
+    }
+  }
+  if (best) return best;
+  for (const { value, guide } of [...xs, ...ys].sort((a, b) => a.distance - b.distance)) {
+    const candidate = { ...grid, [guide.axis]: value, guides: [guide] };
+    if (isValid(candidate)) return candidate;
+    const freeAxis = { ...raw, [guide.axis]: value, guides: [guide] };
+    if (gridFallback && isValid(freeAxis)) return freeAxis;
+  }
+  return gridFallback && isValid(grid) ? grid : raw;
+}
+
+function drawRoomSnapGuides(layer, pose, width, height, cellCm) {
+  layer.replaceChildren();
+  layer.hidden = !pose?.guides?.length;
+  if (layer.hidden) return;
+  const position = (node, axis, along, across, length) => {
+    const vertical = axis === 'y';
+    const a = vertical ? height : width;
+    const b = vertical ? width : height;
+    node.style[vertical ? 'top' : 'left'] = `${along / a * 100}%`;
+    node.style[vertical ? 'left' : 'top'] = `${across / b * 100}%`;
+    node.style[vertical ? 'height' : 'width'] = `${length / a * 100}%`;
+    layer.append(node);
+  };
+  for (const guide of pose.guides) {
+    const { axis, type } = guide;
+    const cross = axis === 'x' ? 'y' : 'x';
+    const size = axis === 'x' ? 'h' : 'w';
+    if (guide.segments) {
+      guide.segments.forEach(([start, end, first = pose, second = pose], index) => {
+        const lo = Math.max(first[cross], second[cross]);
+        const hi = Math.min(first[cross] + first[size], second[cross] + second[size]);
+        const across = (lo + hi) / 2;
+        const line = el('div', '', `room-snap-measure ${axis === 'y' ? 'vertical' : 'horizontal'}`);
+        if (index === 1) {
+          const prefix = type === 'spacing' ? '⟷ 等距' : '離牆';
+          line.append(el('span', `${prefix} ${formatCmValue(guide.distance * cellCm)} cm`, 'room-snap-label'));
+        }
+        position(line, axis, start, across, end - start);
+      });
+    }
+    if (Number.isFinite(guide.pos)) {
+      const from = Math.min(pose[cross], guide.from);
+      const to = Math.max(pose[cross] + pose[size], guide.to);
+      const line = el('div', '', `room-snap-line ${axis === 'x' ? 'vertical' : 'horizontal'}${type === 'center' ? ' dashed' : ''}`);
+      position(line, cross, from, guide.pos, to - from);
+    }
+  }
+}
+
+function hostDragReferences(space, host, level, ignoreId, horizontalOnly = false) {
+  const spec = getSlotSpec(space, host, level, 'auto');
+  const bounds = { x: 0, y: 0, w: spec.w, h: horizontalOnly ? 1 : spec.d };
+  const items = getLevelStacks2D(space, host.id, level, ignoreId).map(stack => ({
+    x: stack.x, y: horizontalOnly ? 0 : stack.y, w: stack.w, h: horizontalOnly ? 1 : stack.d
+  }));
+  const refs = roomDragReferences(items, [bounds]);
+  refs.alignmentBounds = bounds;
+  refs.horizontalOnly = horizontalOnly;
+  return refs;
+}
+
+function isFitAtSnapPosition(fit, pose) {
+  return fit.ok && !fit.stacked && fit.pos?.x === pose.x && fit.pos?.y === pose.y;
+}
+
+function roomSnapScale(canvas, cols, rows) {
+  const bounds = canvas?.getBoundingClientRect();
+  return bounds && { x: bounds.width / cols, y: bounds.height / rows };
+}
+
+function roomSnapEnabled() {
+  return state.prefs?.roomSnapEnabled !== false;
 }
 
 function roomPlacementAxes(items, w, h, localRects, cols, rows, ignoreId) {
@@ -17028,6 +17274,9 @@ function renderGridBoard(root, opts) {
     canvas.append(vEl);
   }
 
+  const snapGuideLayer = el('div', '', 'room-snap-guides');
+  snapGuideLayer.hidden = true;
+  if (snapItemPosition || onGhostDrag) canvas.append(snapGuideLayer);
   let ghosts = [];
   function showGhosts(rects, valid) {
     while (ghosts.length < rects.length) {
@@ -17054,6 +17303,7 @@ function renderGridBoard(root, opts) {
   }
   function clearGhosts() {
     while (ghosts.length) ghosts.pop().remove();
+    drawRoomSnapGuides(snapGuideLayer);
   }
 
   // 多選合併框選矩形（當 marqueeSelect 開啟時，在畫布空白處拖曳框選多個相鄰家具）
@@ -17422,7 +17672,7 @@ function renderGridBoard(root, opts) {
             const raw = { ...itemRect,
               x: (ev.clientX - baseLeft - offsetX) / curCellW,
               y: (ev.clientY - baseTop - offsetY) / curCellH };
-            const snapped = snapItemPosition?.(item, raw) || { x: Math.round(raw.x), y: Math.round(raw.y) };
+            const snapped = snapItemPosition?.(item, raw, { x: curCellW, y: curCellH }) || { x: Math.round(raw.x), y: Math.round(raw.y) };
             const dx = snapped.x - itemRect.x;
             const dy = snapped.y - itemRect.y;
             if (mergeTargetId) {
@@ -17434,6 +17684,7 @@ function renderGridBoard(root, opts) {
               curValid = validateItemRects(item, curRects);
               showGhosts(curRects, curValid);
             }
+            drawRoomSnapGuides(snapGuideLayer, !mergeTargetId && curValid ? snapped : null, cols, rows, cellCm);
           };
 
           const cleanup = () => {
@@ -17565,12 +17816,6 @@ function renderGridBoard(root, opts) {
   // 半透明試擺方塊與吸附對齊線
   if (ghostPlacement) {
     const gp = ghostPlacement;
-    for (const guide of (gp.alignGuides || [])) {
-      const gEl = el('div', '', `ghost-align-guide ${guide.axis === 'x' ? 'vertical' : 'horizontal'}`);
-      if (guide.axis === 'x') gEl.style.left = `${(guide.pos / cols) * 100}%`;
-      else gEl.style.top = `${(guide.pos / rows) * 100}%`;
-      canvas.append(gEl);
-    }
     const ghostBlock = el('div', '', 'ghost-place-block' + (gp.valid === false ? ' invalid' : ''));
     if (Math.min(gp.w, gp.h) < 0.5) ghostBlock.classList.add('room-thin-block');
     ghostBlock.id = 'ghost-place-block';
@@ -17603,7 +17848,8 @@ function renderGridBoard(root, opts) {
           if (mv.pointerId !== pid) return;
           const dx = (mv.clientX - startX) / cellW;
           const dy = (mv.clientY - startY) / cellH;
-          onGhostDrag(origX + dx, origY + dy, false);
+          onGhostDrag(origX + dx, origY + dy, false, { x: cellW, y: cellH });
+          drawRoomSnapGuides(snapGuideLayer, { ...gp, guides: gp.valid ? gp.alignGuides : [] }, cols, rows, cellCm);
           ghostBlock.style.left = `${(gp.x / cols) * 100}%`;
           ghostBlock.style.top = `${(gp.y / rows) * 100}%`;
           ghostBlock.classList.toggle('invalid', gp.valid === false);
@@ -17616,7 +17862,9 @@ function renderGridBoard(root, opts) {
           try { ghostBlock.releasePointerCapture(pid); } catch {}
           const dx = (up.clientX - startX) / cellW;
           const dy = (up.clientY - startY) / cellH;
-          onGhostDrag(origX + dx, origY + dy, true);
+          drawRoomSnapGuides(snapGuideLayer);
+          if (up.type === 'pointerup') onGhostDrag(origX + dx, origY + dy, true, { x: cellW, y: cellH });
+          else onGhostDrag(origX, origY, true);
         };
         window.addEventListener('pointermove', onMv);
         window.addEventListener('pointerup', onUp);
@@ -18976,7 +19224,9 @@ function openMiniElevationPopup(rawHost, opts = {}) {
     popup.style.top = `${Math.max(8, Math.min(vh - pH - 8, Math.round(desiredTop)))}px`;
   }
 
+  const miniSnapLayer = el('div', '', 'room-snap-guides');
   popup._clearShadow = () => {
+    miniSnapLayer.remove();
     if (dropShadowEl) { dropShadowEl.remove(); dropShadowEl = null; }
     layerRefs.forEach(r => r.layerBox.classList.remove('mini-layer-hover'));
     cabTargetRefs.forEach(r => r.el.classList.remove('mini-layer-hover'));
@@ -19020,8 +19270,19 @@ function openMiniElevationPopup(rawHost, opts = {}) {
     const bRect = ref.bodyEl.getBoundingClientRect();
     const eff = getComponentEffectiveDimensions(space, activeDragComp);
     const relX = bRect.width > 0 ? Math.max(0, Math.min(1, (clientX - bRect.left) / bRect.width)) : 0;
-    const rawX = Math.round(relX * hostW - eff.w / 2);
-    const fit = checkComponentFitInLevel(space, activeDragComp, ref.section, ref.localLevel, 'auto', { x: rawX, y: 0 });
+    const rawX = relX * hostW - eff.w / 2;
+    const fitAt = (pos, exactPos) => checkComponentFitInLevel(
+      space, activeDragComp, ref.section, ref.localLevel, 'auto', pos, { exactPos }
+    );
+    const snapOn = roomSnapEnabled();
+    const pose = snapOn && snapRoomPlacement({ x: rawX, y: 0, w: eff.w, h: 1 },
+      hostDragReferences(space, ref.section, ref.localLevel, activeDragComp.id, true), candidate => {
+        const check = fitAt(candidate, true);
+        return isFitAtSnapPosition(check, candidate);
+      }, { x: bRect.width / hostW, y: ref.lvPx }, false);
+    const guided = Boolean(pose?.guides.length);
+    const exactPos = guided || !snapOn;
+    const fit = fitAt(guided ? pose : { x: rawX, y: 0 }, exactPos);
 
     ref.layerBox.classList.add('mini-layer-hover');
     dropShadowEl = el('div', '', 'mini-drop-shadow' + (!(fit.ok || fit.canOverride) ? ' invalid' : (fit.warn === 'tilt' ? ' warn' : '')));
@@ -19035,8 +19296,9 @@ function openMiniElevationPopup(rawHost, opts = {}) {
     dropShadowEl.style.width = `${Math.min(100, (eff.w / hostW) * 100)}%`;
     dropShadowEl.style.bottom = `${bottomPx}px`;
     dropShadowEl.style.height = `${Math.min(ref.lvPx - bottomPx, shadowH)}px`;
-    ref.bodyEl.append(dropShadowEl);
-    return { level: ref.localLevel, globalLevel: lvl, targetHost: ref.section, pos: fit.pos || { x: rawX, y: 0 }, fit };
+    ref.bodyEl.append(dropShadowEl, miniSnapLayer);
+    drawRoomSnapGuides(miniSnapLayer, guided && fit.ok ? pose : null, hostW, 1, 1);
+    return { level: ref.localLevel, globalLevel: lvl, targetHost: ref.section, pos: fit.pos || { x: rawX, y: 0 }, fit, exactPos };
   };
 
   popup._host = host;
@@ -19084,24 +19346,64 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
   const offsetY = startGrid ? startGrid.gy - footprint.y : 0;
   const localRects = roomCanvas && getRoomLocalRects(room, cols, rows);
   const roomFloor = roomCanvas && getRoomFloorComponents(space, room.id, comp.id);
-  const snapEdges = roomCanvas && roomPlacementEdges(getRoomDisplayItems(space, room.id), localRects, comp.id);
+  const isValidFloorDrop = roomCanvas && roomDragPlacementValidator(
+    roomFloor, comp.id, { w, h }, localRects, cols, rows, { space, cellCm, item: comp }
+  );
+  const snapRefs = roomCanvas && roomDragReferences(getRoomDisplayItems(space, room.id), localRects, comp.id);
+  const originChild = origin?.target?.closest('.fp-child-block');
+  const sourceLoc = originChild && getComponentSlotLocation(comp);
+  const sourceHost = sourceLoc?.componentId && getComponent(space, sourceLoc.componentId);
+  const sourceBlock = originChild?.closest('.grid-block');
+  const surfaceLevel = sourceHost && !isCustomCabinetView(sourceHost) &&
+    (sourceLoc.level ?? (sourceLoc.slot === 'top' ? ensureShelfLevels(sourceHost).length : null));
+  const surfaceSpec = sourceBlock && surfaceLevel && getSlotSpec(space, sourceHost, surfaceLevel, 'auto');
+  const surfaceRefs = surfaceSpec && hostDragReferences(space, sourceHost, surfaceLevel, comp.id);
+  const surfaceGuides = surfaceRefs && el('div', '', 'room-snap-guides');
+  const getSurfacePoint = (clientX, clientY, bounds) => hostScreenRatioToLocalCm(
+    (clientX - bounds.left) / bounds.width, (clientY - bounds.top) / bounds.height,
+    { w: surfaceSpec.w, d: surfaceSpec.d }, sourceHost.rotation
+  );
+  const startSurfacePoint = surfaceSpec && getSurfacePoint(origin.clientX, origin.clientY, sourceBlock.getBoundingClientRect());
+  const startSurfacePos = surfaceSpec && getComponentPosition(comp);
+  const getSurfaceDrop = (target, ev) => {
+    if (!surfaceRefs || !startSurfacePos || target?.id !== sourceHost.id || !sourceBlock.isConnected) return null;
+    const bounds = sourceBlock.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return null;
+    const point = getSurfacePoint(ev.clientX, ev.clientY, bounds);
+    const rot = normalizeRotation(sourceHost.rotation);
+    const quarterTurn = rot === 90 || rot === 270;
+    const raw = {
+      x: startSurfacePos.x + point.u - startSurfacePoint.u,
+      y: startSurfacePos.y + point.v - startSurfacePoint.v,
+      w: dim.w,
+      h: dim.d
+    };
+    const scale = { x: (quarterTurn ? bounds.height : bounds.width) / surfaceSpec.w,
+      y: (quarterTurn ? bounds.width : bounds.height) / surfaceSpec.d };
+    const isValid = pose => isFitAtSnapPosition(
+      checkComponentFitInLevel(space, comp, sourceHost, surfaceLevel, 'auto', pose, { exactPos: true }), pose
+    );
+    const pose = roomSnapEnabled() ? snapRoomPlacement(raw, surfaceRefs, isValid, scale, false) : raw;
+    return isValid(pose) ? { pose, rot, quarterTurn } : null;
+  };
   const floorPreview = roomCanvas && el('div', '', 'room-direct-preview');
   const floorGhost = roomCanvas && el('div', '', 'grid-ghost');
+  const floorGuides = roomCanvas && el('div', '', 'room-snap-guides');
   if (floorPreview) {
     if (Math.min(w, h) < 0.5) floorGhost.classList.add('room-thin-block');
-    floorPreview.append(floorGhost);
+    floorPreview.append(floorGhost, floorGuides);
   }
 
   const getFloorDrop = ev => {
     const point = clientPointToRoomGrid(room, ev.clientX, ev.clientY, roomCanvas);
     if (!point) return null;
-    const isValid = rect => canPlaceFurnitureInRoom(roomFloor, comp.id, rect, localRects, cols, rows, { space, cellCm, item: comp });
-    const drop = snapRoomPlacement({ x: point.gx - offsetX, y: point.gy - offsetY, w, h, rotation }, snapEdges, isValid);
+    const raw = { x: point.gx - offsetX, y: point.gy - offsetY, w, h, rotation };
+    const drop = roomSnapEnabled() ? snapRoomPlacement(raw, snapRefs, isValidFloorDrop, roomSnapScale(roomCanvas, cols, rows)) : raw;
     const { x, y } = drop;
     let reason = '';
     if (x < -ROOM_GRID_EPS || y < -ROOM_GRID_EPS || x + w > cols + ROOM_GRID_EPS || y + h > rows + ROOM_GRID_EPS) reason = '超出房間邊界，已彈回原位';
     else if (!isRectInsideLocalRects(drop, localRects)) reason = '此位置包含斜線保留區，已彈回原位';
-    else if (!isValid(drop)) {
+    else if (!isValidFloorDrop(drop)) {
       reason = '位置重疊，已彈回原位';
     }
     return { ...drop, ok: !reason, reason };
@@ -19162,6 +19464,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     floorGhost.style.height = `${pose.h / rows * 100}%`;
     floorGhost.classList.toggle('room-thin-block', Math.min(pose.w, pose.h) < 0.5);
     floorGhost.classList.toggle('invalid', !valid);
+    drawRoomSnapGuides(floorGuides, valid ? pose : null, cols, rows, cellCm);
     roomCanvas.append(floorPreview);
   };
   const getStackCheck = host => {
@@ -19193,6 +19496,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     const inboxEl = under?.closest('.inbox-btn, #inbox-tray');
     clearHostHover();
     floorPreview?.remove();
+    surfaceGuides?.remove();
     ghost.textContent = label;
     if (inboxEl) {
       hoverInboxBtn = document.querySelector('.inbox-btn') || inboxEl;
@@ -19219,6 +19523,30 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
       ghost.textContent = pegDrop.swap ? `互換：${comp.name} ↔ ${pegDrop.peer.name}`
         : `掛到：${pegDrop.host.name} · ${PEG_SIDES[pegDrop.side]}`;
       showFloorPreview(pegDrop.pose, Boolean(pegDrop.plan));
+      return;
+    }
+    const surfaceDrop = getSurfaceDrop(hostCand, ev);
+    if (surfaceDrop) {
+      const { pose, rot, quarterTurn } = surfaceDrop;
+      sourceBlock.append(surfaceGuides);
+      if (quarterTurn) {
+        const width = sourceBlock.clientWidth;
+        const height = sourceBlock.clientHeight;
+        surfaceGuides.style.inset = '50% auto auto 50%';
+        surfaceGuides.style.width = `${height}px`;
+        surfaceGuides.style.height = `${width}px`;
+        surfaceGuides.style.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
+      } else {
+        surfaceGuides.style.transform = `rotate(${rot}deg)`;
+      }
+      drawRoomSnapGuides(surfaceGuides, pose, surfaceSpec.w, surfaceSpec.d, 1);
+      const preview = el('div', '', 'grid-ghost');
+      preview.style.left = `${pose.x / surfaceSpec.w * 100}%`;
+      preview.style.top = `${pose.y / surfaceSpec.d * 100}%`;
+      preview.style.width = `${pose.w / surfaceSpec.w * 100}%`;
+      preview.style.height = `${pose.h / surfaceSpec.d * 100}%`;
+      surfaceGuides.prepend(preview);
+      surfaceGuides.hidden = false;
       return;
     }
     if (getStackCheck(hostCand)?.ok) {
@@ -19272,6 +19600,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     window.removeEventListener('pagehide', cleanup);
     cancelComponentFloatingDrag = null;
     floorPreview?.remove();
+    surfaceGuides?.remove();
     ghost.remove();
     clearHostHover();
     if (activeMini) {
@@ -19292,7 +19621,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     const miniDrop = activeMini && under?.closest('#mini-elev-popup') === activeMini
       ? activeMini._updateHover(ev.clientX, ev.clientY, comp)
       : null;
-    const targetMiniHost = activeMini?._host || null;
+    const targetMiniHost = miniDrop?.targetHost || activeMini?._host || null;
 
     cleanup();
 
@@ -19304,7 +19633,13 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
         render();
         showPlacementToast(`已將「${label}」放到「${targetMiniHost.name}」${(typeof miniDrop.level === 'string' && miniDrop.level.startsWith('cab:')) ? (normalizeCabinetTarget(targetMiniHost, miniDrop.level)?.label || '') : `第 ${res.level} 層`}`, res);
       };
-      const attemptMini = (allowOv = false) => moveAnyComponentToSlot(space, comp, targetMiniHost.id, miniDrop.level, 'auto', miniDrop.pos, { allowFitOverride: allowOv });
+      const attemptMini = (allowOv = false) => {
+        const undo = captureUndoSnapshot(`移動「${label}」`);
+        const res = moveAnyComponentToSlot(space, comp, targetMiniHost.id, miniDrop.level, 'auto', miniDrop.pos,
+          { allowFitOverride: allowOv, exactPos: miniDrop.exactPos });
+        if (res.ok) commitUndoSnapshot(undo);
+        return res;
+      };
       if (!miniDrop.fit.ok && !miniDrop.fit.canOverride) {
         showToast(miniDrop.fit.reason, true);
         return;
@@ -19343,6 +19678,17 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     const pegDrop = getPegDrop(hostCand, ev, under);
     if (pegDrop) {
       finishPegboardHostDrop(space, room, comp, pegDrop);
+      return;
+    }
+    const surfaceDrop = getSurfaceDrop(hostCand, ev);
+    if (surfaceDrop) {
+      const undo = captureUndoSnapshot(`移動「${label}」`);
+      const result = moveAnyComponentToSlot(space, comp, sourceHost.id, surfaceLevel, 'auto', surfaceDrop.pose, { exactPos: true });
+      if (result.ok) {
+        commitUndoSnapshot(undo);
+        saveState();
+        render();
+      }
       return;
     }
     const stackCheck = getStackCheck(hostCand);
@@ -20996,6 +21342,12 @@ function renderHostTopViewPanel(space, room, rawHost) {
         const frontChip = frontPanel?.querySelector(`[data-box-id="${dragTarget.id}"], [data-furn-id="${dragTarget.id}"]`) || null;
         const frontLane = frontChip?.closest('.elev-col.elev-col-exact') || null;
         const origFrontLaneLeft = frontLane ? frontLane.style.left : '';
+        const dragSpec = getSlotSpec(space, dragSection, dragCabOrLvKey, 'auto');
+        const snapRefs = hostDragReferences(space, dragSection, dragCabOrLvKey, dragTarget.id);
+        const snapLayer = el('div', '', 'room-snap-guides');
+        snapLayer.style.left = `${dragColOffsetX / hostW * 100}%`;
+        snapLayer.style.width = `${dragSpec.w / hostW * 100}%`;
+        snapLayer.style.height = `${dragSpec.d / hostD * 100}%`;
 
         let dragging = false;
         let longFired = false;
@@ -21015,23 +21367,33 @@ function renderHostTopViewPanel(space, room, rawHost) {
           });
         }, 450);
 
-        const updateGhost = (desGlobalX, desY) => {
+        const updateGhost = (desGlobalX, desY, scale) => {
           const desiredLocalX = Math.max(0, Math.min(Math.max(0, dragColW - dragEff.w), desGlobalX - dragColOffsetX));
-          const fit = resolvePlacementOnLevel(space, dragSection, dragCabOrLvKey, {
+          const raw = { x: desiredLocalX, y: desY, w: dragEff.w, h: dragEff.d };
+          const fitAt = (pos, exactPos) => resolvePlacementOnLevel(space, dragSection, dragCabOrLvKey, {
             ...dragRawDim,
             rotation: dragTarget.rotation || 0,
             stackable: isStackableComponent(dragTarget),
             noCollide: isNoCollideComponent(dragTarget),
             presetId: dragTarget.presetId || null,
             kind: dragTarget.kind,
-            exactPos: false
-          }, { x: desiredLocalX, y: desY }, dragTarget.id);
+            exactPos
+          }, pos, dragTarget.id);
+          const snapOn = roomSnapEnabled();
+          const pose = snapOn && snapRoomPlacement(raw, snapRefs, candidate => {
+            const check = fitAt(candidate, true);
+            return isFitAtSnapPosition(check, candidate);
+          }, scale, false);
+          const guided = Boolean(pose?.guides.length);
+          const exactPos = guided || !snapOn;
+          const fit = fitAt(guided ? pose : raw, exactPos);
           const resolvedLocalX = (fit.ok || fit.canOverride) && fit.pos ? fit.pos.x : desiredLocalX;
           const resolvedGlobalX = dragColOffsetX + resolvedLocalX;
           const resolvedY = (fit.ok || fit.canOverride) && fit.pos ? fit.pos.y : desY;
           lastDrop = {
             x: resolvedGlobalX,
             y: resolvedY,
+            exactPos,
             localX: resolvedLocalX,
             ok: fit.ok,
             pushed: Boolean(fit.pushed),
@@ -21058,6 +21420,9 @@ function renderHostTopViewPanel(space, room, rawHost) {
           ghostEl.textContent = fit.ok
             ? (fit.stacked ? '疊放' : (fit.pushed ? `避重疊 ${lastDrop.x},${lastDrop.y}` : `${lastDrop.x},${lastDrop.y}`))
             : (fit.canOverride ? '≈ 確認放' : '放不下');
+
+          if (!snapLayer.isConnected) board.append(snapLayer);
+          drawRoomSnapGuides(snapLayer, guided && fit.ok ? pose : null, dragSpec.w, dragSpec.d, 1);
 
           // 即時同步更新正視圖該物件左右位置與對齊虛線
           if (frontLane && (fit.ok || fit.canOverride) && !fit.stacked) {
@@ -21099,11 +21464,8 @@ function renderHostTopViewPanel(space, room, rawHost) {
           const curPxY = curRect.height > 0 ? curRect.height / hostD : 2;
           const dxCm = (ev.clientX - startX) / curPxX;
           const dyCm = (ev.clientY - startY) / curPxY;
-          const snappedGlobalX = Math.round(dragStartGlobalPos.x + dxCm);
-          const snappedY = Math.round(dragStartGlobalPos.y + dyCm);
-          const clampedLocalX = Math.max(0, Math.min(Math.max(0, Math.round(dragColW - dragEff.w)), snappedGlobalX - dragColOffsetX));
-          const clampedY = Math.max(0, Math.min(Math.max(0, Math.round(hostD - dragEff.d)), snappedY));
-          updateGhost(dragColOffsetX + clampedLocalX, clampedY);
+          const clampedY = Math.max(0, Math.min(Math.max(0, hostD - dragEff.d), dragStartGlobalPos.y + dyCm));
+          updateGhost(dragStartGlobalPos.x + dxCm, clampedY, { x: curPxX, y: curPxY });
         };
 
         const cleanup = (bounceBack = false) => {
@@ -21117,6 +21479,7 @@ function renderHostTopViewPanel(space, room, rawHost) {
           dragNode.classList.remove('dragging', 'drag-source-dim');
           if (frontLane && bounceBack) frontLane.style.left = origFrontLaneLeft;
           if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+          snapLayer.remove();
           if (floatGhost) { dismissGameDragGhost(floatGhost, bounceBack ? dragNode : null); floatGhost = null; }
           syncDualViewLayoutAndLine();
         };
@@ -21167,7 +21530,7 @@ function renderHostTopViewPanel(space, room, rawHost) {
             const preSnap = captureUndoSnapshot(`調整「${dragTarget.code || dragTarget.name}」位置`);
             const attemptTopDrop = (allowOv = false) => (lastDrop.stackedFurniture && lastDrop.stackTargetFurn)
               ? stackFurnitureOn(space, dragTarget, lastDrop.stackTargetFurn, { allowFitOverride: allowOv })
-              : moveAnyComponentToSlot(space, dragTarget, dragSection.id, dragCabOrLvKey, 'auto', { x: lastDrop.localX, y: lastDrop.y }, { allowFitOverride: allowOv });
+              : moveAnyComponentToSlot(space, dragTarget, dragSection.id, dragCabOrLvKey, 'auto', { x: lastDrop.localX, y: lastDrop.y }, { allowFitOverride: allowOv, exactPos: lastDrop.exactPos });
             const res = attemptTopDrop(false);
             if (res.ok) {
               commitUndoSnapshot(preSnap);
@@ -22199,25 +22562,22 @@ function renderFurnPickerView(root) {
   root.append(page);
 }
 
-function snapGhostPosition(space, room, gp, rawX, rawY) {
+function snapGhostPosition(space, room, gp, rawX, rawY, scale, refs) {
   const cellCm = getSpaceCellCm(space);
   const cols = room.cols || room.w || 12;
   const rows = room.rows || room.h || 12;
   const localRects = getRoomLocalRects(room, cols, rows);
   const floorItems = getRoomFloorComponents(space, room.id);
 
-  const checkValid = (cx, cy) => canPlaceFurnitureInRoom(
-    floorItems, null,
-    { x: cx, y: cy, w: gp.w, h: gp.h },
-    localRects, cols, rows,
-    { space, cellCm, item: { ...gp.furnDraft, rotation: gp.rotation } }
-  );
+  const isValid = roomDragPlacementValidator(floorItems, null, gp, localRects, cols, rows,
+    { space, cellCm, item: { ...gp.furnDraft, rotation: gp.rotation } });
+  const checkValid = (x, y) => isValid({ x, y, w: gp.w, h: gp.h });
   const clampX = x => Math.max(0, Math.min(cols - gp.w, x));
   const clampY = y => Math.max(0, Math.min(rows - gp.h, y));
   const raw = { x: clampX(rawX), y: clampY(rawY), w: gp.w, h: gp.h };
-  const snapped = gp.snapEnabled
-    ? snapRoomPlacement(raw, roomPlacementEdges(getRoomDisplayItems(space, room.id), localRects),
-      rect => checkValid(rect.x, rect.y))
+  const snapped = gp.snapEnabled && scale
+    ? snapRoomPlacement(raw, refs || roomDragReferences(getRoomDisplayItems(space, room.id), localRects),
+      isValid, scale)
     : { ...raw, guides: [] };
   const guides = snapped.guides;
   const x = clampX(snapped.x);
@@ -22226,7 +22586,7 @@ function snapGhostPosition(space, room, gp, rawX, rawY) {
   let finalY = y;
   let valid = checkValid(finalX, finalY);
 
-  if (!valid) {
+  if (!valid && gp.snapEnabled) {
     // 避開碰撞：向周圍搜尋最近合法空位
     const step = 0.5;
     let found = null;
@@ -22256,7 +22616,7 @@ function snapGhostPosition(space, room, gp, rawX, rawY) {
   gp.y = finalY;
   gp.valid = valid;
   gp.alignGuides = guides;
-  const hitWalls = guides.some(g => g.pos === 0 || g.pos === cols || g.pos === rows);
+  const hitWalls = guides.some(g => g.type === 'wall');
   const blockers = [];
   if (!valid) {
     for (const other of floorItems) {
@@ -22339,7 +22699,7 @@ function startGhostPlacement(space, room, furnDraft) {
     w: initPos.w,
     h: initPos.h,
     rotation: initPos.rotation,
-    snapEnabled: true,
+    snapEnabled: roomSnapEnabled(),
     valid: initPos.valid,
     snapStatus: initPos.valid ? '已吸附牆邊' : '重疊或超出邊界，無法放',
     alignGuides: []
@@ -22472,7 +22832,8 @@ function buildGhostPlaceBarElement(space, room, gp) {
   snapBtn.id = 'ghost-snap-btn';
   snapBtn.setAttribute('aria-pressed', String(Boolean(gp.snapEnabled)));
   snapBtn.onclick = () => {
-    gp.snapEnabled = !gp.snapEnabled;
+    gp.snapEnabled = state.prefs.roomSnapEnabled = !gp.snapEnabled;
+    saveState();
     snapGhostPosition(space, room, gp, gp.x, gp.y);
     render();
   };
@@ -23042,6 +23403,12 @@ function renderRoomView(root) {
   const roomSelectionBanner = selectedBannerTarget ? buildRoomSelectionBannerElement(space, room, selectedBannerTarget) : null;
 
   let activeDragMiniPopup = null;
+  const dragRefsById = new Map();
+  const dragValidators = new Map();
+  const dragRefsFor = id => {
+    if (!dragRefsById.has(id)) dragRefsById.set(id, roomDragReferences(displayItems, localRects, id));
+    return dragRefsById.get(id);
+  };
 
   renderGridBoard(root, {
     cols,
@@ -23071,12 +23438,14 @@ function renderRoomView(root) {
     showDisplaySettingBtn: true,
     onGhostTap: (gx, gy) => {
       if (!activeGhost) return;
-      snapGhostPosition(space, room, activeGhost, gx - activeGhost.w / 2, gy - activeGhost.h / 2);
+      const scale = roomSnapScale(root.querySelector('.map-canvas'), cols, rows);
+      snapGhostPosition(space, room, activeGhost, gx - activeGhost.w / 2, gy - activeGhost.h / 2, scale);
       render();
     },
-    onGhostDrag: (nx, ny, commitRender) => {
+    onGhostDrag: (nx, ny, commitRender, scale) => {
       if (!activeGhost) return;
-      snapGhostPosition(space, room, activeGhost, nx, ny);
+      snapGhostPosition(space, room, activeGhost, nx, ny, scale, scale && dragRefsFor(null));
+      if (commitRender) activeGhost.alignGuides = [];
       const stEl = byId('ghost-place-status');
       const barEl = byId('ghost-place-bar');
       if (stEl) {
@@ -23098,8 +23467,15 @@ function renderRoomView(root) {
       ui.roomMultiSelectedIds = [...cur];
       render();
     },
-    snapItemPosition: (f, rect) => snapRoomPlacement(rect, roomPlacementEdges(displayItems, localRects, f.id),
-      candidate => canPlaceFurnitureInRoom(roomFloorItems, f.id, candidate, localRects, cols, rows, { space, cellCm, item: f })),
+    snapItemPosition: (f, rect, scale) => {
+      if (!roomSnapEnabled()) return rect;
+      if (!dragValidators.has(f.id)) {
+        dragValidators.set(f.id, roomDragPlacementValidator(
+          roomFloorItems, f.id, rect, localRects, cols, rows, { space, cellCm, item: f }
+        ));
+      }
+      return snapRoomPlacement(rect, dragRefsFor(f.id), dragValidators.get(f.id), scale);
+    },
     canPlaceRects: (f, nextRects) => canPlaceFurnitureInRoom(roomFloorItems, f.id, nextRects[0], localRects, cols, rows, { space, cellCm, item: f }),
     onInvalidMove: (f, nextRects, mode, refIdx, ev) => {
       const block = ev && document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.grid-block');
@@ -23207,7 +23583,13 @@ function renderRoomView(root) {
             const showLv = mapLocalToMergedLevel(space, destHost, res.level);
             showPlacementToast(`已將「${dragItem.code || dragItem.name}」放入「${destBottom.name}」第 ${showLv} 層`, res);
           };
-          const attemptMini = (allowOv = false) => moveAnyComponentToSlot(space, dragItem, destHost.id, hover.level, 'auto', hover.pos, { allowFitOverride: allowOv });
+          const attemptMini = (allowOv = false) => {
+            const undo = captureUndoSnapshot(`移動「${getComponentShortLabel(dragItem)}」`);
+            const res = moveAnyComponentToSlot(space, dragItem, destHost.id, hover.level, 'auto', hover.pos,
+              { allowFitOverride: allowOv, exactPos: hover.exactPos });
+            if (res.ok) commitUndoSnapshot(undo);
+            return res;
+          };
           const res = attemptMini(false);
           if (res.ok) { finishMini(res); return true; }
           if (res.canOverride) {
@@ -28593,7 +28975,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
           const miniDrop = (dragging && activeMini && under?.closest('#mini-elev-popup') === activeMini && entryType !== 'item')
             ? activeMini._updateHover(ev.clientX, ev.clientY, entry)
             : null;
-          const miniHost = activeMini?._host || null;
+          const miniHost = miniDrop?.targetHost || activeMini?._host || null;
           cleanup();
           if (!dragging) {
             if (ev.type === 'pointerup') openInboxPlaceDialog(entryType, entry.id);
@@ -28613,7 +28995,8 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
             }
             if (miniDrop && miniHost) {
               if (!miniDrop.fit.ok && !miniDrop.fit.canOverride) { showToast(miniDrop.fit.reason, true); return; }
-              const attemptMini = (allowOv = false) => moveAnyComponentToSlot(space, entry, miniHost.id, miniDrop.level, 'auto', miniDrop.pos, { allowFitOverride: allowOv });
+              const attemptMini = (allowOv = false) => moveAnyComponentToSlot(space, entry, miniHost.id, miniDrop.level, 'auto', miniDrop.pos,
+                { allowFitOverride: allowOv, exactPos: miniDrop.exactPos });
               const finishMini = res => {
                 ui.openRackId = miniHost.id;
                 saveState();
@@ -39015,7 +39398,20 @@ function renderFpDisplayPanelBody(panel) {
     photoGroup.append(button);
   }
   photoRow.append(photoGroup);
-  panel.append(iconRow, lblSizeRow, lblModeRow, kidsRow, photoRow, moreBtn);
+  const snapRow = el('div', '', 'display-ctrl-row');
+  const snapLabel = el('label', '拖曳吸附', 'display-ctrl-head');
+  const snapInput = document.createElement('input');
+  snapInput.type = 'checkbox';
+  snapInput.id = 'fp-disp-room-snap';
+  snapInput.checked = roomSnapEnabled();
+  snapInput.onchange = () => {
+    state.prefs.roomSnapEnabled = snapInput.checked;
+    if (ui.ghostPlacement) ui.ghostPlacement.snapEnabled = snapInput.checked;
+    liveRefresh();
+  };
+  snapLabel.prepend(snapInput);
+  snapRow.append(snapLabel);
+  panel.append(iconRow, lblSizeRow, lblModeRow, kidsRow, photoRow, snapRow, moreBtn);
 }
 
 function openFpDisplayPanel(anchorBtn = null) {
