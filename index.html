@@ -1702,6 +1702,10 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .stack-target-list{display:grid;gap:6px;margin-bottom:10px}
 .stack-target-list button{min-height:40px;white-space:normal;overflow-wrap:anywhere}
 .room-contents-group{margin-top:8px}
+.room-contents-board-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.room-contents-board-head h4{min-width:0}
+.room-contents-board-head button{flex:none;white-space:nowrap;padding:3px 8px;font-size:12px;border:1px solid var(--line);border-radius:7px}
+.room-contents-board-zone{margin:4px 0 0;padding-left:12px}
 .room-contents-row{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:4px 0;border:0;border-radius:4px;background:none;color:var(--ink);font-size:14px;text-align:left;touch-action:pan-y}
 .room-contents-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .room-contents-summary{flex:none;white-space:nowrap;color:var(--ink)}
@@ -1715,12 +1719,22 @@ main.is-inv-list{max-width:min(1180px,100%)}
 #top-bar{padding-top:12px}
 .app-version-tag{position:absolute;left:8px;top:2px;z-index:1;font-size:9px;line-height:1;font-weight:700;color:var(--muted,#888);letter-spacing:.02em;white-space:nowrap;pointer-events:none}
 @media (max-width:430px){.top-bar.has-undo{grid-template-columns:auto minmax(0,1fr) auto}.top-bar.has-undo .top-scene-wrap{min-width:0}.top-bar.has-undo .undo-word{display:none}.top-bar.has-undo .top-undo-btn{min-width:32px;padding:3px 8px;font-size:15px}.top-bar.has-undo .top-undo-label{display:none}}
+.pegboard-map-block{z-index:5}
+.room-contents-row.draggable-item{touch-action:none;cursor:grab}
+.pegboard-drop-hint,.pegboard-item-drag{pointer-events:none;z-index:50;padding:4px 8px;border-radius:6px;background:var(--card,#eef3f7);color:var(--text,#17212b);overflow-wrap:anywhere}
+.pegboard-drop-hint{position:absolute;top:4px;left:4px;max-width:calc(100% - 8px)}
+.pegboard-item-drag{position:fixed;transform:translate(-50%,-125%);max-width:60vw}
+.pegboard-dialog{width:min(360px,calc(100% - 24px));box-sizing:border-box}
+.pegboard-dialog select,.pegboard-dialog input{width:100%;min-width:0}
+.pegboard-elevation{position:relative;margin-inline:auto;z-index:2;pointer-events:none}
+.pegboard-elevation-board{position:absolute;box-sizing:border-box;min-width:12px;min-height:12px;padding:2px;overflow:hidden;overflow-wrap:anywhere;background:var(--card,#eef3f7);opacity:.9;pointer-events:auto}
+.pegboard-elevation-board.fit-override-note{border:2px solid currentColor}
 </style>
 
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v41</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v42</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -5770,6 +5784,427 @@ function isFurnitureOnRoomFloor(furn) {
 
 const DEFAULT_ROOM_CEILING_CM = 240;
 
+function isPegboard(obj) {
+  return Boolean(obj && (obj.kind || furnitureTypeToKind(obj.type)) === 'pegboard');
+}
+
+const PEG_ZONES = { top: '上', mid: '中', bottom: '下' };
+const PEG_SIDES = { back: '後緣', left: '左緣', right: '右緣', front: '前緣' };
+
+function pegZone(value) {
+  return Object.hasOwn(PEG_ZONES, value) ? value : 'mid';
+}
+
+function canHostPegboard(host) {
+  return Boolean(host && !isComponentInInbox(host) &&
+    ['desk', 'table', 'cabinet', 'shelf', 'rack', 'drawers', 'drycab', 'wardrobe', 'stack']
+      .includes(host.kind || furnitureTypeToKind(host.type)));
+}
+
+function getHostedPegboards(space, host) {
+  return space.furniture.filter(board => board?.pegMount?.type === 'host' &&
+    board.pegMount.hostId === host.id && !isComponentInInbox(board));
+}
+
+function pegHostEdge(space, host, side) {
+  const cell = getSpaceCellCm(space);
+  const group = host.groupId && getFurnitureGroupById(space, host.groupId);
+  const root = getRootFurniture(space, host) || host;
+  const rect = group ? getGroupMemberRoomRectCm(group, host, computeGroupBoundsCm(space, group), cell)
+    : getItemRects(root)[0];
+  const angle = normalizeRotation(group?.rotation ?? root.rotation);
+  const rad = angle * Math.PI / 180;
+  const cos = Math.cos(rad), sin = Math.sin(rad);
+  const dim = getShelfDimensions(space, host);
+  const lateral = side === 'left' || side === 'right';
+  const edgeAngle = normalizeRotation(angle + (lateral ? 90 : 0));
+  return {
+    length: lateral ? dim.d : dim.w,
+    angle: edgeAngle,
+    toLocal(point) {
+      const x = (point.gx - rect.x - rect.w / 2) * cell;
+      const y = (point.gy - rect.y - rect.h / 2) * cell;
+      return lateral ? -x * sin + y * cos : x * cos + y * sin;
+    },
+    pose(offset, boardDim) {
+      // Place the board just inside the edge so a host flush with a wall can still hold it.
+      const sign = side === 'left' || side === 'back' ? -1 : 1;
+      const normal = sign * ((lateral ? dim.w : dim.d) - boardDim.d) / 2;
+      const x = lateral ? normal : offset;
+      const y = lateral ? offset : normal;
+      const size = getRotatedDimensions(boardDim, edgeAngle, false);
+      return {
+        x: rect.x + rect.w / 2 + (x * cos - y * sin - size.w / 2) / cell,
+        y: rect.y + rect.h / 2 + (x * sin + y * cos - size.d / 2) / cell,
+        w: size.w / cell, h: size.d / cell, rotation: edgeAngle
+      };
+    }
+  };
+}
+
+function positionHostedPegboard(space, board, host, mount) {
+  const pose = pegHostEdge(space, host, mount.side).pose(mount.offsetCm, getShelfDimensions(space, board));
+  const roomId = getFurnitureRoomId(space, host);
+  Object.assign(board, pose, { roomId, parent: { type: 'room', roomId } });
+}
+
+function clearPegboardMount(board) {
+  delete board.pegMount;
+  delete board.mountHeight;
+  board.mount = 'floor';
+}
+
+function parkedPegboardMessage(count) {
+  return count ? `，${count} 片洞洞板連同物品已移到待整理` : '';
+}
+
+function parkPegboard(board) {
+  clearPegboardMount(board);
+  board.parent = { type: 'inbox' };
+  board.roomId = '';
+}
+
+function syncHostedPegboards(space) {
+  let parked = 0;
+  for (const board of space.furniture || []) {
+    if (!isPegboard(board) || board.pegMount?.type !== 'host') continue;
+    const host = getComponent(space, board.pegMount.hostId);
+    if (isComponentInInbox(board) || !canHostPegboard(host) || !getFurnitureRoomId(space, host)) {
+      parkPegboard(board);
+      parked++;
+    } else {
+      positionHostedPegboard(space, board, host, board.pegMount);
+    }
+  }
+  return parked;
+}
+
+function findPegboardWallPose(space, room, board, point, bottomCm, preferredSide) {
+  const cols = room.cols || room.w || 12, rows = room.rows || room.h || 12;
+  const rects = getRoomLocalRects(room, cols, rows);
+  const cell = getSpaceCellCm(space);
+  const dim = getShelfDimensions(space, board);
+  const walls = [];
+  for (const rect of rects) {
+    for (const side of ['back', 'front', 'left', 'right']) {
+      const vertical = side === 'left' || side === 'right';
+      const far = side === 'front' || side === 'right';
+      const fixed = vertical ? rect.x + (far ? rect.w : 0) : rect.y + (far ? rect.h : 0);
+      const start = vertical ? rect.y : rect.x;
+      const end = start + (vertical ? rect.h : rect.w);
+      if (end - start < dim.w / cell - 1e-6) continue;
+      const half = dim.w / cell / 2;
+      const along = Math.min(end - half, Math.max(start + half, vertical ? point.gy : point.gx));
+      const across = fixed + (far ? -dim.d / cell : 0);
+      const pose = vertical
+        ? { x: across, y: along - half, w: dim.d / cell, h: half * 2, rotation: 90 }
+        : { x: along - half, y: across, w: half * 2, h: dim.d / cell, rotation: 0 };
+      // A seam between two room rectangles is not a wall.
+      const outer = fixed + (far ? 1 : -1) * 0.001;
+      if (rects.some(r => {
+        const lo = vertical ? r.y : r.x, hi = lo + (vertical ? r.h : r.w);
+        const a = vertical ? r.x : r.y, b = a + (vertical ? r.w : r.h);
+        return outer > a && outer < b && lo < along + half - 1e-6 && hi > along - half + 1e-6;
+      })) continue;
+      const distance = Math.hypot(fixed - (vertical ? point.gx : point.gy), along - (vertical ? point.gy : point.gx));
+      walls.push({ pose, side, distance });
+    }
+  }
+  const nearest = walls.filter(wall => !preferredSide || wall.side === preferredSide).sort((a, b) => a.distance - b.distance)[0];
+  if (!nearest) return null;
+  const item = { ...board, mount: 'wall', mountHeight: bottomCm,
+    pegMount: { type: 'wall', side: nearest.side, bottomCm } };
+  const others = getRoomFloorComponents(space, room.id, board.id);
+  return canPlaceFurnitureInRoom(others, board.id, nearest.pose, rects, cols, rows, { space, item })
+    ? nearest : null;
+}
+
+function setPegboardMount(space, board, room, host, side, point, bottomCm, offsetCm = null) {
+  if (!room || !isPegboard(board)) return { ok: false, reason: '找不到房間或洞洞板' };
+  if (!point || !Number.isFinite(point.gx) || !Number.isFinite(point.gy)) return { ok: false, reason: '掛載位置無效' };
+  const height = bottomCm ?? (host ? getFurnitureHeightRange(space, host, true)[1] : 100);
+  if (!Number.isFinite(height) || height < 0) return { ok: false, reason: '底部離地須為非負數' };
+  const dim = getShelfDimensions(space, board);
+  if (host) {
+    if (!canHostPegboard(host) || getFurnitureRoomId(space, host) !== room.id || host.id === board.id) {
+      return { ok: false, reason: '請選擇同房間可掛載的家具' };
+    }
+    if (!Object.hasOwn(PEG_SIDES, side)) return { ok: false, reason: '找不到掛載邊緣' };
+    const edge = pegHostEdge(space, host, side);
+    const extent = Math.max(0, (edge.length - dim.w) / 2);
+    const desired = offsetCm ?? (point ? edge.toLocal(point) : 0);
+    let offset = Math.min(extent, Math.max(-extent, desired));
+    const peers = getHostedPegboards(space, host).filter(peer => peer.id !== board.id && peer.pegMount.side === side &&
+      heightRangesOverlap([height, height + dim.h], getFurnitureHeightRange(space, peer, false)));
+    const edges = peers.flatMap(peer => {
+      const gap = (getShelfDimensions(space, peer).w + dim.w) / 2;
+      return [peer.pegMount.offsetCm - gap, peer.pegMount.offsetCm + gap];
+    });
+    const fits = x => peers.every(peer => Math.abs(x - peer.pegMount.offsetCm) + 1e-6 >=
+      (getShelfDimensions(space, peer).w + dim.w) / 2);
+    const snapped = edges.filter(x => fits(x) && Math.abs(x) <= extent + 5 &&
+      (!fits(offset) || Math.abs(x - offset) <= 5))
+      .sort((a, b) => Math.abs(a - desired) - Math.abs(b - desired))[0];
+    if (offsetCm !== null && fits(offsetCm)) offset = offsetCm;
+    else if (snapped !== undefined) offset = snapped;
+    else if (!fits(offset)) {
+      const peer = peers.length === 1 && peers[0];
+      const peerWidth = peer ? getShelfDimensions(space, peer).w : 0;
+      if (!peer || peerWidth + dim.w > edge.length + 5) {
+        return { ok: false, reason: '這一邊沒有足夠空間，請調整位置或離地高度' };
+      }
+      const direction = desired >= peer.pegMount.offsetCm ? 1 : -1;
+      offset = direction * peerWidth / 2;
+      peer.pegMount.offsetCm = -direction * dim.w / 2;
+      positionHostedPegboard(space, peer, host, peer.pegMount);
+    }
+    board.pegMount = { type: 'host', hostId: host.id, side, bottomCm: height, offsetCm: offset };
+    board.mount = 'floor';
+    delete board.mountHeight;
+    positionHostedPegboard(space, board, host, board.pegMount);
+  } else {
+    const wall = findPegboardWallPose(space, room, board, point, height, side);
+    if (!wall) return { ok: false, reason: '最近的牆面沒有足夠空位' };
+    board.pegMount = { type: 'wall', side: wall.side, bottomCm: height };
+    Object.assign(board, wall.pose, { mount: 'wall', mountHeight: height, roomId: room.id, parent: { type: 'room', roomId: room.id } });
+  }
+  return { ok: true, warning: checkCeilingFit(height, dim.h, getRoomCeilingCm(space, room)).reason };
+}
+
+function pegboardDropHost(space, target, point) {
+  if (!target?.isFurnitureGroup) return canHostPegboard(target) ? target : null;
+  const group = target.group;
+  const bounds = computeGroupBoundsCm(space, group);
+  const cell = getSpaceCellCm(space);
+  return getGroupMembers(space, group).filter(host => canHostPegboard(host) &&
+    point && pointHitsRoomRect(point.gx, point.gy, getGroupMemberRoomRectCm(group, host, bounds, cell)))
+    .sort((a, b) => getFurnitureHeightRange(space, b, false)[1] - getFurnitureHeightRange(space, a, false)[1])[0] || null;
+}
+
+function finishPegboardMount(space, board, room, host, side, point, height, offset) {
+  const snap = captureUndoSnapshot(`掛載「${board.name}」`);
+  const result = setPegboardMount(space, board, room, host, side, point, height, offset);
+  if (!result.ok) { showToast(result.reason, true); return false; }
+  commitUndoSnapshot(snap);
+  ui.selectedFurnId = board.id;
+  ui.movingFurnId = null;
+  ui.longSelected = null;
+  saveState();
+  render();
+  showToast(result.warning || `已掛到：${host?.name || '牆面'}`, Boolean(result.warning));
+  return true;
+}
+
+function dropPegboardOnHost(space, room, board, target, ev, canvas) {
+  const point = clientPointToRoomGrid(room, ev.clientX, ev.clientY, canvas);
+  const host = pegboardDropHost(space, target, point);
+  if (!host || !point) return false;
+  const prev = board.pegMount;
+  finishPegboardMount(space, board, room, host, 'back', point,
+    prev?.hostId === host.id ? prev.bottomCm : undefined);
+  return true;
+}
+
+function appendPegboardActions(container, space, board) {
+  const room = space.rooms.find(r => r.id === getFurnitureRoomId(space, board));
+  if (!room) return;
+  const mount = board.pegMount;
+  const mountBtn = el('button', '掛到…');
+  mountBtn.type = 'button';
+  mountBtn.onclick = () => {
+    const dialog = el('dialog', '', 'stack-target-dialog pegboard-dialog');
+    const form = el('form');
+    const target = el('select');
+    const side = el('select');
+    const height = el('input');
+    height.type = 'number';
+    height.min = '0';
+    height.step = 'any';
+    height.required = true;
+    const addOption = (select, value, label) => {
+      const option = el('option', label);
+      option.value = value;
+      select.append(option);
+    };
+    addOption(target, '', '牆面');
+    for (const host of space.furniture) {
+      if (canHostPegboard(host) && getFurnitureRoomId(space, host) === room.id) addOption(target, host.id, host.name);
+    }
+    for (const key of ['back', 'left', 'right']) addOption(side, key, PEG_SIDES[key]);
+    const field = (name, input) => {
+      const label = el('label', name, 'field');
+      label.append(input);
+      return label;
+    };
+    const sideField = field('掛載邊緣', side);
+    const sync = () => {
+      const host = getComponent(space, target.value);
+      sideField.hidden = !host;
+      sideField.style.display = host ? '' : 'none';
+      side.value = host && mount?.hostId === host.id ? mount.side : 'back';
+      const sameMount = host ? mount?.hostId === host.id : mount?.type === 'wall';
+      height.value = sameMount ? mount.bottomCm : host ? getFurnitureHeightRange(space, host, true)[1] : 100;
+    };
+    target.value = mount?.hostId || '';
+    target.onchange = sync;
+    sync();
+    const ok = el('button', '確認掛載', 'btn-primary');
+    ok.type = 'submit';
+    const cancel = el('button', '取消');
+    cancel.type = 'button';
+    cancel.onclick = () => dialog.close();
+    const buttons = el('div', '', 'btn-row');
+    buttons.append(ok, cancel);
+    form.append(field('掛載目標', target), sideField, field('底部離地（cm）', height), buttons);
+    form.onsubmit = ev => {
+      ev.preventDefault();
+      const host = getComponent(space, target.value);
+      const point = { gx: board.x + board.w / 2, gy: board.y + board.h / 2 };
+      const offset = host?.id === mount?.hostId && side.value === mount?.side ? mount.offsetCm : null;
+      if (finishPegboardMount(space, board, room, host, host ? side.value : mount?.type === 'wall' ? mount.side : null, point, height.valueAsNumber, offset)) dialog.close();
+    };
+    dialog.append(el('h3', '掛到…'), form);
+    dialog.addEventListener('close', () => dialog.remove(), { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  };
+  container.append(mountBtn);
+  if (mount || getFurnitureMount(board) === 'wall') {
+    const takeDown = el('button', '取下');
+    takeDown.type = 'button';
+    takeDown.onclick = () => {
+      pushUndoSnapshot(`取下「${board.name}」`);
+      parkPegboard(board);
+      const res = placeComponentOnRoomFloor(space, board, false, room, board.x + board.w / 2, board.y + board.h / 2);
+      saveState();
+      render();
+      showToast(res.ok ? '已取下並放到地面' : '地面沒有空位，洞洞板及物品已移到待整理');
+    };
+    const height = getFurnitureMountHeight(board, space);
+    container.append(el('span', `離地 ${formatCmValue(height)} cm`, 'badge'), takeDown);
+    const warning = checkCeilingFit(height, getShelfDimensions(space, board).h, getRoomCeilingCm(space, room)).reason;
+    if (warning) container.append(el('span', warning, 'stack-height-warning'));
+  }
+}
+
+function pegboardUnderPointer(space, ev) {
+  const node = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.map-canvas .grid-block, [data-pegboard-drop]');
+  const board = getComponent(space, node?.dataset.pegboardDrop || node?.dataset.itemId);
+  return isPegboard(board) ? board : null;
+}
+
+function attachPegboardItemDrag(row, space, item) {
+  row.addEventListener('pointerdown', start => {
+    if (start.button !== 0) return;
+    let ghost = null;
+    const move = ev => {
+      if (ev.pointerId !== start.pointerId) return;
+      if (!ghost && Math.hypot(ev.clientX - start.clientX, ev.clientY - start.clientY) < 8) return;
+      if (ev.cancelable) ev.preventDefault();
+      if (!ghost) {
+        ghost = el('div', '', 'pegboard-item-drag');
+        document.body.append(ghost);
+      }
+      const board = pegboardUnderPointer(space, ev);
+      ghost.textContent = board ? `掛到：${board.name}` : item.name;
+      ghost.style.left = `${ev.clientX}px`;
+      ghost.style.top = `${ev.clientY}px`;
+    };
+    const end = ev => {
+      if (ev.pointerId !== start.pointerId) return;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      if (!ghost) return;
+      ghost.remove();
+      const suppressClick = click => {
+        click.stopImmediatePropagation();
+        click.preventDefault();
+      };
+      row.addEventListener('click', suppressClick, { capture: true, once: true });
+      setTimeout(() => row.removeEventListener('click', suppressClick, true), 0);
+      if (ev.type !== 'pointerup') return;
+      const board = pegboardUnderPointer(space, ev);
+      if (board) openPegZonePicker(space, board, item);
+    };
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  });
+}
+
+function openPegZonePicker(space, board, item) {
+  const dialog = el('dialog', '', 'stack-target-dialog pegboard-dialog');
+  const buttons = el('div', '', 'btn-row');
+  for (const [zone, label] of Object.entries(PEG_ZONES)) {
+    const button = el('button', label);
+    button.type = 'button';
+    button.onclick = () => {
+      pushUndoSnapshot(`掛放「${item.name}」`);
+      const result = moveItemToTarget(space, item, { containerId: board.id, pegZone: zone });
+      if (!result.ok) { showToast(result.reason, true); return; }
+      ui.carrying = null;
+      dialog.close();
+      saveState();
+      focusPegboard(space, board);
+      showToast(`已放到「${board.name}」${label}區`);
+    };
+    buttons.append(button);
+  }
+  const cancel = el('button', '取消');
+  cancel.type = 'button';
+  cancel.onclick = () => dialog.close();
+  dialog.append(el('h3', `放到「${board.name}」`), buttons, cancel);
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function focusPegboard(space, board) {
+  roomContentsSelection = null;
+  ui.view = 'room';
+  ui.roomId = getFurnitureRoomId(space, board);
+  ui.openGroupId = ui.openRackId = ui.zoomHostId = ui.longSelected = null;
+  ui.selectedFurnId = board.id;
+  render();
+}
+
+function createPegboardElevation(space, host, boards, scale, width, baseHeight) {
+  const stage = el('div', '', 'pegboard-elevation');
+  const top = Math.max(baseHeight, ...boards.map(b => getFurnitureHeightRange(space, b, false)[1]));
+  stage.style.height = `${Math.max(0, top - baseHeight) * scale}px`;
+  for (const board of boards) {
+    const dim = getShelfDimensions(space, board);
+    const { side, offsetCm, bottomCm } = board.pegMount;
+    const lateral = side === 'left' || side === 'right';
+    const w = lateral ? dim.d : dim.w;
+    const center = lateral ? (side === 'left' ? 0 : width) : width / 2 + offsetCm;
+    const button = el('button', board.name, 'pegboard-elevation-board');
+    button.type = 'button';
+    button.dataset.pegboardDrop = board.id;
+    button.style.left = `${(center - w / 2) / width * 100}%`;
+    button.style.width = `${w / width * 100}%`;
+    button.style.bottom = `${(bottomCm - baseHeight) * scale}px`;
+    button.style.height = `${dim.h * scale}px`;
+    const warning = checkCeilingFit(bottomCm, dim.h, getRoomCeilingCm(space, space.rooms.find(r => r.id === getFurnitureRoomId(space, host)))).reason;
+    if (warning) button.classList.add('fit-override-note');
+    button.title = warning || board.name;
+    button.setAttribute('aria-label', warning ? `${board.name} · ${warning}` : board.name);
+    button.onclick = () => focusPegboard(space, board);
+    stage.append(button);
+  }
+  return stage;
+}
+
+function appendPegboardElevation(front, space, host, scale) {
+  const boards = getStackChain(space, host).flatMap(section => getHostedPegboards(space, section));
+  if (!boards.length) return;
+  const width = getShelfDimensions(space, host).w;
+  const stage = createPegboardElevation(space, host, boards, scale, width, getFurnitureHeightRange(space, host, true)[1]);
+  stage.style.width = `min(100%, ${width * scale}px)`;
+  front.push(stage);
+}
+
 // === v21：安裝方式（floor／wall）、離地高度、高度區間與系統櫃群組 ===
 function getFurnitureMount(furn) {
   return furn?.mount === 'wall' ? 'wall' : 'floor';
@@ -5777,6 +6212,7 @@ function getFurnitureMount(furn) {
 
 function getFurnitureMountHeight(furn, space = null) {
   if (!furn) return 0;
+  if (furn.pegMount) return Math.max(0, Number(furn.pegMount.bottomCm) || 0);
   if (space && (furn.stackOn || (furn.parent?.type === 'stack' && furn.parent.componentId))) {
     const bottom = getStackBottom(space, furn);
     if (bottom && bottom.id !== furn.id) {
@@ -5789,6 +6225,10 @@ function getFurnitureMountHeight(furn, space = null) {
 
 function getFurnitureHeightRange(space, furn, includeStack = true) {
   if (!furn) return [0, 50];
+  if (furn.pegMount) {
+    const bottom = getFurnitureMountHeight(furn, space);
+    return [bottom, bottom + getShelfDimensions(space, furn).h];
+  }
   if (isBoxComponent(furn)) {
     const bh = Math.max(1, Number(getBoxDimensions(furn).h) || 30);
     if (includeStack && space && !furn.stackOn) return [0, getStackTotalHeight(space, furn) || bh];
@@ -6103,7 +6543,7 @@ function getRoomDisplayItems(space, roomId) {
     });
   }
   const standalone = roomFloor.filter(it => !groupedMemberIds.has(it.id));
-  return [...standalone, ...proxies];
+  return [...standalone.filter(item => !item.pegMount), ...proxies, ...standalone.filter(item => item.pegMount)];
 }
 
 function clientPointToRoomGrid(room, clientX, clientY, canvas) {
@@ -6318,13 +6758,15 @@ function deleteFurnitureGroup(space, group) {
   openConfirmDialog('刪除系統櫃群組', `確定要刪除「${group.name}」及其內含的 ${members.length} 個模組嗎？`, () => {
     pushUndoSnapshot(`刪除群組「${group.name}」`);
     const memberIds = new Set(members.map(m => m.id));
+    const boards = members.flatMap(member => getHostedPegboards(space, member));
+    boards.forEach(parkPegboard);
     space.furniture = space.furniture.filter(f => f && !memberIds.has(f.id));
     space.furnitureGroups = (space.furnitureGroups || []).filter(g => g && g.id !== group.id);
     if (ui.openGroupId === group.id) ui.openGroupId = null;
     if (ui.selectedFurnId === group.id) ui.selectedFurnId = null;
     saveState();
     render();
-    showToast(`已刪除群組「${group.name}」`);
+    showToast(`已刪除群組「${group.name}」${parkedPegboardMessage(boards.length)}`);
   });
   return true;
 }
@@ -10706,6 +11148,9 @@ function saveState(targetState = state, silent = false) {
   const warn = byId('storage-warn');
   try {
     if (targetState && typeof targetState === 'object') {
+      let parked = 0;
+      for (const space of Object.values(targetState.spaces || {})) parked += syncHostedPegboards(space);
+      if (parked && !silent) showToast(`已將 ${parked} 片洞洞板連同物品移到待整理`);
       updateInventoryVersions(targetState);
       targetState.lastSavedAt = new Date().toISOString();
     }
@@ -11194,6 +11639,7 @@ function moveItemToTarget(space, item, opts = {}) {
     delete item.segId;
     delete item.drawerId;
     delete item.zone;
+    delete item.pegZone;
     delete item.order;
     item.inbox = true;
     return { ok: true, toInbox: true };
@@ -11202,9 +11648,18 @@ function moveItemToTarget(space, item, opts = {}) {
   const dest = destId ? getComponent(space, destId) : null;
   if (!dest) return { ok: false, reason: '找不到目標容器' };
   const isBoxDest = isBoxComponent(dest);
-  if (!isBoxDest && !canContainComponents(dest)) {
+  if (!isBoxDest && !canContainComponents(dest) && !isPegboard(dest)) {
     return { ok: false, reason: `${dest.name} 不能作為容器` };
   }
+  if (isPegboard(dest)) {
+    const zone = pegZone(opts.pegZone);
+    const siblings = getDirectChildItems(space, dest.id).filter(it => it.id !== item.id && pegZone(it.pegZone) === zone);
+    moveItemToTarget(space, item, { toInbox: true });
+    Object.assign(item, { containerId: dest.id, pegZone: zone, order: Math.max(-1, ...siblings.map((it, index) => Number(it.order ?? index))) + 1 });
+    delete item.inbox;
+    return { ok: true, dest, pegZone: zone };
+  }
+  delete item.pegZone;
   const isCab = !isBoxDest && isCustomCabinetView(dest);
   if (isCab) {
     const rawCabArg = opts.cabTarget || opts.targetKey || ((typeof opts.level === 'string' && opts.level.startsWith('cab:')) ? opts.level : opts);
@@ -11462,6 +11917,9 @@ function getParentChain(space, idOrItem) {
     if (!cid) return [target];
     const containerChain = getParentChain(space, cid);
     const parentFurn = Array.isArray(space.furniture) ? space.furniture.find(f => f && f.id === cid) : null;
+    if (isPegboard(parentFurn)) {
+      return [...containerChain, { slotLabel: PEG_ZONES[pegZone(target.pegZone)] }, target];
+    }
     if (parentFurn && isCustomCabinetView(parentFurn)) {
       const cab = normalizeCabinetTarget(parentFurn, target);
       return [...containerChain, {
@@ -11488,6 +11946,11 @@ function getParentChain(space, idOrItem) {
     (Array.isArray(target.rects) && target.cols !== undefined);
   if (isRoom) return [target];
 
+  if (isPegboard(target) && !isComponentInInbox(target) && target.pegMount) {
+    const room = space.rooms.find(r => r.id === getFurnitureRoomId(space, target));
+    const host = getComponent(space, target.pegMount.hostId);
+    return [room, host ? { slotLabel: host.name } : { slotLabel: '牆面' }, target].filter(Boolean);
+  }
   const chain = [];
   const visited = new Set();
   let cur = target;
@@ -13230,7 +13693,7 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
     if (ui.zoomHostId === dragComp.id) ui.zoomHostId = null;
     saveState();
     render();
-    showToast(`已將 ${compLabel} 放回待整理`);
+    showToast(`已將 ${compLabel} 放回待整理${parkedPegboardMessage(res.parkedPegboards)}`);
     return res;
   }
 
@@ -14409,11 +14872,14 @@ function moveComponentToInbox(space, comp, isBox, opts = {}) {
   if (!opts.keepContents && !isBox && getDirectStackedChild(space, comp.id)) {
     return { ok: false, reason: '上方仍有疊放的家具節，請先拆開再放回待整理' };
   }
-  if (!opts.keepContents && !isBox && hasChildComponents(space, comp.id)) {
+  if (!opts.keepContents && !isBox && !isPegboard(comp) && hasChildComponents(space, comp.id)) {
     return { ok: false, reason: '裡面仍有東西，請先移出再放回待整理' };
   }
   if (!opts.noUndo) pushUndoSnapshot(`放回待整理「${comp.code || comp.name}」`);
   const oldLoc = getComponentSlotLocation(comp);
+  if (isPegboard(comp)) parkPegboard(comp);
+  const boards = getHostedPegboards(space, comp);
+  boards.forEach(parkPegboard);
   if (isBox) detachStackSection(space, comp);
   delete comp.stackOn;
   comp.parent = { type: 'inbox' };
@@ -14433,7 +14899,7 @@ function moveComponentToInbox(space, comp, isBox, opts = {}) {
       syncStackFootprint(space, oldFurn);
     }
   }
-  return { ok: true, reason: '' };
+  return { ok: true, reason: '', parkedPegboards: boards.length };
 }
 
 // === 主題與空間切換 ===
@@ -14781,7 +15247,8 @@ function getRoomCollisionTargetsForItem(space, item, rect, opts = {}) {
         id: m.id,
         groupId: grp.id,
         rect: { x: mr.x, y: mr.y, w: mr.w, h: mr.h },
-        hRange: getFurnitureHeightRange(space, m, false)
+        hRange: getFurnitureHeightRange(space, m, false),
+        wall: getFurnitureMount(m) === 'wall'
       };
     });
   }
@@ -14794,7 +15261,8 @@ function getRoomCollisionTargetsForItem(space, item, rect, opts = {}) {
         id: item.id,
         groupId: grp.id,
         rect: rect || { x: mr.x, y: mr.y, w: mr.w, h: mr.h },
-        hRange: getFurnitureHeightRange(space, item, false)
+        hRange: getFurnitureHeightRange(space, item, false),
+        wall: getFurnitureMount(item) === 'wall'
       }];
     }
   }
@@ -14805,7 +15273,8 @@ function getRoomCollisionTargetsForItem(space, item, rect, opts = {}) {
     id: item?.id || null,
     groupId: item?.groupId || null,
     rect,
-    hRange
+    hRange,
+    wall: getFurnitureMount(item) === 'wall'
   }];
 }
 
@@ -14826,6 +15295,14 @@ function canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, row
     if (ignoreId && other.groupId && other.groupId === ignoreId) continue;
     if (movingItem?.groupId && other.groupId === movingItem.groupId) continue;
     if (movingItem?.isFurnitureGroup && other.groupId === movingItem.id) continue;
+    if (movingItem?.pegMount?.type === 'wall' && getFurnitureMount(other) !== 'wall') continue;
+    if (other.pegMount?.type === 'wall' && getFurnitureMount(movingItem) !== 'wall' && !movingItem?.isFurnitureGroup) continue;
+    if (movingItem?.pegMount?.hostId === other.id ||
+      (other.pegMount?.hostId && other.pegMount.hostId === movingItem?.id)) continue;
+    if (movingItem?.pegMount?.type === 'wall' && other.pegMount?.type === 'wall' &&
+      movingItem.pegMount.side !== other.pegMount.side) continue;
+    if (other.pegMount?.hostId && movingItem?.isFurnitureGroup &&
+      getComponent(space, other.pegMount.hostId)?.groupId === movingItem.id) continue;
     if (isNoCollideComponent(movingItem) || isNoCollideComponent(other)) continue;
     const oRect = getItemRects(other)[0];
     if (!oRect) continue;
@@ -14833,6 +15310,8 @@ function canPlaceFurnitureInRoom(roomFurn, ignoreId, rect, localRects, cols, row
     for (const mt of movingTargets) {
       for (const ot of otherTargets) {
         if (mt.id && ot.id && mt.id === ot.id) continue;
+        if (movingItem?.pegMount?.type === 'wall' && !ot.wall) continue;
+        if (other.pegMount?.type === 'wall' && !mt.wall) continue;
         if (mt.groupId && ot.groupId && mt.groupId === ot.groupId) continue;
         if (rectOverlapsEps(mt.rect, ot.rect) && heightRangesOverlap(mt.hRange, ot.hRange)) {
           return false;
@@ -18337,6 +18816,19 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     return true;
   };
 
+  const getPegHost = (target, ev) => {
+    if (!isPegboard(comp) || !roomCanvas) return null;
+    const point = clientPointToRoomGrid(room, ev.clientX, ev.clientY, roomCanvas);
+    if (!point) return null;
+    const direct = pegboardDropHost(space, target, point);
+    if (direct) return direct;
+    for (const candidate of getRoomDisplayItems(space, room.id).reverse()) {
+      if (!getItemRects(candidate).some(rect => pointHitsRoomRect(point.gx, point.gy, rect, 0))) continue;
+      const host = pegboardDropHost(space, candidate, point);
+      if (host) return host;
+    }
+    return null;
+  };
   const getStackCheck = host => {
     if (!host || host.id === comp.id || (isBox !== isBoxComponent(host))) return null;
     if (isBox && getStackFloorRoom(space, getStackBottom(space, comp))) {
@@ -18383,7 +18875,15 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     }
 
     const blockEl = under?.closest('.map-canvas .grid-block');
-    const hostCand = blockEl?.dataset?.itemId ? getComponent(space, blockEl.dataset.itemId) : null;
+    const targetId = blockEl?.dataset.itemId;
+    const hostCand = getComponent(space, targetId) ||
+      (targetId && isPegboard(comp) && getRoomDisplayItems(space, room?.id).find(item => item.id === targetId));
+    const pegHost = getPegHost(hostCand, ev);
+    if (pegHost) {
+      if (blockEl) highlightBlock(blockEl);
+      ghost.textContent = `掛到：${pegHost.name}`;
+      return;
+    }
     if (getStackCheck(hostCand)?.ok) {
       if (activeMini) { activeMini.remove(); activeMini = null; }
       highlightBlock(blockEl);
@@ -18499,13 +18999,17 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
       if (ui.selectedFurnId === comp.id) ui.selectedFurnId = null;
       saveState();
       render();
-      showToast(`已將「${label}」放回待整理`);
+      showToast(`已將「${label}」放回待整理${parkedPegboardMessage(res.parkedPegboards)}`);
       return;
     }
 
     // 3. 鬆在宿主上（但不在彈窗內）＝放進最下面放得下的那層，x 依鬆手位置
     const blockEl = under?.closest('.map-canvas .grid-block');
-    const hostCand = blockEl?.dataset?.itemId ? getComponent(space, blockEl.dataset.itemId) : null;
+    const targetId = blockEl?.dataset.itemId;
+    const hostCand = getComponent(space, targetId) ||
+      (targetId && isPegboard(comp) && getRoomDisplayItems(space, room?.id).find(item => item.id === targetId));
+    const pegHost = getPegHost(hostCand, ev);
+    if (pegHost && dropPegboardOnHost(space, room, comp, pegHost, ev, roomCanvas)) return;
     const stackCheck = getStackCheck(hostCand);
     if (stackCheck?.ok) {
       completeRoomStackDrop(space, comp, hostCand);
@@ -18540,6 +19044,14 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
 
     // 4. 鬆在房間空地＝放到地上
     const canvasEl = under?.closest('.map-canvas');
+    if (canvasEl === roomCanvas && comp.pegMount) {
+      const point = clientPointToRoomGrid(room, ev.clientX, ev.clientY, roomCanvas);
+      if (!point) return;
+      const mount = comp.pegMount;
+      const host = mount.hostId ? getComponent(space, mount.hostId) : null;
+      finishPegboardMount(space, comp, room, host, host ? mount.side : null, point, mount.bottomCm);
+      return;
+    }
     if (canvasEl && room && !under?.closest('#mini-elev-popup') && (!roomCanvas || canvasEl === roomCanvas)) {
       const drop = roomCanvas && getFloorDrop(ev);
       if (roomCanvas && !drop) return;
@@ -18643,6 +19155,11 @@ function clearComponentFitOverride(space, comp, onDone = null) {
 
 function rotateComponentToAngle(space, comp, isBox, targetAngle, opts = {}) {
   if (!space || !comp) return false;
+  if (comp.pegMount) {
+    showToast('掛載中的洞洞板會依掛載邊緣定向', true);
+    opts.onRevert?.();
+    return false;
+  }
   if (comp.parent?.type === 'stack') {
     comp = getStackBottom(space, comp);
     isBox = isBoxComponent(comp);
@@ -18919,6 +19436,10 @@ function completeRoomStackDrop(space, upper, target, beforeRender) {
 }
 
 function appendStackActions(container, space, comp, sourceDialog = null) {
+  if (isPegboard(comp)) {
+    appendPegboardActions(container, space, comp);
+    return;
+  }
   if (isBoxComponent(comp) ? !isStackableComponent(comp) : !isFurnitureStackEligible(comp)) {
     if (getStackChain(space, comp).length < 2) return;
   }
@@ -18995,6 +19516,7 @@ function showDirectQuickToolbar(space, comp, anchor) {
   if (!menu) return;
   const buttons = el('div', '', 'long-quick-btns');
   buttons.append(buildDirectSelectionActionsFragment(space, comp, isBoxComponent(comp)));
+  if (isPegboard(comp)) appendPegboardActions(buttons, space, comp);
   menu.append(buttons);
 }
 
@@ -19109,7 +19631,7 @@ function showLongQuickMenu(space, comp, isBox, anchor) {
     if (ui.zoomHostId === comp.id) ui.zoomHostId = null;
     saveState();
     render();
-    showToast(`已將「${comp.code || comp.name}」放回待整理`);
+    showToast(`已將「${comp.code || comp.name}」放回待整理${parkedPegboardMessage(res.parkedPegboards)}`);
   };
   btns.append(inboxBtn);
 
@@ -20521,7 +21043,8 @@ function renderGroupWallPanel(root, space, room, group) {
   panel.append(dragDock);
 
   const pxPerCm = 2.0;
-  const maxModTop = members.reduce((mx, m) => Math.max(mx, getFurnitureMountHeight(m, space) + (Number(m.size?.h) || 70)), 0);
+  const maxModTop = members.reduce((mx, m) => Math.max(mx, getFurnitureMountHeight(m, space) + (Number(m.size?.h) || 70),
+    ...getHostedPegboards(space, m).map(board => getFurnitureHeightRange(space, board, false)[1])), 0);
   const stageCmH = Math.max(ceilingCm, maxModTop) + 16;
   const wallCmW = Math.max(bounds.totalW, Number(group.wall?.width) || bounds.totalW);
 
@@ -20660,6 +21183,15 @@ function renderGroupWallPanel(root, space, room, group) {
     }
     slotBox.append(sBody);
     stage.append(slotBox);
+    const boards = getHostedPegboards(space, mod);
+    if (boards.length) {
+      const boardStage = createPegboardElevation(space, mod, boards, pxPerCm, modDim.w, mh + modDim.h);
+      Object.assign(boardStage.style, {
+        position: 'absolute', left: slotBox.style.left, width: slotBox.style.width,
+        bottom: `${(mh + modDim.h) * pxPerCm}px`
+      });
+      stage.append(boardStage);
+    }
   }
 
   scrollWrap.append(stage);
@@ -21688,25 +22220,7 @@ function getRoomContentsMapNode(canvas, id) {
   return canvas?.querySelector(`.grid-block[data-item-id="${key}"], .fp-child-block[data-comp-id="${key}"], .group-mod-cell[data-mod-id="${key}"]`);
 }
 
-function roomContentsPointOnHost(space, host, group, comp) {
-  const cm = getSpaceCellCm(space);
-  const rect = group
-    ? getGroupMemberRoomRectCm(group, host, computeGroupBoundsCm(space, group), cm)
-    : getItemRects(host)[0];
-  const footprint = getItemRects(comp)[0];
-  const dx = footprint.x + footprint.w / 2 - rect.x - rect.w / 2;
-  const dy = footprint.y + footprint.h / 2 - rect.y - rect.h / 2;
-  const rotation = normalizeRotation(group ? group.rotation : host.rotation);
-  if (isRightAngleRotation(rotation)) {
-    return Math.abs(dx) < rect.w / 2 && Math.abs(dy) < rect.h / 2;
-  }
-  const angle = rotation * Math.PI / 180;
-  const { w, d } = getShelfDimensions(space, host);
-  return Math.abs(dx * Math.cos(angle) + dy * Math.sin(angle)) < Math.min(w / cm, rect.w) / 2 &&
-    Math.abs(dy * Math.cos(angle) - dx * Math.sin(angle)) < Math.min(d / cm, rect.h) / 2;
-}
-
-function collectRoomContents(space, host, group, floorItems) {
+function collectRoomContents(space, host) {
   if (!host) return;
   const chain = getStackChain(space, host);
   const kind = host.kind || furnitureTypeToKind(host.type);
@@ -21714,7 +22228,8 @@ function collectRoomContents(space, host, group, floorItems) {
   if (isBoxComponent(host)) return;
   if (kind === 'device' || kind === 'bookpile') return;
   const onTop = ['desk', 'table', 'platform'].includes(kind);
-  const targets = !onTop && isElevationFurniture(host) ? getAllCabinetTargets(host, true) : [];
+  const targets = isPegboard(host) ? Object.entries(PEG_ZONES).map(([key, label]) => ({ key, label }))
+    : !onTop && isElevationFurniture(host) ? getAllCabinetTargets(host, true) : [];
   const slots = new Map(targets.map(t => [t.key, []]));
   const loose = [];
   const add = (obj, type, loc) => {
@@ -21731,19 +22246,34 @@ function collectRoomContents(space, host, group, floorItems) {
     else if ((obj.stackOn || (obj.parent?.type === 'stack' && obj.parent.componentId)) === host.id) add(obj, 'component');
   }
   for (const box of getDirectChildBoxes(space, host.id)) add(box, 'box', getBoxSlotLocation(box));
-  for (const item of getDirectChildItems(space, host.id)) add(item, 'item', item);
-
-  const top = getFurnitureHeightRange(space, host, false)[1];
-  for (const obj of floorItems) {
-    if (obj.id === host.id || (host.groupId && obj.groupId === host.groupId)) continue;
-    // 平面重疊本身不能代表疊放。離地高度或不碰撞設定才是疊放線索。
-    const wall = getFurnitureMount(obj) === 'wall';
-    if (!(wall ? Math.abs(getFurnitureMountHeight(obj, space) - top) <= 0.1
-      : getFurnitureMount(host) === 'floor' && isNoCollideComponent(obj))) continue;
-    if (roomContentsPointOnHost(space, host, group, obj)) add(obj, isBoxComponent(obj) ? 'box' : 'component');
+  for (const item of getDirectChildItems(space, host.id)) {
+    if (isPegboard(host)) slots.get(pegZone(item.pegZone)).push({ obj: item, type: 'item' });
+    else add(item, 'item', item);
   }
+  const boards = getHostedPegboards(space, host).map(board => ({
+    board, items: getDirectChildItems(space, board.id)
+  }));
+  return { host, onTop, targets, slots, loose, boards, entries: [...loose, ...[...slots.values()].flat()] };
+}
 
-  return { host, onTop, targets, slots, loose, entries: [...loose, ...[...slots.values()].flat()] };
+function renderHostedPegboardContents(space, board, items, appendItems) {
+  const section = el('div', '', 'room-contents-group');
+  const head = el('div', '', 'room-contents-board-head');
+  const open = el('button', '查看洞洞板');
+  open.type = 'button';
+  open.onclick = () => focusPegboard(space, board);
+  head.append(el('h4', `洞洞板：${board.name} · ${items.length} 件`), open);
+  section.append(head);
+  if (!items.length) section.append(el('p', '空的', 'muted'));
+  for (const [key, label] of Object.entries(PEG_ZONES)) {
+    const zoneItems = items.filter(item => pegZone(item.pegZone) === key);
+    if (!zoneItems.length) continue;
+    const zone = el('div', '', 'room-contents-board-zone');
+    zone.append(el('p', label, 'muted'));
+    appendItems(zone, zoneItems);
+    section.append(zone);
+  }
+  return section;
 }
 
 function renderStackContents(root, space, host) {
@@ -21806,20 +22336,26 @@ function renderStackContents(root, space, host) {
       contents.append(line);
     }
     group.append(contents);
+    for (const board of getHostedPegboards(space, section)) {
+      group.append(renderHostedPegboardContents(space, board, getDirectChildItems(space, board.id), (zone, items) => {
+        zone.append(el('p', items.map(item => item.name).join('、')));
+      }));
+    }
     panel.append(group);
   }
   root.append(panel);
 }
 
 function renderRoomContents(root, space, contents, anchor, selectEntry) {
-  const { host, onTop, targets, slots, loose, entries } = contents;
+  const { host, onTop, targets, slots, loose, boards, entries } = contents;
   const selection = roomContentsSelection;
   const panel = el('section', '', 'room-contents');
   panel.dataset.hostId = host.id;
   panel.setAttribute('aria-label', '內容清單');
   const count = entries.length;
-  panel.append(el('h3', `${host.name || '家具'}${onTop ? '上' : '裡'} · ${count} 件`));
-  if (!count) panel.append(el('p', '還沒有放東西', 'muted'));
+  const board = isPegboard(host);
+  panel.append(el('h3', `${host.name || '家具'}${board ? '' : onTop ? '上' : '裡'} · ${count} 件`));
+  if (!count && !board) panel.append(el('p', '還沒有放東西', 'muted'));
 
   const canvas = root.querySelector('.map-canvas');
   if (selection) {
@@ -21898,6 +22434,10 @@ function renderRoomContents(root, space, contents, anchor, selectEntry) {
           toggle.textContent = `裡面 ${contents.length} 件 ${list.hidden ? '▸' : '▾'}`;
         }
       };
+      if (type === 'item') {
+        row.classList.add('draggable-item');
+        attachPegboardItemDrag(row, space, obj);
+      }
       row.ondblclick = () => { if (!held && !openedOnClick) open(); };
       container.append(row);
       if (list) container.append(list);
@@ -21912,6 +22452,11 @@ function renderRoomContents(root, space, contents, anchor, selectEntry) {
     if (entries.length) appendRows(section, entries);
     else section.append(el('p', '空的', 'muted'));
     panel.append(section);
+  }
+  for (const { board, items } of boards) {
+    panel.append(renderHostedPegboardContents(space, board, items, (zone, zoneItems) => {
+      appendRows(zone, zoneItems.map(obj => ({ obj, type: 'item' })));
+    }));
   }
   root.append(panel);
 }
@@ -22114,15 +22659,15 @@ function renderRoomView(root) {
 
   const displayItem = id => displayItems.find(x => x.id === id);
   const contentsFor = (anchor, hostId) => anchor && collectRoomContents(space,
-    anchor.group ? getGroupMembers(space, anchor.group).find(m => m.id === hostId) : anchor,
-    anchor.group, roomFloorItems);
+    anchor.group ? getGroupMembers(space, anchor.group).find(m => m.id === hostId) : anchor);
   const selection = roomContentsSelection;
   let contentsAnchor = null;
   let contents = null;
   if (!activeGhost && selection?.scene === state.mode && selection.roomId === room.id && selection.selectedId === ui.selectedFurnId) {
     contentsAnchor = displayItem(selection.anchorId);
     contents = contentsFor(contentsAnchor, selection.hostId);
-    if (!contents?.entries.some(entry => entry.obj.id === selection.childId)) {
+    if (!contents?.entries.some(entry => entry.obj.id === selection.childId) &&
+        !contents?.boards?.some(({ items }) => items.some(item => item.id === selection.childId))) {
       contentsAnchor = contents = null;
     }
   }
@@ -22253,6 +22798,7 @@ function renderRoomView(root) {
       return true;
     },
     canMergeTarget: (dragItem, targetItem) => {
+      if (isPegboard(dragItem)) return targetItem?.isFurnitureGroup || canHostPegboard(targetItem);
       if (!targetItem || dragItem?.isFurnitureGroup || targetItem?.isFurnitureGroup) return false;
       if (isBoxComponent(targetItem)) {
         return isBoxComponent(dragItem)
@@ -22265,6 +22811,15 @@ function renderRoomView(root) {
       return canBeNestedFurniture(dragItem) && !isAncestorOrSelf(space, dragItem.id, targetItem.id);
     },
     onDragHostHover: (dragItem, targetItem, ev, canvas) => {
+      if (isPegboard(dragItem)) {
+        const point = clientPointToRoomGrid(room, ev.clientX, ev.clientY, canvas);
+        const host = pegboardDropHost(space, targetItem, point);
+        const hint = canvas.querySelector('.pegboard-drop-hint') || el('div', '', 'pegboard-drop-hint');
+        if (!host) { hint.remove(); return; }
+        hint.textContent = `掛到：${host.name}`;
+        canvas.append(hint);
+        return;
+      }
       if (isBoxComponent(dragItem) && isBoxComponent(targetItem)) return;
       const hostEl = canvas.querySelector(`.grid-block[data-item-id="${targetItem.id}"]`);
       activeDragMiniPopup = openMiniElevationPopup(targetItem, {
@@ -22278,12 +22833,17 @@ function renderRoomView(root) {
       }
     },
     onDragHostClear: () => {
+      root.querySelector('.pegboard-drop-hint')?.remove();
       if (activeDragMiniPopup) {
         activeDragMiniPopup.remove();
         activeDragMiniPopup = null;
       }
     },
     onDragHostDrop: (dragItem, targetItem, ev, canvas) => {
+      if (isPegboard(dragItem)) {
+        dropPegboardOnHost(space, room, dragItem, targetItem, ev, canvas);
+        return true;
+      }
       if (isBoxComponent(dragItem) && isBoxComponent(targetItem)) {
         if (!canFurnitureStackOn(space, dragItem, targetItem).ok) return false;
         completeRoomStackDrop(space, dragItem, targetItem);
@@ -22482,6 +23042,13 @@ function renderRoomView(root) {
         }
         return;
       }
+      if (isPegboard(f)) {
+        block.classList.add('pegboard-map-block');
+        if (f.pegMount) {
+          const warning = checkCeilingFit(f.pegMount.bottomCm, getShelfDimensions(space, f).h, getRoomCeilingCm(space, room)).reason;
+          if (warning) block.setAttribute('aria-description', warning);
+        }
+      }
       const stackLen = getStackChain(space, f).length;
       if (stackLen > 1) block.append(el('span', `×${stackLen}`, 'stack-count-badge'));
       if (isNoCollideComponent(f)) {
@@ -22500,6 +23067,11 @@ function renderRoomView(root) {
       }
     },
     onSelect: (f, rectIdx, ev) => {
+      if (isPegboard(f) && ui.carrying?.type === 'item') {
+        const item = space.items.find(it => it.id === ui.carrying.id);
+        if (item) openPegZonePicker(space, f, item);
+        return;
+      }
       if (ui.roomEdit && ui.roomMergeSelectMode) {
         if (f.isFurnitureGroup || isBoxComponent(f)) {
           showToast('僅獨立家具可多選合併', true);
@@ -22538,7 +23110,7 @@ function renderRoomView(root) {
       if (!f.isFurnitureGroup && getStackChain(space, f).length === 1) {
         const previousHost = root.querySelector('.room-contents')?.dataset.hostId;
         const parentId = f.stackOn || getComponentSlotLocation(f).componentId;
-        const hosts = roomFloorItems.filter(host => host.id !== f.id && (host.id === parentId || roomContentsPointOnHost(space, host, getFurnitureGroupById(space, host.groupId), f)));
+        const hosts = parentId ? roomFloorItems.filter(host => host.id === parentId) : [];
         const preferred = hosts.find(host => host.id === parentId) || hosts.find(host => host.id === previousHost);
         if (preferred) hosts.unshift(...hosts.splice(hosts.indexOf(preferred), 1));
         for (const host of hosts) {
@@ -22569,6 +23141,7 @@ function renderRoomView(root) {
           render();
           return;
         }
+        if (isPegboard(targetObj)) { focusPegboard(space, targetObj); return; }
         const isBox = isBoxComponent(targetObj);
         ui.selectedFurnId = targetObj.id;
         ui.movingFurnId = null;
@@ -22608,6 +23181,13 @@ function renderRoomView(root) {
     },
     onUpdateItemRects: (f, nextRects, reason) => {
       const rect = nextRects[0];
+      if (f.pegMount && ['move', 'tap-move'].includes(reason)) {
+        const mount = f.pegMount;
+        const host = mount.hostId ? getComponent(space, mount.hostId) : null;
+        finishPegboardMount(space, f, room, host, host ? mount.side : null,
+          { gx: rect.x + rect.w / 2, gy: rect.y + rect.h / 2 }, mount.bottomCm);
+        return;
+      }
       if (f.isFurnitureGroup && f.group) {
         pushUndoSnapshot(`移動「${f.group.name}」`);
         f.group.x = rect.x;
@@ -22862,7 +23442,7 @@ function renderRoomView(root) {
           if (ui.selectedFurnId === selected.id) ui.selectedFurnId = null;
           saveState();
           render();
-          showToast(`已將「${selected.code || selected.name}」放回待整理`);
+          showToast(`已將「${selected.code || selected.name}」放回待整理${parkedPegboardMessage(res.parkedPegboards)}`);
         };
         actions.append(inboxActionBtn);
       }
@@ -23068,6 +23648,8 @@ function deleteFurniture(furn) {
   }
   pushUndoSnapshot(`刪除「${furn.name}」`);
   if (ui.openBookpileId === furn.id) ui.openBookpileId = null;
+  const boards = getHostedPegboards(space, furn);
+  boards.forEach(parkPegboard);
   space.furniture = space.furniture.filter(f => f.id !== furn.id);
   if (ui.selectedFurnId === furn.id) ui.selectedFurnId = null;
   if (ui.recentMerge && (ui.recentMerge.childId === furn.id || ui.recentMerge.targetId === furn.id)) {
@@ -23080,7 +23662,7 @@ function deleteFurniture(furn) {
   }
   saveState();
   render();
-  showToast(`已刪除 ${furn.name}`);
+  showToast(`已刪除 ${furn.name}${parkedPegboardMessage(boards.length)}`);
 }
 
 // === 實際公分立面圖（貨架／有層的櫃子／地面箱堆共用） ===
@@ -23571,7 +24153,7 @@ function openNestedFurnDialog(furn) {
       if (ui.openRackId === furn.id) ui.openRackId = null;
       saveState();
       render();
-      showToast(`已將「${furn.name}」放回待整理`);
+      showToast(`已將「${furn.name}」放回待整理${parkedPegboardMessage(res.parkedPegboards)}`);
     };
     actions.append(inboxActionBtn);
 
@@ -23644,6 +24226,8 @@ function attachItemPillDrag(pill, space, rack, levelNum, it, canDragItem, opts =
       const elUnder = typeof document.elementFromPoint === 'function'
         ? document.elementFromPoint(ev.clientX, ev.clientY)
         : null;
+      const board = pegboardUnderPointer(space, ev);
+      if (board) return { kind: 'pegboard', container: board, label: `掛到：${board.name}` };
       if (!elUnder) return { kind: 'none' };
 
       const inboxEl = elUnder.closest('#rack-inbox-dropzone, .inbox-btn, #inbox-tray');
@@ -23840,7 +24424,10 @@ function attachItemPillDrag(pill, space, rack, levelNum, it, canDragItem, opts =
         if (ev.type === 'pointerup' && movedDist < 6) onTap();
         return;
       }
-      if (dropRes.kind === 'inbox') {
+      if (dropRes.kind === 'pegboard') {
+        cleanup(false);
+        openPegZonePicker(space, dropRes.container, it);
+      } else if (dropRes.kind === 'inbox') {
         cleanup(false);
         moveItemToTarget(space, it, { toInbox: true });
         saveState();
@@ -26428,6 +27015,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
       ui.hostDoorsClosed[rack.id] = false;
       render();
     };
+    appendPegboardElevation(frontContentHost, space, rack, pxPerCm);
     frontContentHost.push(closedStage);
     if (topViewOpen) {
       const dualShell = el('div', '', 'dual-view-shell');
@@ -27145,6 +27733,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     }
   }
 
+  appendPegboardElevation(frontContentHost, space, rack, pxPerCm);
   frontContentHost.push(frame);
   if (topViewOpen) {
     const dualShell = el('div', '', 'dual-view-shell');
@@ -27605,7 +28194,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
             clearMergeTarget();
             const candObj = candId ? getComponent(space, candId) : null;
             const canAccept = candObj && (entryType === 'item'
-              ? (canContainComponents(candObj) || candObj.code !== undefined)
+              ? (isPegboard(candObj) || canContainComponents(candObj) || candObj.code !== undefined)
               : (canContainComponents(candObj) && (candObj.kind || furnitureTypeToKind(candObj.type)) !== 'stack'));
             if (canAccept) {
               hoverTargetId = candId;
@@ -27664,6 +28253,13 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
             return;
           }
           if (ev.type === 'pointerup') {
+            const board = entryType === 'item' && pegboardUnderPointer(space, ev);
+            if (board) { openPegZonePicker(space, board, entry); return; }
+            if (entryType === 'furn' && isPegboard(entry) && roomOrNull) {
+              const canvas = under?.closest('.map-canvas');
+              const target = canvas && getRoomDisplayItems(space, roomOrNull.id).find(obj => obj.id === under.closest('.grid-block')?.dataset.itemId);
+              if (target && dropPegboardOnHost(space, roomOrNull, entry, target, ev, canvas)) return;
+            }
             if (miniDrop && miniHost) {
               if (!miniDrop.fit.ok && !miniDrop.fit.canOverride) { showToast(miniDrop.fit.reason, true); return; }
               const attemptMini = (allowOv = false) => moveAnyComponentToSlot(space, entry, miniHost.id, miniDrop.level, 'auto', miniDrop.pos, { allowFitOverride: allowOv });
@@ -27963,7 +28559,7 @@ function openInboxPlaceDialog(entryType, entryId) {
 
   const furnCandidates = space.furniture.filter(f => {
     if (isComponentInInbox(f)) return false;
-    if (!canContainComponents(f)) return false;
+    if (!canContainComponents(f) && !(isItem && isPegboard(f))) return false;
     if (isFurn) {
       const fk = f.kind || furnitureTypeToKind(f.type);
       if (fk === 'stack') return false;
@@ -28071,6 +28667,19 @@ function openInboxPlaceDialog(entryType, entryId) {
     }
     const furn = getComponent(space, val.slice(5));
     if (!furn) return;
+    levelLabel.textContent = isPegboard(furn) ? '分區' : '層數';
+    if (isPegboard(furn)) {
+      for (const [zone, label] of Object.entries(PEG_ZONES)) {
+        const option = el('option', label);
+        option.value = zone;
+        levelSel.append(option);
+      }
+      levelSel.value = furn.id === entry.containerId ? pegZone(entry.pegZone) : 'mid';
+      levelWrap.hidden = false;
+      slotWrap.hidden = true;
+      updateInboxSlotStatus();
+      return;
+    }
     const fk = furn.kind || furnitureTypeToKind(furn.type);
     const isStack = fk === 'stack';
     const isBed = isBedFurniture(furn);
@@ -28108,6 +28717,10 @@ function openInboxPlaceDialog(entryType, entryId) {
     updateInboxSlotStatus();
   };
 
+  if (isItem && entry.containerId) {
+    const current = `${isBoxComponent(getComponent(space, entry.containerId)) ? 'box' : 'furn'}:${entry.containerId}`;
+    if (Array.from(targetSel.options).some(option => option.value === current)) targetSel.value = current;
+  }
   targetSel.onchange = syncInboxLevelAndSlot;
   levelSel.onchange = () => {
     updateInboxSlotStatus();
@@ -28122,6 +28735,7 @@ function openInboxPlaceDialog(entryType, entryId) {
     const val = targetSel.value;
     if (!val) return;
     if (isItem) {
+      pushUndoSnapshot(`移動「${entry.name}」`);
       if (val.startsWith('box:')) {
         const boxId = val.slice(4);
         moveItemToTarget(space, entry, { containerId: boxId, level: 1 });
@@ -28129,7 +28743,9 @@ function openInboxPlaceDialog(entryType, entryId) {
         const furnId = val.slice(5);
         const furn = getComponent(space, furnId);
         const rawLv = levelSel.value;
-        if (furn && isCustomCabinetView(furn)) {
+        if (isPegboard(furn)) {
+          moveItemToTarget(space, entry, { containerId: furnId, pegZone: rawLv });
+        } else if (furn && isCustomCabinetView(furn)) {
           moveItemToTarget(space, entry, { containerId: furnId, targetKey: rawLv });
         } else {
           moveItemToTarget(space, entry, { containerId: furnId, level: Number(rawLv || 1) });
@@ -28405,7 +29021,13 @@ function openItemDetailDialog(itemId, isEditMode = false) {
     byId('item-detail-dialog').close();
     startCarryingComponent(it, false);
   };
-  actions.append(editBtn, moveItemBtn, inboxActionBtn, delBtn);
+  const placeBtn = el('button', '放到…');
+  placeBtn.type = 'button';
+  placeBtn.onclick = () => {
+    byId('item-detail-dialog').close();
+    openInboxPlaceDialog('item', it.id);
+  };
+  actions.append(editBtn, moveItemBtn, placeBtn, inboxActionBtn, delBtn);
   body.append(actions);
   if (!byId('item-detail-dialog').open) byId('item-detail-dialog').showModal();
 }
@@ -30485,6 +31107,13 @@ function getScanLocationOptions(space) {
       opts.push({ value: `pile:${f.id}`, label: `書堆：${f.name}${loc ? '（' + loc + '）' : ''}`, shortLabel: loc || f.name });
       continue;
     }
+    if (isPegboard(f)) {
+      for (const [zone, label] of Object.entries(PEG_ZONES)) {
+        const shortLabel = `${formatLocation(space, f)} › ${label}`;
+        opts.push({ value: `peg:${f.id}:${zone}`, label: shortLabel, shortLabel });
+      }
+      continue;
+    }
     if (!canContainComponents(f) || fk === 'stack') continue;
     const rm = space.rooms.find(r => r.id === getFurnitureRoomId(space, f));
     const prefix = rm ? `${rm.name} › ` : '';
@@ -30756,13 +31385,18 @@ function applyLocationRefToItem(item, locationRef) {
   delete item.segId;
   delete item.drawerId;
   delete item.zone;
+  delete item.pegZone;
   item.boxId = '';
   item.containerId = '';
   if (!locationRef || locationRef === '__inbox__') {
     item.inbox = true;
     return;
   }
-  if (locationRef.startsWith('box:')) {
+  const peg = locationRef.match(/^peg:(.+):(top|mid|bottom)$/);
+  if (peg) {
+    item.containerId = peg[1];
+    item.pegZone = peg[2];
+  } else if (locationRef.startsWith('box:')) {
     const bid = locationRef.slice(4);
     item.boxId = bid;
     item.containerId = bid;
@@ -31462,6 +32096,12 @@ function locateItem(item, spaceKey = state.mode) {
     showToast('找不到對應的容器位置', true);
     return;
   }
+  if (isPegboard(container)) {
+    searchDialog.close();
+    if (isComponentInInbox(container)) openInboxDialog();
+    else focusPegboard(space, container);
+    return;
+  }
   const chain = getParentChain(space, item);
   const { room, rootHost, hostLevel, targetCompId } = resolveTreasureHostFocus(space, chain, container, item.level ? Number(item.level) : null);
   const targetRoomId = room?.id || getFurnitureRoomId(space, rootHost) || container.parent?.roomId;
@@ -31753,7 +32393,16 @@ function openStoreDialog(presetBoxId = '', categoryPath = null) {
     boxSel.append(opt);
   }
   for (const f of space.furniture) {
-    if (!canContainComponents(f) || isComponentInInbox(f)) continue;
+    if (isComponentInInbox(f)) continue;
+    if (isPegboard(f)) {
+      for (const [zone, label] of Object.entries(PEG_ZONES)) {
+        const opt = el('option', `${formatLocation(space, f)} › ${label}`);
+        opt.value = `peg:${f.id}:${zone}`;
+        boxSel.append(opt);
+      }
+      continue;
+    }
+    if (!canContainComponents(f)) continue;
     const fk = f.kind || furnitureTypeToKind(f.type);
     if (fk === 'stack') continue;
     const rm = space.rooms.find(r => r.id === getFurnitureRoomId(space, f));
@@ -31841,7 +32490,7 @@ storeForm.addEventListener('submit', e => {
   };
   if (targetVal === '__inbox__') {
     itemObj.inbox = true;
-  } else if (targetVal.startsWith('furn:')) {
+  } else if (targetVal.startsWith('furn:') || targetVal.startsWith('peg:')) {
     applyLocationRefToItem(itemObj, targetVal);
   } else {
     itemObj.boxId = targetVal;
@@ -35955,6 +36604,11 @@ function isDescendantOfFurniture(space, obj, kindKey, targetFurnId) {
   const seen = new Set();
   while (cur && !seen.has(cur.id)) {
     seen.add(cur.id);
+    if (cur.pegMount?.hostId) {
+      if (chainIds.has(cur.pegMount.hostId)) return true;
+      cur = getComponent(space, cur.pegMount.hostId);
+      continue;
+    }
     if (cur.parent?.type === 'slot' && cur.parent.componentId) {
       if (chainIds.has(cur.parent.componentId)) return true;
       cur = getComponent(space, cur.parent.componentId);
@@ -36105,6 +36759,15 @@ function getInventoryDestinationOptions(space, allowedKindKeys = null) {
       });
       continue;
     }
+    if (isPegboard(f)) {
+      for (const [zone, label] of Object.entries(PEG_ZONES)) opts.push({
+        key: `peg:${f.id}:${zone}`,
+        dest: { kind: 'slot', furnId: f.id, pegZone: zone },
+        label: `${prefix} › ${label}`,
+        supports: new Set(['item'])
+      });
+      continue;
+    }
     if (!canContainComponents(f)) continue;
     if (fKind === 'stack') {
       opts.push({
@@ -36187,6 +36850,7 @@ function executeInventoryMove(space, obj, kindKey, dest, opts = {}) {
     if (dest.kind !== 'slot') return { ok: false, reason: '物品請放入箱子或家具層格' };
     return moveItemToTarget(space, obj, {
       containerId: dest.furnId,
+      pegZone: dest.pegZone,
       ...(dest.isBoxDest ? {} : { level: dest.cabKey || dest.level })
     });
   }
@@ -36203,8 +36867,10 @@ function executeInventoryMove(space, obj, kindKey, dest, opts = {}) {
     const wCells = cmToGridCells(eff.w || cellCm, cellCm);
     const hCells = cmToGridCells(eff.d || cellCm, cellCm);
     const roomFloor = getRoomFloorComponents(space, targetRoom.id, obj.id);
+    const moving = obj.pegMount ? { ...obj } : obj;
+    if (obj.pegMount) clearPegboardMount(moving);
     const freeCell = findFreeCellInRoom(roomFloor, wCells, hCells, localRects, cols, rows, {
-      space, cellCm, item: obj, ignoreId: obj.id
+      space, cellCm, item: moving, ignoreId: obj.id
     });
     if (!freeCell) {
       return { ok: false, reason: `${targetRoom.name} 地面空間不足或會碰撞` };
@@ -36213,6 +36879,7 @@ function executeInventoryMove(space, obj, kindKey, dest, opts = {}) {
     if (oldLoc.componentId) {
       reindexSlotStack(space, oldLoc.componentId, oldLoc.colId ? oldLoc : oldLoc.level, oldLoc.slot);
     }
+    if (obj.pegMount) clearPegboardMount(obj);
     if (!isBox) obj.roomId = targetRoom.id;
     else { obj.rackId = ''; obj.layer = null; obj.slot = null; }
     obj.parent = { type: 'room', roomId: targetRoom.id };
@@ -36523,6 +37190,10 @@ function inventoryCsvLevelLabel(parent, level) {
 
 function inventoryCsvSlotLabel(parent, code) {
   if (!code || code === '疊放') return code;
+  const zone = code.match(/^peg:(top|mid|bottom)$/)?.[1];
+  if (zone) return PEG_ZONES[zone];
+  const mount = code.match(/^peg-(host|wall):([^:]+):([^:]+)/);
+  if (mount) return `掛：${mount[1] === 'wall' ? '牆面' : PEG_SIDES[mount[2]]} 離地 ${formatCmValue(Number(mount[3]))} cm`;
   const [level, slot = ''] = code.split(' / ');
   if (level === 'floor' || slot === 'floor') return '地面';
   const column = (slot || level).match(/^col-(\d+)$/);
@@ -36532,6 +37203,10 @@ function inventoryCsvSlotLabel(parent, code) {
 }
 
 function resolveInventoryCsvSlotLabel(parent, text, kindKey) {
+  if (isPegboard(parent) && kindKey === 'item') {
+    const zone = Object.keys(PEG_ZONES).find(z => PEG_ZONES[z] === text);
+    return zone ? `peg:${zone}` : null;
+  }
   if (!parent || kindKey === 'book') return null;
   const isBox = isBoxComponent(parent);
   const isCabinet = isCustomCabinetView(parent);
@@ -36577,11 +37252,17 @@ function inventoryCsvPlacement(space, obj, kindKey, sceneName) {
   const room = space.rooms.find(r => r.id === getEntryRoomId(space, obj, kindKey));
   const slot = kindKey === 'item' ? obj : getComponentSlotLocation(obj);
   const parentId = (kindKey === 'item' ? (obj.inbox ? '' : obj.containerId || obj.boxId)
-    : kindKey === 'book' ? obj.pileId : obj.stackOn || slot.componentId) || '';
+    : kindKey === 'book' ? obj.pileId : obj.pegMount?.hostId || obj.stackOn || slot.componentId) || '';
   const parent = parentId ? getComponent(space, parentId) : null;
   const level = slot.colId ? makeCabinetRefKey(slot.colId, slot.segId, slot.zone || 'shelf', slot.drawerId || slot.level) : slot.level;
-  const slotName = kindKey === 'book' || !parentId ? ''
+  let slotName = kindKey === 'book' || !parentId ? ''
     : obj.stackOn ? '疊放' : [level, kindKey === 'item' ? '' : slot.slot].filter(value => value != null && value !== '').join(' / ');
+  if (kindKey === 'item' && isPegboard(parent)) slotName = `peg:${pegZone(obj.pegZone)}`;
+  if (isPegboard(obj) && obj.pegMount) {
+    const { type, side, bottomCm, offsetCm } = obj.pegMount;
+    const position = Number(offsetCm?.toFixed(6));
+    slotName = `peg-${type}:${side}:${Number(bottomCm.toFixed(6))}${type === 'host' ? `:${position}` : ''}`;
+  }
   const group = obj.groupId ? getFurnitureGroupById(space, obj.groupId) : null;
   const cellCm = getSpaceCellCm(space);
   const rect = group ? getGroupMemberRoomRectCm(group, obj, computeGroupBoundsCm(space, group), cellCm) : obj;
@@ -36802,6 +37483,11 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
       changes.push({ field: 'placement', label: `格位：${oldLabel || '空'} → ${label || code || '空'}` });
     }
 
+    const pegAddressChanged = (oldCode.startsWith('peg:') || oldCode.startsWith('peg-') ||
+      code.startsWith('peg:') || code.startsWith('peg-') ||
+      (kindKey === 'item' && isPegboard(getInventoryCsvParent(space, csvPlacement, placement).parent))) &&
+      ['房間', 'X(cm)', 'Y(cm)', '放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE]
+        .some(key => Object.hasOwn(placement, key));
     const simObj = simFound.obj;
     const oldName = kindKey === 'book' ? (obj.title || '') : (obj.name || '');
     const oldCatPath = kindKey === 'book' ? (getComponentCategoryPath(obj) || ['書籍雜誌']) : getComponentCategoryPath(obj);
@@ -36866,7 +37552,7 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
     let locAction = 'apply';
     let locBlockedReason = '';
     // A stack row is located by its immediate parent ID, even if its display path has changed.
-    if (idxMap.has('位置') && code !== '疊放') {
+    if (idxMap.has('位置') && code !== '疊放' && !pegAddressChanged) {
       const rawLoc = getCell(r, '位置');
       const oldKey = makeLocMatchKey(normalizeCsvLocTokens(oldLocPath), false);
       const newKey = makeLocMatchKey(normalizeCsvLocTokens(rawLoc), false);
@@ -36893,6 +37579,11 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
           }
         }
       }
+    }
+
+    if (pegAddressChanged) {
+      const result = applyInventoryCsvPlacement(simSpace, simObj, { kindKey, csvPlacement, placement, sizeChange });
+      if (!result.ok) errors.push(result.reason || '無法放到指定位置');
     }
 
     let nextQty = oldQty;
@@ -36932,7 +37623,7 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
         locAction,
         hasQtyChange: changes.some(c => c.field === 'qty'),
         nextQty,
-        sizeChange, oldSize, note, hasNoteChange, csvPlacement, placement, rawLocChanged,
+        sizeChange, oldSize, note, hasNoteChange, csvPlacement, placement, rawLocChanged, pegAddressChanged,
         applyChecked: true
       });
     }
@@ -37003,6 +37694,29 @@ function applyInventoryCsvPlacement(space, obj, item) {
   if (groupId && (!group || kindKey !== 'furniture' || (parent && fields[INVENTORY_CSV_SLOT_CODE] !== '疊放'))) return failure('群組不存在或物件不能加入群組');
   if (obj.groupId && obj.groupId !== groupId) detachInventoryCsvGroup(space, obj);
 
+  const pegCode = fields[INVENTORY_CSV_SLOT_CODE] || '';
+  if (isPegboard(parent) && kindKey === 'item') {
+    const zone = pegCode.match(/^peg:(top|mid|bottom)$/)?.[1];
+    if (!zone && Object.hasOwn(changed, INVENTORY_CSV_SLOT_CODE) && pegCode) return failure('洞洞板分區請填上、中或下');
+    return moveItemToTarget(space, obj, { containerId: parent.id, pegZone: zone });
+  }
+  if (isPegboard(obj)) {
+    const mount = pegCode.match(/^peg-(host|wall):(back|left|right|front):(\d+(?:\.\d+)?)(?::(-?\d+(?:\.\d+)?))?$/);
+    if (mount || canHostPegboard(parent)) {
+      if ((mount?.[1] === 'host' && !parent) || (mount?.[1] === 'wall' && parent)) return failure('掛載方式與父物件不符');
+      const host = parent || null;
+      const targetRoom = host ? space.rooms.find(r => r.id === getFurnitureRoomId(space, host)) : room;
+      const cell = getSpaceCellCm(space);
+      const point = {
+        gx: (fields['X(cm)'] ? Number(fields['X(cm)']) / cell : obj.x) + obj.w / 2,
+        gy: (fields['Y(cm)'] ? Number(fields['Y(cm)']) / cell : obj.y) + obj.h / 2
+      };
+      return setPegboardMount(space, obj, targetRoom, host, mount?.[2] || (host ? 'back' : null), point,
+        mount ? Number(mount[3]) : undefined, mount?.[4] ? Number(mount[4]) : null);
+    }
+    if (pegCode.startsWith('peg-')) return failure('洞洞板掛載代碼無效');
+    if (obj.pegMount) clearPegboardMount(obj);
+  }
   if (parent) {
     if (kindKey === 'book') {
       if ((parent.kind || furnitureTypeToKind(parent.type)) !== 'bookpile') return failure('書籍需放入書堆');
@@ -37117,6 +37831,7 @@ function applyInventoryCsvImport(preview, asCopy) {
   const conflicts = [];
   const categories = new Set();
   let applied = 0;
+  let parkedPegboards = 0;
   for (const item of preview.items) {
     if (!item.applyChecked) continue;
     const { obj, kindKey } = findEntryByIdInSpace(space, item.id);
@@ -37147,8 +37862,14 @@ function applyInventoryCsvImport(preview, asCopy) {
     }
     const stackAddressChanged = (obj.stackOn || item.csvPlacement?.[INVENTORY_CSV_SLOT_CODE] === '疊放') &&
       ['放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE].some(key => Object.hasOwn(item.placement, key));
-    if (asCopy || stackAddressChanged) {
+    if (asCopy || stackAddressChanged || item.pegAddressChanged) {
+      const previous = item.pegAddressChanged && { ...obj };
       const result = applyInventoryCsvPlacement(space, obj, item);
+      parkedPegboards += result.parkedPegboards || 0;
+      if (!result.ok && previous) {
+        for (const key of Object.keys(obj)) if (!Object.hasOwn(previous, key)) delete obj[key];
+        Object.assign(obj, previous);
+      }
       if (!result.ok && !asCopy) {
         conflicts.push(`${item.name || item.id}：${result.reason || '放不下'}`);
       } else if (!result.ok) {
@@ -37165,6 +37886,7 @@ function applyInventoryCsvImport(preview, asCopy) {
         : !item.locBlockedReason && item.locAction === 'apply' ? item.nextDest : null;
       if (dest) {
         const result = executeInventoryMove(space, obj, kindKey, dest, { noUndo: true });
+        parkedPegboards += result.parkedPegboards || 0;
         if (result.ok) changed = true;
         else conflicts.push(`${item.name || item.id}：${result.reason || '放不下'}`);
       }
@@ -37198,7 +37920,7 @@ function applyInventoryCsvImport(preview, asCopy) {
     saveState();
     render();
   }
-  return { ok: true, applied, conflicts };
+  return { ok: true, applied, conflicts, parkedPegboards };
 }
 
 function openInvCsvPreviewDialog(preview) {
@@ -37216,7 +37938,7 @@ function openInvCsvPreviewDialog(preview) {
   const csvTime = Number.isFinite(preview.meta.stamp) ? preview.meta.time : '未知';
   const message = preview.older ? '這份 CSV 比目前資料舊' : csvTime === '未知' ? '這份 CSV 的版本時間未知' : 'CSV 與目前資料的版本時間';
   body.append(el('p', `${message}（CSV：${csvTime}／目前：${appTime}）`, preview.older ? 'fit-status warn' : 'muted'));
-  body.append(el('p', '只更新清單欄位會套用分類、可辨識的位置文字、數量、尺寸與備註。另存成新場景可套用平面欄位。', 'muted'));
+  body.append(el('p', '只更新清單欄位會套用分類、可辨識的位置文字、洞洞板掛載與分區、數量、尺寸與備註。另存成新場景可套用平面欄位。', 'muted'));
   const statsWrap = el('div', '', 'csv-prev-stats');
   statsWrap.append(
     el('span', `改名稱 ${st.renameCount}`, 'badge'),
@@ -37307,7 +38029,8 @@ function openInvCsvPreviewDialog(preview) {
     }
     const { applied, conflicts } = result;
     dlg.close();
-    showToast(asCopy ? `已另存「${currentSpaceName()}」` : `已套用 CSV 變更（更新 ${applied} 筆物件）`, {
+    const message = asCopy ? `已另存「${currentSpaceName()}」` : `已套用 CSV 變更（更新 ${applied} 筆物件）`;
+    showToast(message + parkedPegboardMessage(result.parkedPegboards), {
       variant: 'success',
       ...(asCopy || applied ? { actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot() } : {}),
       duration: 7000
@@ -39772,6 +40495,7 @@ function cloneSpaceWithFreshIds(srcSpace, newTitle) {
     if (!f) continue;
     if (f.roomId && idMap.has(f.roomId)) f.roomId = idMap.get(f.roomId);
     if (f.groupId && idMap.has(f.groupId)) f.groupId = idMap.get(f.groupId);
+    if (f.pegMount?.hostId && idMap.has(f.pegMount.hostId)) f.pegMount.hostId = idMap.get(f.pegMount.hostId);
     if (f.stackOn && idMap.has(f.stackOn)) f.stackOn = idMap.get(f.stackOn);
     if (f.parent && typeof f.parent === 'object') {
       if (f.parent.roomId && idMap.has(f.parent.roomId)) f.parent.roomId = idMap.get(f.parent.roomId);
