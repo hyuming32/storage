@@ -307,6 +307,7 @@ dialog::backdrop{background:#05080cbd}
 .dialog-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-weight:800;font-size:16px}
 .close{background:var(--soft);border:1px solid var(--line);border-radius:8px;min-height:36px;padding:0 12px}
 .field{display:grid;gap:5px;margin-bottom:10px}
+#preset-edit-code-prefix-field[hidden]{display:none}
 .field label{font-size:13px;font-weight:750}
 input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -1770,7 +1771,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v46</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v47</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -2135,7 +2136,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
     <p id="box-fit-feedback" class="fit-status ok" role="status"></p>
     <div class="field">
       <label for="box-code">箱號 *</label>
-      <input id="box-code" required placeholder="例如：ELE-04">
+      <input id="box-code" required>
     </div>
     <div class="field">
       <label for="box-name">箱名 *</label>
@@ -2447,6 +2448,10 @@ main.is-inv-list{max-width:min(1180px,100%)}
         <option value="chair">椅子</option>
         <option value="device">器材</option>
       </select>
+    </div>
+    <div class="field" id="preset-edit-code-prefix-field" hidden>
+      <label for="preset-edit-code-prefix">箱號前綴（可空）</label>
+      <input id="preset-edit-code-prefix">
     </div>
     <div class="dim-grid-3">
       <div class="field">
@@ -10204,9 +10209,10 @@ function createFurnitureFrontSvg(furnOrSpec, opts = {}) {
   };
   const f = furnOrSpec || {};
   const kind = f.kind || furnitureTypeToKind(f.type) || 'shelf';
-  const wCm = Math.max(15, Number(f.size?.w) || 90);
-  const dCm = Math.max(5, Number(f.size?.d) || 35);
-  const hCm = Math.max(kind === 'chair' ? 1 : 15, Number(f.size?.h) || 180);
+  const boxFront = BOX_PRESET_KINDS.includes(kind);
+  const wCm = Math.max(boxFront ? 1 : 15, Number(f.size?.w) || 90);
+  const dCm = Math.max(boxFront ? 1 : 5, Number(f.size?.d) || 35);
+  const hCm = Math.max(kind === 'chair' || boxFront ? 1 : 15, Number(f.size?.h) || 180);
   const doorsClosed = Boolean(opts.doorsClosed);
   const showNumbers = opts.showNumbers !== false;
   const showDimCallouts = Boolean(opts.showDimCallouts);
@@ -10287,7 +10293,13 @@ function createFurnitureFrontSvg(furnOrSpec, opts = {}) {
     }
   };
 
-  if (kind === 'desk') {
+  if (boxFront) {
+    const lidH = Math.max(5, bh * 0.16);
+    svg.append(svgEl('rect', { x: bx, y: by, width: bw, height: lidH, rx: 2,
+      fill: 'var(--elev-board-bg)', stroke: 'var(--line)', 'stroke-width': 1.5 }));
+    svg.append(svgEl('rect', { x: bx + bw * 0.38, y: by + lidH + 5, width: bw * 0.24, height: 4,
+      rx: 2, fill: 'var(--line)' }));
+  } else if (kind === 'desk') {
     const topBarH = Math.max(5, Math.min(10, bh * 0.14));
     svg.append(svgEl('rect', { x: bx, y: by, width: bw, height: topBarH, fill: 'var(--elev-board-bg)', stroke: 'var(--line)', 'stroke-width': 1.8 }));
     const legW = Math.max(4, bw * 0.07);
@@ -17388,14 +17400,16 @@ function renderGridBoard(root, opts) {
   // 半透明試擺模式：點地圖任一處移動並避開碰撞
   if (ghostPlacement && onGhostTap) {
     canvas.classList.add('target-pick');
+    const isBoxGhost = isBoxComponent(ghostPlacement.furnDraft);
     canvas.addEventListener('click', e => {
       if (e.target.closest('.ghost-place-block')) return;
+      if (isBoxGhost) e.stopPropagation();
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const gx = ((e.clientX - rect.left) / rect.width) * cols;
       const gy = ((e.clientY - rect.top) / rect.height) * rows;
       onGhostTap(gx, gy);
-    });
+    }, isBoxGhost);
   }
 
   // 放置每個方塊（支援多塊長方形房間與單塊家具）
@@ -17452,6 +17466,11 @@ function renderGridBoard(root, opts) {
       renderBlockContent(item, block, inner, rectIdx, itemRect, largestIdx);
       block.append(inner);
       if (decorateBlock) decorateBlock(item, block, rectIdx);
+      if (isBoxComponent(ghostPlacement?.furnDraft)) {
+        block.tabIndex = -1;
+        canvas.append(block);
+        return;
+      }
 
       block.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -21901,6 +21920,7 @@ function renderGroupWallPanel(root, space, room, group) {
 
 // === v22b：外觀選家具全螢幕頁 & 半透明試擺 ===
 const FURN_PICKER_TABS = [
+  { key: 'box', label: '整理箱' },
   { key: 'cabinet', label: '櫃子' },
   { key: 'shelf', label: '層架' },
   { key: 'desk', label: '桌子' },
@@ -22005,6 +22025,16 @@ const FURN_PICKER_CATALOG = [
 ];
 
 function getFurnPickerPresetsForTab(tabKey) {
+  if (tabKey === 'box') {
+    const usage = new Map();
+    for (const box of getBoxSequenceInventory(currentSpace())) {
+      const id = box.presetId || box.specId;
+      usage.set(id, (usage.get(id) || 0) + 1);
+    }
+    const rank = p => p.builtIn ? 1 : (usage.has(p.id) ? 0 : 2);
+    return getBoxPresetsSorted().sort((a, b) =>
+      rank(a) - rank(b) || (rank(a) === 0 ? usage.get(b.id) - usage.get(a.id) : 0));
+  }
   const all = getFurniturePresetsByKind();
   const mapped = [];
   for (const p of all) {
@@ -22031,6 +22061,19 @@ function getFurnPickerPresetsForTab(tabKey) {
 function buildFurnDraftFromPickerState(picker, space, room) {
   const item = picker.selectedItem;
   if (!item) return null;
+  if (item.boxPreset) {
+    const spec = buildBoxPresetSpec(item.boxPreset, { w: picker.w, d: picker.d, h: picker.h });
+    return {
+      ...spec,
+      id: uid('box'),
+      code: (picker.code || '').trim(),
+      name: (picker.name || '').trim() || item.title,
+      roomId: room.id,
+      parent: { type: 'room', roomId: room.id },
+      rotation: 0,
+      ...(spec.categoryPath?.length ? { category: spec.categoryPath[0] } : {})
+    };
+  }
   const w = Math.max(10, Number(picker.w) || Number(item.w) || 80);
   const d = Math.max(2, Number(picker.d) || Number(item.d) || 35);
   const h = Math.max(10, Number(picker.h) || Number(item.h) || 180);
@@ -22165,7 +22208,7 @@ function openFurnPicker(roomId) {
   ui.roomId = roomId;
   ui.furnPicker = {
     roomId,
-    tab: 'cabinet',
+    tab: 'box',
     selectedItem: null,
     doorsClosed: false,
     dimExpanded: false,
@@ -22231,7 +22274,10 @@ function renderFurnPickerView(root) {
     picker.h = Number(item.h) || 180;
     picker.count = Number(item.layers) || 4;
     picker.door = item.door || 'none';
-    picker.name = makeUniqueRoomFurnitureName(space, room.id, item.defaultName || item.title);
+    picker.name = item.boxPreset
+      ? generateNextBoxName(space, item.presetId, item.title)
+      : makeUniqueRoomFurnitureName(space, room.id, item.defaultName || item.title);
+    picker.code = item.boxPreset ? generateNextBoxCode(space, item.presetId) : '';
     picker.nameEdited = false;
     render();
     requestAnimationFrame(() => {
@@ -22300,6 +22346,7 @@ function renderFurnPickerView(root) {
     ...presetCards.filter(p => !usedNames.has(p.name)).map(p => ({
       id: `preset:${p.id}`,
       presetId: p.id,
+      ...(picker.tab === 'box' ? { boxPreset: p } : {}),
       tab: picker.tab,
       title: p.name,
       defaultName: p.name.replace(/\s*\d+(?:\.\d+)?×\d+(?:\.\d+)?×\d+(?:\.\d+)?.*$/, '').trim() || p.name,
@@ -22525,11 +22572,23 @@ function renderFurnPickerView(root) {
         return wrap;
       };
       dimGrid.append(
-        makeDimField('picker-dim-w', '寬 ↔ cm', picker.w, 10, 400, v => { picker.w = v; }),
-        makeDimField('picker-dim-d', '深 cm', picker.d, 2, 300, v => { picker.d = v; }),
-        makeDimField('picker-dim-h', '高 ↕ cm', picker.h, 10, 300, v => { picker.h = v; })
+        makeDimField('picker-dim-w', '寬 ↔ cm', picker.w, item.boxPreset ? 1 : 10, 400, v => { picker.w = v; }),
+        makeDimField('picker-dim-d', '深 cm', picker.d, item.boxPreset ? 1 : 2, 300, v => { picker.d = v; }),
+        makeDimField('picker-dim-h', '高 ↕ cm', picker.h, item.boxPreset ? 1 : 10, 300, v => { picker.h = v; })
       );
       confirmBox.append(dimGrid);
+    }
+
+    if (item.boxPreset) {
+      const codeField = el('div', '', 'field');
+      const label = el('label', '箱號');
+      label.htmlFor = 'picker-box-code';
+      const input = el('input');
+      input.id = label.htmlFor;
+      input.value = picker.code;
+      input.addEventListener('input', () => { picker.code = input.value; });
+      codeField.append(label, input);
+      confirmBox.append(codeField);
     }
 
     const nameField = el('div', '', 'field');
@@ -22551,7 +22610,7 @@ function renderFurnPickerView(root) {
     ctaBtn.id = 'picker-place-in-room';
     ctaBtn.onclick = () => {
       const finalDraft = buildFurnDraftFromPickerState(picker, space, room);
-      if (!finalDraft) return;
+      if (!finalDraft || (isBoxComponent(finalDraft) && !validateNewBoxCode(space, finalDraft.code))) return;
       ui.furnPicker = null;
       startGhostPlacement(space, room, finalDraft);
     };
@@ -22575,7 +22634,30 @@ function snapGhostPosition(space, room, gp, rawX, rawY, scale, refs) {
   const clampX = x => Math.max(0, Math.min(cols - gp.w, x));
   const clampY = y => Math.max(0, Math.min(rows - gp.h, y));
   const raw = { x: clampX(rawX), y: clampY(rawY), w: gp.w, h: gp.h };
-  const snapped = gp.snapEnabled && scale
+  gp.stackTargetId = null;
+  const isBox = isBoxComponent(gp.furnDraft);
+  let rejectBoxDrop = false;
+  if (isBox) {
+    const cx = rawX + gp.w / 2;
+    const cy = rawY + gp.h / 2;
+    const underCenter = item => getItemRects(item).some(rect =>
+      cx >= rect.x && cx < rect.x + rect.w && cy >= rect.y && cy < rect.y + rect.h);
+    rejectBoxDrop = !checkValid(raw.x, raw.y) && floorItems.some(item => !isBoxComponent(item) && underCenter(item));
+    const target = !rejectBoxDrop && floorItems.find(box => isBoxComponent(box) && underCenter(box));
+    if (target) {
+      const result = canFurnitureStackOn(space, gp.furnDraft, target);
+      Object.assign(gp, {
+        x: result.ok ? target.x : raw.x,
+        y: result.ok ? target.y : raw.y,
+        stackTargetId: result.ok ? target.id : null,
+        valid: result.ok,
+        alignGuides: [],
+        snapStatus: result.ok ? `可疊到「${result.stackTop.code || result.stackTop.name}」上` : result.reason
+      });
+      return;
+    }
+  }
+  const snapped = !rejectBoxDrop && gp.snapEnabled && scale
     ? snapRoomPlacement(raw, refs || roomDragReferences(getRoomDisplayItems(space, room.id), localRects),
       isValid, scale)
     : { ...raw, guides: [] };
@@ -22586,7 +22668,7 @@ function snapGhostPosition(space, room, gp, rawX, rawY, scale, refs) {
   let finalY = y;
   let valid = checkValid(finalX, finalY);
 
-  if (!valid && gp.snapEnabled) {
+  if (!rejectBoxDrop && !valid && gp.snapEnabled) {
     // 避開碰撞：向周圍搜尋最近合法空位
     const step = 0.5;
     let found = null;
@@ -22680,7 +22762,7 @@ function findWallHuggingInitialGhost(space, room, furnDraft) {
   const h0 = cmToGridCells(furnDraft.size.d, cellCm);
   const free = findFreeCellInRoom(floorItems, w0, h0, localRects, cols, rows, { space, cellCm, item: furnDraft });
   if (free) return { x: free.x, y: free.y, w: w0, h: h0, rotation: 0, valid: true };
-  return { x: 0, y: 0, w: Math.min(w0, cols), h: Math.min(h0, rows), rotation: 0, valid: false };
+  return { x: 0, y: 0, w: isBoxComponent(furnDraft) ? w0 : Math.min(w0, cols), h: isBoxComponent(furnDraft) ? h0 : Math.min(h0, rows), rotation: 0, valid: false };
 }
 
 function startGhostPlacement(space, room, furnDraft) {
@@ -22739,10 +22821,22 @@ function rotateGhostPlacement(space, room, gp) {
 function confirmGhostPlacement(space, room, gp, allowFitOverride = false) {
   if (!space || !room || !gp?.furnDraft) return;
   if (!gp.valid) {
-    showToast('目前位置與牆角或其他家具重疊，請移至空白處再放。', true);
+    showToast(isBoxComponent(gp.furnDraft) ? gp.snapStatus : '目前位置與牆角或其他家具重疊，請移至空白處再放。', true);
+    if (isBoxComponent(gp.furnDraft)) {
+      const free = findWallHuggingInitialGhost(space, room, gp.furnDraft);
+      if (free.valid) {
+        Object.assign(gp, free, { stackTargetId: null, alignGuides: [], snapStatus: '已退回可放置的位置' });
+        gp.furnDraft.rotation = gp.rotation;
+        render();
+      }
+    }
     return;
   }
   const draft = gp.furnDraft;
+  if (isBoxComponent(draft) && gp.stackTargetId) {
+    finishGhostBoxPlacement(space, room, gp);
+    return;
+  }
   const ceilingCm = getRoomCeilingCm(space, room);
   const ceilFit = checkCeilingFit(0, Number(draft.size?.h) || 100, ceilingCm, allowFitOverride);
   if (!ceilFit.ok) {
@@ -22754,6 +22848,10 @@ function confirmGhostPlacement(space, room, gp, allowFitOverride = false) {
     return;
   }
 
+  if (isBoxComponent(draft)) {
+    finishGhostBoxPlacement(space, room, gp, { allowFitOverride });
+    return;
+  }
   pushUndoSnapshot(`放入「${draft.name}」`);
   const fType = draft.type || kindToFurnitureType(draft.kind);
   const finalName = makeUniqueRoomFurnitureName(space, room.id, draft.name || '家具');
@@ -22812,6 +22910,56 @@ function confirmGhostPlacement(space, room, gp, allowFitOverride = false) {
   });
 }
 
+function finishGhostBoxPlacement(space, room, gp, { inbox = false, allowFitOverride = false } = {}) {
+  const draft = gp.furnDraft;
+  if (ui.ghostPlacement !== gp || !validateNewBoxCode(space, draft.code)) return;
+  const target = !inbox && gp.stackTargetId ? getComponent(space, gp.stackTargetId) : null;
+  const box = { ...draft, rotation: gp.rotation };
+  if (!inbox && !target) {
+    const cols = room.cols || room.w || 12;
+    const rows = room.rows || room.h || 12;
+    if (gp.stackTargetId || !canPlaceFurnitureInRoom(getRoomFloorComponents(space, room.id), null,
+      gp, getRoomLocalRects(room, cols, rows), cols, rows, { space, item: box })) {
+      showToast('目前位置無法放置，請移至空白處再放', true);
+      return;
+    }
+  }
+  const snap = captureUndoSnapshot(`新增箱子 ${box.code}`);
+  let result;
+  if (inbox) {
+    result = moveComponentToInbox(space, box, true, { noUndo: true });
+    box.roomId = '';
+  } else if (target) {
+    result = stackFurnitureOn(space, box, target);
+  } else {
+    result = applyRoomFloorPlacement(space, box, true, room, gp);
+    if (allowFitOverride) box.parent.fitOverride = true;
+  }
+  if (!result.ok) {
+    showToast(result.reason, true);
+    return;
+  }
+  space.boxes.push(box);
+  if (target) syncFurnitureStackAlignment(space, result.bottom);
+  commitUndoSnapshot(snap);
+  ui.ghostPlacement = null;
+  ui.selectedFurnId = inbox ? null : (result.bottom?.id || box.id);
+  triggerPlacementFeedback();
+  saveState();
+  render();
+  const warnings = target ? [
+    getStackHeightWarning(space, result.bottom),
+    result.footprintTooLarge && '上方底面大於下方物件'
+  ].filter(Boolean) : [];
+  const message = target ? `已疊到 ${result.stackTop.code || result.stackTop.name} 上`
+    : inbox ? `已將「${box.code}」放進待整理` : `已放好：${box.code} · ${box.name}（${room.name}）`;
+  showToast([message, ...warnings].join('；'), {
+    variant: warnings.length ? 'warn' : 'success',
+    actionLabel: '復原',
+    onAction: () => popAndRestoreUndoSnapshot()
+  });
+}
+
 function buildGhostPlaceBarElement(space, room, gp) {
   const bar = el('div', '', 'ghost-place-bar' + (gp.valid === false ? ' is-invalid' : ''));
   bar.id = 'ghost-place-bar';
@@ -22857,6 +23005,12 @@ function buildGhostPlaceBarElement(space, room, gp) {
   };
 
   btns.append(snapBtn, rotBtn, okBtn, cancelBtn);
+  if (isBoxComponent(gp.furnDraft)) {
+    const inboxBtn = el('button', '先放待整理');
+    inboxBtn.type = 'button';
+    inboxBtn.onclick = () => finishGhostBoxPlacement(space, room, gp, { inbox: true });
+    btns.append(inboxBtn);
+  }
   bar.append(info, btns);
   return bar;
 }
@@ -33852,7 +34006,10 @@ function getSelectedBoxSpec() {
     };
   }
   const preset = getBoxPresetsSorted().find(p => p.id === val);
-  if (!preset) return null;
+  return preset ? buildBoxPresetSpec(preset) : null;
+}
+
+function buildBoxPresetSpec(preset, size = preset.size) {
   return {
     presetId: preset.id,
     kind: preset.kind || 'box',
@@ -33860,8 +34017,8 @@ function getSelectedBoxSpec() {
     noCollide: Boolean(preset.noCollide),
     categoryPath: getComponentCategoryPath(preset),
     iconRef: cloneIconRef(resolveComponentIconRef(preset)),
-    size: { ...preset.size },
-    sizeCode: getBoxSizeCode({ presetId: preset.id, size: preset.size })
+    size: { ...size },
+    sizeCode: getBoxSizeCode({ presetId: preset.id, size })
   };
 }
 
@@ -33909,22 +34066,80 @@ const BOX_CODE_PREFIX_BY_PRESET = {
   'preset-case-20': 'BOX'
 };
 
-function generateNextBoxCode(space, presetId) {
-  const prefix = BOX_CODE_PREFIX_BY_PRESET[presetId] || 'BOX';
-  const used = new Set((space?.boxes || []).map(b => String(b?.code || '').toUpperCase()));
-  for (let i = 1; i <= 999; i++) {
-    const code = `${prefix}-${String(i).padStart(2, '0')}`;
-    if (!used.has(code.toUpperCase())) return code;
+function getBoxSequenceInventory(space) {
+  return [...new Set([space, ...Object.values(state.spaces || {})])]
+    .flatMap(scene => scene?.boxes || []).filter(Boolean);
+}
+
+function validateNewBoxCode(space, code) {
+  if (!code) {
+    showToast('請輸入箱號', true);
+    return false;
   }
-  return `${prefix}-${Date.now().toString(36).toUpperCase()}`;
+  if ((space.boxes || []).some(box => String(box?.code || '').trim().toUpperCase() === code.toUpperCase())) {
+    showToast(`箱號「${code}」已存在，請改用其他箱號`, true);
+    return false;
+  }
+  return true;
+}
+
+function generateNextBoxCode(space, presetId) {
+  const groups = new Map();
+  for (const box of getBoxSequenceInventory(space)) {
+    if ((box.presetId || box.specId) !== presetId) continue;
+    const match = String(box.code || '').trim().match(/^(.*?)(?:-)?(\d+)$/u);
+    const prefix = match?.[1].trim();
+    if (!prefix) continue;
+    const digits = match[2];
+    const number = BigInt(digits);
+    const key = prefix.toUpperCase();
+    const group = groups.get(key);
+    if (!group) groups.set(key, { prefix, count: 1, max: number, width: digits.length });
+    else {
+      group.count++;
+      if (number > group.max) group.max = number;
+      group.width = Math.max(group.width, digits.length);
+    }
+  }
+  const common = [...groups.values()].sort((a, b) => b.count - a.count)[0];
+  const preset = (state.presets || []).find(p => p?.id === presetId);
+  const prefix = common?.prefix || String(preset?.codePrefix || '').trim() || BOX_CODE_PREFIX_BY_PRESET[presetId] || 'BOX';
+  const used = new Set((space?.boxes || []).map(box => String(box?.code || '').trim().toUpperCase()));
+  let next = (common?.max ?? 0n) + 1n;
+  let code;
+  do {
+    code = `${prefix}-${String(next++).padStart(common?.width ?? 2, '0')}`;
+  } while (used.has(code.toUpperCase()));
+  return code;
+}
+
+function generateNextBoxName(space, presetId, presetName) {
+  const groups = new Map();
+  for (const box of getBoxSequenceInventory(space)) {
+    if ((box.presetId || box.specId) !== presetId) continue;
+    const match = String(box.name || '').trim().match(/^(.+?)\s+(\d+)$/u);
+    if (!match) continue;
+    const [, base, digits] = match;
+    const number = BigInt(digits);
+    const group = groups.get(base) || { base, count: 0, max: 0n };
+    group.count++;
+    if (number > group.max) group.max = number;
+    groups.set(base, group);
+  }
+  const series = groups.get(presetName) || [...groups.values()].sort((a, b) => b.count - a.count)[0];
+  return series ? `${series.base} ${series.max + 1n}` : presetName;
 }
 
 function onBoxPresetChanged() {
-  syncPresetGridSelection(byId('box-preset-grid'), byId('box-preset').value);
-  const codeInput = byId('box-code');
-  if (codeInput) {
-    codeInput.value = generateNextBoxCode(currentSpace(), byId('box-preset').value);
-  }
+  const presetId = byId('box-preset').value;
+  const space = currentSpace();
+  syncPresetGridSelection(byId('box-preset-grid'), presetId);
+  byId('box-code').value = generateNextBoxCode(space, presetId);
+  const preset = getBoxPresetsSorted().find(p => p.id === presetId);
+  const nameInput = byId('box-name');
+  const nextName = generateNextBoxName(space, presetId, preset?.name || '自訂整理箱');
+  if (!nameInput.value.trim() || nameInput.value.trim() === lastBoxPresetDefaultName) nameInput.value = nextName;
+  lastBoxPresetDefaultName = nextName;
   updateBoxDialogPreview();
 }
 
@@ -33991,24 +34206,13 @@ function openBoxDialog(rack, layer, slotKey) {
   boxCustomIconRef = { src: 'furn', index: 4 };
   if (presets.length) sel.value = presets[0].id;
   renderBoxPresetGrid();
-  byId('box-code').value = generateNextBoxCode(space, sel.value);
-  const firstPreset = presets.find(p => p.id === sel.value);
-  lastBoxPresetDefaultName = firstPreset ? firstPreset.name : '整理箱';
-  byId('box-name').value = lastBoxPresetDefaultName;
-  updateBoxDialogPreview();
+  lastBoxPresetDefaultName = '';
+  byId('box-name').value = '';
+  onBoxPresetChanged();
   byId('box-dialog').showModal();
 }
 
-byId('box-preset').addEventListener('change', () => {
-  onBoxPresetChanged();
-  const p = getBoxPresetsSorted().find(x => x.id === byId('box-preset').value);
-  const nameInp = byId('box-name');
-  const nextDef = p ? p.name : '自訂整理箱';
-  if (nameInp && (!nameInp.value.trim() || nameInp.value.trim() === lastBoxPresetDefaultName)) {
-    nameInp.value = nextDef;
-  }
-  lastBoxPresetDefaultName = nextDef;
-});
+byId('box-preset').addEventListener('change', onBoxPresetChanged);
 if (byId('box-custom-icon-btn')) {
   byId('box-custom-icon-btn').onclick = () => {
     openIconPickerDialog(boxCustomIconRef || { src: 'furn', index: 4 }, pickedRef => {
@@ -34032,10 +34236,7 @@ byId('box-form').addEventListener('submit', e => {
   const name = byId('box-name').value.trim();
   if (!spec || !code || !name) return;
 
-  if (space.boxes.some(b => String(b?.code || '').trim().toUpperCase() === code.toUpperCase())) {
-    showToast(`箱號「${code}」已存在，請改用其他箱號`, true);
-    return;
-  }
+  if (!validateNewBoxCode(space, code)) return;
 
   const shelf = getComponent(space, rackId);
   const checkBoxFit = (allowOv = false, forceNoCollide = false) => shelf
@@ -34051,6 +34252,7 @@ byId('box-form').addEventListener('submit', e => {
   const fit = checkBoxFit(false, false);
 
   const commitNewBox = (overrideInfo = null, forceNoCollide = false) => {
+    if (!validateNewBoxCode(space, code)) return;
     const useNoCollide = Boolean(spec.noCollide || forceNoCollide);
     const activeFit = (overrideInfo || forceNoCollide) ? checkBoxFit(Boolean(overrideInfo), useNoCollide) : fit;
     if (!activeFit.ok) {
@@ -36074,6 +36276,11 @@ function updatePresetEditIconPreview() {
   wrap.append(renderIcon(presetEditCtx.iconRef || { src: 'furn', index: 0 }, 36));
 }
 
+function syncPresetCodePrefixField() {
+  byId('preset-edit-code-prefix-field').hidden = !BOX_PRESET_KINDS.includes(byId('preset-edit-kind').value);
+}
+byId('preset-edit-kind').addEventListener('change', syncPresetCodePrefixField);
+
 function openPresetEditDialog(preset = null, isNew = false) {
   presetEditCtx = {
     id: isNew ? null : preset?.id,
@@ -36086,6 +36293,8 @@ function openPresetEditDialog(preset = null, isNew = false) {
   byId('preset-edit-name').value = isNew ? '' : (preset.name || '');
   byId('preset-edit-kind').value = isNew ? 'box' : (preset.kind || 'box');
   byId('preset-edit-kind').disabled = !isNew;
+  byId('preset-edit-code-prefix').value = preset?.codePrefix || '';
+  syncPresetCodePrefixField();
   byId('preset-edit-w').value = isNew ? 40 : (preset.size?.w || 40);
   byId('preset-edit-d').value = isNew ? 30 : (preset.size?.d || 30);
   byId('preset-edit-h').value = isNew ? 25 : (preset.size?.h || 25);
@@ -36303,6 +36512,8 @@ if (byId('preset-edit-form')) {
     e.preventDefault();
     const name = byId('preset-edit-name').value.trim();
     const kind = byId('preset-edit-kind').value || 'box';
+    const boxPrefix = BOX_PRESET_KINDS.includes(kind)
+      ? { codePrefix: byId('preset-edit-code-prefix').value.trim() } : {};
     const w = Math.max(1, Number(byId('preset-edit-w').value) || 1);
     const d = Math.max(1, Number(byId('preset-edit-d').value) || 1);
     const h = Math.max(1, Number(byId('preset-edit-h').value) || 1);
@@ -36318,6 +36529,7 @@ if (byId('preset-edit-form')) {
         id: uid('preset'),
         kind,
         group: kind === 'device' ? 'device' : (BOX_PRESET_KINDS.includes(kind) ? undefined : 'furn'),
+        ...boxPrefix,
         name,
         size: { w, d, h },
         stackable,
@@ -36356,6 +36568,7 @@ if (byId('preset-edit-form')) {
       categoryPath: nextCatPath,
       iconRef,
       note: note || '',
+      ...boxPrefix,
       ...(existing.builtIn ? { userEdited: true } : {})
     };
     if (!note) delete patch.note;
@@ -37930,7 +38143,7 @@ function inventoryCsvMetadata(rows) {
   const time = meta['版本時間'];
   const stamp = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(time) ? Date.parse(time.replace(' ', 'T')) : NaN;
   return { hasMetadata: true, time, stamp: Number.isFinite(stamp) && inventoryVersionTime(stamp) === time ? stamp : NaN,
-    scene: meta['場景'], scope: meta['範圍'], roomId: meta['房間id'] };
+    scene: meta['場景'], scope: meta['範圍'], roomId: meta['房間id'], boxPrefixes: meta['箱號前綴'] };
 }
 
 function inventoryCsvLevelLabel(parent, level) {
@@ -38033,17 +38246,24 @@ function inventoryCsvPlacement(space, obj, kindKey, sceneName) {
 function buildInventoryListCsv(entries, { space = currentSpace(), sceneId = state.mode, room = null } = {}) {
   const sceneName = getSceneMeta(sceneId).name;
   const time = inventoryVersionTime(Date.parse((room || space).dataUpdatedAt || state.lastSavedAt) || Date.now());
+  const scopedPresetIds = room && new Set(entries.filter(e => e.kindKey === 'box')
+    .map(e => e.rawObj.presetId || e.rawObj.specId));
+  const boxPrefixes = (state.presets || [])
+    .filter(p => p && BOX_PRESET_KINDS.includes(p.kind) && typeof p.codePrefix === 'string' &&
+      (!scopedPresetIds || scopedPresetIds.has(p.id)))
+    .map(p => [p.id, p.codePrefix]);
   const rows = [
     ['# Fu2young 清單', `版本時間=${time}`, `場景=${sceneName}`, `範圍=${room?.name || '整屋'}`, `app=${byId('app-version-tag').textContent}`,
+      ...(boxPrefixes.length ? [`箱號前綴=${JSON.stringify(boxPrefixes)}`] : []),
       '座標基準：房間左上角，cm', ...(room ? [`房間id=${room.id}`] : []), '格位代碼：供 App 匯入使用，通常無須手動修改'],
     [],
-    ['id', '種類', '名稱', '分類', '子分類', '位置', '數量', '寬', '深', '高', '備註', ...INVENTORY_CSV_EXTRA, '最高高度']
+    ['id', '種類', '名稱', '分類', '子分類', '位置', '數量', '寬', '深', '高', '備註', ...INVENTORY_CSV_EXTRA, '最高高度', '箱號']
   ];
   for (const e of entries) {
     rows.push([
       e.id, e.kindLabel, e.name, e.catPath?.[0] || '', e.catPath?.slice(1).join(' › ') || '',
       e.locPath, e.qtyText, ...INVENTORY_CSV_SIZES.map(([, axis]) => e.sizeObj?.[axis] ? formatCmValue(e.sizeObj[axis]) : ''),
-      e.noteText, ...inventoryCsvPlacement(space, e.rawObj, e.kindKey, sceneName), e.sizeObj?.hMax ?? ''
+      e.noteText, ...inventoryCsvPlacement(space, e.rawObj, e.kindKey, sceneName), e.sizeObj?.hMax ?? '', e.kindKey === 'box' ? e.rawObj.code || '' : ''
     ]);
   }
   return '\uFEFF' + rows.map(r => r.map(csvEscapeCell).join(',')).join('\r\n');
@@ -38139,6 +38359,23 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
   const rows = parseCsvRows(csvText);
   const meta = inventoryCsvMetadata(rows);
   if (meta.hasMetadata) rows.shift();
+  const prefixChanges = [];
+  if (meta.boxPrefixes) {
+    let prefixes;
+    try { prefixes = JSON.parse(meta.boxPrefixes); } catch { /* handled below */ }
+    if (!Array.isArray(prefixes) || prefixes.some(pair =>
+      !Array.isArray(pair) || pair.length !== 2 || pair.some(value => typeof value !== 'string'))) {
+      return { ok: false, reason: 'CSV 的箱號前綴資料格式不正確' };
+    }
+    for (const preset of state.presets || []) {
+      if (!preset || !BOX_PRESET_KINDS.includes(preset.kind)) continue;
+      const entry = prefixes.find(([id]) => id === preset.id);
+      if (!entry) continue;
+      const before = preset.codePrefix || '';
+      const after = entry[1].trim();
+      if (before !== after) prefixChanges.push({ preset, before, after, applyChecked: true });
+    }
+  }
   const matchingRooms = (space.rooms || []).filter(room => room.name === meta.scope);
   const room = (space.rooms || []).find(r => r.id === (scopedRoomId || meta.roomId))
     || (meta.scope !== '整屋' && matchingRooms.length === 1 ? matchingRooms[0] : null);
@@ -38404,7 +38641,7 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
     totalRows: rows.length - 1,
     sceneId, sourceSpace: space, sourceVersion: space.dataUpdatedAt, meta, localStamp, older,
     stats: { renameCount, catCount, locCount, qtyCount, errorCount },
-    items
+    items, prefixChanges
   };
 }
 
@@ -38594,8 +38831,13 @@ function applyInventoryCsvImport(preview, asCopy) {
   if (original !== preview.sourceSpace || original.dataUpdatedAt !== preview.sourceVersion) {
     return { ok: false, reason: '預覽後資料有變更，請重新匯入 CSV。' };
   }
+  const prefixChanges = (preview.prefixChanges || []).filter(change => change.applyChecked);
+  if (prefixChanges.some(({ preset, before }) =>
+    !state.presets.includes(preset) || (preset.codePrefix || '') !== before)) {
+    return { ok: false, reason: '預覽後規格有變更，請重新匯入 CSV。' };
+  }
   const snap = captureUndoSnapshot(asCopy ? 'CSV 另存新場景' : 'CSV 批次匯入更新', {
-    mode: preview.sceneId, multiSpace: asCopy, withLayouts: !asCopy
+    mode: preview.sceneId, multiSpace: asCopy, withLayouts: !asCopy, withPresets: prefixChanges.length > 0
   });
   const space = asCopy ? JSON.parse(JSON.stringify(original)) : original;
   const conflicts = [];
@@ -38681,8 +38923,12 @@ function applyInventoryCsvImport(preview, asCopy) {
     ui = createInitialUiState();
   }
   for (const name of categories) createCategoryInState(state, name, inferCategoryIconRef(name));
-  if (asCopy || applied) {
-    if (!asCopy) {
+  for (const { preset, after } of prefixChanges) {
+    preset.codePrefix = after;
+    if (preset.builtIn) preset.userEdited = true;
+  }
+  if (asCopy || applied || prefixChanges.length) {
+    if (!asCopy && applied) {
       const name = `自動備份 ${formatSnapshotShortTime()}（CSV 匯入）`;
       const layout = captureFloorLayoutSnapshot(JSON.parse(snap.spaceJson), name, { auto: true });
       saveLayoutSnapshotToState(layout, preview.sceneId);
@@ -38691,7 +38937,7 @@ function applyInventoryCsvImport(preview, asCopy) {
     saveState();
     render();
   }
-  return { ok: true, applied, conflicts, parkedPegboards };
+  return { ok: true, applied, appliedPrefixes: prefixChanges.length, conflicts, parkedPegboards };
 }
 
 function openInvCsvPreviewDialog(preview) {
@@ -38720,7 +38966,7 @@ function openInvCsvPreviewDialog(preview) {
   );
   body.append(statsWrap);
 
-  if (!preview.items.length) {
+  if (!preview.items.length && !preview.prefixChanges.length) {
     body.append(el('p', '比對結果與目前資料完全相同，沒有需要修改的項目。', 'muted'));
     if (csvTime !== '未知' && !preview.older) {
       dlg.showModal();
@@ -38729,6 +38975,16 @@ function openInvCsvPreviewDialog(preview) {
   }
 
   const rowsWrap = el('div', '', 'csv-prev-rows');
+  for (const change of preview.prefixChanges) {
+    const row = el('label', '', 'csv-prev-row');
+    const checkbox = el('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = change.applyChecked;
+    checkbox.onchange = () => { change.applyChecked = checkbox.checked; };
+    row.append(checkbox, document.createTextNode(
+      ` ${change.preset.name} 的箱號前綴：${change.before || '空'} → ${change.after || '空'}`));
+    rowsWrap.append(row);
+  }
   for (const item of preview.items) {
     const rowEl = el('div', '', 'csv-prev-row' + (item.status === 'error' ? ' is-err' : (item.status === 'warn' ? ' is-warn' : '')));
     const headLine = el('div', '');
@@ -38798,12 +39054,13 @@ function openInvCsvPreviewDialog(preview) {
       body.prepend(el('p', result.reason, 'fit-status err'));
       return;
     }
-    const { applied, conflicts } = result;
+    const { applied, appliedPrefixes, conflicts } = result;
     dlg.close();
     const message = asCopy ? `已另存「${currentSpaceName()}」` : `已套用 CSV 變更（更新 ${applied} 筆物件）`;
-    showToast(message + parkedPegboardMessage(result.parkedPegboards), {
+    const prefixMessage = appliedPrefixes ? `，更新 ${appliedPrefixes} 筆規格的箱號前綴` : '';
+    showToast(message + prefixMessage + parkedPegboardMessage(result.parkedPegboards), {
       variant: 'success',
-      ...(asCopy || applied ? { actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot() } : {}),
+      ...(asCopy || applied || appliedPrefixes ? { actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot() } : {}),
       duration: 7000
     });
     if (conflicts.length) {
