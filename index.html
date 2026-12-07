@@ -1615,6 +1615,46 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .furn-design-starter-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .furn-design-cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .furn-design-cta-row button{min-height:44px;font-size:14px;font-weight:850;border-radius:11px}
+/* v33 拍攝點、時間軸與照片檢視 */
+.photo-map{position:absolute;inset:0;z-index:79;pointer-events:none;overflow:hidden}
+.photo-map.placing{z-index:9999}
+.photo-map svg,.photo-shield{position:absolute;inset:0;width:100%;height:100%}
+.photo-map path{fill:#14b8a64d;stroke:#087c71;stroke-width:2px;vector-effect:non-scaling-stroke}
+.photo-shield{pointer-events:auto;touch-action:none;cursor:crosshair}
+.photo-marker{position:absolute;transform:translate(-50%,-50%);display:flex;gap:2px;align-items:center;pointer-events:auto;white-space:nowrap;padding:2px 4px;border-radius:9px;background:#f4fffd;color:#123e39;border:1px solid #087c71;min-height:27px}
+.photo-marker.active{outline:2px solid #087c71;z-index:1}
+.photo-marker .photo-badge{position:absolute;left:100%;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.photo-marker .photo-badge-left{left:auto;right:100%}
+.photo-arrow{display:inline-block;font-size:12px}
+.photo-badge{display:inline-block;background:#d8f3eb;color:#16483f;border-radius:7px;padding:2px 5px;font-size:11px}
+.photo-dialog{box-sizing:border-box;width:min(620px,calc(100% - 20px));max-width:calc(100% - 20px);max-height:calc(100dvh - 20px);padding:12px;overflow:auto;overflow-wrap:anywhere}
+.photo-head,.photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.photo-head{justify-content:space-between;margin-bottom:8px}
+.photo-head h2{margin:0;font-size:1.15rem;min-width:0}
+.photo-point-panel{margin:auto auto 10px;max-height:62dvh}
+.photo-point-panel::backdrop{background:#0003}
+.photo-dialog p{margin:6px 0}
+.photo-body,.photo-form,.photo-field,.photo-overview,.photo-related{display:grid;gap:8px;min-width:0}
+.photo-field input,.photo-field select,.photo-field textarea{box-sizing:border-box;width:100%;min-width:0}
+.photo-targets{min-width:0;max-height:220px;overflow:auto}
+.photo-targets .photo-field:has(input[type=checkbox]){display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;padding:3px}
+.photo-field input[type=checkbox]{width:auto}
+.photo-message:empty,.photo-related:empty{display:none}
+.photo-shot,.photo-overview button{border:1px solid var(--line,#8886);border-radius:10px;padding:8px}
+.photo-shot time{font-size:0.85rem}
+.photo-note{white-space:pre-wrap}
+.photo-thumb{width:76px;height:64px;padding:0;overflow:hidden}
+.photo-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-overview button{display:grid;text-align:start;gap:4px}
+.photo-related{margin:6px 0}
+.photo-viewer{width:100%;max-width:none;height:100dvh;max-height:none;margin:0}
+.photo-viewer-display{display:grid;grid-template-columns:minmax(0,1fr);touch-action:pan-y}
+.photo-viewer-display.compare{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.photo-frame{margin:0;min-width:0}
+.photo-frame figcaption{font-size:0.85rem;padding:4px 0}
+.photo-frame img{display:block;width:100%;max-height:75dvh;object-fit:contain}
+.photo-viewer .photo-field{flex:1 1 125px}
+
 /* v32：多場景切換器、下拉選單與專案目錄 */
 .top-scene-wrap{grid-column:2;display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:100%;margin:0 auto}
 .top-scene-wrap .switch{grid-column:auto;margin:0;width:auto;min-width:0;max-width:100%}
@@ -1719,6 +1759,8 @@ main.is-inv-list{max-width:min(1180px,100%)}
     <div class="backup-actions">
       <button type="button" id="settings-open-scene-mgr">管理場景…</button>
       <button type="button" id="settings-open-proj-dir">📁 專案目錄…</button>
+      <button type="button" id="settings-open-photo">📷 照片品質與紀錄狀態</button>
+      <button type="button" id="settings-open-photo-overview">🗂 整理紀錄總表</button>
     </div>
   </div>
   <div class="settings-group" style="margin-top:10px">
@@ -3248,6 +3290,7 @@ function createDefaultDisplayPrefs() {
     labelMode: 'name_level',
     labelForceShow: false,
     showRoomChildren: true,
+    showPhotoPoints: true,
     colorMode: 'level',
     levelColors: [null, null, null, null, null, null],
     singleColor: '#5b8fb9',
@@ -3285,6 +3328,7 @@ function normalizeDisplayPrefs(raw) {
     labelMode,
     labelForceShow: raw.labelForceShow === undefined ? def.labelForceShow : Boolean(raw.labelForceShow),
     showRoomChildren: raw.showRoomChildren === undefined ? def.showRoomChildren : Boolean(raw.showRoomChildren),
+    showPhotoPoints: raw.showPhotoPoints !== false,
     colorMode,
     levelColors,
     singleColor: normalizeHexColorOrNull(raw.singleColor) || def.singleColor,
@@ -8500,6 +8544,7 @@ function ensureScenesMigrated(targetState) {
   const ordered = getOrderedSceneIds(targetState);
   ordered.forEach((id, idx) => {
     const sp = targetState.spaces[id];
+    if (!Array.isArray(sp.photoPoints)) { sp.photoPoints = []; changed = true; }
     const cur = targetState.sceneMeta[id];
     const tpl = inferSceneTemplate(id, cur, sp);
     const defaultName = id === 'lab' ? spaceMeta.lab.title : (id === 'home' ? spaceMeta.home.title : id);
@@ -9163,6 +9208,7 @@ function captureUndoSnapshot(label = '', opts = {}) {
     ...(opts.multiSpace ? { spacesJson: JSON.stringify(state.spaces || {}), sceneMetaJson: JSON.stringify(state.sceneMeta || {}), hiddenHomeTilesJson: JSON.stringify(state.hiddenHomeTiles || {}) } : {}),
     ...(opts.withSceneMeta && !opts.multiSpace ? { sceneMetaJson: JSON.stringify(state.sceneMeta || {}) } : {}),
     categoriesJson: JSON.stringify(state.categories || []),
+    ...(opts.withPhotoPrefs ? { photoPrefsJson: JSON.stringify({ photo: state.prefs.photo, show: getDisplayPrefs().showPhotoPoints }) } : {}),
     ...(opts.withPresets ? { presetsJson: JSON.stringify(state.presets || []) } : {}),
     ...(opts.withLayouts ? { layoutSnapshotsJson: JSON.stringify(state.layoutSnapshots || {}) } : {})
   };
@@ -9205,6 +9251,11 @@ function applyUndoSnapshotPayload(snap) {
   if (snap.layoutSnapshotsJson) {
     state.layoutSnapshots = JSON.parse(snap.layoutSnapshotsJson);
   }
+  if (snap.photoPrefsJson) {
+    const prefs = JSON.parse(snap.photoPrefsJson);
+    state.prefs.photo = prefs.photo;
+    ensureDisplayPrefsObj().showPhotoPoints = prefs.show;
+  }
   state.mode = snap.mode;
   if (typeof ensureScenesMigrated === 'function') ensureScenesMigrated(state);
   if (typeof ui === 'object' && ui) {
@@ -9225,7 +9276,8 @@ function performUndo(opts = {}) {
     mode: snap.mode,
     multiSpace: Boolean(snap.spacesJson),
     withPresets: Boolean(snap.presetsJson),
-    withLayouts: Boolean(snap.layoutSnapshotsJson)
+    withLayouts: Boolean(snap.layoutSnapshotsJson),
+    withPhotoPrefs: Boolean(snap.photoPrefsJson)
   });
   if (rev) {
     redoSnapshotStack.push(rev);
@@ -9247,7 +9299,8 @@ function performRedo(opts = {}) {
     mode: snap.mode,
     multiSpace: Boolean(snap.spacesJson),
     withPresets: Boolean(snap.presetsJson),
-    withLayouts: Boolean(snap.layoutSnapshotsJson)
+    withLayouts: Boolean(snap.layoutSnapshotsJson),
+    withPhotoPrefs: Boolean(snap.photoPrefsJson)
   });
   if (rev) {
     undoSnapshotStack.push(rev);
@@ -16515,6 +16568,7 @@ function renderGridBoard(root, opts) {
     canvas.append(ghostBlock);
   }
 
+  if (Object.hasOwn(opts, 'photoRoomId')) mountPhotoMap(canvas, opts);
   vp.append(canvas);
   root.append(vp);
 
@@ -16787,6 +16841,7 @@ function renderFloorView(root) {
     if (typeof openLayoutSnapshotsDialog === 'function') openLayoutSnapshotsDialog({ scope: 'floor' });
   };
   toolbar.append(addRoomBtn, inboxFloorBtn, floorLayoutBtn);
+  photoMapToolbar(toolbar, null);
   if (ui.floorEdit) {
     const tplKind = typeof getSceneTemplate === 'function' ? getSceneTemplate(state.mode) : (state.mode === 'home' ? 'home' : 'studio');
     if (tplKind === 'home' || tplKind === 'studio') {
@@ -16846,6 +16901,7 @@ function renderFloorView(root) {
     movingId: ui.floorEdit ? ui.movingRoomId : null,
     highlightId: ui.highlightRoomId,
     viewportKey: `floor:${state.mode}`,
+    photoRoomId: null,
     placementBar: floorPlacementBar,
     showDisplaySettingBtn: true,
     onSelect: (room, rectIdx = 0) => {
@@ -21338,6 +21394,7 @@ function renderRoomView(root) {
     if (typeof openLayoutSnapshotsDialog === 'function') openLayoutSnapshotsDialog({ scope: 'room', roomId: room.id });
   };
   toolbar.append(addFurnBtn, inboxBtn, storeBtn, listBtn, layoutBtn);
+  photoMapToolbar(toolbar, room.id);
   if (ui.roomEdit) {
     const mergeModeBtn = el('button', ui.roomMergeSelectMode ? '✓ 結束多選合併' : '🧲 框選／多選合併', ui.roomMergeSelectMode ? 'active' : '');
     mergeModeBtn.id = 'btn-toggle-merge-select';
@@ -21443,6 +21500,7 @@ function renderRoomView(root) {
     movingId: ui.roomEdit ? ui.movingFurnId : null,
     highlightId: ui.highlightRackId || ui.highlightBoxId,
     viewportKey: `room:${room.id}`,
+    photoRoomId: room.id,
     voidRects,
     ghostPlacement: activeGhost,
     placementBar: roomPlacementBar,
@@ -25224,6 +25282,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     });
     panel.append(crumbNav);
   }
+  panel.append(buildPhotoRecordLinks(space, rawRack));
 
   // 訂製櫃單段層板快速編修輔助（新增／調高／移除層板）
   const setCabinetSegBoardHeight = (col, seg, boardIdx, rawCm) => {
@@ -33742,7 +33801,7 @@ function applyPresetIconToEntries(entries, targetIconRef, opts = {}) {
 
 function buildDetailIconRow(space, comp, isBox, onRefresh) {
   const row = el('div', '', 'detail-icon-row');
-  row.append(renderIcon(resolveComponentIconRef(comp), isBox ? 36 : 40, 'detail-equip-icon'));
+  row.append(renderIcon(resolveComponentIconRef(comp), isBox ? 36 : 40, 'detail-equip-icon'), buildPhotoRecordLinks(space, comp));
   const matched = findPresetForComponent(comp, state?.presets);
   if (matched) {
     const presetIcon = resolveComponentIconRef(matched.preset);
@@ -34678,6 +34737,13 @@ function renderDisplayPrefsControls() {
       { value: false, label: '只看家具' }
     ], dp.showRoomChildren !== false, v => {
       ensureDisplayPrefsObj().showRoomChildren = Boolean(v);
+      applyDisplayPrefLiveUpdate();
+    }),
+    makeSegRow('disp-photo-points', '拍攝點', [
+      { value: true, label: '顯示' }, { value: false, label: '隱藏' }
+    ], dp.showPhotoPoints, v => {
+      pushUndoSnapshot('變更拍攝點顯示', { withPhotoPrefs: true });
+      ensureDisplayPrefsObj().showPhotoPoints = Boolean(v);
       applyDisplayPrefLiveUpdate();
     })
   );
@@ -36632,7 +36698,24 @@ function renderFpDisplayPanelBody(panel) {
     openDisplayPrefsDialog();
   };
 
-  panel.append(iconRow, lblSizeRow, lblModeRow, kidsRow, moreBtn);
+  const photoRow = el('div', '', 'display-ctrl-row');
+  photoRow.append(el('div', '拍攝點', 'display-ctrl-head'));
+  const photoGroup = el('div', '', 'display-seg-group');
+  photoGroup.id = 'fp-disp-photo-points';
+  for (const visible of [true, false]) {
+    const selected = dp.showPhotoPoints === visible;
+    const button = photoButton(visible ? '顯示' : '隱藏', () => {
+      if (selected) return;
+      pushUndoSnapshot('變更拍攝點顯示', { withPhotoPrefs: true });
+      ensureDisplayPrefsObj().showPhotoPoints = visible;
+      liveRefresh();
+      renderFpDisplayPanelBody(panel);
+    }, 'display-seg-btn' + (selected ? ' active' : ''));
+    button.setAttribute('aria-pressed', String(selected));
+    photoGroup.append(button);
+  }
+  photoRow.append(photoGroup);
+  panel.append(iconRow, lblSizeRow, lblModeRow, kidsRow, photoRow, moreBtn);
 }
 
 function openFpDisplayPanel(anchorBtn = null) {
@@ -37773,7 +37856,7 @@ function syncDirectSelectionChrome() {
   if (oldFloat) oldFloat.remove();
 
   const space = typeof currentSpace === 'function' ? currentSpace() : null;
-  if (!space || typeof ui === 'undefined') return;
+  if (!space || typeof ui === 'undefined' || document.querySelector('.photo-shield')) return;
   const isDesktop = (window.innerWidth || 1280) >= 640;
 
   // 1. 房間平面圖選中直接操作（手把 + 家具四邊拉把 + 桌機浮動工具列）
@@ -38510,6 +38593,8 @@ function switchToScene(nextId, opts = {}) {
 
 function cloneSpaceWithFreshIds(srcSpace, newTitle) {
   const clone = JSON.parse(JSON.stringify(srcSpace || { floorCols: 20, floorRows: 20, cellCm: 25, rooms: [], furniture: [], boxes: [], items: [], books: [], projects: [], scanList: [] }));
+  // 複製場景時不共用原場景的實體紀錄資料夾。
+  clone.photoPoints = [];
   clone.title = newTitle;
   const idMap = new Map();
   const mapId = (oldId, prefix) => {
@@ -39824,6 +39909,926 @@ window.addEventListener('keydown', e => {
 });
 
 getProjectDirHandle().then(() => { updateSettingsProjDirSummary(); }).catch(() => {});
+
+// === v33：平面圖拍攝點與整理紀錄 ===
+const PHOTO_DEFAULT_STATUSES = ['待整理', '整理中', '已整理', '已入庫', '已清空'];
+const PHOTO_THUMB_DB = 'fu2young_photo_thumbs';
+const PHOTO_VIEW_RADIUS = 250; // 公分，平面圖扇形與目標判定共用
+const photoStatuses = () => [...new Set([...PHOTO_DEFAULT_STATUSES, ...(state.prefs.photo?.statuses || [])])];
+const photoShots = point => [...point.shots].reverse().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+const photoRadians = deg => deg * Math.PI / 180;
+const photoRay = deg => ({ x: Math.cos(photoRadians(deg)), y: Math.sin(photoRadians(deg)) });
+const photoAt = (at, options) => new Date(at).toLocaleString('zh-TW', options);
+
+function photoButton(label, action, cls = '') {
+  const button = el('button', label, cls);
+  button.type = 'button';
+  button.onclick = action;
+  return button;
+}
+
+function photoDialog(title, cls = '') {
+  const dialog = el('dialog', '', 'photo-dialog ' + cls);
+  const heading = el('h2', title);
+  heading.id = uid('photo-title');
+  dialog.setAttribute('aria-labelledby', heading.id);
+  const head = el('header', '', 'photo-head');
+  const body = el('div', '', 'photo-body');
+  head.append(heading, photoButton('關閉', () => dialog.close()));
+  dialog.append(head, body);
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  return { dialog, body };
+}
+
+function photoField(parent, label, input) {
+  const field = el('label', '', 'photo-field');
+  field.append(el('span', label), input);
+  parent.append(field);
+  return input;
+}
+
+function photoSelect(values) {
+  const select = el('select');
+  values.forEach(value => select.add(new Option(value)));
+  return select;
+}
+
+function photoMapToolbar(toolbar, roomId) {
+  const mode = ui.photoMode?.scene === state.mode && ui.photoMode.roomId === roomId ? ui.photoMode : null;
+  const add = photoButton(mode ? '取消放置拍攝點' : '📷 拍攝點', () => {
+    ui.photoMode = mode ? null : { scene: state.mode, roomId };
+    if (!mode) ui.photoSelectedId = null;
+    render();
+  }, mode ? 'active' : '');
+  add.setAttribute('aria-pressed', String(Boolean(mode)));
+  toolbar.append(add);
+  if (roomId === null) toolbar.append(photoButton('🗂 整理紀錄總表', openPhotoOverview));
+  if (mode) toolbar.append(el('span', mode.id ? '在圖上點選新位置，或拖曳調整。' : '點選位置，拖曳設定朝向，拖遠可拉寬視角。', 'muted'));
+}
+
+function mountPhotoMap(canvas, { photoRoomId: roomId, cols, rows, cellCm, voidRects }) {
+  const space = currentSpace();
+  const mode = ui.photoMode?.scene === state.mode && ui.photoMode.roomId === roomId ? ui.photoMode : null;
+  const visible = getDisplayPrefs().showPhotoPoints;
+  if (!visible && !mode) return;
+  const width = cols * cellCm;
+  const height = rows * cellCm;
+  const overlay = el('div', '', 'photo-map' + (mode ? ' placing' : ''));
+  canvas.append(overlay);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  const fan = document.createElementNS(svgNS, 'path');
+  svg.append(fan);
+  overlay.append(svg);
+  const drawFan = point => {
+    if (!point) { fan.removeAttribute('d'); return; }
+    const a = photoRay(point.dir - point.fov / 2);
+    const b = photoRay(point.dir + point.fov / 2);
+    const r = PHOTO_VIEW_RADIUS;
+    fan.setAttribute('d', `M ${point.x} ${point.y} L ${point.x + a.x * r} ${point.y + a.y * r} A ${r} ${r} 0 0 1 ${point.x + b.x * r} ${point.y + b.y * r} Z`);
+  };
+
+  const points = space.photoPoints.filter(p => p.roomId === roomId);
+  if (visible) {
+    drawFan(points.find(p => p.id === ui.photoSelectedId));
+    for (const point of points) {
+      const latest = photoShots(point)[0];
+      const marker = photoButton('', () => openPhotoPoint(point.id));
+      marker.className = 'photo-marker' + (point.id === ui.photoSelectedId ? ' active' : '');
+      marker.style.left = `clamp(16px, ${point.x / width * 100}%, 100% - 16px)`;
+      marker.style.top = `clamp(14px, ${point.y / height * 100}%, 100% - 14px)`;
+      const arrow = el('span', '➜', 'photo-arrow');
+      arrow.style.transform = `rotate(${point.dir}deg)`;
+      arrow.setAttribute('aria-hidden', 'true');
+      marker.append(el('span', '📷'), arrow);
+      if (latest) {
+        const badge = el('span', `${latest.status} ${photoAt(latest.at, { month: 'numeric', day: 'numeric' })}`, 'photo-badge');
+        if (point.x > width / 2) badge.classList.add('photo-badge-left');
+        marker.append(badge);
+      }
+      marker.title = point.name;
+      marker.setAttribute('aria-label', latest ? `${point.name}，${latest.status}` : point.name);
+      for (const event of ['pointerdown', 'click', 'dblclick', 'contextmenu']) {
+        marker.addEventListener(event, e => e.stopPropagation());
+      }
+      overlay.append(marker);
+    }
+  }
+  if (!mode) return;
+  const shield = el('div', '', 'photo-shield');
+  overlay.append(shield);
+  let draft, start;
+  const coordinates = e => {
+    const rect = overlay.getBoundingClientRect();
+    return { x: (e.clientX - rect.left) / rect.width * width, y: (e.clientY - rect.top) / rect.height * height };
+  };
+  shield.onpointerdown = e => {
+    e.stopPropagation();
+    if (e.button !== 0 || draft) return;
+    const { x, y } = coordinates(e);
+    if (voidRects?.some(r => x >= r.x * cellCm && x < (r.x + r.w) * cellCm && y >= r.y * cellCm && y < (r.y + r.h) * cellCm)) {
+      showToast('請在房間範圍內放置拍攝點', true);
+      return;
+    }
+    const point = points.find(p => p.id === mode.id);
+    draft = { ...point, x: Math.round(x), y: Math.round(y), dir: point?.dir ?? 0, fov: point?.fov ?? 60 };
+    start = e.pointerId;
+    shield.setPointerCapture(start);
+    drawFan(draft);
+  };
+  function aim(e) {
+    const pos = coordinates(e);
+    const dx = pos.x - draft.x;
+    const dy = pos.y - draft.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance > 4) {
+      draft.dir = (Math.round(Math.atan2(dy, dx) * 180 / Math.PI) + 360) % 360;
+      draft.fov = clampIntPref(60 + (distance - 60) / 2, 30, 120, 60);
+    }
+    drawFan(draft);
+  }
+  shield.onpointermove = e => { if (draft && e.pointerId === start) aim(e); };
+  shield.onpointercancel = () => { draft = null; drawFan(null); };
+  shield.onpointerup = e => {
+    if (!draft || e.pointerId !== start) return;
+    aim(e);
+    const point = draft;
+    draft = null;
+    ui.photoMode = null;
+    openPhotoPointEditor(roomId, point);
+  };
+  shield.onclick = shield.ondblclick = e => e.stopPropagation();
+}
+
+function openPhotoPointEditor(roomId, point) {
+  const space = currentSpace();
+  const { dialog, body } = photoDialog(point.id ? '編輯拍攝點' : '新增拍攝點');
+  const form = el('form', '', 'photo-form');
+  const room = space.rooms.find(r => r.id === roomId);
+  const cellCm = getSpaceCellCm(space);
+  const number = (label, value, min, max) => {
+    const input = photoField(form, label, el('input'));
+    Object.assign(input, { type: 'number', required: true, min, max, value });
+    return input;
+  };
+  const name = photoField(form, '名稱', el('input'));
+  let suffix = 1;
+  while (space.photoPoints.some(p => p.name === `拍攝點 ${suffix}`)) suffix++;
+  Object.assign(name, { required: true, maxLength: 60, value: point.name || `拍攝點 ${suffix}` });
+  const x = number('水平位置（cm）', point.x, 0, (room ? room.cols || room.w : space.floorCols || 20) * cellCm);
+  const y = number('垂直位置（cm）', point.y, 0, (room ? room.rows || room.h : space.floorRows || 20) * cellCm);
+  const dir = number('朝向（0° 朝右，順時針）', point.dir, 0, 359);
+  const fov = number('視角（°）', point.fov, 30, 120);
+  const hint = el('p', '', 'muted');
+  const save = el('button', '儲存拍攝點', 'btn-primary');
+  form.append(hint, save);
+  form.onsubmit = e => {
+    e.preventDefault();
+    if (!name.value.trim()) { name.focus(); return; }
+    if (room && !getRoomLocalRects(room, room.cols || room.w, room.rows || room.h)
+      .some(r => pointHitsRoomRect(x.valueAsNumber / cellCm, y.valueAsNumber / cellCm, r))) {
+      hint.textContent = '請將拍攝點放在房間範圍內。';
+      return;
+    }
+    const existing = space.photoPoints.find(p => p.id === point.id);
+    const next = { id: point.id || uid('point'), roomId, x: x.valueAsNumber, y: y.valueAsNumber,
+      dir: dir.valueAsNumber, fov: fov.valueAsNumber, name: name.value.trim(), shots: existing?.shots || [] };
+    const snapshot = captureUndoSnapshot(existing ? '編輯拍攝點' : '新增拍攝點');
+    if (existing) Object.assign(existing, next);
+    else space.photoPoints.push(next);
+    if (!saveState()) {
+      space.photoPoints = JSON.parse(snapshot.spaceJson).photoPoints;
+      hint.textContent = '無法儲存拍攝點，請檢查瀏覽器儲存空間。';
+      return;
+    }
+    commitUndoSnapshot(snapshot);
+    dialog.close();
+    openPhotoPoint(next.id);
+  };
+  body.append(form);
+  dialog.addEventListener('close', render, { once: true });
+  dialog.showModal();
+}
+
+// 先將物件多邊形裁切到兩條扇形邊界，再求與圓心的最短距離。
+function photoPolygonInFan(point, polygon) {
+  const cross = (a, b) => a.x * b.y - a.y * b.x;
+  let poly = polygon.map(p => ({ x: p.x - point.x, y: p.y - point.y }));
+  for (const [edge, sign] of [[photoRay(point.dir - point.fov / 2), 1], [photoRay(point.dir + point.fov / 2), -1]]) {
+    const clipped = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const da = cross(edge, a) * sign, db = cross(edge, b) * sign;
+      if (da >= -1e-7) clipped.push(a);
+      if ((da >= -1e-7) !== (db >= -1e-7)) {
+        const t = da / (da - db);
+        clipped.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+    }
+    poly = clipped;
+  }
+  return poly.some((a, i) => {
+    const b = poly[(i + 1) % poly.length];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const denom = dx * dx + dy * dy;
+    const t = denom ? Math.max(0, Math.min(1, -(a.x * dx + a.y * dy) / denom)) : 0;
+    return Math.hypot(a.x + t * dx, a.y + t * dy) <= PHOTO_VIEW_RADIUS;
+  });
+}
+
+function photoRect(x, y, w, h, dir = 0) {
+  const { x: cos, y: sin } = photoRay(dir);
+  return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]
+    .map(([dx, dy]) => ({ x: x + dx * cos - dy * sin, y: y + dx * sin + dy * cos }));
+}
+
+function photoTargets(space, point) {
+  const cm = getSpaceCellCm(space);
+  const result = new Map();
+  const test = (type, obj, polygon) => {
+    if (photoPolygonInFan(point, polygon)) result.set(obj.id, { type, id: obj.id, label: obj.name || obj.code });
+  };
+  for (const room of space.rooms) {
+    if (point.roomId !== null && point.roomId !== room.id) continue;
+    const cols = room.cols || room.w, rows = room.rows || room.h;
+    const sx = point.roomId ? 1 : room.w / cols, sy = point.roomId ? 1 : room.h / rows;
+    const ox = point.roomId ? 0 : room.x * cm, oy = point.roomId ? 0 : room.y * cm;
+    const project = vertices => vertices.map(p => ({ x: ox + p.x * sx, y: oy + p.y * sy }));
+    if (!point.roomId) {
+      for (const r of getItemRects(room)) {
+        test('room', room, photoRect((r.x + r.w / 2) * cm, (r.y + r.h / 2) * cm, r.w * cm, r.h * cm));
+      }
+    }
+    for (const obj of getRoomFloorComponents(space, room.id)) {
+      const w = obj.w * cm, h = obj.h * cm;
+      const x = obj.x * cm + w / 2, y = obj.y * cm + h / 2;
+      const rotation = normalizeRotation(obj.rotation);
+      const isBox = space.boxes.includes(obj);
+      const dim = isBox ? getBoxDimensions(obj) : getShelfDimensions(space, obj);
+      const custom = !isRightAngleRotation(rotation);
+      const hostW = custom ? Math.min(w, dim.w) : w;
+      const hostH = custom ? Math.min(h, dim.d) : h;
+      test('comp', obj, project(photoRect(x, y, hostW, hostH, custom ? rotation : 0)));
+      if (isBox) continue;
+      for (const entry of getHostDirectChildrenSorted(space, obj)) {
+        const child = entry.comp;
+        const pos = { ...(getComponentPosition(child) || { x: 0, y: 0 }) };
+        if (entry.cabInfo?.isCabinet) pos.x += getCabinetColumnOffsetX(entry.section, entry.cabInfo.colIdx);
+        const raw = entry.isBox ? getBoxDimensions(child) : getShelfDimensions(space, child);
+        const childRot = normalizeRotation(child.rotation);
+        const eff = getRotatedDimensions(raw, childRot);
+        const tr = custom ? { rx: pos.x, ry: pos.y, rw: eff.w, rh: eff.d, ew: dim.w, ed: dim.d }
+          : transformChildRectForHost(pos, eff, dim, rotation);
+        const dx = ((tr.rx + tr.rw / 2) / Math.max(1, tr.ew) - 0.5) * hostW;
+        const dy = ((tr.ry + tr.rh / 2) / Math.max(1, tr.ed) - 0.5) * hostH;
+        const hostDir = custom ? rotation : 0;
+        const { x: cos, y: sin } = photoRay(hostDir);
+        test('comp', child, project(photoRect(x + dx * cos - dy * sin, y + dx * sin + dy * cos,
+          tr.rw / Math.max(1, tr.ew) * hostW, tr.rh / Math.max(1, tr.ed) * hostH, hostDir)));
+      }
+    }
+  }
+  return [...result.values()];
+}
+
+function photoThumbTransaction(mode, operation) {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(PHOTO_THUMB_DB, 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('thumbs');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      let result;
+      try {
+        const transaction = db.transaction('thumbs', mode);
+        const req = operation(transaction.objectStore('thumbs'));
+        if (req) req.onsuccess = () => { result = req.result; };
+        transaction.oncomplete = () => { db.close(); resolve(result); };
+        transaction.onabort = () => { db.close(); reject(transaction.error); };
+      } catch (error) {
+        db.close();
+        reject(error);
+      }
+    };
+  });
+}
+
+async function photoEncode(blob, includeOriginal) {
+  const image = await createImageBitmap(blob);
+  try {
+    const canvas = el('canvas');
+    const jpeg = async (limit, quality) => {
+      const scale = Math.min(1, limit / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return new Promise((resolve, reject) => canvas.toBlob(
+        result => result ? resolve(result) : reject(new Error('無法編碼圖片')), 'image/jpeg', quality));
+    };
+    const standard = await jpeg(1600, 0.82);
+    const thumb = await jpeg(320, 0.78);
+    return { standard, thumb, original: includeOriginal ? blob : null };
+  } finally {
+    image.close();
+  }
+}
+
+function photoLocalDateTime(date) {
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+async function photoDirectoryAt(root, path, create = false) {
+  let dir = root;
+  for (const name of path) dir = await dir.getDirectoryHandle(name, { create });
+  return dir;
+}
+
+function photoRecordLocation(shot) {
+  const path = shot.path;
+  if (!Array.isArray(path) || path.length !== 5 || path[2] !== '紀錄' || path[3] === '_已刪除' ||
+      !path.every(name => typeof name === 'string' && name && !/[\\/]/.test(name) && name !== '.' && name !== '..') ||
+      !/^shot-[a-z0-9-]+$/.test(shot.id)) throw new Error('紀錄資料夾路徑無效。');
+  return { parent: path.slice(0, -1), name: path[4],
+    archive: [...path.slice(0, 3), '_已刪除', shot.id] };
+}
+
+async function photoRecordDir(root, shot) {
+  const { archive } = photoRecordLocation(shot);
+  for (const path of [shot.path, archive]) {
+    try {
+      const dir = await photoDirectoryAt(root, path);
+      if ((await readJsonFromDirHandle(dir, '紀錄.json'))?.id === shot.id) return dir;
+    } catch (error) {
+      if (error.name !== 'NotFoundError') throw error;
+    }
+  }
+  throw new DOMException('找不到原紀錄資料夾', 'NotFoundError');
+}
+
+function photoWithFileLock(action) {
+  return navigator.locks ? navigator.locks.request('fu2young-photo-files', action) : action();
+}
+
+async function photoWriteRecord(root, scene, point, shot, images) {
+  const sceneFolder = assignSceneFolderNames()[scene];
+  const roomFolder = point.roomId ? assignRoomFolderNames(scene)[point.roomId] : '整屋';
+  if (!roomFolder) throw new Error('找不到拍攝點所屬的房間。');
+  const pointFolder = sanitizeDirSegment(point.name, point.id);
+  const parentPath = [sceneFolder, roomFolder, '紀錄', pointFolder === '_已刪除' ? point.id : pointFolder];
+  const parent = await photoDirectoryAt(root, parentPath, true);
+  const stamp = photoLocalDateTime(new Date(shot.at)).replace('T', '_').replace(':', '');
+  const base = sanitizeDirSegment(`${stamp}_${shot.status}`, shot.id);
+  const used = new Set();
+  for await (const name of parent.keys()) used.add(name.toLowerCase());
+  let name = base;
+  let suffix = 2;
+  while (used.has(name.toLowerCase())) name = `${base}-${suffix++}`;
+  shot.path = [...parentPath, name];
+  const dir = await ensureSubDir(parent, name);
+  try {
+    for (let i = 0; i < images.length; i++) {
+      const image = images[i], file = shot.files[i];
+      await writeTextFileToDir(dir, file.name, image.standard);
+      if (file.orig) await writeTextFileToDir(dir, file.orig, image.original);
+    }
+    await writeTextFileToDir(dir, '紀錄.json', JSON.stringify({
+      ...shot, point: { id: point.id, name: point.name, roomId: point.roomId, x: point.x, y: point.y, dir: point.dir, fov: point.fov }
+    }, null, 2));
+    return () => parent.removeEntry(name, { recursive: true });
+  } catch (error) {
+    await parent.removeEntry(name, { recursive: true }).catch(() => {});
+    throw error;
+  }
+}
+
+async function photoMoveRecord(root, shot, toArchive) {
+  const { parent, name, archive } = photoRecordLocation(shot);
+  const active = [...parent, name];
+  const from = toArchive ? active : archive;
+  const to = toArchive ? archive : active;
+  let source;
+  try { source = await photoDirectoryAt(root, from); }
+  catch (error) {
+    if (error.name !== 'NotFoundError') throw error;
+    const moved = await photoDirectoryAt(root, to);
+    if ((await readJsonFromDirHandle(moved, '紀錄.json'))?.id !== shot.id) throw error;
+    return false;
+  }
+  if ((await readJsonFromDirHandle(source, '紀錄.json'))?.id !== shot.id) {
+    if (toArchive) {
+      const archived = await photoDirectoryAt(root, archive).catch(error => {
+        if (error.name !== 'NotFoundError') throw error;
+        return null;
+      });
+      if (archived && (await readJsonFromDirHandle(archived, '紀錄.json'))?.id === shot.id) return false;
+    }
+    throw new Error('紀錄檔與拍攝資料不符，資料夾未移動。');
+  }
+  const destParent = await photoDirectoryAt(root, to.slice(0, -1), true);
+  const destName = to[to.length - 1];
+  const names = new Set();
+  for await (const entryName of destParent.keys()) names.add(entryName.toLowerCase());
+  if (names.has(destName.toLowerCase())) throw new Error('目標已有同名資料夾，資料夾未移動。');
+  const dest = await ensureSubDir(destParent, destName);
+  try {
+    for await (const entry of source.values()) {
+      if (entry.kind !== 'file') throw new Error('紀錄資料夾含額外子資料夾，無法安全移動。');
+      await writeTextFileToDir(dest, entry.name, await entry.getFile());
+    }
+    const sourceParent = await photoDirectoryAt(root, from.slice(0, -1));
+    await sourceParent.removeEntry(from[from.length - 1], { recursive: true });
+    return true;
+  } catch (error) {
+    await destParent.removeEntry(destName, { recursive: true }).catch(() => {});
+    throw error;
+  }
+}
+
+function openPhotoShotForm(point, onSaved) {
+  const scene = state.mode;
+  const space = currentSpace();
+  const { dialog, body } = photoDialog(`新增紀錄 · ${point.name}`);
+  const form = el('form', '', 'photo-form');
+  const pickers = el('div', '', 'photo-actions');
+  const selected = [];
+  const selectedList = el('div', '', 'photo-actions');
+  function showFiles() {
+    selectedList.replaceChildren(...selected.map((file, i) => {
+      const row = el('div', '', 'photo-actions');
+      const button = photoButton(`移除 ${i + 1}`, () => { selected.splice(i, 1); showFiles(); });
+      button.setAttribute('aria-label', `移除照片 ${i + 1}，${file.name}`);
+      row.append(el('span', file.name), button);
+      return row;
+    }));
+  }
+  for (const [label, camera] of [['📷 拍照', true], ['🖼 從相簿／檔案選', false]]) {
+    const input = el('input');
+    Object.assign(input, { hidden: true, type: 'file', accept: 'image/*', multiple: true });
+    if (camera) input.setAttribute('capture', 'environment');
+    input.onchange = () => {
+      selected.push(...input.files);
+      input.value = '';
+      showFiles();
+    };
+    pickers.append(photoButton(label, () => input.click()), input);
+  }
+  form.append(pickers, selectedList);
+  const status = photoField(form, '狀態', photoSelect(photoStatuses()));
+  const at = photoField(form, '時間', el('input'));
+  const openedAt = new Date();
+  const initialTime = photoLocalDateTime(openedAt);
+  Object.assign(at, { required: true, type: 'datetime-local', value: initialTime });
+  const note = photoField(form, '備註', el('textarea'));
+  const qty = photoField(form, '數量（選填）', el('input'));
+  qty.placeholder = '約 30 本';
+  const fieldset = el('fieldset', '', 'photo-targets');
+  fieldset.append(el('legend', '拍到什麼'));
+  const candidates = photoTargets(space, point).map(({ label, ...target }) => {
+    const check = el('input');
+    check.type = 'checkbox';
+    photoField(fieldset, label || '未命名物件', check);
+    return { target, check };
+  });
+  if (!candidates.length) fieldset.append(el('p', '扇形範圍內沒有可勾選的物件。', 'muted'));
+  const text = photoField(fieldset, '其他拍到的東西', el('input'));
+  text.placeholder = '地上那堆模型盒';
+  form.append(fieldset);
+  const message = el('p', '', 'photo-message');
+  message.setAttribute('role', 'status');
+  const setup = photoButton('📁 設定專案目錄', openProjectDirDialog);
+  setup.hidden = true;
+  const save = el('button', '儲存紀錄', 'btn-primary');
+  form.append(message, setup, save);
+  body.append(form);
+
+  function directoryMessage() {
+    return hasDirectoryPickerSupport()
+      ? '請先設定或重新授權專案目錄。移除選取的照片後即可儲存文字紀錄。'
+      : `${PROJ_DIR_UNSUPPORTED_MSG}。可移除選取的照片並儲存文字紀錄。`;
+  }
+
+  let busy = false;
+  dialog.addEventListener('cancel', e => { if (busy) e.preventDefault(); });
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (busy) return;
+    const shot = {
+      id: uid('shot'), at: (at.value === initialTime ? openedAt : new Date(at.value)).toISOString(),
+      status: status.value, note: note.value.trim(),
+      ...(qty.value.trim() ? { qty: qty.value.trim() } : {}),
+      targets: candidates.filter(c => c.check.checked).map(c => c.target), files: []
+    };
+    if (text.value.trim()) shot.targets.push({ type: 'text', text: text.value.trim() });
+    const files = [...selected];
+    const keepOriginal = state.prefs.photo?.quality === 'original';
+    let rollback, thumbnailsStored = false;
+    busy = true;
+    const controls = [...dialog.querySelectorAll('button, input, select, textarea')].filter(control => !control.disabled);
+    controls.forEach(control => { control.disabled = true; });
+    message.textContent = '正在儲存…';
+    setup.hidden = true;
+    try {
+      const root = await getProjectDirHandle();
+      const writable = root && await queryDirPermission(root, 'readwrite', files.length > 0) === 'granted';
+      if (files.length && !writable) {
+        setup.hidden = !hasDirectoryPickerSupport();
+        throw new Error(directoryMessage());
+      }
+      const images = [];
+      for (const file of files) {
+        try { images.push(await photoEncode(file, keepOriginal)); }
+        catch { throw new Error(`無法讀取「${file.name}」，請選擇此瀏覽器可開啟的圖片。`); }
+      }
+      shot.files = images.map((image, i) => {
+        const prefix = `photo-${i + 1}`;
+        const ext = (files[i].name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || 'bin').toLowerCase();
+        return { name: `${prefix}.jpg`, ...(image.original ? { orig: `${prefix}-orig.${ext}` } : {}),
+          thumbKey: `${shot.id}-${i + 1}` };
+      });
+      if (images.length) {
+        await photoThumbTransaction('readwrite', store => {
+          images.forEach((image, i) => store.put(image.thumb, shot.files[i].thumbKey));
+        });
+        thumbnailsStored = true;
+      }
+      await photoWithFileLock(async () => {
+        if (writable) rollback = await photoWriteRecord(root, scene, point, shot, images);
+        if (state.mode !== scene || currentSpace() !== space || !space.photoPoints.includes(point)) {
+          throw new Error('場景已變更，請重新開啟拍攝點。');
+        }
+        const snapshot = captureUndoSnapshot('新增拍攝紀錄');
+        point.shots.push(shot);
+        if (!saveState()) { point.shots.pop(); throw new Error('瀏覽器儲存空間無法寫入。'); }
+        commitUndoSnapshot(snapshot);
+      });
+      dialog.close();
+      onSaved();
+    } catch (error) {
+      if (rollback) await rollback().catch(() => {});
+      if (thumbnailsStored) await photoThumbTransaction('readwrite', store => {
+        shot.files.forEach(file => store.delete(file.thumbKey));
+      }).catch(() => {});
+      message.textContent = error.message || '無法儲存紀錄。';
+    } finally {
+      busy = false;
+      controls.forEach(control => { control.disabled = false; });
+    }
+  };
+  dialog.showModal();
+  getProjectDirHandle().then(root => {
+    if (root || busy || !dialog.open) return;
+    message.textContent = directoryMessage();
+    setup.hidden = !hasDirectoryPickerSupport();
+  }).catch(() => {});
+}
+
+function photoSetImage(img, blob) {
+  if (!img.isConnected || !blob) return;
+  const url = URL.createObjectURL(blob);
+  const release = () => URL.revokeObjectURL(url);
+  img.onload = img.onerror = release;
+  img.src = url;
+}
+
+async function photoLoadFull(shot, file, root, img, message) {
+  try {
+    if (!root) throw new Error(hasDirectoryPickerSupport() ? '請先連結專案目錄。' : PROJ_DIR_UNSUPPORTED_MSG);
+    const perm = await queryDirPermission(root, 'read');
+    if (perm !== 'granted') {
+      message.replaceChildren(photoButton('授權讀取專案目錄', async () => {
+        if (await queryDirPermission(root, 'read', true) === 'granted') {
+          message.textContent = '';
+          photoLoadFull(shot, file, root, img, message);
+        } else {
+          message.textContent = '專案目錄讀取授權未開啟。';
+        }
+      }));
+      return;
+    }
+    const dir = await photoRecordDir(root, shot);
+    photoSetImage(img, await (await dir.getFileHandle(file.name)).getFile());
+  } catch (error) {
+    message.textContent = error.name === 'NotFoundError' ? '找不到照片檔，請確認目前連結的專案目錄。' : (error.message || '無法讀取照片。');
+  }
+}
+
+function openPhotoViewer(point, initialId, initialFile = 0, comparing = false) {
+  const shots = photoShots(point).filter(shot => shot.files.length);
+  if (!shots.length) return;
+  let index = Math.max(0, shots.findIndex(shot => shot.id === initialId));
+  let fileIndex = initialFile;
+  let before = shots.length - 1, after = 0;
+  const { dialog, body } = photoDialog(point.name, 'photo-viewer');
+  const display = el('div', '', 'photo-viewer-display');
+  const actions = el('div', '', 'photo-actions');
+  body.append(actions, display);
+  const root = getProjectDirHandle();
+  function showImage(parent, shot, file, label) {
+    const figure = el('figure', '', 'photo-frame');
+    const caption = el('figcaption', label + `${photoAt(shot.at)} · ${shot.status}`);
+    const img = el('img');
+    img.alt = `${point.name} · ${shot.status}`;
+    const info = el('div', '', 'photo-message');
+    info.setAttribute('role', 'status');
+    figure.append(caption, img, info);
+    parent.append(figure);
+    root.then(handle => photoLoadFull(shot, file, handle, img, info)).catch(() => {
+      info.textContent = '無法開啟專案目錄。';
+    });
+  }
+  const step = delta => {
+    const next = Math.max(0, Math.min(shots.length - 1, index + delta));
+    if (next === index) return;
+    index = next;
+    fileIndex = 0;
+    draw();
+  };
+  function compareSelect(label, value, update) {
+    const select = el('select');
+    shots.forEach((shot, i) => select.add(new Option(`${photoAt(shot.at)} · ${shot.status}`, i)));
+    select.value = String(value);
+    select.onchange = () => { update(Number(select.value)); draw(); };
+    photoField(actions, label, select);
+  }
+  function draw() {
+    display.replaceChildren();
+    actions.replaceChildren();
+    display.classList.toggle('compare', comparing);
+    if (shots.length > 1) actions.append(photoButton(comparing ? '返回單張' : '前／後比較', () => {
+      comparing = !comparing;
+      draw();
+    }));
+    if (comparing) {
+      compareSelect('前', before, value => { before = value; });
+      compareSelect('後', after, value => { after = value; });
+      showImage(display, shots[before], shots[before].files[0], '前 · ');
+      showImage(display, shots[after], shots[after].files[0], '後 · ');
+    } else {
+      const shot = shots[index];
+      const prev = photoButton('← 較早', () => step(1));
+      const next = photoButton('較新 →', () => step(-1));
+      prev.disabled = index === shots.length - 1;
+      next.disabled = index === 0;
+      actions.append(prev, next);
+      if (shot.files.length > 1) {
+        const files = el('select');
+        shot.files.forEach((file, i) => files.add(new Option(`照片 ${i + 1}`, i)));
+        files.value = String(fileIndex);
+        files.onchange = () => { fileIndex = Number(files.value); draw(); };
+        photoField(actions, '同筆紀錄', files);
+      }
+      showImage(display, shot, shot.files[fileIndex], '');
+    }
+  }
+  dialog.addEventListener('keydown', e => {
+    if (comparing || e.target.tagName === 'SELECT') return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    step(e.key === 'ArrowLeft' ? 1 : -1);
+  });
+  let swipeStart;
+  display.addEventListener('touchstart', e => { swipeStart = e.touches[0]?.clientX; }, { passive: true });
+  display.addEventListener('touchend', e => {
+    const distance = e.changedTouches[0]?.clientX - swipeStart;
+    if (!comparing && Math.abs(distance) > 45) step(distance > 0 ? 1 : -1);
+  }, { passive: true });
+  dialog.showModal();
+  draw();
+}
+
+async function deletePhotoShot(point, shot) {
+  if (!confirm(`刪除 ${photoAt(shot.at)} 的「${shot.status}」紀錄？`)) return false;
+  if (!confirm(shot.path ? '再次確認刪除。紀錄資料夾會移到「紀錄／_已刪除」。' : '再次確認刪除此筆文字紀錄。')) return false;
+  return photoWithFileLock(async () => {
+    const space = currentSpace();
+    const scene = state.mode;
+    let moved = false, root;
+    try {
+      if (shot.path) {
+        root = await getProjectDirHandle();
+        if (await queryDirPermission(root, 'readwrite', true) !== 'granted') {
+          throw new Error('請連結原專案目錄並授權，才能移動紀錄資料夾。');
+        }
+        moved = await photoMoveRecord(root, shot, true);
+      }
+      const index = point.shots.indexOf(shot);
+      if (currentSpace() !== space || state.mode !== scene || !space.photoPoints.includes(point) || index < 0) {
+        throw new Error('紀錄已變更，請重新開啟拍攝點。');
+      }
+      const snapshot = captureUndoSnapshot('刪除拍攝紀錄');
+      point.shots.splice(index, 1);
+      if (!saveState()) {
+        point.shots.splice(index, 0, shot);
+        throw new Error('瀏覽器儲存空間無法寫入。');
+      }
+      commitUndoSnapshot(snapshot);
+      return true;
+    } catch (error) {
+      if (moved) await photoMoveRecord(root, shot, false).catch(() => {});
+      showToast(error.message || '無法刪除紀錄。', true);
+      return false;
+    }
+  });
+}
+
+function openPhotoPoint(id, focusShotId) {
+  const space = currentSpace();
+  const point = space.photoPoints.find(p => p.id === id);
+  if (!point) return;
+  document.querySelector('.photo-point-panel[open]')?.close();
+  ui.photoSelectedId = id;
+  ui.photoMode = null;
+  render();
+  const { dialog, body } = photoDialog(`📷 ${point.name}`, 'photo-point-panel');
+  const actions = el('div', '', 'photo-actions');
+  body.append(el('p', `朝向 ${point.dir}° · 視角 ${point.fov}° · 扇形半徑 ${PHOTO_VIEW_RADIUS} cm`, 'muted'), actions);
+  const latest = photoShots(point);
+  const reopen = () => { dialog.close(); openPhotoPoint(id); };
+  actions.append(
+    photoButton('＋ 新增紀錄', () => openPhotoShotForm(point, reopen), 'btn-primary'),
+    photoButton('編輯位置與朝向', () => { dialog.close(); openPhotoPointEditor(point.roomId, point); }),
+    photoButton('在地圖移動', () => {
+      dialog.close();
+      jumpToPhotoPoint(state.mode, point, false);
+      ui.photoMode = { scene: state.mode, roomId: point.roomId, id };
+      render();
+    }),
+    photoButton('刪除拍攝點', () => {
+      if (!confirm(`刪除「${point.name}」與 App 內的紀錄？可復原，專案目錄中的檔案會保留。`)) return;
+      const snapshot = captureUndoSnapshot('刪除拍攝點');
+      const index = space.photoPoints.indexOf(point);
+      if (index < 0) return;
+      space.photoPoints.splice(index, 1);
+      if (!saveState()) { space.photoPoints.splice(index, 0, point); return; }
+      commitUndoSnapshot(snapshot);
+      ui.photoSelectedId = null;
+      dialog.close();
+      render();
+    })
+  );
+  if (latest.filter(s => s.files.length).length > 1) {
+    actions.append(photoButton('前／後比較', () => openPhotoViewer(point, null, 0, true)));
+  }
+  if (!latest.length) body.append(el('p', '尚無紀錄。', 'muted'));
+  let focused;
+  for (const shot of latest) {
+    const card = el('article', '', 'photo-shot');
+    card.dataset.shotId = shot.id;
+    if (shot.id === focusShotId) { focused = card; card.tabIndex = -1; }
+    const top = el('div', '', 'photo-actions');
+    const time = el('time', photoAt(shot.at));
+    time.dateTime = shot.at;
+    top.append(el('strong', shot.status, 'photo-badge'), time);
+    const del = photoButton('刪除紀錄', async () => {
+      del.disabled = true;
+      if (await deletePhotoShot(point, shot)) reopen();
+      else del.disabled = false;
+    });
+    top.append(del);
+    card.append(top);
+    if (shot.note) card.append(el('p', shot.note, 'photo-note'));
+    if (shot.qty) card.append(el('p', `數量 ${shot.qty}`));
+    const targets = shot.targets.map(t => {
+      if (t.type === 'text') return t.text;
+      return (t.type === 'room' ? space.rooms.find(r => r.id === t.id) : getComponent(space, t.id))?.name;
+    }).filter(Boolean);
+    if (targets.length) card.append(el('p', targets.join('、'), 'muted'));
+    const thumbnails = el('div', '', 'photo-actions');
+    shot.files.forEach((file, i) => {
+      const button = photoButton(`照片 ${i + 1}`, () => openPhotoViewer(point, shot.id, i), 'photo-thumb');
+      button.setAttribute('aria-label', `開啟照片 ${i + 1}`);
+      thumbnails.append(button);
+      photoThumbTransaction('readonly', store => store.get(file.thumbKey)).then(blob => {
+        if (!blob || !button.isConnected) return;
+        const img = el('img');
+        img.alt = `照片 ${i + 1}`;
+        button.replaceChildren(img);
+        photoSetImage(img, blob);
+      }).catch(() => {});
+    });
+    card.append(thumbnails);
+    body.append(card);
+  }
+  dialog.showModal();
+  focused?.focus();
+}
+
+function jumpToPhotoPoint(scene, point, open = true, shotId) {
+  const roomExists = state.spaces[scene]?.rooms.some(room => room.id === point.roomId);
+  switchToScene(scene, { skipDirCheck: true });
+  ui.view = roomExists ? 'room' : 'floor';
+  ui.roomId = roomExists ? point.roomId : null;
+  ui.openRackId = ui.openGroupId = ui.zoomHostId = null;
+  ui.selectedFurnId = ui.selectedRoomId = null;
+  ui.ghostPlacement = null;
+  ui.photoMode = null;
+  if (open) openPhotoPoint(point.id, shotId);
+  else render();
+  const marker = document.querySelector('.photo-marker.active');
+  marker?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function openPhotoOverview() {
+  const { dialog, body } = photoDialog('🗂 整理紀錄總表');
+  const entries = getOrderedSceneIds().flatMap(scene => state.spaces[scene].photoPoints.map(point => {
+    const room = state.spaces[scene].rooms.find(r => r.id === point.roomId);
+    const location = `${getSceneMeta(scene).name}／${point.roomId ? room?.name || '房間已移除' : '整屋'}`;
+    return { scene, point, location, latest: photoShots(point)[0] };
+  })).sort((a, b) => (b.latest ? Date.parse(b.latest.at) : -Infinity) - (a.latest ? Date.parse(a.latest.at) : -Infinity));
+  const all = '全部狀態', empty = '尚無紀錄';
+  const labels = [...new Set([all, ...photoStatuses(), ...entries.map(entry => entry.latest?.status || empty)])];
+  const filter = photoField(body, '依狀態篩選', photoSelect(labels));
+  const list = el('div', '', 'photo-overview');
+  const draw = () => {
+    list.replaceChildren();
+    for (const { scene, point, location, latest } of entries) {
+      const status = latest?.status || empty;
+      if (filter.value !== all && filter.value !== status) continue;
+      const age = latest ? Math.max(0, Math.floor((Date.now() - Date.parse(latest.at)) / 86400000)) : null;
+      const entry = photoButton('', () => { dialog.close(); jumpToPhotoPoint(scene, point); });
+      entry.append(el('strong', point.name), el('span', location), el('span', latest ? `${status} · ${photoAt(latest.at)} · ${age} 天未更新` : status));
+      list.append(entry);
+    }
+    if (!list.childElementCount) list.append(el('p', '此篩選條件下沒有拍攝點。', 'muted'));
+  };
+  filter.onchange = draw;
+  body.append(list);
+  draw();
+  dialog.showModal();
+}
+
+function buildPhotoRecordLinks(space, comp) {
+  const related = space.photoPoints.flatMap(point => photoShots(point).filter(shot =>
+    shot.targets.some(target => target.type === 'comp' && target.id === comp.id)).map(shot => ({ point, shot })));
+  const rows = el('div', '', 'photo-related');
+  if (!related.length) return rows;
+  rows.append(el('strong', '出現在這些紀錄中'));
+  const scene = state.mode;
+  for (const { point, shot } of related.sort((a, b) => Date.parse(b.shot.at) - Date.parse(a.shot.at))) {
+    rows.append(photoButton(`${point.name} · ${shot.status} · ${photoAt(shot.at)}`, e => {
+      e.currentTarget.closest('dialog')?.close();
+      jumpToPhotoPoint(scene, point, true, shot.id);
+    }, 'inline-link-btn'));
+  }
+  return rows;
+}
+
+function openPhotoSettings() {
+  const { dialog, body } = photoDialog('照片品質與紀錄狀態');
+  const quality = el('select');
+  quality.add(new Option('標準（1600 px JPG）', 'standard'));
+  quality.add(new Option('標準＋原圖', 'original'));
+  const custom = el('input');
+  custom.maxLength = 30;
+  const form = el('form', '', 'photo-form');
+  const message = el('p', '', 'muted');
+  message.setAttribute('role', 'status');
+  function update(next) {
+    const previous = state.prefs.photo;
+    const snapshot = captureUndoSnapshot('變更照片設定', { withPhotoPrefs: true });
+    state.prefs.photo = next;
+    if (saveState()) { commitUndoSnapshot(snapshot); return true; }
+    state.prefs.photo = previous;
+    message.textContent = '無法儲存照片設定。';
+    return false;
+  }
+  const read = () => state.prefs.photo || {};
+  photoField(body, '照片品質', quality);
+  quality.value = read().quality === 'original' ? 'original' : 'standard';
+  quality.onchange = () => {
+    if (!update({ ...read(), quality: quality.value })) quality.value = read().quality || 'standard';
+  };
+  const statuses = el('p', photoStatuses().join('／'), 'muted');
+  photoField(form, '新增自訂狀態', custom);
+  form.append(el('button', '新增狀態'), message);
+  form.onsubmit = e => {
+    e.preventDefault();
+    const value = custom.value.trim();
+    if (!value || photoStatuses().includes(value) || ['全部狀態', '尚無紀錄'].includes(value)) {
+      message.textContent = '請輸入未使用的狀態名稱。';
+      return;
+    }
+    if (!update({ ...read(), statuses: [...(read().statuses || []), value] })) return;
+    statuses.textContent = photoStatuses().join('／');
+    message.textContent = `已新增「${value}」。`;
+    custom.value = '';
+  };
+  body.append(statuses, form);
+  dialog.showModal();
+}
+
+byId('settings-open-photo').onclick = openPhotoSettings;
+byId('settings-open-photo-overview').onclick = () => {
+  byId('settings-dialog').close();
+  openPhotoOverview();
+};
 
 render();
 </script>
