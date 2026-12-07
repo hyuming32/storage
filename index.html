@@ -1707,7 +1707,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v36</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v37</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -36044,7 +36044,8 @@ function openListMoveDialog(entries) {
   byId('list-move-loc-dialog').showModal();
 }
 
-const INVENTORY_CSV_EXTRA = ['場景', '房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', '不受碰撞', '圖示', '群組(系統櫃)'];
+const INVENTORY_CSV_SLOT_CODE = '格位代碼';
+const INVENTORY_CSV_EXTRA = ['場景', '房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', INVENTORY_CSV_SLOT_CODE, '不受碰撞', '圖示', '群組(系統櫃)'];
 const INVENTORY_CSV_SIZES = [['寬', 'w'], ['深', 'd'], ['高', 'h']];
 
 function inventoryVersionTime(stamp = Date.now()) {
@@ -36111,6 +36112,65 @@ function inventoryCsvMetadata(rows) {
     scene: meta['場景'], scope: meta['範圍'], roomId: meta['房間id'] };
 }
 
+function inventoryCsvLevelLabel(parent, level) {
+  if (!parent || isBoxComponent(parent) || !level) return '';
+  if (isCustomCabinetView(parent)) return getAllCabinetTargets(parent, true).find(t => t.key === level)?.label || '';
+  const name = ensureShelfLevels(parent)[Number(level) - 1]?.label;
+  return name || `第 ${level} 層`;
+}
+
+function inventoryCsvSlotLabel(parent, code) {
+  if (!code || code === '疊放') return code;
+  const [level, slot = ''] = code.split(' / ');
+  if (level === 'floor' || slot === 'floor') return '地面';
+  const column = (slot || level).match(/^col-(\d+)$/);
+  const layer = /^(?:\d+|cab:)/.test(level) ? inventoryCsvLevelLabel(parent, level)
+    : level === 'top' && parent && !isBoxComponent(parent) ? inventoryCsvLevelLabel(parent, ensureShelfLevels(parent).length) : '';
+  return [layer, column ? `第 ${Number(column[1]) + 1} 格` : ''].filter(Boolean).join('・');
+}
+
+function resolveInventoryCsvSlotLabel(parent, text, kindKey) {
+  if (!parent || kindKey === 'book') return null;
+  const isBox = isBoxComponent(parent);
+  const isCabinet = isCustomCabinetView(parent);
+  const targets = isBox ? [{ key: '', label: '' }] : getAllCabinetTargets(parent, true);
+  const matches = new Set();
+  if (text === '疊放' && kindKey === 'furniture' && !isBox) matches.add('疊放');
+  if (text === '地面' && kindKey === 'box' && !isBox) matches.add('floor');
+  for (const { key, label } of targets) {
+    const labels = [label];
+    if (!isBox && !isCabinet) labels.push(inventoryCsvLevelLabel(parent, key), `第 ${key} 層`);
+    for (const name of labels) {
+      const normalized = normalizeInventoryCsvSlotText(name);
+      const prefix = normalized ? `${normalized}・` : '';
+      if (text === normalized) {
+        matches.add([key, kindKey === 'item' ? '' : 'auto'].filter(part => part !== '').join(' / '));
+      } else if (kindKey !== 'item' && text.startsWith(prefix)) {
+        const column = text.slice(prefix.length).match(/^第([1-9]\d*)格$/);
+        if (column && Number.isSafeInteger(Number(column[1]))) {
+          matches.add([key, `col-${Number(column[1]) - 1}`].filter(part => part !== '').join(' / '));
+        }
+      }
+    }
+  }
+  return matches.size === 1 ? [...matches][0] : null;
+}
+
+function normalizeInventoryCsvSlotText(text) {
+  return text.replace(/\s+/g, '');
+}
+
+function getInventoryCsvParent(space, fields, changed) {
+  const id = fields['放在(父id)'];
+  const name = Object.hasOwn(changed, '放在(父id)') ? '' : fields['放在(父名稱)'];
+  if (name && (!id || Object.hasOwn(changed, '放在(父名稱)'))) {
+    const matches = [...space.furniture, ...space.boxes].filter(p => p.name === name);
+    return matches.length === 1 ? { parent: matches[0] } : { reason: '父物件名稱無法唯一比對' };
+  }
+  const parent = id ? getComponent(space, id) : null;
+  return id && !parent ? { reason: '找不到指定父物件' } : { parent };
+}
+
 function inventoryCsvPlacement(space, obj, kindKey, sceneName) {
   const room = space.rooms.find(r => r.id === getEntryRoomId(space, obj, kindKey));
   const slot = kindKey === 'item' ? obj : getComponentSlotLocation(obj);
@@ -36130,7 +36190,7 @@ function inventoryCsvPlacement(space, obj, kindKey, sceneName) {
   return [
     sceneName, room?.name || '', onFloor ? cm(rect.x) : '', onFloor ? cm(rect.y) : '',
     kindKey === 'item' || kindKey === 'book' ? '' : normalizeRotation(group?.rotation ?? obj.rotation ?? 0),
-    parentId, parent?.name || '', slotName, isNoCollideComponent(obj) ? '是' : '',
+    parentId, parent?.name || '', inventoryCsvSlotLabel(parent, slotName), slotName, isNoCollideComponent(obj) ? '是' : '',
     icon?.custom ? `custom:${icon.custom}` : icon ? `${icon.src}:${icon.index}` : '', group?.id || ''
   ].map(String);
 }
@@ -36139,8 +36199,8 @@ function buildInventoryListCsv(entries, { space = currentSpace(), sceneId = stat
   const sceneName = getSceneMeta(sceneId).name;
   const time = inventoryVersionTime(Date.parse((room || space).dataUpdatedAt || state.lastSavedAt) || Date.now());
   const rows = [
-    ['# Fu2young 清單', `版本時間=${time}`, `場景=${sceneName}`, `範圍=${room?.name || '整屋'}`, 'app=v36',
-      '座標基準：房間左上角，cm', ...(room ? [`房間id=${room.id}`] : [])],
+    ['# Fu2young 清單', `版本時間=${time}`, `場景=${sceneName}`, `範圍=${room?.name || '整屋'}`, `app=${byId('app-version-tag').textContent}`,
+      '座標基準：房間左上角，cm', ...(room ? [`房間id=${room.id}`] : []), '格位代碼：供 App 匯入使用，通常無須手動修改'],
     [],
     ['id', '種類', '名稱', '分類', '子分類', '位置', '數量', '寬', '深', '高', '備註', ...INVENTORY_CSV_EXTRA]
   ];
@@ -36291,14 +36351,61 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
       continue;
     }
     const { obj, kindKey } = found;
+    const changes = [];
+    const errors = [];
+    const csvPlacement = {};
+    const placement = {};
+    const oldPlacement = inventoryCsvPlacement(space, obj, kindKey, getSceneMeta(sceneId).name);
+    INVENTORY_CSV_EXTRA.forEach((column, index) => {
+      const oldValue = oldPlacement[index];
+      const value = idxMap.has(column) ? getCell(r, column) : oldValue;
+      csvPlacement[column] = value;
+      if (column === '格位' || column === INVENTORY_CSV_SLOT_CODE || value === oldValue.trim()) return;
+      placement[column] = value;
+      changes.push({ field: 'placement', label: `${column}：${oldValue || '空'} → ${value || '空'}` });
+    });
+    const oldCode = oldPlacement[INVENTORY_CSV_EXTRA.indexOf(INVENTORY_CSV_SLOT_CODE)];
+    const oldLabel = oldPlacement[INVENTORY_CSV_EXTRA.indexOf('格位')];
+    const text = normalizeInventoryCsvSlotText(csvPlacement['格位']);
+    let code = csvPlacement[INVENTORY_CSV_SLOT_CODE];
+    // The current address is the baseline for detecting an edit to the display column.
+    if (idxMap.has(INVENTORY_CSV_SLOT_CODE)) {
+      if (code === oldCode && idxMap.has('格位') && text !== normalizeInventoryCsvSlotText(oldLabel)) {
+        const { parent } = getInventoryCsvParent(space, csvPlacement, placement);
+        code = resolveInventoryCsvSlotLabel(parent, text, kindKey);
+      }
+    } else if (idxMap.has('格位')) {
+      const raw = csvPlacement['格位'];
+      const legacy = /^(?:\d+|cab:[^\s]+)(?: \/ .+)?$|^(?:col-\d+|floor|auto|top|left|right|new|疊放)?$/;
+      if (raw === oldCode || text === normalizeInventoryCsvSlotText(oldLabel)) code = oldCode;
+      else if (legacy.test(raw)) code = raw;
+      else {
+        const { parent } = getInventoryCsvParent(space, csvPlacement, placement);
+        code = resolveInventoryCsvSlotLabel(parent, text, kindKey);
+      }
+    }
+    if (code === null) {
+      errorCount++;
+      items.push({ rowNum, id, name: obj.name || obj.title, status: 'error', changes: [], applyChecked: false,
+        reason: '格位文字無法對應，請改用格位代碼或在 App 內移動' });
+      continue;
+    }
+    const comparableCode = value => value.replace(/ \/ auto$/, '');
+    if (comparableCode(code) === comparableCode(oldCode)) code = oldCode;
+    csvPlacement[INVENTORY_CSV_SLOT_CODE] = code;
+    if (code !== oldCode) {
+      placement[INVENTORY_CSV_SLOT_CODE] = code;
+      const { parent } = getInventoryCsvParent(space, csvPlacement, placement);
+      const label = inventoryCsvSlotLabel(parent, code);
+      changes.push({ field: 'placement', label: `格位：${oldLabel || '空'} → ${label || code || '空'}` });
+    }
+
     const simObj = simFound.obj;
     const oldName = kindKey === 'book' ? (obj.title || '') : (obj.name || '');
     const oldCatPath = kindKey === 'book' ? (getComponentCategoryPath(obj) || ['書籍雜誌']) : getComponentCategoryPath(obj);
     const oldLocPath = formatContainerLocationPath(space, obj, kindKey);
     const oldQty = kindKey === 'item' ? String(obj.qty || '') : '';
 
-    const changes = [];
-    const errors = [];
     const csvName = idxMap.has('名稱') ? getCell(r, '名稱') : oldName;
     let nextName = oldName;
     if (idxMap.has('名稱')) {
@@ -36398,18 +36505,7 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
     const note = idxMap.has('備註') ? getRawCell(r, '備註') : (obj.note || '');
     const hasNoteChange = note !== (obj.note || '');
     if (hasNoteChange) changes.push({ field: 'note', label: `備註：${obj.note || '空'} → ${note || '空'}` });
-    const csvPlacement = {};
-    const placement = {};
-    const oldPlacement = inventoryCsvPlacement(space, obj, kindKey, getSceneMeta(sceneId).name);
-    INVENTORY_CSV_EXTRA.forEach((column, index) => {
-      const oldValue = oldPlacement[index];
-      const value = idxMap.has(column) ? getCell(r, column) : oldValue;
-      csvPlacement[column] = value;
-      if (value === oldValue.trim()) return;
-      placement[column] = value;
-      changes.push({ field: 'placement', label: `${column}：${oldValue || '空'} → ${value || '空'}` });
-    });
-    if (rawLocChanged || ['房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', '群組(系統櫃)'].some(key => Object.hasOwn(placement, key))) locCount++;
+    if (rawLocChanged || ['房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE, '群組(系統櫃)'].some(key => Object.hasOwn(placement, key))) locCount++;
 
     if (errors.length) errorCount++;
     if (changes.length || errors.length) {
@@ -36479,7 +36575,7 @@ function applyInventoryCsvPlacement(space, obj, item) {
     obj.rotation = normalizeRotation(Number(angle));
   }
   const hasSize = Object.keys(item.sizeChange).length > 0;
-  const movedInLayout = ['房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', '群組(系統櫃)', '不受碰撞']
+  const movedInLayout = ['房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE, '群組(系統櫃)', '不受碰撞']
     .some(key => Object.hasOwn(changed, key));
   const opts = { noUndo: true, keepContents: true };
   if (!movedInLayout && item.rawLocChanged) {
@@ -36497,19 +36593,11 @@ function applyInventoryCsvPlacement(space, obj, item) {
   const oldRoomId = getEntryRoomId(space, obj, kindKey);
   const rooms = space.rooms.filter(r => r.name === fields['房間']);
   const room = rooms.find(r => r.id === oldRoomId) || (rooms.length === 1 ? rooms[0] : null);
-  const explicitParentId = Object.hasOwn(changed, '放在(父id)');
-  const parentName = explicitParentId ? '' : fields['放在(父名稱)'];
-  const parentId = fields['放在(父id)'];
-  let parent = parentId ? getComponent(space, parentId) : null;
-  if (parentName && (!parentId || Object.hasOwn(changed, '放在(父名稱)'))) {
-    const matches = [...space.furniture, ...space.boxes].filter(p => p.name === parentName);
-    if (matches.length !== 1) return failure('父物件名稱無法唯一比對');
-    parent = matches[0];
-  }
-  if ((parentId || parentName) && !parent) return failure('找不到指定父物件');
+  const { parent, reason } = getInventoryCsvParent(space, fields, changed);
+  if (reason) return failure(reason);
   const groupId = fields['群組(系統櫃)'] ?? obj.groupId;
   const group = groupId ? getFurnitureGroupById(space, groupId) : null;
-  if (groupId && (!group || kindKey !== 'furniture' || (parent && fields['格位'] !== '疊放'))) return failure('群組不存在或物件不能加入群組');
+  if (groupId && (!group || kindKey !== 'furniture' || (parent && fields[INVENTORY_CSV_SLOT_CODE] !== '疊放'))) return failure('群組不存在或物件不能加入群組');
   if (obj.groupId && obj.groupId !== groupId) detachInventoryCsvGroup(space, obj);
 
   if (parent) {
@@ -36517,22 +36605,25 @@ function applyInventoryCsvPlacement(space, obj, item) {
       if ((parent.kind || furnitureTypeToKind(parent.type)) !== 'bookpile') return failure('書籍需放入書堆');
       return executeInventoryMove(space, obj, kindKey, { kind: 'pile', pileId: parent.id }, opts);
     }
-    if (fields['格位'] === '疊放') {
+    if (fields[INVENTORY_CSV_SLOT_CODE] === '疊放') {
       if (!Object.hasOwn(changed, '放在(父id)') && obj.stackOn === parent.id && !hasSize && !Object.hasOwn(changed, '旋轉(°)')) return { ok: true };
       if (getDirectStackedChild(space, parent.id) && obj.stackOn !== parent.id) return failure('指定家具上方已有其他物件');
       return stackFurnitureOn(space, obj, parent);
     }
-    const [levelText, slotText] = (fields['格位'] || '').split(' / ');
+    const [first, second] = (fields[INVENTORY_CSV_SLOT_CODE] || '').split(' / ');
+    const slotOnly = /^(?:col-\d+|auto|top|left|right|new)$/.test(first);
+    const levelText = slotOnly ? '' : first;
+    const slotText = slotOnly ? first : second;
     const cabKey = levelText?.startsWith('cab:') ? levelText : null;
     if (cabKey && !getAllCabinetTargets(parent, true).some(t => t.key === cabKey)) return failure('找不到指定格位');
-    const level = cabKey || (levelText === 'floor' ? null : Number(levelText || 1));
+    const level = cabKey || (levelText === 'floor' ? null : Number(levelText || (slotText === 'top' && !isBoxComponent(parent) ? ensureShelfLevels(parent).length : 1)));
     const slot = slotText || (levelText === 'floor' ? 'floor' : 'auto');
     if (!cabKey && level !== null && (!Number.isInteger(level) || level < 1
       || (!isBoxComponent(parent) && level > ensureShelfLevels(parent).length))) return failure('找不到指定層');
     const dest = { kind: 'slot', furnId: parent.id, level, cabKey, slot, isBoxDest: isBoxComponent(parent) };
     if (kindKey === 'item') return executeInventoryMove(space, obj, kindKey, dest, opts);
     const oldLoc = getComponentSlotLocation(obj);
-    const sameAddress = oldLoc.componentId === parent.id && !['放在(父id)', '放在(父名稱)', '格位'].some(key => Object.hasOwn(changed, key));
+    const sameAddress = oldLoc.componentId === parent.id && !['放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE].some(key => Object.hasOwn(changed, key));
     if (sameAddress) {
       const fit = checkComponentFitInLevel(space, obj, parent, level, slot, getComponentPosition(obj));
       return fit.ok ? { ok: true } : fit;
