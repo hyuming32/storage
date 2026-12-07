@@ -1560,7 +1560,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .room-selection-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;margin-bottom:6px;border-radius:10px;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-size:12.5px;font-weight:800}
 .room-selection-banner-main{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
 .room-selection-banner-name{overflow-wrap:anywhere;color:var(--ink)}
-.room-selection-banner-actions{display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+.room-selection-banner-actions{display:inline-flex;flex-wrap:wrap;align-items:center;gap:5px;max-width:100%}
 .room-selection-banner-actions button{min-height:28px;padding:2px 8px;font-size:11.5px;border-radius:7px;border:1px solid var(--line);background:var(--surface)}
 .room-selection-banner-actions button.btn-primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .map-display-btn{min-height:34px;padding:4px 9px;border:1.5px solid var(--line);background:var(--panel);border-radius:9px;font-size:12.5px;font-weight:800;white-space:nowrap}
@@ -1688,6 +1688,13 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .room-contents h3,.room-contents h4,.room-contents p{margin:0;overflow-wrap:anywhere}
 .room-contents h3{font-size:16px}
 .room-contents h4,.room-contents p{font-size:14px}
+.stack-layer-head{display:flex;align-items:center;gap:6px;min-width:0}
+.stack-layer-head .room-contents-row{flex:1;width:auto}
+.stack-layer-head > button:not(.room-contents-row){flex:none;min-width:36px;min-height:40px;padding:4px}
+.stack-height-warning{padding:6px 8px;border-radius:6px;background:#fff2ba;color:#594300}
+.stack-target-dialog{box-sizing:border-box;width:min(360px,calc(100% - 24px));max-height:85dvh;overflow:auto}
+.stack-target-list{display:grid;gap:6px;margin-bottom:10px}
+.stack-target-list button{min-height:40px;white-space:normal;overflow-wrap:anywhere}
 .room-contents-group{margin-top:8px}
 .room-contents-row{display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;min-width:0;min-height:38px;padding:4px 0;border:0;border-radius:4px;background:none;color:var(--ink);font-size:14px;text-align:left;touch-action:pan-y}
 .room-contents-name{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -1707,7 +1714,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v37</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v38</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -5772,6 +5779,7 @@ function getFurnitureHeightRange(space, furn, includeStack = true) {
   if (!furn) return [0, 50];
   if (isBoxComponent(furn)) {
     const bh = Math.max(1, Number(getBoxDimensions(furn).h) || 30);
+    if (includeStack && space && !furn.stackOn) return [0, getStackTotalHeight(space, furn) || bh];
     return [0, bh];
   }
   const bottom = space ? (getStackBottom(space, furn) || furn) : furn;
@@ -7986,8 +7994,8 @@ function isFurnitureStackEligible(furn) {
 
 /** 取得直接疊在指定家具正上方的那一節（目前為單鏈結構）。 */
 function getDirectStackedChild(space, furnId) {
-  if (!space || !Array.isArray(space.furniture) || !furnId) return null;
-  return space.furniture.find(f =>
+  if (!space || !furnId) return null;
+  return [...(space.furniture || []), ...(space.boxes || [])].find(f =>
     f && f.id !== furnId &&
     (f.stackOn === furnId || (f.parent?.type === 'stack' && f.parent.componentId === furnId))
   ) || null;
@@ -7996,14 +8004,13 @@ function getDirectStackedChild(space, furnId) {
 /** 取得同一疊最底層的家具（沒有 stackOn 的那一節）。 */
 function getStackBottom(space, furn) {
   if (!space || !furn) return furn || null;
-  const furnById = new Map((space.furniture || []).map(f => [f.id, f]));
   let cur = furn;
   const seen = new Set();
   while (cur && !seen.has(cur.id)) {
     seen.add(cur.id);
     const belowId = cur.stackOn || (cur.parent?.type === 'stack' ? cur.parent.componentId : '');
     if (!belowId) break;
-    const below = furnById.get(belowId);
+    const below = getComponent(space, belowId);
     if (!below) break;
     cur = below;
   }
@@ -8049,11 +8056,73 @@ function getStackTop(space, furn) {
   return chain.length ? chain[chain.length - 1] : furn;
 }
 
+function getStackFloorRoom(space, bottom) {
+  if (!isFurnitureOnRoomFloor(bottom) || getFurnitureMount(bottom) !== 'floor') return null;
+  return space.rooms.find(room => room.id === getFurnitureRoomId(space, bottom)) || null;
+}
+
+function getStackHeightWarning(space, bottom, total = getStackTotalHeight(space, bottom)) {
+  const room = getStackFloorRoom(space, bottom);
+  if (!room) return '';
+  const limit = Math.min(getRoomCeilingCm(space, room), 200);
+  return total > limit ? `總高 ${formatCmValue(total)} cm，超過提醒高度 ${formatCmValue(limit)} cm` : '';
+}
+
+// Transfer the floor or slot anchor when a different section becomes the base.
+function relinkStack(space, chain, previousBottom) {
+  const bottom = chain[0];
+  if (!bottom) return;
+  const { x, y, rotation, roomId, parent, mount, mountHeight } = previousBottom;
+  if (bottom !== previousBottom) {
+    Object.assign(bottom, { x, y, rotation, roomId, parent: parent ? { ...parent } : undefined, mount, mountHeight });
+    const dim = getRotatedDimensions(getStackSectionDimensions(space, bottom), rotation || 0);
+    const cell = getSpaceCellCm(space);
+    bottom.w = Math.max(1, Math.ceil(dim.w / cell));
+    bottom.h = Math.max(1, Math.ceil(dim.d / cell));
+    if (previousBottom.groupId) {
+      const group = getFurnitureGroupById(space, previousBottom.groupId);
+      bottom.groupId = previousBottom.groupId;
+      bottom.groupRel = previousBottom.groupRel;
+      delete previousBottom.groupId;
+      delete previousBottom.groupRel;
+      if (group) group.memberIds = group.memberIds.map(id => id === previousBottom.id ? bottom.id : id);
+    }
+  }
+  delete bottom.stackOn;
+  for (let i = 1; i < chain.length; i++) {
+    const section = chain[i];
+    section.stackOn = chain[i - 1].id;
+    const fitOverride = section.parent?.componentId === section.stackOn ? section.parent.fitOverride : null;
+    section.parent = { type: 'stack', componentId: section.stackOn, ...(fitOverride ? { fitOverride } : {}) };
+  }
+  syncFurnitureStackAlignment(space, bottom);
+  if (parent?.type === 'slot') syncLevelDerivedLanes(space, parent.componentId, parent.level);
+}
+
+function detachStackSection(space, section) {
+  const chain = getStackChain(space, section);
+  if (chain.length < 2) return;
+  const bottom = chain[0];
+  const rest = chain.filter(c => c !== section);
+  const anchor = { ...bottom };
+  delete section.stackOn;
+  section.parent = { type: 'inbox' };
+  relinkStack(space, rest, bottom === section ? anchor : bottom);
+  if (bottom === section) {
+    delete section.groupId;
+    delete section.groupRel;
+  }
+}
+
+function getStackSectionDimensions(space, section) {
+  return isBoxComponent(section) ? getBoxDimensions(section) : getShelfDimensions(space, section);
+}
+
 function getStackTotalHeight(space, furn) {
   const chain = getStackChain(space, furn);
   let total = 0;
   for (const sec of chain) {
-    total += Number(getShelfDimensions(space, sec).h) || 0;
+    total += Number(getStackSectionDimensions(space, sec).h) || 0;
   }
   return Math.round(total * 10) / 10;
 }
@@ -8064,7 +8133,7 @@ function getStackHeightOffset(space, furn) {
   let offset = 0;
   for (const sec of chain) {
     if (sec.id === furn.id) break;
-    offset += Number(getShelfDimensions(space, sec).h) || 0;
+    offset += Number(getStackSectionDimensions(space, sec).h) || 0;
   }
   return Math.round(offset * 10) / 10;
 }
@@ -8135,18 +8204,19 @@ function syncFurnitureStackAlignment(space, bottomFurn) {
     sec.stackOn = below.id;
     const prevOverride = sec.parent?.fitOverride ? { fitOverride: sec.parent.fitOverride } : {};
     sec.parent = { type: 'stack', componentId: below.id, ...prevOverride };
-    if (bottom.parent?.type === 'room') {
+    if (isFurnitureOnRoomFloor(bottom)) {
       sec.x = bottom.x;
       sec.y = bottom.y;
     } else if (bottom.parent?.type === 'slot') {
       sec.x = bottom.x ?? 0;
       sec.y = bottom.y ?? 0;
     }
-    const dim = getShelfDimensions(space, sec);
+    const dim = getStackSectionDimensions(space, sec);
     const eff = getRotatedDimensions(dim, rot);
     sec.w = Math.max(1, Math.ceil((eff.w || cellCm) / cellCm));
     sec.h = Math.max(1, Math.ceil((eff.d || cellCm) / cellCm));
-    if (bottomRoomId) syncDescendantRoomIds(space, sec, bottomRoomId);
+    if (bottomRoomId) sec.roomId = bottomRoomId;
+    for (const child of getDirectChildFurniture(space, sec.id)) syncDescendantRoomIds(space, child, bottomRoomId);
   }
 }
 
@@ -8155,14 +8225,25 @@ function canFurnitureStackOn(space, upperFurn, targetBelowFurn, opts = {}) {
   if (!space || !upperFurn || !targetBelowFurn) {
     return { ok: false, canOverride: false, reason: '找不到家具' };
   }
-  if (!isFurnitureStackEligible(upperFurn)) {
-    return { ok: false, canOverride: false, reason: `${upperFurn.name} 不適合往上疊放` };
-  }
-  if (!isFurnitureStackEligible(targetBelowFurn)) {
-    return { ok: false, canOverride: false, reason: `${targetBelowFurn.name} 不可疊放其他家具` };
-  }
+  const boxStack = isBoxComponent(upperFurn) && isBoxComponent(targetBelowFurn);
   const bottom = getStackBottom(space, targetBelowFurn);
   const upperBottom = getStackBottom(space, upperFurn);
+  const roomFloor = getStackFloorRoom(space, bottom);
+  if (boxStack) {
+    if (!roomFloor || (!opts.fromCsv && getStackFloorRoom(space, upperBottom)?.id !== roomFloor.id)) {
+      return { ok: false, reason: '請選擇同房間地面上的箱子' };
+    }
+    if (!getStackChainFrom(space, upperFurn).every(c => isStackableComponent(c)) ||
+        !getStackChain(space, bottom).every(c => isStackableComponent(c))) {
+      return { ok: false, reason: '這個箱子或疊內有箱子設定為不可疊放' };
+    }
+  }
+  if (!boxStack && !isFurnitureStackEligible(upperFurn)) {
+    return { ok: false, canOverride: false, reason: `${upperFurn.name} 不適合往上疊放` };
+  }
+  if (!boxStack && !isFurnitureStackEligible(targetBelowFurn)) {
+    return { ok: false, canOverride: false, reason: `${targetBelowFurn.name} 不可疊放其他家具` };
+  }
   if (bottom.id === upperBottom.id || isAncestorOrSelf(space, upperFurn.id, targetBelowFurn.id)) {
     return { ok: false, canOverride: false, reason: '無法把自己疊到自己身上' };
   }
@@ -8172,11 +8253,18 @@ function canFurnitureStackOn(space, upperFurn, targetBelowFurn, opts = {}) {
 
   const stackTop = getStackTop(space, bottom);
   const rot = normalizeRotation(bottom.rotation || 0);
-  const upperRaw = getShelfDimensions(space, upperFurn);
-  const topRaw = getShelfDimensions(space, stackTop);
+  const upperRaw = getStackSectionDimensions(space, upperFurn);
+  const topRaw = getStackSectionDimensions(space, stackTop);
   const upperEff = getRotatedDimensions(upperRaw, rot);
   const topEff = getRotatedDimensions(topRaw, rot);
 
+  const footprintTooLarge = upperEff.w > topEff.w + 1e-6 || upperEff.d > topEff.d + 1e-6;
+  if (boxStack || roomFloor) {
+    if (!boxStack && (upperEff.w > topEff.w + 1 + 1e-6 || upperEff.d > topEff.d + 1 + 1e-6)) {
+      return { ok: false, footprintTooLarge: true, reason: '上方底面大於下方物件（超過 1 cm 容許值）' };
+    }
+    return { ok: true, bottom, stackTop, footprintTooLarge, reason: '' };
+  }
   if (upperEff.w > topEff.w + 1 + 1e-6 || upperEff.d > topEff.d + 1 + 1e-6) {
     return {
       ok: false,
@@ -8239,6 +8327,9 @@ function stackFurnitureOn(space, upperFurn, targetBelowFurn, opts = {}) {
   const bottom = check.bottom;
   const oldLoc = getComponentSlotLocation(upperFurn);
 
+  if (isBoxComponent(upperFurn)) {
+    Object.assign(upperFurn, { rackId: '', layer: null, slot: null, stackOrder: 0 });
+  }
   upperFurn.stackOn = stackTop.id;
   upperFurn.parent = {
     type: 'stack',
@@ -8254,66 +8345,7 @@ function stackFurnitureOn(space, upperFurn, targetBelowFurn, opts = {}) {
   if (bottom.parent?.type === 'slot' && bottom.parent.componentId) {
     syncLevelDerivedLanes(space, bottom.parent.componentId, bottom.parent.level);
   }
-  return { ok: true, bottom, stackTop, sectionCount: getStackChain(space, bottom).length, reason: '' };
-}
-
-/** 將某節（連同它上方的節）拆開；預設嘗試放到原底座旁邊的房間地面（或宿主同層空位）。 */
-function unstackFurniture(space, sectionFurn, opts = {}) {
-  if (!space || !sectionFurn) return { ok: false, reason: '找不到家具' };
-  const bottom = getStackBottom(space, sectionFurn);
-  if (!bottom || bottom.id === sectionFurn.id) {
-    return { ok: false, reason: '這已經是最底層，無法再往下拆開' };
-  }
-  const prevStackOn = sectionFurn.stackOn || sectionFurn.parent?.componentId;
-  const prevParent = sectionFurn.parent ? { ...sectionFurn.parent } : null;
-
-  // 先試宿主同層（若原本疊在宿主某層內的底座上）或放到房間地面旁邊
-  const roomId = opts.roomId || getFurnitureRoomId(space, bottom) || space.rooms[0]?.id;
-  const room = space.rooms.find(r => r.id === roomId) || space.rooms[0];
-
-  delete sectionFurn.stackOn;
-
-  if (opts.toRoomFloor !== true && bottom.parent?.type === 'slot' && bottom.parent.componentId && !opts.desiredRoomAnchor) {
-    const hostId = bottom.parent.componentId;
-    const hostLevel = bottom.parent.level;
-    const hostPos = getComponentPosition(bottom) || { x: 0, y: 0 };
-    const host = getComponent(space, hostId);
-    if (host) {
-      const tryX = hostPos.x + (getRotatedDimensions(getShelfDimensions(space, bottom), bottom.rotation || 0).w || 30);
-      const slotRes = moveFurnitureToSlot(space, sectionFurn, hostId, hostLevel, 'auto', { x: tryX, y: hostPos.y });
-      if (slotRes.ok) {
-        syncFurnitureStackAlignment(space, sectionFurn);
-        syncLevelDerivedLanes(space, hostId, hostLevel);
-        return { ok: true, placedOn: 'hostSlot', bottom: sectionFurn, prevBottom: bottom, reason: '' };
-      }
-    }
-  }
-
-  if (opts.toInbox) {
-    sectionFurn.parent = { type: 'inbox' };
-    sectionFurn.roomId = '';
-    syncFurnitureStackAlignment(space, sectionFurn);
-    return { ok: true, placedOn: 'inbox', bottom: sectionFurn, prevBottom: bottom, reason: '' };
-  }
-
-  if (!room) {
-    if (prevStackOn) sectionFurn.stackOn = prevStackOn;
-    if (prevParent) sectionFurn.parent = prevParent;
-    return { ok: false, reason: '找不到對應房間' };
-  }
-  const anchorX = Number.isFinite(opts.anchorX) ? opts.anchorX : ((Number(bottom.x) || 0) + (Number(bottom.w) || 1) / 2);
-  const anchorY = Number.isFinite(opts.anchorY) ? opts.anchorY : ((Number(bottom.y) || 0) + (Number(bottom.h) || 1) / 2);
-  const roomRes = placeComponentOnRoomFloor(space, sectionFurn, false, room, anchorX, anchorY);
-  if (!roomRes.ok) {
-    if (prevStackOn) sectionFurn.stackOn = prevStackOn;
-    if (prevParent) sectionFurn.parent = prevParent;
-    return { ok: false, reason: '旁邊與房間地面沒有足夠空位，無法拆開放置' };
-  }
-  syncFurnitureStackAlignment(space, sectionFurn);
-  if (bottom.parent?.type === 'slot' && bottom.parent.componentId) {
-    syncLevelDerivedLanes(space, bottom.parent.componentId, bottom.parent.level);
-  }
-  return { ok: true, placedOn: 'room', bottom: sectionFurn, prevBottom: bottom, x: roomRes.x, y: roomRes.y, reason: '' };
+  return { ok: true, bottom, stackTop, sectionCount: getStackChain(space, bottom).length, footprintTooLarge: check.footprintTooLarge, reason: '' };
 }
 
 /** 在指定整疊最上方複製並往上加一節空家具（相同規格、層板與邊條）。 */
@@ -10226,8 +10258,9 @@ function migrateStateGrid(data) {
 function migrateStackAndDiscs(sp) {
   if (!isValidSpace(sp)) return false;
   let changed = false;
-  const furnById = new Map((sp.furniture || []).map(f => [f.id, f]));
-  for (const f of (sp.furniture || [])) {
+  const components = [...sp.furniture, ...sp.boxes];
+  const furnById = new Map(components.map(f => [f.id, f]));
+  for (const f of components) {
     if (!f || typeof f !== 'object') continue;
     if (f.parent?.type === 'stack' && !f.stackOn && f.parent.componentId) {
       f.stackOn = f.parent.componentId;
@@ -10723,7 +10756,7 @@ function ensureShelfLevels(rack) {
 
 function getBoxSlotLocation(box) {
   if (!box) return { componentId: null, level: null, slot: null, stackOrder: 0 };
-  if (box.parent && (box.parent.type === 'room' || box.parent.type === 'inbox')) {
+  if (box.parent && ['room', 'inbox', 'stack'].includes(box.parent.type)) {
     return { componentId: null, level: null, slot: null, stackOrder: 0 };
   }
   if (box.parent && box.parent.type === 'slot') {
@@ -11209,7 +11242,7 @@ function getRootFurniture(space, comp) {
     }
     break;
   }
-  return Array.isArray(space.furniture) && space.furniture.some(f => f && f.id === cur?.id) ? cur : null;
+  return cur && (!isBoxComponent(cur) || isBoxOnRoomFloor(cur)) ? cur : null;
 }
 
 function getFurnitureRoomId(space, furn) {
@@ -11294,6 +11327,12 @@ function describeBoxLocation(space, box) {
       stackLabel: '房間地面',
       text: room ? `${room.name} › ${box.code}` : box.code
     };
+  }
+  if (box.parent?.type === 'stack') {
+    const bottom = getStackBottom(space, box);
+    const room = getStackFloorRoom(space, bottom);
+    const level = getStackChain(space, bottom).indexOf(box) + 1;
+    return { room, rack: null, stackLabel: `疊放第 ${level} 層`, text: [room?.name, bottom.code || bottom.name, box.code || box.name].filter(Boolean).join(' › ') };
   }
   const { componentId, level, slot } = getBoxSlotLocation(box);
   const rack = getComponent(space, componentId);
@@ -13744,6 +13783,7 @@ function reindexSlotStack(space, componentId, level, slot) {
 
 function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 'auto', targetPos = null, opts = {}) {
   if (!space || !box) return { ok: false, reason: '找不到箱子' };
+  if (isAncestorOrSelf(space, box.id, targetComponentId)) return { ok: false, reason: '無法放入自己或自己的內容' };
   const targetFurn = getComponent(space, targetComponentId);
   if (!targetFurn) return { ok: false, reason: '找不到目標家具' };
 
@@ -13812,6 +13852,7 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
     ? { axis: fit.fitOverrideApplied.axis, over: fit.fitOverrideApplied.over, at: new Date().toISOString() }
     : null;
 
+  detachStackSection(space, box);
   box.rackId = targetComponentId;
   box.layer = finalSlot === 'floor' ? null : effLevel;
   box.slot = finalSlot;
@@ -14223,20 +14264,22 @@ function placeComponentOnRoomFloor(space, comp, isBox, room, anchorX = 0, anchor
   }
   if (!best) return { ok: false, reason: '房間地面沒有足夠空位' };
 
+  if (isBox && comp.parent?.type === 'stack') detachStackSection(space, comp);
   comp.parent = { type: 'room', roomId: room.id };
   comp.x = best.x;
   comp.y = best.y;
   comp.w = best.w;
   comp.h = best.h;
   comp.rotation = best.rot;
+  comp.roomId = room.id;
   if (isBox) {
     comp.rackId = '';
     comp.layer = null;
     comp.slot = null;
     comp.stackOrder = 0;
-  } else {
-    syncDescendantRoomIds(space, comp, room.id);
   }
+  syncDescendantRoomIds(space, comp, room.id);
+  syncFurnitureStackAlignment(space, comp);
   return { ok: true, x: best.x, y: best.y, w: best.w, h: best.h, rotation: best.rot, reason: '' };
 }
 
@@ -14273,7 +14316,7 @@ function pullOutBoxToFloor(space, box, preferredRoomId = null) {
   const oldLoc = getBoxSlotLocation(box);
   const host = oldLoc.componentId ? getComponent(space, oldLoc.componentId) : null;
   const rootHost = host ? getRootFurniture(space, host) : null;
-  const roomId = preferredRoomId || (host ? getFurnitureRoomId(space, host) : '') || space.rooms[0]?.id;
+  const roomId = preferredRoomId || getFurnitureRoomId(space, box) || space.rooms[0]?.id;
   const room = space.rooms.find(r => r.id === roomId) || space.rooms[0];
   if (!room) return { ok: false, reason: '找不到對應房間' };
 
@@ -14300,7 +14343,8 @@ function moveComponentToInbox(space, comp, isBox, opts = {}) {
   }
   if (!opts.noUndo) pushUndoSnapshot(`放回待整理「${comp.code || comp.name}」`);
   const oldLoc = getComponentSlotLocation(comp);
-  if (!isBox) delete comp.stackOn;
+  if (isBox) detachStackSection(space, comp);
+  delete comp.stackOn;
   comp.parent = { type: 'inbox' };
   if (opts.keepContents && !isBox) syncDescendantRoomIds(space, comp, '');
   if (isBox) {
@@ -16432,7 +16476,7 @@ function renderGridBoard(root, opts) {
             if (ev.pointerId !== pid) return;
             const droppedMergeId = mergeTargetId;
             const targetItem = droppedMergeId ? items.find(it => it.id === droppedMergeId) : null;
-            const handledByMiniDrop = Boolean(dragging && targetItem && onDragHostDrop && onDragHostDrop(item, targetItem, ev, canvas));
+            const handledByMiniDrop = Boolean(ev.type === 'pointerup' && dragging && targetItem && onDragHostDrop && onDragHostDrop(item, targetItem, ev, canvas));
             cleanup();
             if (longFired) return;
             if (!dragging) {
@@ -16454,7 +16498,7 @@ function renderGridBoard(root, opts) {
               if (curValid && (curDx !== 0 || curDy !== 0)) {
                 onUpdateItemRects(item, curRects, 'move', rectIdx);
               } else if (!curValid) {
-                if (typeof onInvalidMove === 'function' && onInvalidMove(item, curRects, 'move', rectIdx)) return;
+                if (typeof onInvalidMove === 'function' && onInvalidMove(item, curRects, 'move', rectIdx, ev)) return;
                 showToast('位置重疊、屬於斜線保留區或超出邊界，已彈回原位', true);
               }
             }
@@ -18205,6 +18249,15 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     // 3. 鬆在宿主上（但不在彈窗內）＝放進最下面放得下的那層，x 依鬆手位置
     const blockEl = under?.closest('.map-canvas .grid-block');
     const hostCand = blockEl?.dataset?.itemId ? getComponent(space, blockEl.dataset.itemId) : null;
+    let rejectedStack = '';
+    if (hostCand?.id !== comp.id && isBox && isBoxComponent(hostCand) && getStackFloorRoom(space, getStackBottom(space, comp))) {
+      const check = canFurnitureStackOn(space, comp, hostCand);
+      if (check.ok) {
+        completeRoomStackDrop(space, comp, hostCand);
+        return;
+      }
+      rejectedStack = check.reason;
+    }
     if (hostCand && canDropIntoHost(hostCand)) {
       const desiredX = getHostDropXFromPoint(hostCand, blockEl, ev.clientX, ev.clientY, comp);
       const best = findLowestFitLevel(space, comp, hostCand, desiredX);
@@ -18239,13 +18292,15 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
       const rows = room.rows || room.h || 12;
       const gx = Math.floor(((ev.clientX - rect.left) / Math.max(1, rect.width)) * cols);
       const gy = Math.floor(((ev.clientY - rect.top) / Math.max(1, rect.height)) * rows);
+      const snap = captureUndoSnapshot(`移動「${label}」`);
       const res = placeComponentOnRoomFloor(space, comp, isBox, room, gx, gy);
-      if (!res.ok) { showToast(res.reason, true); return; }
+      if (res.ok) commitUndoSnapshot(snap);
+      if (!res.ok) { showToast(rejectedStack || res.reason, true); return; }
       ui.longSelected = null;
       ui.selectedFurnId = comp.id;
       saveState();
       render();
-      showToast(`已將「${label}」放到 ${room.name} 地面`);
+      showToast(rejectedStack || `已將「${label}」放到 ${room.name} 地面`, Boolean(rejectedStack));
     }
   };
 
@@ -18324,6 +18379,10 @@ function clearComponentFitOverride(space, comp, onDone = null) {
 
 function rotateComponentToAngle(space, comp, isBox, targetAngle, opts = {}) {
   if (!space || !comp) return false;
+  if (comp.parent?.type === 'stack') {
+    comp = getStackBottom(space, comp);
+    isBox = isBoxComponent(comp);
+  }
   const nrot = normalizeRotation(targetAngle);
   const inSlot = comp.parent?.type === 'slot';
   if (isComponentInInbox(comp)) {
@@ -18360,7 +18419,7 @@ function rotateComponentToAngle(space, comp, isBox, targetAngle, opts = {}) {
     comp.w = nw;
     comp.h = nh;
     comp.rotation = nrot;
-    if (!isBox) syncFurnitureStackAlignment(space, comp);
+    syncFurnitureStackAlignment(space, comp);
     saveState();
     render();
     opts.onAfterRotate?.(nrot);
@@ -18566,6 +18625,95 @@ function createSameLevelSwapButton(space, comp, opts = {}) {
   return swapBtn;
 }
 
+function completeRoomStackDrop(space, upper, target, beforeRender) {
+  const snap = captureUndoSnapshot(`疊放「${upper.code || upper.name}」`);
+  const finish = res => {
+    commitUndoSnapshot(snap);
+    beforeRender?.();
+    ui.selectedFurnId = res.bottom.id;
+    ui.movingFurnId = null;
+    ui.longSelected = null;
+    ui.openRackId = null;
+    ui.carrying = null;
+    saveState();
+    render();
+    const warnings = [
+      getStackHeightWarning(space, res.bottom),
+      res.footprintTooLarge && '上方底面大於下方物件'
+    ].filter(Boolean);
+    showToast(warnings.join('；') || `已將「${upper.code || upper.name}」疊到「${target.code || target.name}」上方`, warnings.length > 0);
+  };
+  const result = stackFurnitureOn(space, upper, target);
+  if (result.ok) finish(result);
+  else if (result.canOverride) {
+    promptFitOverrideConfirm(result, () => {
+      const retry = stackFurnitureOn(space, upper, target, { allowFitOverride: true });
+      if (retry.ok) finish(retry);
+      else showToast(retry.reason, true);
+    });
+  } else showToast(result.reason, true);
+}
+
+function appendStackActions(container, space, comp, sourceDialog = null) {
+  if (isBoxComponent(comp) ? !isStackableComponent(comp) : !isFurnitureStackEligible(comp)) {
+    if (getStackChain(space, comp).length < 2) return;
+  }
+  const bottom = getStackBottom(space, comp);
+  const room = getStackFloorRoom(space, bottom);
+  const closeSource = () => { if (sourceDialog?.open) sourceDialog.close(); };
+  if (room && !comp.groupId) {
+    const stackBtn = el('button', '疊到…上面');
+    stackBtn.type = 'button';
+    stackBtn.onclick = () => {
+      const dialog = el('dialog', '', 'stack-target-dialog');
+      const list = el('div', '', 'stack-target-list');
+      const targets = getRoomFloorComponents(space, room.id)
+        .filter(target => !target.groupId && canFurnitureStackOn(space, comp, target).ok);
+      for (const target of targets) {
+        const button = el('button', target.code || target.name);
+        button.type = 'button';
+        button.onclick = () => {
+          dialog.close();
+          completeRoomStackDrop(space, comp, target, closeSource);
+        };
+        list.append(button);
+      }
+      if (!targets.length) list.append(el('p', '同房間沒有可疊放的目標', 'muted'));
+      const cancel = el('button', '取消');
+      cancel.type = 'button';
+      cancel.onclick = () => dialog.close();
+      dialog.append(el('h3', '疊到…上面'), list, cancel);
+      dialog.addEventListener('close', () => dialog.remove(), { once: true });
+      document.body.append(dialog);
+      dialog.showModal();
+    };
+    container.append(stackBtn);
+  }
+  if (getStackChain(space, comp).length > 1) {
+    const remove = el('button', '從這疊拿下來');
+    remove.type = 'button';
+    remove.onclick = () => {
+      const dropRoom = room || space.rooms.find(r => r.id === getFurnitureRoomId(space, bottom));
+      const root = getRootFurniture(space, bottom) || bottom;
+      const remaining = getStackChain(space, bottom).find(section => section !== comp);
+      const x = root.x + root.w / 2;
+      const y = root.y + root.h / 2;
+      pushUndoSnapshot(`從疊中取出「${comp.code || comp.name}」`);
+      detachStackSection(space, comp);
+      const placement = placeComponentOnRoomFloor(space, comp, isBoxComponent(comp), dropRoom, x, y);
+      if (!placement.ok) syncDescendantRoomIds(space, comp, '');
+      closeSource();
+      ui.selectedFurnId = placement.ok ? comp.id : remaining?.groupId || remaining?.id || null;
+      ui.longSelected = null;
+      ui.openRackId = null;
+      saveState();
+      render();
+      showToast(placement.ok ? '已從疊中取出並放到旁邊' : '房間地面沒有空位，已放到待整理');
+    };
+    container.append(remove);
+  }
+}
+
 function showLongQuickMenu(space, room, comp, isBox) {
   const existing = byId('long-quick-menu');
   if (existing) existing.remove();
@@ -18603,8 +18751,6 @@ function showLongQuickMenu(space, room, comp, isBox) {
   const btns = el('div', '', 'long-quick-btns');
   const inSlot = comp.parent?.type === 'slot';
   const loc = getComponentSlotLocation(comp);
-  const stackedParent = !isBox && Boolean(comp.stackOn || comp.parent?.type === 'stack');
-  const stackedChild = !isBox ? getDirectStackedChild(space, comp.id) : null;
 
   const editBtn = el('button', '✎ 編輯');
   editBtn.type = 'button';
@@ -18634,21 +18780,7 @@ function showLongQuickMenu(space, room, comp, isBox) {
     btns.append(mergeSelBtn);
   }
 
-  if (stackedParent || stackedChild) {
-    const targetSplitSec = stackedParent ? comp : getStackTop(space, comp);
-    const splitBtn = el('button', stackedParent ? '✂ 拆開（移到旁邊）' : '✂ 拆出最上節（移到旁邊）');
-    splitBtn.type = 'button';
-    splitBtn.onclick = () => {
-      const res = unstackFurniture(space, targetSplitSec);
-      if (!res.ok) { showToast(res.reason, true); return; }
-      ui.longSelected = null;
-      ui.selectedFurnId = targetSplitSec.id;
-      saveState();
-      render();
-      showToast(`已將「${targetSplitSec.name}」拆開並移到旁邊`);
-    };
-    btns.append(splitBtn);
-  }
+  appendStackActions(btns, space, comp);
 
   if (inSlot) {
     const pullBtn = el('button', '📤 搬出到地上');
@@ -21308,6 +21440,7 @@ function buildRoomSelectionBannerElement(space, room, selected) {
     ui.selectedFurnId = null;
     render();
   };
+  if (!isGroup) appendStackActions(acts, space, target);
   acts.append(clearBannerBtn);
   banner.append(mainSpan, acts);
   if (!isGroup && typeof window !== 'undefined' && window.innerWidth < 640 && typeof buildDirectSelectionActionsFragment === 'function') {
@@ -21349,8 +21482,11 @@ function roomContentsPointOnHost(space, host, group, comp) {
 }
 
 function collectRoomContents(space, host, group, floorItems) {
-  if (!host || isBoxComponent(host)) return;
+  if (!host) return;
+  const chain = getStackChain(space, host);
   const kind = host.kind || furnitureTypeToKind(host.type);
+  if (chain.length > 1 || kind === 'stack') return { host, chain, entries: [] };
+  if (isBoxComponent(host)) return;
   if (kind === 'device' || kind === 'bookpile') return;
   const onTop = ['desk', 'table', 'platform'].includes(kind);
   const targets = !onTop && isElevationFurniture(host) ? getAllCabinetTargets(host, true) : [];
@@ -21383,6 +21519,71 @@ function collectRoomContents(space, host, group, floorItems) {
   }
 
   return { host, onTop, targets, slots, loose, entries: [...loose, ...[...slots.values()].flat()] };
+}
+
+function renderStackContents(root, space, host) {
+  const isFloorPile = (host.kind || furnitureTypeToKind(host.type)) === 'stack';
+  const chain = isFloorPile ? getSlotStack(space, host.id, null, 'floor') : getStackChain(space, host);
+  const bottom = chain[0] || host;
+  const unit = chain.every(isBoxComponent) ? '箱' : '節';
+  const total = Math.round(chain.reduce((sum, section) => sum + getStackSectionDimensions(space, section).h, 0) * 10) / 10;
+  const panel = el('section', '', 'room-contents');
+  panel.dataset.hostId = host.id;
+  panel.setAttribute('aria-label', '疊放內容');
+  panel.append(el('h3', `${bottom.code || bottom.name} 疊 · ${chain.length} ${unit} · 總高 ${formatCmValue(total)} cm`));
+  const warning = getStackHeightWarning(space, isFloorPile ? host : bottom, total);
+  if (warning) panel.append(el('p', warning, 'stack-height-warning'));
+  if (!chain.length) panel.append(el('p', '空的', 'muted'));
+  const mapNode = getRoomContentsMapNode(root.querySelector('.map-canvas'), host.id);
+  mapNode?.classList.add('room-contents-host-selected');
+  for (let i = chain.length - 1; i >= 0; i--) {
+    const section = chain[i];
+    const layer = i === 0 ? '底層' : i === chain.length - 1 ? '上層' : `第 ${i + 1} 層`;
+    const group = el('div', '', 'room-contents-group');
+    const head = el('div', '', 'stack-layer-head');
+    const row = el('button', '', 'room-contents-row' + (i === 0 || ui.selectedFurnId === section.id ? ' is-selected' : ''));
+    row.type = 'button';
+    row.dataset.compId = section.id;
+    row.append(renderIcon(resolveComponentIconRef(section), 20), el('span', `${layer} · ${section.code || section.name}`, 'room-contents-name'));
+    row.onclick = () => isBoxComponent(section) ? openBoxDetail(section.id) : openNestedFurnDialog(section);
+    head.append(row);
+    if (!isFloorPile) {
+      for (const [delta, arrow, title] of [[1, '↑', '上移一層'], [-1, '↓', '下移一層']]) {
+        const next = i + delta;
+        const move = el('button', arrow);
+        move.type = 'button';
+        move.setAttribute('aria-label', `${section.code || section.name} ${title}`);
+        move.disabled = next < 0 || next >= chain.length;
+        move.onclick = () => {
+          pushUndoSnapshot(`調整「${section.code || section.name}」疊放順序`);
+          const reordered = [...chain];
+          [reordered[i], reordered[next]] = [reordered[next], reordered[i]];
+          relinkStack(space, reordered, bottom);
+          ui.selectedFurnId = reordered[0].groupId || reordered[0].id;
+          if (reordered[0].groupId) roomContentsModuleId = reordered[0].id;
+          if (ui.openRackId === bottom.id) ui.openRackId = reordered[0].id;
+          ui.longSelected = null;
+          saveState();
+          render();
+          const focusRow = document.querySelector(`.stack-layer-head [data-comp-id="${CSS.escape(section.id)}"]`);
+          focusRow?.focus({ preventScroll: true });
+        };
+        head.append(move);
+      }
+    }
+    group.append(head);
+    const entries = [...getDirectChildItems(space, section.id), ...getDirectChildBoxes(space, section.id), ...getDirectChildFurniture(space, section.id)];
+    const contents = el('div', '', 'room-contents-box-list');
+    if (!entries.length) contents.append(el('p', '空的', 'muted'));
+    for (const item of entries) {
+      const line = el('div', '', 'room-contents-row');
+      line.append(renderIcon(resolveComponentIconRef(item), 20), el('span', item.name || item.code, 'room-contents-name'));
+      contents.append(line);
+    }
+    group.append(contents);
+    panel.append(group);
+  }
+  root.append(panel);
 }
 
 function renderRoomContents(root, space, contents, anchor, selectEntry) {
@@ -21524,6 +21725,9 @@ function renderRoomView(root) {
     );
     if (rack) {
       renderRackPanel(root, space, rack, room);
+      if (getStackChain(space, rack).length > 1 || (rack.kind || furnitureTypeToKind(rack.type)) === 'stack') {
+        renderStackContents(root, space, getStackBottom(space, rack));
+      }
       if (ui.openBookpileId) {
         const bp = space.furniture.find(f => f.id === ui.openBookpileId && (f.kind === 'bookpile' || f.type === 'bookpile') && !isComponentInInbox(f));
         if (bp) renderBookpilePanel(root, space, bp);
@@ -21776,7 +21980,14 @@ function renderRoomView(root) {
       render();
     },
     canPlaceRects: (f, nextRects) => canPlaceFurnitureInRoom(roomFloorItems, f.id, nextRects[0], localRects, cols, rows, { space, cellCm, item: f }),
-    onInvalidMove: (f, nextRects, mode, refIdx) => {
+    onInvalidMove: (f, nextRects, mode, refIdx, ev) => {
+      const block = ev && document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.grid-block');
+      const target = (block && getComponent(space, block.dataset.itemId)) ||
+        roomFloorItems.find(other => other.id !== f?.id && isBoxComponent(other) && rectOverlapsEps(nextRects[0], other));
+      if (isBoxComponent(f) && isBoxComponent(target) && f.id !== target.id) {
+        showToast(canFurnitureStackOn(space, f, target).reason || '位置重疊，已彈回原位', true);
+        return true;
+      }
       if (!f || f.isFurnitureGroup || isNoCollideComponent(f)) return false;
       const wouldFitIfNoCollide = canPlaceFurnitureInRoom(roomFloorItems, f.id, nextRects[0], localRects, cols, rows, {
         space, cellCm, item: { ...f, noCollide: true }
@@ -21796,6 +22007,7 @@ function renderRoomView(root) {
           const rect = nextRects[0];
           targetObj.x = rect.x;
           targetObj.y = rect.y;
+          syncFurnitureStackAlignment(space, targetObj);
           commitUndoSnapshot(snap);
           ui.selectedFurnId = targetObj.id;
           ui.movingFurnId = null;
@@ -21814,7 +22026,9 @@ function renderRoomView(root) {
     canMergeTarget: (dragItem, targetItem) => {
       if (!targetItem || dragItem?.isFurnitureGroup || targetItem?.isFurnitureGroup) return false;
       if (isBoxComponent(targetItem)) {
-        return !isBoxComponent(dragItem) && (dragItem.kind || furnitureTypeToKind(dragItem.type)) === 'bookpile';
+        return isBoxComponent(dragItem)
+          ? canFurnitureStackOn(space, dragItem, targetItem).ok
+          : (dragItem.kind || furnitureTypeToKind(dragItem.type)) === 'bookpile';
       }
       const tKind = targetItem.kind || furnitureTypeToKind(targetItem.type);
       if (!canContainComponents(targetItem) || tKind === 'stack') return false;
@@ -21822,6 +22036,7 @@ function renderRoomView(root) {
       return canBeNestedFurniture(dragItem) && !isAncestorOrSelf(space, dragItem.id, targetItem.id);
     },
     onDragHostHover: (dragItem, targetItem, ev, canvas) => {
+      if (isBoxComponent(dragItem) && isBoxComponent(targetItem)) return;
       const hostEl = canvas.querySelector(`.grid-block[data-item-id="${targetItem.id}"]`);
       activeDragMiniPopup = openMiniElevationPopup(targetItem, {
         mode: 'drag',
@@ -21840,6 +22055,11 @@ function renderRoomView(root) {
       }
     },
     onDragHostDrop: (dragItem, targetItem, ev, canvas) => {
+      if (isBoxComponent(dragItem) && isBoxComponent(targetItem)) {
+        if (!canFurnitureStackOn(space, dragItem, targetItem).ok) return false;
+        completeRoomStackDrop(space, dragItem, targetItem);
+        return true;
+      }
       const under = typeof document.elementFromPoint === 'function'
         ? document.elementFromPoint(ev.clientX, ev.clientY)
         : null;
@@ -21851,27 +22071,7 @@ function renderRoomView(root) {
         if (hover) {
           if (hover.stackOnTop) {
             if (!hover.fit.ok && !hover.fit.canOverride) { showToast(hover.fit.reason, true); return true; }
-            const finishStack = res => {
-              const bId = res.bottom?.id || targetItem.id;
-              ui.selectedFurnId = bId;
-              ui.movingFurnId = null;
-              ui.openRackId = bId;
-              saveState();
-              render();
-              showToast(`已將「${dragItem.name}」疊放到「${targetItem.name}」上方（共 ${res.sectionCount} 節）`);
-            };
-            const attemptStack = (allowOv = false) => stackFurnitureOn(space, dragItem, targetItem, { allowFitOverride: allowOv });
-            const sRes = attemptStack(false);
-            if (sRes.ok) { finishStack(sRes); return true; }
-            if (sRes.canOverride) {
-              promptFitOverrideConfirm(sRes, () => {
-                const ovRes = attemptStack(true);
-                if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
-                finishStack(ovRes);
-              });
-              return true;
-            }
-            showToast(sRes.reason, true);
+            completeRoomStackDrop(space, dragItem, targetItem);
             return true;
           }
           const destHost = hover.targetHost || targetItem;
@@ -21908,27 +22108,7 @@ function renderRoomView(root) {
       const canStackDirect = !isBoxComponent(dragItem) && isFurnitureStackEligible(dragItem) && isFurnitureStackEligible(targetItem);
       if (!best.ok && !best.canOverride) {
         if (canStackDirect) {
-          const finishDirectStack = res => {
-            const bId = res.bottom?.id || targetItem.id;
-            ui.selectedFurnId = bId;
-            ui.movingFurnId = null;
-            ui.openRackId = bId;
-            saveState();
-            render();
-            showToast(`已將「${dragItem.name}」疊放到「${targetItem.name}」上方（共 ${res.sectionCount} 節）`);
-          };
-          const attemptDirectStack = (allowOv = false) => stackFurnitureOn(space, dragItem, targetItem, { allowFitOverride: allowOv });
-          const sRes = attemptDirectStack(false);
-          if (sRes.ok) { finishDirectStack(sRes); return true; }
-          if (sRes.canOverride) {
-            promptFitOverrideConfirm(sRes, () => {
-              const ovRes = attemptDirectStack(true);
-              if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
-              finishDirectStack(ovRes);
-            });
-            return true;
-          }
-          showToast(sRes.reason, true);
+          completeRoomStackDrop(space, dragItem, targetItem);
           return true;
         }
         showToast(best.reason, true);
@@ -22072,12 +22252,8 @@ function renderRoomView(root) {
         }
         return;
       }
-      if (!isBoxComponent(f)) {
-        const stackLen = getStackChain(space, f).length;
-        if (stackLen > 1) {
-          block.append(el('span', `×${stackLen}`, 'stack-count-badge'));
-        }
-      }
+      const stackLen = getStackChain(space, f).length;
+      if (stackLen > 1) block.append(el('span', `×${stackLen}`, 'stack-count-badge'));
       if (isNoCollideComponent(f)) {
         block.classList.add('no-collide');
         block.append(el('span', '⤧', 'nocollide-badge'));
@@ -22129,7 +22305,7 @@ function renderRoomView(root) {
           if (resolved?.kind === 'item') f = resolved.item;
         }
       }
-      if (!f.isFurnitureGroup) {
+      if (!f.isFurnitureGroup && getStackChain(space, f).length === 1) {
         const previousHost = root.querySelector('.room-contents')?.dataset.hostId;
         const parentId = f.stackOn || getComponentSlotLocation(f).componentId;
         const hosts = roomFloorItems.filter(host => host.id !== f.id && (host.id === parentId || roomContentsPointOnHost(space, host, getFurnitureGroupById(space, host.groupId), f)));
@@ -22144,7 +22320,7 @@ function renderRoomView(root) {
           }
         }
       }
-      ui.selectedFurnId = f.id;
+      ui.selectedFurnId = f.isFurnitureGroup ? f.id : getStackBottom(space, f).id;
       ui.movingFurnId = null;
       if (typeof maybeShowFirstSelectDirectHint === 'function') maybeShowFirstSelectDirectHint();
       render();
@@ -22274,9 +22450,7 @@ function renderRoomView(root) {
       f.y = rect.y;
       f.w = rect.w;
       f.h = rect.h;
-      if (!isBoxComponent(f)) {
-        syncFurnitureStackAlignment(space, f);
-      }
+      syncFurnitureStackAlignment(space, f);
       ui.selectedFurnId = f.id;
       ui.movingFurnId = null;
       saveState();
@@ -22365,9 +22539,13 @@ function renderRoomView(root) {
       }
       const contentHost = rotBody || inner;
       const dimLabel = formatFurnSize(f.w, f.h, cellCm);
-      const displayName = isBox ? `${f.code} · ${f.name}` : (f.name || f.code || '家具');
-      const shortName = isBox ? (f.code || displayName) : (f.code || (typeof getCompactCompShortLabel === 'function' ? getCompactCompShortLabel(f) : displayName));
-      block.title = `${displayName}（${dimLabel} · ${rot}°）`;
+      const stackLabels = isBox ? getStackChain(space, f).map(section => section.code || section.name) : [];
+      const joined = stackLabels.join('／');
+      const stackSummary = stackLabels.length > 1 ? `${stackLabels[0]} 等 ${stackLabels.length} 箱` : '';
+      const stackLabel = stackSummary && (joined.length <= 18 ? joined : stackSummary);
+      const displayName = isBox ? (stackLabel || `${f.code} · ${f.name}`) : (f.name || f.code || '家具');
+      const shortName = isBox ? (stackSummary || f.code || displayName) : (f.code || (typeof getCompactCompShortLabel === 'function' ? getCompactCompShortLabel(f) : displayName));
+      block.title = `${stackSummary ? joined : displayName}（${dimLabel} · ${rot}°）`;
       block.setAttribute('aria-label', `${displayName}，${dimLabel}，旋轉 ${rot} 度`);
 
       if (isBox) {
@@ -22482,7 +22660,8 @@ function renderRoomView(root) {
   }
   contentsAnchor ||= selectedBannerTarget;
   contents ||= contentsFor(contentsAnchor, roomContentsModuleId);
-  if (contents) renderRoomContents(root, space, contents, contentsAnchor, selectEntry);
+  if (contents?.chain) renderStackContents(root, space, contents.host);
+  else if (contents) renderRoomContents(root, space, contents, contentsAnchor, selectEntry);
   renderMergeSlotPanel(root, space);
 
   // 立面圖面板（貨架／櫃子／桌子／床／地面箱堆／巢狀防潮箱與抽屜櫃）
@@ -23116,21 +23295,7 @@ function openNestedFurnDialog(furn) {
   });
   if (swapFurnBtn) actions.append(swapFurnBtn);
 
-  if (furn.stackOn || furn.parent?.type === 'stack' || getDirectStackedChild(space, furn.id)) {
-    const splitTarget = (furn.stackOn || furn.parent?.type === 'stack') ? furn : getStackTop(space, furn);
-    const splitBtn = el('button', (furn.stackOn || furn.parent?.type === 'stack') ? '✂ 拆開（移到旁邊）' : '✂ 拆出最上節（移到旁邊）');
-    splitBtn.type = 'button';
-    splitBtn.onclick = () => {
-      const res = unstackFurniture(space, splitTarget);
-      if (!res.ok) { showToast(res.reason, true); return; }
-      byId('nested-furn-dialog').close();
-      ui.selectedFurnId = splitTarget.id;
-      saveState();
-      render();
-      showToast(`已將「${splitTarget.name}」拆開並移到旁邊`);
-    };
-    actions.append(splitBtn);
-  }
+  appendStackActions(actions, space, furn, byId('nested-furn-dialog'));
 
   if (!isFurnitureOnRoomFloor(furn)) {
     const pullBtn = el('button', '📤 拿出來放到地上');
@@ -25811,6 +25976,8 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     layerCtrl.append(pullBtn);
   }
 
+  appendStackActions(layerCtrl, space, rack);
+
   const hasAnyShelves = !isCustomCab || rack.layout.columns.some(c => (c.segments || []).some(s => s.type === 'shelves'));
   const editActions = [];
   if (!isStack && !isBed) {
@@ -26730,19 +26897,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
           const divider = el('div', '', 'stack-section-divider');
           divider.dataset.sectionId = sec.id;
           divider.append(el('span', `第 ${mEntry.sectionIdx + 1} 節（${sec.name}）`));
-          const splitSecBtn = el('button', '✂ 拆開（移到旁邊）', 'stack-split-btn');
-          splitSecBtn.type = 'button';
-          splitSecBtn.onclick = e => {
-            e.stopPropagation();
-            const res = unstackFurniture(space, sec);
-            if (!res.ok) { showToast(res.reason, true); return; }
-            ui.openRackId = rack.id;
-            ui.zoomHostId = null;
-            saveState();
-            render();
-            showToast(`已將「${sec.name}」拆開並移到旁邊`);
-          };
-          divider.append(splitSecBtn);
+          appendStackActions(divider, space, sec);
           frame.append(divider);
         }
       }
@@ -28028,8 +28183,10 @@ function deleteBoxComponent(space, box) {
     return false;
   }
   pushUndoSnapshot(`刪除箱子「${box.code} ${box.name}」`);
+  const oldLoc = getBoxSlotLocation(box);
+  detachStackSection(space, box);
   space.boxes = space.boxes.filter(b => b.id !== box.id);
-  const { componentId: rackId, level: layer, slot } = getBoxSlotLocation(box);
+  const { componentId: rackId, level: layer, slot } = oldLoc;
   reindexSlotStack(space, rackId, layer, slot);
   const parentFurn = getComponent(space, rackId);
   if (parentFurn && (parentFurn.kind === 'stack' || parentFurn.type === 'stack')) {
@@ -28087,6 +28244,10 @@ function openBoxDetail(boxId) {
   body.append(buildDetailCategoryRow(space, box, () => {
     if (byId('box-detail-dialog').open) openBoxDetail(box.id);
   }));
+
+  const stackActions = el('div', '', 'long-quick-btns');
+  appendStackActions(stackActions, space, box, byId('box-detail-dialog'));
+  if (stackActions.childElementCount) body.append(stackActions);
 
   const items = space.items.filter(it => (it.containerId || it.boxId) === box.id);
   const childBookpiles = getDirectChildFurniture(space, box.id);
@@ -36175,7 +36336,7 @@ function inventoryCsvPlacement(space, obj, kindKey, sceneName) {
   const room = space.rooms.find(r => r.id === getEntryRoomId(space, obj, kindKey));
   const slot = kindKey === 'item' ? obj : getComponentSlotLocation(obj);
   const parentId = (kindKey === 'item' ? (obj.inbox ? '' : obj.containerId || obj.boxId)
-    : kindKey === 'book' ? obj.pileId : slot.componentId || obj.stackOn) || '';
+    : kindKey === 'book' ? obj.pileId : obj.stackOn || slot.componentId) || '';
   const parent = parentId ? getComponent(space, parentId) : null;
   const level = slot.colId ? makeCabinetRefKey(slot.colId, slot.segId, slot.zone || 'shelf', slot.drawerId || slot.level) : slot.level;
   const slotName = kindKey === 'book' || !parentId ? ''
@@ -36463,7 +36624,8 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
     let rawLocChanged = false;
     let locAction = 'apply';
     let locBlockedReason = '';
-    if (idxMap.has('位置')) {
+    // A stack row is located by its immediate parent ID, even if its display path has changed.
+    if (idxMap.has('位置') && code !== '疊放') {
       const rawLoc = getCell(r, '位置');
       const oldKey = makeLocMatchKey(normalizeCsvLocTokens(oldLocPath), false);
       const newKey = makeLocMatchKey(normalizeCsvLocTokens(rawLoc), false);
@@ -36607,8 +36769,12 @@ function applyInventoryCsvPlacement(space, obj, item) {
     }
     if (fields[INVENTORY_CSV_SLOT_CODE] === '疊放') {
       if (!Object.hasOwn(changed, '放在(父id)') && obj.stackOn === parent.id && !hasSize && !Object.hasOwn(changed, '旋轉(°)')) return { ok: true };
-      if (getDirectStackedChild(space, parent.id) && obj.stackOn !== parent.id) return failure('指定家具上方已有其他物件');
-      return stackFurnitureOn(space, obj, parent);
+      if (obj.stackOn === parent.id) {
+        syncFurnitureStackAlignment(space, obj);
+        return { ok: true };
+      }
+      if (getDirectStackedChild(space, parent.id)) return failure('指定家具上方已有其他物件');
+      return stackFurnitureOn(space, obj, parent, { fromCsv: true });
     }
     const [first, second] = (fields[INVENTORY_CSV_SLOT_CODE] || '').split(' / ');
     const slotOnly = /^(?:col-\d+|auto|top|left|right|new)$/.test(first);
@@ -36685,13 +36851,14 @@ function applyInventoryCsvPlacement(space, obj, item) {
     return failure('平面位置超出房間或與其他家具碰撞');
   }
   const oldLoc = getComponentSlotLocation(obj);
+  if (isBox && obj.parent?.type === 'stack') detachStackSection(space, obj);
   delete obj.stackOn;
-  Object.assign(obj, rect, { parent: candidate.parent });
+  Object.assign(obj, rect, { parent: candidate.parent, roomId: targetRoom.id });
   if (isBox) Object.assign(obj, { rackId: '', layer: null, slot: null, stackOrder: 0 });
   else {
     syncDescendantRoomIds(space, obj, targetRoom.id);
-    syncFurnitureStackAlignment(space, obj);
   }
+  syncFurnitureStackAlignment(space, obj);
   if (oldLoc.componentId) reindexSlotStack(space, oldLoc.componentId, oldLoc.colId ? oldLoc : oldLoc.level, oldLoc.slot);
   return { ok: true };
 }
@@ -36737,9 +36904,13 @@ function applyInventoryCsvImport(preview, asCopy) {
       else delete obj.note;
       changed = true;
     }
-    if (asCopy) {
+    const stackAddressChanged = (obj.stackOn || item.csvPlacement?.[INVENTORY_CSV_SLOT_CODE] === '疊放') &&
+      ['放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE].some(key => Object.hasOwn(item.placement, key));
+    if (asCopy || stackAddressChanged) {
       const result = applyInventoryCsvPlacement(space, obj, item);
-      if (!result.ok) {
+      if (!result.ok && !asCopy) {
+        conflicts.push(`${item.name || item.id}：${result.reason || '放不下'}`);
+      } else if (!result.ok) {
         if (obj.groupId) detachInventoryCsvGroup(space, obj);
         if (kindKey === 'book') {
           delete obj.pileId;
@@ -36747,7 +36918,7 @@ function applyInventoryCsvImport(preview, asCopy) {
         } else executeInventoryMove(space, obj, kindKey, { kind: 'inbox' }, { noUndo: true, keepContents: true });
         conflicts.push(`${item.name || item.id}：${result.reason || '放不下'}`);
       }
-      changed ||= item.rawLocChanged || Object.keys(item.placement).length > 0;
+      changed ||= (result.ok || asCopy) && (item.rawLocChanged || Object.keys(item.placement).length > 0);
     } else {
       const dest = item.locAction === 'inbox' ? { kind: 'inbox' }
         : !item.locBlockedReason && item.locAction === 'apply' ? item.nextDest : null;
@@ -39425,6 +39596,8 @@ function cloneSpaceWithFreshIds(srcSpace, newTitle) {
   }
   for (const b of clone.boxes || []) {
     if (!b) continue;
+    if (b.stackOn && idMap.has(b.stackOn)) b.stackOn = idMap.get(b.stackOn);
+    if (b.roomId && idMap.has(b.roomId)) b.roomId = idMap.get(b.roomId);
     if (b.rackId && idMap.has(b.rackId)) b.rackId = idMap.get(b.rackId);
     if (b.parent && typeof b.parent === 'object') {
       if (b.parent.roomId && idMap.has(b.parent.roomId)) b.parent.roomId = idMap.get(b.parent.roomId);
