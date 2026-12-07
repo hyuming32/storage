@@ -1690,16 +1690,21 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .room-contents-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .room-contents-summary{flex:none;white-space:nowrap;color:var(--ink)}
 .room-contents .room-contents-box-list{padding-left:28px}
+.room-contents-row.is-selected{outline:2.5px solid var(--ink);outline-offset:-2px;background:color-mix(in srgb,var(--accent) 35%,var(--panel));font-weight:800}
+.map-canvas .fp-child-block{pointer-events:auto}
+.map-canvas .room-contents-map-selected{outline:3px solid var(--ink);outline-offset:-1px;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 70%,transparent);opacity:1!important;z-index:6}
+.map-canvas .room-contents-host-selected{outline:3px solid var(--accent);outline-offset:-3px}
 .room-contents-row:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .group-mod-cell.picker-hover-hl{outline:3px solid var(--highlight);outline-offset:-3px;z-index:5}
 #top-bar{padding-top:12px}
 .app-version-tag{position:absolute;left:8px;top:2px;z-index:1;font-size:9px;line-height:1;font-weight:700;color:var(--muted,#888);letter-spacing:.02em;white-space:nowrap;pointer-events:none}
+@media (max-width:430px){.top-bar.has-undo{grid-template-columns:auto minmax(0,1fr) auto}.top-bar.has-undo .top-scene-wrap{min-width:0}.top-bar.has-undo .undo-word{display:none}.top-bar.has-undo .top-undo-btn{min-width:32px;padding:3px 8px;font-size:15px}.top-bar.has-undo .top-undo-label{display:none}}
 </style>
 
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v34</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v35</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -1710,8 +1715,8 @@ main.is-inv-list{max-width:min(1180px,100%)}
     </div>
     <div class="top-bar-right">
       <div id="top-undo-group" class="top-undo-group" hidden>
-        <button type="button" id="btn-undo" class="top-undo-btn" title="復原 (Ctrl/⌘+Z)" disabled>↶ 復原</button>
-        <button type="button" id="btn-redo" class="top-undo-btn" title="重做 (Ctrl/⌘+Shift+Z)" disabled>↷ 重做</button>
+        <button type="button" id="btn-undo" class="top-undo-btn" title="復原 (Ctrl/⌘+Z)" disabled>↶<span class="undo-word"> 復原</span></button>
+        <button type="button" id="btn-redo" class="top-undo-btn" title="重做 (Ctrl/⌘+Shift+Z)" disabled>↷<span class="undo-word"> 重做</span></button>
         <span id="top-undo-label" class="top-undo-label"></span>
       </div>
       <button type="button" id="open-settings" class="settings-gear" aria-label="設定" aria-haspopup="dialog" title="設定"><span aria-hidden="true">⚙︎</span></button>
@@ -16192,7 +16197,7 @@ function renderGridBoard(root, opts) {
             let longFired = false;
             blockLongFired = false;
 
-            const directFloat = canDirectFloatDrag && canDirectFloatDrag(item);
+            const directFloat = canDirectFloatDrag && canDirectFloatDrag(item, e);
             let timer = setTimeout(() => {
               timer = null;
               if (moved) return;
@@ -16211,7 +16216,7 @@ function renderGridBoard(root, opts) {
               }
               if ((longFired || directFloat) && onStartDirectFloatDrag) {
                 cleanup();
-                onStartDirectFloatDrag(item, ev, canvas);
+                onStartDirectFloatDrag(item, ev, canvas, e);
               }
             };
 
@@ -16242,7 +16247,8 @@ function renderGridBoard(root, opts) {
             e.preventDefault();
             return;
           }
-          if (onDoubleSelect && typeof recordDirectTapAndCheckDouble === 'function' && recordDirectTapAndCheckDouble(item.id, e)) {
+          const tapId = e.target.closest('.fp-child-block')?.dataset.compId || item.id;
+          if (onDoubleSelect && typeof recordDirectTapAndCheckDouble === 'function' && recordDirectTapAndCheckDouble(tapId, e)) {
             onDoubleSelect(item, rectIdx, e);
             return;
           }
@@ -16318,7 +16324,7 @@ function renderGridBoard(root, opts) {
               if (longTimer) { clearTimeout(longTimer); longTimer = null; }
               if (longFired && onStartDirectFloatDrag) {
                 cleanup();
-                onStartDirectFloatDrag(item, ev, canvas);
+                onStartDirectFloatDrag(item, ev, canvas, e);
                 return;
               }
               dragging = true;
@@ -16421,10 +16427,10 @@ function renderGridBoard(root, opts) {
             if (longFired) return;
             if (!dragging) {
               if (ev.type === 'pointerup') {
-                if (onDoubleSelect && typeof recordDirectTapAndCheckDouble === 'function' && recordDirectTapAndCheckDouble(item.id, ev)) {
-                  onDoubleSelect(item, rectIdx, ev);
+                if (onDoubleSelect && typeof recordDirectTapAndCheckDouble === 'function' && recordDirectTapAndCheckDouble(e.target.closest('.fp-child-block')?.dataset.compId || item.id, ev)) {
+                  onDoubleSelect(item, rectIdx, e);
                 } else {
-                  onSelect(item, rectIdx, ev);
+                  onSelect(item, rectIdx, e);
                 }
               }
               return;
@@ -21307,6 +21313,12 @@ function renderGhostPlaceBar(root, space, room, gp) {
 }
 
 let roomContentsModuleId = null;
+let roomContentsSelection = null;
+
+function getRoomContentsMapNode(canvas, id) {
+  const key = CSS.escape(id);
+  return canvas?.querySelector(`.grid-block[data-item-id="${key}"], .fp-child-block[data-comp-id="${key}"], .group-mod-cell[data-mod-id="${key}"]`);
+}
 
 function roomContentsPointOnHost(space, host, group, comp) {
   const cm = getSpaceCellCm(space);
@@ -21326,9 +21338,7 @@ function roomContentsPointOnHost(space, host, group, comp) {
     Math.abs(dy * Math.cos(angle) - dx * Math.sin(angle)) < Math.min(d / cm, rect.h) / 2;
 }
 
-function renderRoomContents(root, space, selected, floorItems) {
-  const group = selected.group;
-  const host = group ? getGroupMembers(space, group).find(m => m.id === roomContentsModuleId) : selected;
+function collectRoomContents(space, host, group, floorItems) {
   if (!host || isBoxComponent(host)) return;
   const kind = host.kind || furnitureTypeToKind(host.type);
   if (kind === 'device' || kind === 'bookpile') return;
@@ -21362,38 +21372,29 @@ function renderRoomContents(root, space, selected, floorItems) {
     if (roomContentsPointOnHost(space, host, group, obj)) add(obj, isBoxComponent(obj) ? 'box' : 'component');
   }
 
+  return { host, onTop, targets, slots, loose, entries: [...loose, ...[...slots.values()].flat()] };
+}
+
+function renderRoomContents(root, space, contents, anchor, selectEntry) {
+  const { host, onTop, targets, slots, loose, entries } = contents;
+  const selection = roomContentsSelection;
   const panel = el('section', '', 'room-contents');
+  panel.dataset.hostId = host.id;
   panel.setAttribute('aria-label', '內容清單');
-  const count = loose.length + [...slots.values()].reduce((sum, entries) => sum + entries.length, 0);
+  const count = entries.length;
   panel.append(el('h3', `${host.name || '家具'}${onTop ? '上' : '裡'} · ${count} 件`));
   if (!count) panel.append(el('p', '還沒有放東西', 'muted'));
 
   const canvas = root.querySelector('.map-canvas');
-  const hostSelector = group ? `[data-mod-id="${CSS.escape(host.id)}"]` : `.grid-block[data-item-id="${CSS.escape(host.id)}"]`;
-  let highlightTimer, scrollTimer;
-  const highlighted = new Set();
-  const clearHighlight = () => {
-    highlighted.forEach(node => node.classList.remove('picker-hover-hl'));
-    highlighted.clear();
-  };
-  const highlight = entries => {
-    clearHighlight();
-    clearTimeout(scrollTimer);
-    let first;
-    for (const { obj } of entries) {
-      const id = CSS.escape(obj.id);
-      const node = canvas?.querySelector(`[data-item-id="${id}"], [data-comp-id="${id}"], [data-mod-id="${id}"]`);
-      const target = node?.getClientRects().length ? node : canvas?.querySelector(hostSelector);
-      if (!target) continue;
-      target.classList.add('picker-hover-hl');
-      highlighted.add(target);
-      first ||= target;
+  if (selection) {
+    const node = getRoomContentsMapNode(canvas, selection.childId);
+    if (selection.selectedId === selection.childId && node?.getClientRects().length) {
+      node.classList.add('room-contents-map-selected', 'selected');
+    } else {
+      const hostNode = getRoomContentsMapNode(canvas, host.id) || getRoomContentsMapNode(canvas, anchor.id);
+      hostNode?.classList.add('room-contents-host-selected');
     }
-    // 留出雙擊時間，避免捲動時把第二下移到其他位置。
-    if (first) scrollTimer = setTimeout(() => first.scrollIntoView({ block: 'nearest', inline: 'nearest' }), 450);
-    clearTimeout(highlightTimer);
-    highlightTimer = setTimeout(clearHighlight, 1600);
-  };
+  }
 
   const appendRows = (container, entries) => {
     const grouped = new Map();
@@ -21405,25 +21406,27 @@ function renderRoomContents(root, space, selected, floorItems) {
       grouped.get(spec).push(entry);
     }
     for (const matches of grouped.values()) {
-      const { obj, type } = matches[0];
-      const row = el('button', '', 'room-contents-row');
+      const chosen = matches.find(match => match.obj.id === selection?.childId);
+      const { obj, type } = chosen || matches[0];
+      const row = el('button', '', 'room-contents-row' + (chosen ? ' is-selected' : ''));
       row.type = 'button';
+      row.setAttribute('aria-pressed', String(Boolean(chosen)));
       const icon = type === 'item' ? resolveItemIconRef(obj) : resolveComponentIconRef(obj);
       row.append(renderIcon(icon, 20), el('span', obj.name || obj.code || '物件', 'room-contents-name'));
       if (matches.length > 1) row.append(el('span', `×${matches.length}`, 'room-contents-summary'));
       const contents = type === 'box' ? matches.flatMap(match => getDirectChildItems(space, match.obj.id)) : null;
       let toggle, list;
       if (contents) {
-        toggle = el('span', `裡面 ${contents.length} 件 ▸`, 'room-contents-summary');
+        const expanded = Boolean(chosen && selection.expanded);
+        toggle = el('span', `裡面 ${contents.length} 件 ${expanded ? '▾' : '▸'}`, 'room-contents-summary');
         list = el('p', contents.map(it => it.name).join('、') || '空的', 'room-contents-box-list muted');
-        list.hidden = true;
-        row.setAttribute('aria-expanded', 'false');
+        list.hidden = !expanded;
+        row.setAttribute('aria-expanded', String(expanded));
         row.append(toggle);
       }
       const open = () => {
-        clearTimeout(scrollTimer);
         if (type === 'item') openItemDetailDialog(obj.id);
-        else openDualSelectedCompDetail(space, obj);
+        else openDualSelectedCompDetailGuarded(space, obj);
       };
       let timer, start, held = false;
       const cancel = () => { clearTimeout(timer); start = null; };
@@ -21441,16 +21444,25 @@ function renderRoomContents(root, space, selected, floorItems) {
       };
       row.onpointerup = row.onpointercancel = row.onpointerleave = cancel;
       row.oncontextmenu = ev => ev.preventDefault();
+      let openedOnClick = false;
       row.onclick = ev => {
         if (held && ev.detail) return;
-        highlight(matches);
-        if (list && ev.detail <= 1) {
+        openedOnClick = Boolean(ev.detail && recordDirectTapAndCheckDouble(`room-contents:${matches[0].obj.id}`, ev));
+        if (openedOnClick) { open(); return; }
+        if (!chosen || (selection.selectedId !== obj.id && getRoomContentsMapNode(canvas, obj.id)?.getClientRects().length)) {
+          const visible = matches.find(match => getRoomContentsMapNode(canvas, match.obj.id)?.getClientRects().length);
+          selectEntry(host, anchor, (visible || matches[0]).obj, Boolean(list));
+          if (ev.detail === 0) root.querySelector('.room-contents-row.is-selected')?.focus({ preventScroll: true });
+          return;
+        }
+        if (list) {
           list.hidden = !list.hidden;
+          selection.expanded = !list.hidden;
           row.setAttribute('aria-expanded', String(!list.hidden));
           toggle.textContent = `裡面 ${contents.length} 件 ${list.hidden ? '▸' : '▾'}`;
         }
       };
-      row.ondblclick = () => { if (!held) open(); };
+      row.ondblclick = () => { if (!held && !openedOnClick) open(); };
       container.append(row);
       if (list) container.append(list);
     }
@@ -21661,8 +21673,41 @@ function renderRoomView(root) {
           render();
         }) : null);
 
-  const selectedBannerTarget = !activeGhost && ui.selectedFurnId ? displayItems.find(x => x.id === ui.selectedFurnId) : null;
+  const displayItem = id => displayItems.find(x => x.id === id);
+  const contentsFor = (anchor, hostId) => anchor && collectRoomContents(space,
+    anchor.group ? getGroupMembers(space, anchor.group).find(m => m.id === hostId) : anchor,
+    anchor.group, roomFloorItems);
+  const selection = roomContentsSelection;
+  let contentsAnchor = null;
+  let contents = null;
+  if (!activeGhost && selection?.scene === state.mode && selection.roomId === room.id && selection.selectedId === ui.selectedFurnId) {
+    contentsAnchor = displayItem(selection.anchorId);
+    contents = contentsFor(contentsAnchor, selection.hostId);
+    if (!contents?.entries.some(entry => entry.obj.id === selection.childId)) {
+      contentsAnchor = contents = null;
+    }
+  }
+  if (!contents) roomContentsSelection = null;
+  const selectedBannerTarget = !activeGhost && ui.selectedFurnId
+    ? displayItem(ui.selectedFurnId) || (contents && getComponent(space, ui.selectedFurnId))
+    : null;
   if (!selectedBannerTarget?.isFurnitureGroup) roomContentsModuleId = null;
+  const selectEntry = (host, anchor, obj, expanded = false, fromMap = false) => {
+    const node = getRoomContentsMapNode(root.querySelector('.map-canvas'), obj.id);
+    const selectedId = node?.getClientRects().length ? obj.id : anchor.id;
+    roomContentsSelection = { scene: state.mode, roomId: room.id, anchorId: anchor.id, hostId: host.id, childId: obj.id, selectedId, expanded };
+    if (anchor.group) roomContentsModuleId = host.id;
+    ui.selectedFurnId = selectedId;
+    ui.movingFurnId = null;
+    ui.longSelected = null;
+    render();
+    if (fromMap) {
+      const row = root.querySelector('.room-contents-row.is-selected');
+      requestAnimationFrame(() => {
+        if (row?.isConnected) row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+    }
+  };
   const roomSelectionBanner = selectedBannerTarget ? buildRoomSelectionBannerElement(space, room, selectedBannerTarget) : null;
 
   let activeDragMiniPopup = null;
@@ -21997,9 +22042,16 @@ function renderRoomView(root) {
       }
       selectLongPressedCandidate({ comp: f, isBox, host: null, level: 0 });
     },
-    canDirectFloatDrag: f => Boolean(!f.isFurnitureGroup && ((ui.longSelected && ui.longSelected.id === f.id) || ui.selectedFurnId === f.id)),
-    onStartDirectFloatDrag: (f, ev) => {
-      startComponentFloatingDrag(f, isBoxComponent(f), ev);
+    canDirectFloatDrag: (f, ev) => {
+      const childId = ev.target.closest('.fp-child-block')?.dataset.compId;
+      return Boolean((childId && ui.selectedFurnId === childId) ||
+        (!f.isFurnitureGroup && (ui.longSelected?.id === f.id || ui.selectedFurnId === f.id)));
+    },
+    onStartDirectFloatDrag: (f, ev, _canvas, start) => {
+      const childId = start.target.closest('.fp-child-block')?.dataset.compId;
+      const child = childId === ui.selectedFurnId && getComponent(space, childId);
+      const target = child || f;
+      startComponentFloatingDrag(target, isBoxComponent(target), ev);
     },
     decorateBlock: (f, block) => {
       if (f.isFurnitureGroup) {
@@ -22044,6 +22096,16 @@ function renderRoomView(root) {
         render();
         return;
       }
+      const childId = ev?.target.closest('.fp-child-block')?.dataset.compId;
+      const child = childId && getComponent(space, childId);
+      if (child) {
+        const hostContents = contentsFor(f);
+        if (hostContents?.entries.some(entry => entry.obj.id === child.id)) {
+          selectEntry(hostContents.host, f, child, false, true);
+          return;
+        }
+      }
+      roomContentsSelection = null;
       if (f.isFurnitureGroup && f.group) {
         const canvas = root.querySelector('.map-canvas');
         const point = clientPointToRoomGrid(room, ev?.clientX, ev?.clientY, canvas);
@@ -22057,12 +22119,29 @@ function renderRoomView(root) {
           if (resolved?.kind === 'item') f = resolved.item;
         }
       }
+      if (!f.isFurnitureGroup) {
+        const previousHost = root.querySelector('.room-contents')?.dataset.hostId;
+        const parentId = f.stackOn || getComponentSlotLocation(f).componentId;
+        const hosts = roomFloorItems.filter(host => host.id !== f.id && (host.id === parentId || roomContentsPointOnHost(space, host, getFurnitureGroupById(space, host.groupId), f)));
+        const preferred = hosts.find(host => host.id === parentId) || hosts.find(host => host.id === previousHost);
+        if (preferred) hosts.unshift(...hosts.splice(hosts.indexOf(preferred), 1));
+        for (const host of hosts) {
+          const anchor = displayItem(host.groupId || host.id);
+          const hostContents = contentsFor(anchor, host.id);
+          if (hostContents?.entries.some(entry => entry.obj.id === f.id)) {
+            selectEntry(host, anchor, f, false, true);
+            return;
+          }
+        }
+      }
       ui.selectedFurnId = f.id;
       ui.movingFurnId = null;
       if (typeof maybeShowFirstSelectDirectHint === 'function') maybeShowFirstSelectDirectHint();
       render();
     },
     onDoubleSelect: (f, rectIdx, ev) => {
+      const child = getComponent(space, ev?.target.closest('.fp-child-block')?.dataset.compId);
+      if (child) { openDualSelectedCompDetailGuarded(space, child); return; }
       const openSingleTarget = targetObj => {
         if (!targetObj) return;
         if (targetObj.isFurnitureGroup) {
@@ -22375,7 +22454,25 @@ function renderRoomView(root) {
     }
   });
 
-  if (selectedBannerTarget) renderRoomContents(root, space, selectedBannerTarget, roomFloorItems);
+  const canvas = root.querySelector('.map-canvas');
+  if (roomContentsSelection && selection.selectedId === selection.childId &&
+      !getRoomContentsMapNode(canvas, selection.childId)?.getClientRects().length) {
+    ui.selectedFurnId = selection.selectedId = contentsAnchor.id;
+    if (contentsAnchor.group) roomContentsModuleId = contents.host.id;
+    render();
+    return;
+  }
+  if (!activeGhost && !movingComp && !ui.carrying && !ui.roomMergeSelectMode) {
+    canvas?.addEventListener('click', ev => {
+      if (ev.target.closest('.grid-block, .photo-map, .v31-stage-overlay') || !(ui.selectedFurnId || ui.longSelected)) return;
+      ui.selectedFurnId = null;
+      ui.longSelected = null;
+      render();
+    });
+  }
+  contentsAnchor ||= selectedBannerTarget;
+  contents ||= contentsFor(contentsAnchor, roomContentsModuleId);
+  if (contents) renderRoomContents(root, space, contents, contentsAnchor, selectEntry);
   renderMergeSlotPanel(root, space);
 
   // 立面圖面板（貨架／櫃子／桌子／床／地面箱堆／巢狀防潮箱與抽屜櫃）
@@ -38061,17 +38158,19 @@ function syncDirectSelectionChrome() {
   if (ui.view === 'room' && !ui.openRackId && !ui.openGroupId && !ui.openBookpileId && !ui.ghostPlacement && !ui.movingFurnId && ui.selectedFurnId) {
     const room = space.rooms.find(r => r.id === ui.roomId);
     const canvas = document.querySelector('.map-canvas');
-    const selBlock = canvas?.querySelector(`.grid-block.selected[data-item-id="${ui.selectedFurnId}"]`);
+    const key = CSS.escape(ui.selectedFurnId);
+    const selBlock = canvas?.querySelector(`.grid-block.selected[data-item-id="${key}"], .fp-child-block.selected[data-comp-id="${key}"]`);
     const comp = getComponent(space, ui.selectedFurnId);
     if (room && canvas && selBlock && comp) {
       const isBox = isBoxComponent(comp);
       const ov = el('div', '', 'v31-stage-overlay');
       const bRect = selBlock.getBoundingClientRect();
       const cRect = canvas.getBoundingClientRect();
-      const relLeft = selBlock.offsetLeft;
-      const relTop = selBlock.offsetTop;
-      const relW = selBlock.offsetWidth;
-      const relH = selBlock.offsetHeight;
+      const nested = selBlock.classList.contains('fp-child-block');
+      const relLeft = nested ? bRect.left - cRect.left : selBlock.offsetLeft;
+      const relTop = nested ? bRect.top - cRect.top : selBlock.offsetTop;
+      const relW = nested ? bRect.width : selBlock.offsetWidth;
+      const relH = nested ? bRect.height : selBlock.offsetHeight;
       ov.style.left = `${relLeft}px`;
       ov.style.top = `${relTop}px`;
       ov.style.width = `${relW}px`;
@@ -38086,7 +38185,7 @@ function syncDirectSelectionChrome() {
         ov.append(rotBtn);
       }
 
-      if (isResizableFurnitureHost(comp)) {
+      if (!nested && isResizableFurnitureHost(comp)) {
         for (const edge of ['n', 's', 'e', 'w']) {
           const eh = el('div', '', `v31-edge-handle edge-${edge}`);
           eh.setAttribute('role', 'slider');
