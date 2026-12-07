@@ -1512,6 +1512,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .inv-filter-row2 select{flex:1;min-width:130px}
 .inv-csv-bar{display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--soft) 65%,var(--panel));border:1px solid color-mix(in srgb,var(--line) 45%,transparent)}
 .inv-csv-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+.inv-csv-btns select{width:auto;max-width:100%}
 .inv-csv-hint{font-size:11.5px;color:var(--muted);line-height:1.4}
 .inv-list-cards{display:grid;gap:8px;min-width:0}
 .inv-card{display:grid;gap:6px;padding:9px 10px;border-radius:11px;border:1.5px solid color-mix(in srgb,var(--line) 60%,transparent);background:var(--panel);min-width:0;box-sizing:border-box}
@@ -1544,8 +1545,10 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .inv-loc-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:var(--surface);text-align:left;font-size:12.5px;width:100%}
 .inv-loc-opt:hover,.inv-loc-opt.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .csv-prev-stats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
-.csv-prev-rows{display:grid;gap:6px;max-height:46vh;overflow-y:auto;margin-top:6px}
-.csv-prev-row{display:grid;gap:4px;padding:7px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:var(--surface);font-size:12px}
+.csv-prev-rows{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:46vh;overflow-y:auto;margin-top:6px}
+.csv-prev-row{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;gap:4px;padding:7px 9px;border-radius:9px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:var(--surface);font-size:12px}
+.csv-prev-row input[type=checkbox]{width:auto;flex-shrink:0}
+.inv-csv-conflict{overflow-wrap:anywhere}
 .csv-prev-row.is-err{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}
 .csv-prev-row.is-warn{border-color:#d49017;background:color-mix(in srgb,#e9a825 12%,var(--surface))}
 /* v30：平面圖大圖示標籤、選取名稱列、⚙ 顯示小面板、📐 配置管理 */
@@ -1704,7 +1707,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v35</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v36</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -3770,6 +3773,10 @@ function resolveItemIconRef(item, targetState = typeof state !== 'undefined' ? s
 
 function resolveBookIconRef(targetState = typeof state !== 'undefined' ? state : null) {
   return resolveCategoryIconRef('書籍雜誌', targetState);
+}
+
+function resolveInventoryBookIconRef(book) {
+  return isValidIconRef(book?.iconRef) ? cloneIconRef(book.iconRef) : resolveBookIconRef();
 }
 
 function countCategoryUsage(catName, targetState = state) {
@@ -9203,7 +9210,7 @@ function syncTopBarUndoUi() {
   const undoBtn = byId('btn-undo');
   const redoBtn = byId('btn-redo');
   const lbl = byId('top-undo-label');
-  const showUndo = typeof ui !== 'undefined' && (ui.view === 'room' || ui.view === 'floor');
+  const showUndo = typeof ui !== 'undefined' && ['room', 'floor', 'list'].includes(ui.view);
   if (bar) bar.classList.toggle('has-undo', showUndo);
   if (grp) grp.hidden = !showUndo;
   const topUndo = undoSnapshotStack.length ? undoSnapshotStack[undoSnapshotStack.length - 1] : null;
@@ -10530,6 +10537,7 @@ function createInitialUiState() {
   };
 }
 
+const inventoryVersionCache = new WeakMap();
 let state = null;
 state = loadState();
 if (typeof restoreUndoRedoFromSession === 'function') restoreUndoRedoFromSession();
@@ -10597,6 +10605,7 @@ function saveState(targetState = state, silent = false) {
   const warn = byId('storage-warn');
   try {
     if (targetState && typeof targetState === 'object') {
+      updateInventoryVersions(targetState);
       targetState.lastSavedAt = new Date().toISOString();
     }
     const serialized = JSON.stringify(targetState);
@@ -14281,18 +14290,19 @@ function pullOutBoxToFloor(space, box, preferredRoomId = null) {
   return res;
 }
 
-function moveComponentToInbox(space, comp, isBox) {
+function moveComponentToInbox(space, comp, isBox, opts = {}) {
   if (!space || !comp) return { ok: false, reason: '找不到物件' };
-  if (!isBox && getDirectStackedChild(space, comp.id)) {
+  if (!opts.keepContents && !isBox && getDirectStackedChild(space, comp.id)) {
     return { ok: false, reason: '上方仍有疊放的家具節，請先拆開再放回待整理' };
   }
-  if (!isBox && hasChildComponents(space, comp.id)) {
+  if (!opts.keepContents && !isBox && hasChildComponents(space, comp.id)) {
     return { ok: false, reason: '裡面仍有東西，請先移出再放回待整理' };
   }
-  pushUndoSnapshot(`放回待整理「${comp.code || comp.name}」`);
+  if (!opts.noUndo) pushUndoSnapshot(`放回待整理「${comp.code || comp.name}」`);
   const oldLoc = getComponentSlotLocation(comp);
   if (!isBox) delete comp.stackOn;
   comp.parent = { type: 'inbox' };
+  if (opts.keepContents && !isBox) syncDescendantRoomIds(space, comp, '');
   if (isBox) {
     comp.rackId = '';
     comp.layer = null;
@@ -27122,7 +27132,8 @@ function getInboxEntries(space) {
   const boxes = Array.isArray(space?.boxes) ? space.boxes.filter(b => isComponentInInbox(b)) : [];
   const furns = Array.isArray(space?.furniture) ? space.furniture.filter(f => isComponentInInbox(f)) : [];
   const items = Array.isArray(space?.items) ? space.items.filter(it => it && (it.inbox || (!it.containerId && !it.boxId))) : [];
-  return { boxes, furns, items, totalCount: boxes.length + furns.length + items.length };
+  const books = (space?.books || []).filter(book => book?.inbox && !book.pileId);
+  return { boxes, furns, items, books, totalCount: boxes.length + furns.length + items.length + books.length };
 }
 
 function makeInboxButton(space, onClick, isActive = false) {
@@ -27135,7 +27146,7 @@ function makeInboxButton(space, onClick, isActive = false) {
 }
 
 function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false) {
-  const { boxes, furns, items, totalCount } = getInboxEntries(space);
+  const { boxes, furns, items, books, totalCount } = getInboxEntries(space);
   if (!totalCount) {
     container.append(el('p', '待整理區目前是空的，所有箱子與器材都已擺好。', 'muted'));
     return;
@@ -27427,6 +27438,18 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
       el('span', item.qty ? `物品 · ${item.qty}` : '物品（無尺寸）', 'inbox-card-meta')
     );
     attachInboxCardBehavior(card, 'item', item, item.name);
+    grid.append(card);
+  }
+
+  for (const book of books) {
+    const card = el('button', '', 'inbox-card');
+    card.type = 'button';
+    card.dataset.inboxType = 'book';
+    card.dataset.inboxId = book.id;
+    const iconWrap = el('span', '', 'inbox-card-icon');
+    iconWrap.append(renderIcon(resolveInventoryBookIconRef(book)));
+    card.append(iconWrap, el('span', book.title, 'inbox-card-name'), el('span', '書籍', 'inbox-card-meta'));
+    card.onclick = () => openBookDetailDialog(book.id);
     grid.append(card);
   }
 
@@ -29648,6 +29671,7 @@ function openBookDetailDialog(bookId) {
         return;
       }
       book.pileId = moveSel.value;
+      delete book.inbox;
       saveState();
       byId('book-detail-dialog').close();
       if (byId('bookpile-dialog').open && pile) openBookpileDialog(pile);
@@ -35472,7 +35496,7 @@ function formatContainerLocationPath(space, obj, kindKey) {
     return obj.inbox ? '待整理' : (formatLocation(space, obj) || '未定位');
   }
   if (kindKey === 'book') {
-    if (!obj.pileId) return '未定位';
+    if (!obj.pileId) return obj.inbox ? '待整理' : '未定位';
     const pile = getComponent(space, obj.pileId);
     if (!pile) return '未定位';
     if (isComponentInInbox(pile)) return '待整理';
@@ -35576,7 +35600,7 @@ function collectInventoryListEntries(space, scope = 'space', scopeCtx = {}) {
         }
         return renderIcon(resolveItemIconRef(obj), 24);
       }
-      if (kindKey === 'book') return renderIcon(resolveBookIconRef(), 24);
+      if (kindKey === 'book') return renderIcon(resolveInventoryBookIconRef(obj), 24);
       return createComponentArtNode(obj, 'mini-equip-icon');
     };
     entries.push({
@@ -35746,13 +35770,14 @@ function executeInventoryMove(space, obj, kindKey, dest, opts = {}) {
   if (dest.kind === 'inbox') {
     if (kindKey === 'book') return { ok: false, reason: '書籍需放到書堆，不能放入待整理' };
     if (kindKey === 'item') return moveItemToTarget(space, obj, { toInbox: true });
-    return moveComponentToInbox(space, obj, kindKey === 'box');
+    return moveComponentToInbox(space, obj, kindKey === 'box', opts);
   }
   if (dest.kind === 'pile') {
     if (kindKey !== 'book') return { ok: false, reason: '僅書籍可放入書堆' };
     const pile = getComponent(space, dest.pileId);
     if (!pile) return { ok: false, reason: '找不到目標書堆' };
     obj.pileId = pile.id;
+    delete obj.inbox;
     return { ok: true };
   }
   if (kindKey === 'book') return { ok: false, reason: '書籍只能放到書堆位置' };
@@ -35765,9 +35790,6 @@ function executeInventoryMove(space, obj, kindKey, dest, opts = {}) {
   }
   const isBox = kindKey === 'box';
   if (dest.kind === 'room') {
-    if (!isBox && !canPlaceOnRoomFloor(obj)) {
-      return { ok: false, reason: `「${obj.name}」無法單獨放在房間地面` };
-    }
     const targetRoom = space.rooms.find(r => r.id === dest.roomId);
     if (!targetRoom) return { ok: false, reason: '找不到目標房間' };
     const cellCm = getSpaceCellCm(space);
@@ -36022,27 +36044,120 @@ function openListMoveDialog(entries) {
   byId('list-move-loc-dialog').showModal();
 }
 
-function buildInventoryListCsv(entries) {
-  const header = ['id', '種類', '名稱', '分類', '子分類', '位置', '數量', '寬', '深', '高', '備註'];
-  const rows = [header];
+const INVENTORY_CSV_EXTRA = ['場景', '房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', '不受碰撞', '圖示', '群組(系統櫃)'];
+const INVENTORY_CSV_SIZES = [['寬', 'w'], ['深', 'd'], ['高', 'h']];
+
+function inventoryVersionTime(stamp = Date.now()) {
+  const date = new Date(stamp);
+  const parts = [date.getFullYear(), date.getMonth() + 1, date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds()]
+    .map(n => String(n).padStart(2, '0'));
+  return parts.slice(0, 3).join('-') + ' ' + parts.slice(3).join(':');
+}
+
+function updateInventoryVersions(target) {
+  const previous = inventoryVersionCache.get(target) || new Map();
+  const next = new Map();
+  const omitTime = (key, value) => key === 'dataUpdatedAt' ? undefined : value;
+  for (const [id, space] of Object.entries(target.spaces || {})) {
+    if (!isValidSpace(space)) continue;
+    const sceneName = getSceneMeta(id, target).name;
+    const boxSizes = new Map((space.boxes || []).filter(Boolean).map(box => [box.id, getBoxDimensions(box, target.presets)]));
+    const sceneData = JSON.stringify([sceneName, space, [...boxSizes]], omitTime);
+    const before = previous.get(id);
+    const now = Math.floor(Date.now() / 1000) * 1000;
+    const stamp = Math.max(now, (Date.parse(before?.stamp || '') || 0) + 1000);
+    const changed = before && before.sceneData !== sceneData;
+    const initial = Date.parse(target.lastSavedAt || '') || now;
+    space.dataUpdatedAt = changed ? new Date(stamp).toISOString()
+      : before?.stamp || space.dataUpdatedAt || new Date(initial).toISOString();
+
+    const rooms = new Map();
+    if (!changed && before) {
+      for (const room of space.rooms || []) {
+        const version = before.rooms.get(room.id);
+        if (version) room.dataUpdatedAt = version.stamp;
+      }
+    } else {
+      const members = new Map((space.rooms || []).map(room => [room.id, []]));
+      for (const [kind, objects] of [['furniture', space.furniture], ['box', space.boxes], ['item', space.items], ['book', space.books]]) {
+        for (const obj of objects || []) {
+          const roomMembers = members.get(getEntryRoomId(space, obj, kind));
+          if (roomMembers) roomMembers.push(kind === 'box' ? [obj, boxSizes.get(obj.id)] : obj);
+        }
+      }
+      for (const group of space.furnitureGroups || []) members.get(group.roomId)?.push(group);
+      for (const room of space.rooms || []) {
+        const data = JSON.stringify([sceneName, space.cellCm, room, members.get(room.id)], omitTime);
+        const old = before?.rooms.get(room.id);
+        room.dataUpdatedAt = old?.data === data ? old.stamp
+          : changed ? space.dataUpdatedAt : room.dataUpdatedAt || space.dataUpdatedAt;
+        rooms.set(room.id, { data, stamp: room.dataUpdatedAt });
+      }
+    }
+    next.set(id, { sceneData, stamp: space.dataUpdatedAt, rooms: !changed && before ? before.rooms : rooms });
+  }
+  inventoryVersionCache.set(target, next);
+}
+
+function inventoryCsvMetadata(rows) {
+  if (rows[0]?.[0]?.trim() !== '# Fu2young 清單') return {};
+  const meta = Object.fromEntries(rows[0].slice(1).filter(cell => cell.includes('=')).map(cell => {
+    const idx = cell.indexOf('=');
+    return [cell.slice(0, idx).trim(), cell.slice(idx + 1).trim()];
+  }));
+  const time = meta['版本時間'];
+  const stamp = /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(time) ? Date.parse(time.replace(' ', 'T')) : NaN;
+  return { hasMetadata: true, time, stamp: Number.isFinite(stamp) && inventoryVersionTime(stamp) === time ? stamp : NaN,
+    scene: meta['場景'], scope: meta['範圍'], roomId: meta['房間id'] };
+}
+
+function inventoryCsvPlacement(space, obj, kindKey, sceneName) {
+  const room = space.rooms.find(r => r.id === getEntryRoomId(space, obj, kindKey));
+  const slot = kindKey === 'item' ? obj : getComponentSlotLocation(obj);
+  const parentId = (kindKey === 'item' ? (obj.inbox ? '' : obj.containerId || obj.boxId)
+    : kindKey === 'book' ? obj.pileId : slot.componentId || obj.stackOn) || '';
+  const parent = parentId ? getComponent(space, parentId) : null;
+  const level = slot.colId ? makeCabinetRefKey(slot.colId, slot.segId, slot.zone || 'shelf', slot.drawerId || slot.level) : slot.level;
+  const slotName = kindKey === 'book' || !parentId ? ''
+    : obj.stackOn ? '疊放' : [level, kindKey === 'item' ? '' : slot.slot].filter(value => value != null && value !== '').join(' / ');
+  const group = obj.groupId ? getFurnitureGroupById(space, obj.groupId) : null;
+  const cellCm = getSpaceCellCm(space);
+  const rect = group ? getGroupMemberRoomRectCm(group, obj, computeGroupBoundsCm(space, group), cellCm) : obj;
+  const onFloor = room && !parentId && kindKey !== 'item' && kindKey !== 'book';
+  const icon = kindKey === 'item' ? resolveItemIconRef(obj)
+    : kindKey === 'book' ? resolveInventoryBookIconRef(obj) : resolveComponentIconRef(obj);
+  const cm = n => Number.isFinite(n) ? String(Math.round(n * cellCm * 1e6) / 1e6) : '';
+  return [
+    sceneName, room?.name || '', onFloor ? cm(rect.x) : '', onFloor ? cm(rect.y) : '',
+    kindKey === 'item' || kindKey === 'book' ? '' : normalizeRotation(group?.rotation ?? obj.rotation ?? 0),
+    parentId, parent?.name || '', slotName, isNoCollideComponent(obj) ? '是' : '',
+    icon?.custom ? `custom:${icon.custom}` : icon ? `${icon.src}:${icon.index}` : '', group?.id || ''
+  ].map(String);
+}
+
+function buildInventoryListCsv(entries, { space = currentSpace(), sceneId = state.mode, room = null } = {}) {
+  const sceneName = getSceneMeta(sceneId).name;
+  const time = inventoryVersionTime(Date.parse((room || space).dataUpdatedAt || state.lastSavedAt) || Date.now());
+  const rows = [
+    ['# Fu2young 清單', `版本時間=${time}`, `場景=${sceneName}`, `範圍=${room?.name || '整屋'}`, 'app=v36',
+      '座標基準：房間左上角，cm', ...(room ? [`房間id=${room.id}`] : [])],
+    [],
+    ['id', '種類', '名稱', '分類', '子分類', '位置', '數量', '寬', '深', '高', '備註', ...INVENTORY_CSV_EXTRA]
+  ];
   for (const e of entries) {
-    const mainCat = e.catPath?.[0] || '';
-    const subCat = e.catPath && e.catPath.length > 1 ? e.catPath.slice(1).join(' › ') : '';
     rows.push([
-      e.id,
-      e.kindLabel,
-      e.name,
-      mainCat,
-      subCat,
-      e.locPath,
-      e.qtyText,
-      e.sizeObj && e.sizeObj.w ? formatCmValue(e.sizeObj.w) : '',
-      e.sizeObj && e.sizeObj.d ? formatCmValue(e.sizeObj.d) : '',
-      e.sizeObj && e.sizeObj.h ? formatCmValue(e.sizeObj.h) : '',
-      e.noteText
+      e.id, e.kindLabel, e.name, e.catPath?.[0] || '', e.catPath?.slice(1).join(' › ') || '',
+      e.locPath, e.qtyText, ...INVENTORY_CSV_SIZES.map(([, axis]) => e.sizeObj?.[axis] ? formatCmValue(e.sizeObj[axis]) : ''),
+      e.noteText, ...inventoryCsvPlacement(space, e.rawObj, e.kindKey, sceneName)
     ]);
   }
   return '\uFEFF' + rows.map(r => r.map(csvEscapeCell).join(',')).join('\r\n');
+}
+
+function buildScopedInventoryCsv(sceneId, room = null) {
+  const space = state.spaces[sceneId];
+  const entries = collectInventoryListEntries(space, room ? 'room' : 'space', { roomId: room?.id });
+  return buildInventoryListCsv(entries, { space, sceneId, room });
 }
 
 function normalizeCsvLocTokens(rawStr) {
@@ -36124,8 +36239,16 @@ function buildImportLocationResolver(space) {
   };
 }
 
-function previewInventoryCsvImport(space, csvText) {
+function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedRoomId = '') {
+  updateInventoryVersions(state);
   const rows = parseCsvRows(csvText);
+  const meta = inventoryCsvMetadata(rows);
+  if (meta.hasMetadata) rows.shift();
+  const matchingRooms = (space.rooms || []).filter(room => room.name === meta.scope);
+  const room = (space.rooms || []).find(r => r.id === (scopedRoomId || meta.roomId))
+    || (meta.scope !== '整屋' && matchingRooms.length === 1 ? matchingRooms[0] : null);
+  const localStamp = Date.parse((room || space).dataUpdatedAt) || 0;
+  const older = Number.isFinite(meta.stamp) && meta.time !== inventoryVersionTime(localStamp) && meta.stamp < localStamp;
   if (!rows.length) return { ok: false, reason: 'CSV 內容為空' };
   const header = rows[0].map(h => String(h || '').trim());
   const idxMap = new Map();
@@ -36135,26 +36258,31 @@ function previewInventoryCsvImport(space, csvText) {
   if (!idxMap.has('id')) {
     return { ok: false, reason: 'CSV 缺少「id」欄位標題，請先使用清單匯出 CSV 再編輯匯入' };
   }
-  const getCell = (r, colName) => {
-    const i = idxMap.get(colName);
-    return i === undefined ? '' : String(r[i] ?? '').trim();
-  };
+  const getRawCell = (r, colName) => String(r[idxMap.get(colName)] ?? '');
+  const getCell = (r, colName) => getRawCell(r, colName).trim();
   const existingCatNames = new Set(getCategoriesList().map(c => c.name));
-  const resolveLoc = buildImportLocationResolver(space);
   const simSpace = JSON.parse(JSON.stringify(space));
+  const resolveLoc = buildImportLocationResolver(simSpace);
+  const seenIds = new Set();
 
   const items = [];
   let renameCount = 0, catCount = 0, locCount = 0, qtyCount = 0, errorCount = 0;
 
   for (let ri = 1; ri < rows.length; ri++) {
     const r = rows[ri];
-    const rowNum = ri + 1;
+    const rowNum = ri + (meta.hasMetadata ? 3 : 1);
     const id = getCell(r, 'id');
     if (!id) {
       errorCount++;
       items.push({ rowNum, id: '（空）', status: 'error', reason: '缺少 id 欄位', changes: [] });
       continue;
     }
+    if (seenIds.has(id)) {
+      errorCount++;
+      items.push({ rowNum, id, status: 'error', reason: 'id 重複，略過此列', changes: [] });
+      continue;
+    }
+    seenIds.add(id);
     const found = findEntryByIdInSpace(space, id);
     const simFound = findEntryByIdInSpace(simSpace, id);
     if (!found || !simFound) {
@@ -36210,32 +36338,47 @@ function previewInventoryCsvImport(space, csvText) {
       }
     }
 
+    const sizeChange = {};
+    const oldSize = kindKey === 'box' ? getBoxDimensions(obj)
+      : kindKey === 'furniture' || kindKey === 'device' ? getShelfDimensions(space, obj) : null;
+    for (const [column, axis] of INVENTORY_CSV_SIZES) {
+      const raw = getCell(r, column);
+      if (!oldSize || !raw || raw === (oldSize[axis] ? formatCmValue(oldSize[axis]) : '')) continue;
+      const value = Number(raw);
+      if (!Number.isFinite(value) || value <= 0) errors.push(`${column}須為正數`);
+      else {
+        sizeChange[axis] = value;
+        changes.push({ field: 'size', label: `${column}：${oldSize[axis]} → ${value} cm` });
+      }
+    }
+    if (Object.keys(sizeChange).length) simObj.size = { ...oldSize, ...sizeChange };
     let nextDest = null;
+    let rawLocChanged = false;
     let locAction = 'apply';
     let locBlockedReason = '';
-    let locBlockedByCollision = false;
     if (idxMap.has('位置')) {
       const rawLoc = getCell(r, '位置');
       const oldKey = makeLocMatchKey(normalizeCsvLocTokens(oldLocPath), false);
       const newKey = makeLocMatchKey(normalizeCsvLocTokens(rawLoc), false);
       if (rawLoc && newKey !== oldKey) {
+        rawLocChanged = true;
         const resolved = resolveLoc(rawLoc, kindKey);
         if (!resolved.ok) {
           locAction = 'skip';
           locBlockedReason = resolved.reason;
           errors.push(resolved.reason);
+          changes.push({ field: 'loc', label: `位置：${oldLocPath} → ${rawLoc}` });
         } else {
           // 乾跑移動模擬檢查碰撞與尺寸
-          const simMove = executeInventoryMove(simSpace, simObj, kindKey, resolved.dest, {});
+          const simMove = executeInventoryMove(simSpace, simObj, kindKey, resolved.dest, { noUndo: true });
           if (simMove.ok) {
             nextDest = resolved.dest;
-            locCount++;
             changes.push({ field: 'loc', label: `位置：${oldLocPath} → ${rawLoc}`, oldVal: oldLocPath, newVal: rawLoc });
           } else {
             locAction = 'skip';
             locBlockedReason = `無法放入「${rawLoc}」：${simMove.reason || '放不下'}`;
-            locBlockedByCollision = Boolean(simMove.blockedByCollision);
             nextDest = resolved.dest;
+            changes.push({ field: 'loc', label: `位置：${oldLocPath} → ${rawLoc}` });
             errors.push(locBlockedReason);
           }
         }
@@ -36251,6 +36394,22 @@ function previewInventoryCsvImport(space, csvText) {
         changes.push({ field: 'qty', label: `數量：${oldQty || '空'} → ${rawQty || '空'}`, oldVal: oldQty, newVal: rawQty });
       }
     }
+
+    const note = idxMap.has('備註') ? getRawCell(r, '備註') : (obj.note || '');
+    const hasNoteChange = note !== (obj.note || '');
+    if (hasNoteChange) changes.push({ field: 'note', label: `備註：${obj.note || '空'} → ${note || '空'}` });
+    const csvPlacement = {};
+    const placement = {};
+    const oldPlacement = inventoryCsvPlacement(space, obj, kindKey, getSceneMeta(sceneId).name);
+    INVENTORY_CSV_EXTRA.forEach((column, index) => {
+      const oldValue = oldPlacement[index];
+      const value = idxMap.has(column) ? getCell(r, column) : oldValue;
+      csvPlacement[column] = value;
+      if (value === oldValue.trim()) return;
+      placement[column] = value;
+      changes.push({ field: 'placement', label: `${column}：${oldValue || '空'} → ${value || '空'}` });
+    });
+    if (rawLocChanged || ['房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', '群組(系統櫃)'].some(key => Object.hasOwn(placement, key))) locCount++;
 
     if (errors.length) errorCount++;
     if (changes.length || errors.length) {
@@ -36271,10 +36430,10 @@ function previewInventoryCsvImport(space, csvText) {
         missingCatAction,
         nextDest,
         locBlockedReason,
-        locBlockedByCollision,
         locAction,
         hasQtyChange: changes.some(c => c.field === 'qty'),
         nextQty,
+        sizeChange, oldSize, note, hasNoteChange, csvPlacement, placement, rawLocChanged,
         applyChecked: true
       });
     }
@@ -36283,9 +36442,260 @@ function previewInventoryCsvImport(space, csvText) {
   return {
     ok: true,
     totalRows: rows.length - 1,
+    sceneId, sourceSpace: space, sourceVersion: space.dataUpdatedAt, meta, localStamp, older,
     stats: { renameCount, catCount, locCount, qtyCount, errorCount },
     items
   };
+}
+
+function detachInventoryCsvGroup(space, obj) {
+  const group = getFurnitureGroupById(space, obj.groupId);
+  if (!group) return;
+  group.memberIds = (group.memberIds || []).filter(id => id !== obj.id);
+  delete obj.groupId;
+  delete obj.groupRel;
+  if (group.memberIds.length) syncFurnitureGroupGeometry(space, group);
+  else space.furnitureGroups = space.furnitureGroups.filter(g => g !== group);
+}
+
+function applyInventoryCsvPlacement(space, obj, item) {
+  const { kindKey, csvPlacement: fields, placement: changed } = item;
+  const failure = reason => ({ ok: false, reason });
+  if (Object.hasOwn(changed, '圖示')) {
+    const value = changed['圖示'];
+    const [src, index] = value.split(':');
+    const ref = src === 'custom' ? { custom: value.slice(7) } : { src, index: Number(index) };
+    if (!value) delete obj.iconRef;
+    else if (isValidIconRef(ref) && (!ref.custom || state.customIcons?.[ref.custom])) obj.iconRef = cloneIconRef(ref);
+    else return failure('找不到指定圖示');
+  }
+  if (Object.hasOwn(changed, '不受碰撞')) {
+    if (!['', '否', '是'].includes(changed['不受碰撞'])) return failure('不受碰撞欄請填是或否');
+    setComponentNoCollideFlag(obj, changed['不受碰撞'] === '是');
+  }
+  if (Object.hasOwn(changed, '旋轉(°)')) {
+    const angle = changed['旋轉(°)'];
+    if (angle && !Number.isFinite(Number(angle))) return failure('旋轉角度無效');
+    obj.rotation = normalizeRotation(Number(angle));
+  }
+  const hasSize = Object.keys(item.sizeChange).length > 0;
+  const movedInLayout = ['房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', '群組(系統櫃)', '不受碰撞']
+    .some(key => Object.hasOwn(changed, key));
+  const opts = { noUndo: true, keepContents: true };
+  if (!movedInLayout && item.rawLocChanged) {
+    if (item.locAction === 'inbox' && kindKey !== 'book') {
+      if (obj.groupId) detachInventoryCsvGroup(space, obj);
+      return executeInventoryMove(space, obj, kindKey, { kind: 'inbox' }, opts);
+    }
+    if (!item.nextDest) return failure(item.locBlockedReason);
+    const result = executeInventoryMove(space, obj, kindKey, item.nextDest, opts);
+    if (result.ok && obj.groupId) detachInventoryCsvGroup(space, obj);
+    return result;
+  }
+  if (!movedInLayout && !hasSize) return { ok: true };
+
+  const oldRoomId = getEntryRoomId(space, obj, kindKey);
+  const rooms = space.rooms.filter(r => r.name === fields['房間']);
+  const room = rooms.find(r => r.id === oldRoomId) || (rooms.length === 1 ? rooms[0] : null);
+  const explicitParentId = Object.hasOwn(changed, '放在(父id)');
+  const parentName = explicitParentId ? '' : fields['放在(父名稱)'];
+  const parentId = fields['放在(父id)'];
+  let parent = parentId ? getComponent(space, parentId) : null;
+  if (parentName && (!parentId || Object.hasOwn(changed, '放在(父名稱)'))) {
+    const matches = [...space.furniture, ...space.boxes].filter(p => p.name === parentName);
+    if (matches.length !== 1) return failure('父物件名稱無法唯一比對');
+    parent = matches[0];
+  }
+  if ((parentId || parentName) && !parent) return failure('找不到指定父物件');
+  const groupId = fields['群組(系統櫃)'] ?? obj.groupId;
+  const group = groupId ? getFurnitureGroupById(space, groupId) : null;
+  if (groupId && (!group || kindKey !== 'furniture' || (parent && fields['格位'] !== '疊放'))) return failure('群組不存在或物件不能加入群組');
+  if (obj.groupId && obj.groupId !== groupId) detachInventoryCsvGroup(space, obj);
+
+  if (parent) {
+    if (kindKey === 'book') {
+      if ((parent.kind || furnitureTypeToKind(parent.type)) !== 'bookpile') return failure('書籍需放入書堆');
+      return executeInventoryMove(space, obj, kindKey, { kind: 'pile', pileId: parent.id }, opts);
+    }
+    if (fields['格位'] === '疊放') {
+      if (!Object.hasOwn(changed, '放在(父id)') && obj.stackOn === parent.id && !hasSize && !Object.hasOwn(changed, '旋轉(°)')) return { ok: true };
+      if (getDirectStackedChild(space, parent.id) && obj.stackOn !== parent.id) return failure('指定家具上方已有其他物件');
+      return stackFurnitureOn(space, obj, parent);
+    }
+    const [levelText, slotText] = (fields['格位'] || '').split(' / ');
+    const cabKey = levelText?.startsWith('cab:') ? levelText : null;
+    if (cabKey && !getAllCabinetTargets(parent, true).some(t => t.key === cabKey)) return failure('找不到指定格位');
+    const level = cabKey || (levelText === 'floor' ? null : Number(levelText || 1));
+    const slot = slotText || (levelText === 'floor' ? 'floor' : 'auto');
+    if (!cabKey && level !== null && (!Number.isInteger(level) || level < 1
+      || (!isBoxComponent(parent) && level > ensureShelfLevels(parent).length))) return failure('找不到指定層');
+    const dest = { kind: 'slot', furnId: parent.id, level, cabKey, slot, isBoxDest: isBoxComponent(parent) };
+    if (kindKey === 'item') return executeInventoryMove(space, obj, kindKey, dest, opts);
+    const oldLoc = getComponentSlotLocation(obj);
+    const sameAddress = oldLoc.componentId === parent.id && !['放在(父id)', '放在(父名稱)', '格位'].some(key => Object.hasOwn(changed, key));
+    if (sameAddress) {
+      const fit = checkComponentFitInLevel(space, obj, parent, level, slot, getComponentPosition(obj));
+      return fit.ok ? { ok: true } : fit;
+    }
+    const result = executeInventoryMove(space, obj, kindKey, dest, opts);
+    if (result.ok) delete obj.stackOn;
+    return result.noMove ? { ok: true } : result;
+  }
+
+  const targetRoom = room || (!Object.hasOwn(fields, '房間') ? space.rooms.find(r => r.id === oldRoomId) : null);
+  if (!targetRoom) {
+    if (fields['房間']) return failure('房間名稱無法唯一比對');
+    if (!oldRoomId && !Object.hasOwn(changed, '放在(父id)') && !Object.hasOwn(changed, '放在(父名稱)')) return { ok: true };
+    return executeInventoryMove(space, obj, kindKey, { kind: 'inbox' }, opts);
+  }
+  const isBox = kindKey === 'box';
+  if (!isBox && !['furniture', 'device'].includes(kindKey)) return failure('此物件需放入容器');
+  const cellCm = getSpaceCellCm(space);
+  const readCoordinate = (key, fallback) => fields[key] === undefined ? fallback
+    : fields[key] === '' ? (oldRoomId ? fallback : NaN) : Number(fields[key]) / cellCm;
+  const x = readCoordinate('X(cm)', obj.x), y = readCoordinate('Y(cm)', obj.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return failure('需要有效的 X 與 Y 座標');
+  const cols = targetRoom.cols || targetRoom.w || 12;
+  const rows = targetRoom.rows || targetRoom.h || 12;
+  const roomRects = getRoomLocalRects(targetRoom, cols, rows);
+  const obstacles = getRoomFloorComponents(space, targetRoom.id);
+  if (group) {
+    const prevRel = obj.groupRel;
+    const prevGroupId = obj.groupId;
+    const candidate = { ...group, x: Number(group.x) || 0, y: Number(group.y) || 0,
+      roomId: targetRoom.id, rotation: obj.rotation ?? group.rotation };
+    if (obj.groupId !== group.id) {
+      obj.groupId = group.id;
+      obj.groupRel = { x: (x - group.x) * cellCm, y: (y - group.y) * cellCm };
+      candidate.memberIds = [...(group.memberIds || []), obj.id];
+    }
+    const memberRect = getGroupMemberRoomRectCm(candidate, obj, computeGroupBoundsCm(space, candidate), cellCm);
+    candidate.x += x - memberRect.x;
+    candidate.y += y - memberRect.y;
+    const bounds = getGroupOuterGridRect(space, candidate, cellCm);
+    const proxy = { id: group.id, isFurnitureGroup: true, group: candidate };
+    if (!canPlaceFurnitureInRoom(obstacles, group.id, bounds, roomRects, cols, rows, { space, item: proxy })) {
+      if (prevGroupId === undefined) delete obj.groupId; else obj.groupId = prevGroupId;
+      if (prevRel === undefined) delete obj.groupRel; else obj.groupRel = prevRel;
+      return failure('系統櫃超出房間或與其他家具碰撞');
+    }
+    Object.assign(group, candidate);
+    syncFurnitureGroupGeometry(space, group);
+    return { ok: true };
+  }
+
+  const dim = getRotatedDimensions(isBox ? getBoxDimensions(obj) : getShelfDimensions(space, obj), obj.rotation || 0);
+  const rect = { x, y, w: Math.max(1, Math.ceil((dim.w || cellCm) / cellCm)), h: Math.max(1, Math.ceil((dim.d || cellCm) / cellCm)) };
+  const candidate = { ...obj, ...rect, parent: { type: 'room', roomId: targetRoom.id }, stackOn: undefined };
+  const height = isBox ? dim.h : getStackTotalHeight(space, obj);
+  const ceiling = checkCeilingFit(getFurnitureMountHeight(candidate, space), height, getRoomCeilingCm(space, targetRoom));
+  if (!ceiling.ok) return ceiling;
+  if (!canPlaceFurnitureInRoom(obstacles, obj.id, rect, roomRects, cols, rows, { space, item: candidate })) {
+    return failure('平面位置超出房間或與其他家具碰撞');
+  }
+  const oldLoc = getComponentSlotLocation(obj);
+  delete obj.stackOn;
+  Object.assign(obj, rect, { parent: candidate.parent });
+  if (isBox) Object.assign(obj, { rackId: '', layer: null, slot: null, stackOrder: 0 });
+  else {
+    syncDescendantRoomIds(space, obj, targetRoom.id);
+    syncFurnitureStackAlignment(space, obj);
+  }
+  if (oldLoc.componentId) reindexSlotStack(space, oldLoc.componentId, oldLoc.colId ? oldLoc : oldLoc.level, oldLoc.slot);
+  return { ok: true };
+}
+
+function applyInventoryCsvImport(preview, asCopy) {
+  const original = state.spaces[preview.sceneId];
+  updateInventoryVersions(state);
+  if (original !== preview.sourceSpace || original.dataUpdatedAt !== preview.sourceVersion) {
+    return { ok: false, reason: '預覽後資料有變更，請重新匯入 CSV。' };
+  }
+  const snap = captureUndoSnapshot(asCopy ? 'CSV 另存新場景' : 'CSV 批次匯入更新', {
+    mode: preview.sceneId, multiSpace: asCopy, withLayouts: !asCopy
+  });
+  const space = asCopy ? JSON.parse(JSON.stringify(original)) : original;
+  const conflicts = [];
+  const categories = new Set();
+  let applied = 0;
+  for (const item of preview.items) {
+    if (!item.applyChecked) continue;
+    const { obj, kindKey } = findEntryByIdInSpace(space, item.id);
+    let changed = false;
+    if (asCopy && item.hasNameChange) {
+      if (kindKey === 'book') obj.title = item.nextName;
+      else obj.name = item.nextName;
+      changed = true;
+    }
+    if (item.hasCatChange && (!item.missingCatName || item.missingCatAction === 'auto_create')) {
+      if (item.missingCatName && !asCopy) categories.add(item.missingCatName);
+      setComponentCategoryPath(obj, item.nextCatPath);
+      changed = true;
+    }
+    if (item.hasQtyChange) {
+      if (item.nextQty) obj.qty = item.nextQty;
+      else delete obj.qty;
+      changed = true;
+    }
+    if (Object.keys(item.sizeChange).length) {
+      obj.size = { ...item.oldSize, ...item.sizeChange };
+      changed = true;
+    }
+    if (item.hasNoteChange) {
+      if (item.note) obj.note = item.note;
+      else delete obj.note;
+      changed = true;
+    }
+    if (asCopy) {
+      const result = applyInventoryCsvPlacement(space, obj, item);
+      if (!result.ok) {
+        if (obj.groupId) detachInventoryCsvGroup(space, obj);
+        if (kindKey === 'book') {
+          delete obj.pileId;
+          obj.inbox = true;
+        } else executeInventoryMove(space, obj, kindKey, { kind: 'inbox' }, { noUndo: true, keepContents: true });
+        conflicts.push(`${item.name || item.id}：${result.reason || '放不下'}`);
+      }
+      changed ||= item.rawLocChanged || Object.keys(item.placement).length > 0;
+    } else {
+      const dest = item.locAction === 'inbox' ? { kind: 'inbox' }
+        : !item.locBlockedReason && item.locAction === 'apply' ? item.nextDest : null;
+      if (dest) {
+        const result = executeInventoryMove(space, obj, kindKey, dest, { noUndo: true });
+        if (result.ok) changed = true;
+        else conflicts.push(`${item.name || item.id}：${result.reason || '放不下'}`);
+      }
+    }
+    if (changed) applied++;
+  }
+
+  if (asCopy) {
+    const originalMeta = getSceneMeta(preview.sceneId);
+    const date = Number.isFinite(preview.meta.stamp) ? preview.meta.time : inventoryVersionTime();
+    const name = `${originalMeta.name}（CSV ${date.slice(0, 16)}）`;
+    const id = uid('scene');
+    const clone = cloneSpaceWithFreshIds(space, name);
+    const stamp = new Date().toISOString();
+    clone.dataUpdatedAt = stamp;
+    for (const room of clone.rooms || []) room.dataUpdatedAt = stamp;
+    state.spaces[id] = clone;
+    state.sceneMeta[id] = { id, name, template: originalMeta.template, groups: cloneSceneGroups(originalMeta.groups),
+      order: Math.max(...getOrderedSceneIds().filter(sceneId => sceneId !== id).map(sceneId => getSceneMeta(sceneId).order)) + 1 };
+    state.mode = id;
+    ui = createInitialUiState();
+  }
+  for (const name of categories) createCategoryInState(state, name, inferCategoryIconRef(name));
+  if (asCopy || applied) {
+    if (!asCopy) {
+      const name = `自動備份 ${formatSnapshotShortTime()}（CSV 匯入）`;
+      const layout = captureFloorLayoutSnapshot(JSON.parse(snap.spaceJson), name, { auto: true });
+      saveLayoutSnapshotToState(layout, preview.sceneId);
+    }
+    commitUndoSnapshot(snap);
+    saveState();
+    render();
+  }
+  return { ok: true, applied, conflicts };
 }
 
 function openInvCsvPreviewDialog(preview) {
@@ -36299,11 +36709,16 @@ function openInvCsvPreviewDialog(preview) {
     return;
   }
   const st = preview.stats;
+  const appTime = inventoryVersionTime(preview.localStamp);
+  const csvTime = Number.isFinite(preview.meta.stamp) ? preview.meta.time : '未知';
+  const message = preview.older ? '這份 CSV 比目前資料舊' : csvTime === '未知' ? '這份 CSV 的版本時間未知' : 'CSV 與目前資料的版本時間';
+  body.append(el('p', `${message}（CSV：${csvTime}／目前：${appTime}）`, preview.older ? 'fit-status warn' : 'muted'));
+  body.append(el('p', '只更新清單欄位會套用分類、可辨識的位置文字、數量、尺寸與備註。另存成新場景可套用平面欄位。', 'muted'));
   const statsWrap = el('div', '', 'csv-prev-stats');
   statsWrap.append(
     el('span', `改名稱 ${st.renameCount}`, 'badge'),
     el('span', `改分類 ${st.catCount}`, 'badge'),
-    el('span', `換位置 ${st.locCount}`, 'badge'),
+    el('span', `位置差異 ${st.locCount}`, 'badge'),
     el('span', `改數量 ${st.qtyCount}`, 'badge'),
     el('span', `錯誤 ${st.errorCount}`, st.errorCount ? 'badge accent' : 'badge')
   );
@@ -36311,8 +36726,10 @@ function openInvCsvPreviewDialog(preview) {
 
   if (!preview.items.length) {
     body.append(el('p', '比對結果與目前資料完全相同，沒有需要修改的項目。', 'muted'));
-    dlg.showModal();
-    return;
+    if (csvTime !== '未知' && !preview.older) {
+      dlg.showModal();
+      return;
+    }
   }
 
   const rowsWrap = el('div', '', 'csv-prev-rows');
@@ -36329,6 +36746,7 @@ function openInvCsvPreviewDialog(preview) {
       const chk = el('input');
       chk.type = 'checkbox';
       chk.checked = item.applyChecked !== false;
+      chk.setAttribute('aria-label', `套用「${item.name || item.id}」`);
       chk.onchange = () => { item.applyChecked = chk.checked; };
       headLine.append(chk);
     }
@@ -36360,11 +36778,6 @@ function openInvCsvPreviewDialog(preview) {
         oInbox.value = 'inbox';
         selLocAct.append(oInbox);
       }
-      if (item.locBlockedByCollision && item.nextDest && (item.kindKey === 'box' || item.kindKey === 'furniture' || item.kindKey === 'device')) {
-        const oNc = el('option', '設為可重疊並放這裡');
-        oNc.value = 'nocollide';
-        selLocAct.append(oNc);
-      }
       selLocAct.value = item.locAction;
       selLocAct.onchange = () => { item.locAction = selLocAct.value; };
       rowEl.append(selLocAct);
@@ -36377,70 +36790,39 @@ function openInvCsvPreviewDialog(preview) {
   const cancelBtn = el('button', '取消');
   cancelBtn.type = 'button';
   cancelBtn.onclick = () => dlg.close();
-  const applyBtn = el('button', '確認套用變更', 'btn-primary');
+  const applyBtn = el('button', '只更新清單欄位', preview.older ? '' : 'btn-primary');
   applyBtn.id = 'btn-inv-csv-apply';
   applyBtn.type = 'button';
-  applyBtn.onclick = () => {
-    if (typeof createAutoLayoutBackup === 'function') createAutoLayoutBackup('CSV 匯入');
-    const space = currentSpace();
-    const snap = captureUndoSnapshot('CSV 批次匯入更新', { withLayouts: true });
-    let applied = 0;
-    for (const item of preview.items) {
-      if (!item.applyChecked) continue;
-      const found = findEntryByIdInSpace(space, item.id);
-      if (!found) continue;
-      const { obj, kindKey } = found;
-      let didSomething = false;
-      if (item.hasNameChange) {
-        if (kindKey === 'book') obj.title = item.nextName;
-        else obj.name = item.nextName;
-        didSomething = true;
-      }
-      if (item.hasCatChange) {
-        if (item.missingCatName) {
-          if (item.missingCatAction === 'auto_create') {
-            createCategoryInState(state, item.missingCatName, inferCategoryIconRef(item.missingCatName));
-            setComponentCategoryPath(obj, item.nextCatPath);
-            didSomething = true;
-          }
-        } else {
-          setComponentCategoryPath(obj, item.nextCatPath);
-          didSomething = true;
-        }
-      }
-      if (item.hasQtyChange && kindKey === 'item') {
-        if (item.nextQty) obj.qty = item.nextQty;
-        else delete obj.qty;
-        didSomething = true;
-      }
-      if (item.nextDest && !item.locBlockedReason && item.locAction === 'apply') {
-        const r = executeInventoryMove(space, obj, kindKey, item.nextDest, {});
-        if (r.ok) didSomething = true;
-      } else if (item.locBlockedReason) {
-        if (item.locAction === 'inbox') {
-          const r = executeInventoryMove(space, obj, kindKey, { kind: 'inbox' }, {});
-          if (r.ok) didSomething = true;
-        } else if (item.locAction === 'nocollide' && item.nextDest) {
-          const r = executeInventoryMove(space, obj, kindKey, item.nextDest, { forceNoCollide: true });
-          if (r.ok) didSomething = true;
-        }
-      }
-      if (didSomething) applied++;
+  const copyBtn = el('button', '另存成新場景');
+  copyBtn.id = 'btn-inv-csv-copy';
+  copyBtn.type = 'button';
+  const finish = asCopy => {
+    const result = applyInventoryCsvImport(preview, asCopy);
+    if (!result.ok) {
+      body.prepend(el('p', result.reason, 'fit-status err'));
+      return;
     }
-    commitUndoSnapshot(snap);
+    const { applied, conflicts } = result;
     dlg.close();
-    saveState();
-    render();
-    showToast(`已套用 CSV 變更（更新 ${applied} 筆物件）`, {
+    showToast(asCopy ? `已另存「${currentSpaceName()}」` : `已套用 CSV 變更（更新 ${applied} 筆物件）`, {
       variant: 'success',
-      actionLabel: '復原',
-      duration: 7000,
-      onAction: () => popAndRestoreUndoSnapshot()
+      ...(asCopy || applied ? { actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot() } : {}),
+      duration: 7000
     });
+    if (conflicts.length) {
+      body.replaceChildren(el('p', asCopy ? '以下物件無法依照 CSV 放置，已移到新場景的待整理。' : '以下位置未能更新。'));
+      const list = el('ul');
+      for (const conflict of conflicts) list.append(el('li', conflict));
+      body.append(list);
+      dlg.showModal();
+    }
   };
-  btns.append(cancelBtn, applyBtn);
+  applyBtn.onclick = () => finish(false);
+  copyBtn.onclick = () => finish(true);
+  btns.append(cancelBtn, applyBtn, copyBtn);
   body.append(btns);
   dlg.showModal();
+  (preview.older ? cancelBtn : applyBtn).focus();
 }
 
 function renderInventoryListView(root) {
@@ -36496,13 +36878,22 @@ function renderInventoryListView(root) {
   const exportBtn = el('button', '📤 匯出 CSV');
   exportBtn.id = 'btn-inv-export-csv';
   exportBtn.type = 'button';
+  const scopeSelect = el('select');
+  scopeSelect.setAttribute('aria-label', 'CSV 匯出範圍');
+  const exportRoom = roomObj || (space.rooms || []).find(r => r.id === ui.roomId);
+  const roomOption = el('option', '目前房間');
+  roomOption.value = 'room';
+  roomOption.disabled = !exportRoom;
+  const wholeOption = el('option', '整屋');
+  wholeOption.value = 'whole';
+  scopeSelect.append(roomOption, wholeOption);
+  scopeSelect.value = exportRoom && listUi.scope !== 'space' ? 'room' : 'whole';
   exportBtn.onclick = () => {
-    const csv = buildInventoryListCsv(visibleEntries);
-    const now = new Date();
-    const pad = n => String(n).padStart(2, '0');
-    const dateStr = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
-    const scopeSlug = listUi.scope === 'furniture' ? 'furniture' : (listUi.scope === 'room' ? 'room' : 'space');
-    const fname = `fu2young-list-${scopeSlug}-${dateStr}.csv`;
+    updateInventoryVersions(state);
+    const room = scopeSelect.value === 'room' ? exportRoom : null;
+    const csv = buildScopedInventoryCsv(state.mode, room);
+    const time = inventoryVersionTime(Date.parse((room || space).dataUpdatedAt));
+    const fname = inventoryCsvFilename(room ? sanitizeDirSegment(room.name, room.id) : '整屋', time);
     try {
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -36513,7 +36904,7 @@ function renderInventoryListView(root) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`已匯出 ${fname}（${visibleEntries.length} 筆）`);
+      showToast(`已匯出 ${fname}`);
     } catch {
       showToast('此瀏覽器無法直接下載 CSV', true);
     }
@@ -36540,9 +36931,9 @@ function renderInventoryListView(root) {
     fileInp.value = '';
     fileInp.click();
   };
-  btnGrp.append(exportBtn, importBtn, fileInp);
+  btnGrp.append(scopeSelect, exportBtn, importBtn, fileInp);
   csvBtns.append(countSpan, btnGrp);
-  csvBar.append(csvBtns, el('div', '可改：名稱、分類、子分類、位置、數量；id 與種類請勿修改', 'inv-csv-hint'));
+  csvBar.append(csvBtns, el('div', '預設可更新分類、位置文字、數量、尺寸與備註。平面欄位可在另存新場景時套用。', 'inv-csv-hint'));
   page.append(csvBar);
 
   // 搜尋／篩選／排序列
@@ -37164,15 +37555,15 @@ function buildFloorLayoutMiniSvg(space) {
   return `<svg viewBox="0 0 ${cols} ${rows}" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="${cols}" height="${rows}" fill="#f4f6f8" stroke="#607080" stroke-width="0.4"/>${rXml}</svg>`;
 }
 
-function saveLayoutSnapshotToState(snap) {
+function saveLayoutSnapshotToState(snap, sceneId = state.mode) {
   const map = ensureLayoutSnapshots(state);
-  const list = map[state.mode];
+  const list = map[sceneId];
   list.unshift(snap);
   if (snap.auto) {
     const autos = list.filter(s => s && s.auto);
     if (autos.length > 5) {
       const keepAutoIds = new Set(autos.slice(0, 5).map(s => s.id));
-      map[state.mode] = list.filter(s => !s.auto || keepAutoIds.has(s.id));
+      map[sceneId] = list.filter(s => !s.auto || keepAutoIds.has(s.id));
     }
   } else {
     const bytes = JSON.stringify(state.layoutSnapshots).length;
@@ -38841,6 +39232,7 @@ async function checkDirSceneNewerAndSwitch(nextId, commitSwitch) {
       commitSwitch();
       return;
     }
+    if (await checkProjectInventoryOnOpen(handle, nextId, folderName)) return;
     const dirSceneData = await readJsonFromDirHandle(sceneSub, '場景資料.json');
     if (!dirSceneData) { commitSwitch(); return; }
     const dirTime = Date.parse(dirSceneData.lastSavedAt || dirSceneData.exportedAt || '') || 0;
@@ -39685,7 +40077,136 @@ function assignRoomFolderNames(sceneId) {
   return out;
 }
 
+function inventoryCsvFilename(scope, time, withSeconds = false) {
+  const clock = time.slice(11, withSeconds ? 19 : 16).replaceAll(':', '');
+  return `清單_${scope}_${time.slice(0, 10)}_${clock}.csv`;
+}
+
+async function readProjectInventoryCsv(dir, filename = '清單_最新.csv') {
+  try {
+    const handle = await dir.getFileHandle(filename);
+    const csv = await (await handle.getFile()).text();
+    return { csv, meta: inventoryCsvMetadata(parseCsvRows(csv)) };
+  } catch (err) {
+    if (err.name !== 'NotFoundError') throw err;
+    return null;
+  }
+}
+
+async function findProjectInventoryConflicts(root, sceneId, folderName, roomFolders) {
+  updateInventoryVersions(state);
+  const space = state.spaces[sceneId];
+  const scopes = [{ folder: '整屋', name: '整屋', source: space }, ...(space.rooms || []).map(room => ({
+    folder: roomFolders[room.id], name: room.name, source: room, roomId: room.id
+  }))];
+  const conflicts = [];
+  for (const scope of scopes) {
+    try {
+      const sceneDir = await root.getDirectoryHandle(folderName);
+      const scopeDir = await sceneDir.getDirectoryHandle(scope.folder);
+      const listDir = await scopeDir.getDirectoryHandle('清單');
+      const latest = await readProjectInventoryCsv(listDir);
+      const appStamp = Date.parse(scope.source.dataUpdatedAt);
+      if (latest?.meta.time && latest.meta.time !== inventoryVersionTime(appStamp) && latest.meta.stamp > appStamp) {
+        conflicts.push({ ...scope, ...latest, appStamp, sceneId });
+      }
+    } catch (err) {
+      if (err.name !== 'NotFoundError') throw err;
+    }
+  }
+  return conflicts;
+}
+
+function askProjectInventoryConflict(conflict) {
+  return new Promise(resolve => {
+    const dlg = el('dialog', '', 'inv-csv-conflict');
+    const title = el('strong', '發現較新的專案目錄 CSV');
+    dlg.setAttribute('aria-label', title.textContent);
+    const buttons = el('div', '', 'btn-row');
+    for (const [value, label] of [['ignore', '忽略'], ['import', '匯入'], ['overwrite', '用 App 資料覆蓋']]) {
+      const button = el('button', label);
+      button.type = 'button';
+      button.onclick = () => dlg.close(value);
+      buttons.append(button);
+    }
+    dlg.append(title, el('p', `${getSceneMeta(conflict.sceneId).name} › ${conflict.name}（CSV：${conflict.meta.time}／App：${inventoryVersionTime(conflict.appStamp)}）`), buttons);
+    dlg.addEventListener('close', () => {
+      dlg.remove();
+      resolve(dlg.returnValue || 'ignore');
+    }, { once: true });
+    document.body.append(dlg);
+    dlg.showModal();
+  });
+}
+
+async function writeProjectInventoryCsv(dir, scope, csv, { overwriteCsv, expectedLatest } = {}) {
+  const version = inventoryCsvMetadata(parseCsvRows(csv));
+  const latest = await readProjectInventoryCsv(dir);
+  if (latest?.meta.time === version.time) return 0;
+  if (latest?.meta.stamp > version.stamp && (!overwriteCsv || overwriteCsv !== latest.csv)) return 0;
+  if (expectedLatest !== undefined && expectedLatest !== (latest?.csv || null)) return 0;
+  let name = inventoryCsvFilename(scope, version.time);
+  let archived = await readProjectInventoryCsv(dir, name);
+  if (archived && archived.meta.time !== version.time) {
+    const base = inventoryCsvFilename(scope, version.time, true).slice(0, -4);
+    name = `${base}.csv`;
+    archived = await readProjectInventoryCsv(dir, name);
+    for (let suffix = 2; archived && archived.meta.time !== version.time; suffix++) {
+      name = `${base}_${suffix}.csv`;
+      archived = await readProjectInventoryCsv(dir, name);
+    }
+  }
+  let written = 0;
+  if (!archived) {
+    await writeTextFileToDir(dir, name, csv);
+    written++;
+  }
+  const beforeWrite = await readProjectInventoryCsv(dir);
+  if ((beforeWrite?.csv || null) === (latest?.csv || null)) {
+    await writeTextFileToDir(dir, '清單_最新.csv', csv);
+    written++;
+  }
+  return written;
+}
+
+async function checkProjectInventoryOnOpen(root, sceneId, folderName) {
+  if (await queryDirPermission(root, 'read', false) !== 'granted') return false;
+  const space = state.spaces[sceneId];
+  const rooms = state.sceneMeta?.[sceneId]?.folderMap?.rooms || assignRoomFolderNames(sceneId);
+  const conflicts = await findProjectInventoryConflicts(root, sceneId, folderName, rooms);
+  for (const conflict of conflicts) {
+    const choice = await askProjectInventoryConflict(conflict);
+    if (choice === 'import') {
+      openInvCsvPreviewDialog(previewInventoryCsvImport(space, conflict.csv, sceneId, conflict.roomId));
+      return true;
+    }
+    if (choice === 'overwrite') {
+      const sceneDir = await root.getDirectoryHandle(folderName);
+      const scopeDir = await sceneDir.getDirectoryHandle(conflict.folder);
+      const listDir = await scopeDir.getDirectoryHandle('清單');
+      const room = space.rooms.find(r => r.id === conflict.roomId);
+      await writeProjectInventoryCsv(listDir, conflict.folder, buildScopedInventoryCsv(sceneId, room),
+        { overwriteCsv: conflict.csv, expectedLatest: conflict.csv });
+    }
+  }
+  return false;
+}
+
+let projectInventorySyncPending = false;
+
 async function syncSceneToProjectDir(dirHandle, sceneId = state.mode, opts = {}) {
+  if (projectInventorySyncPending) return { ok: false, reason: '專案目錄同步進行中。' };
+  projectInventorySyncPending = true;
+  try {
+    return await syncSceneToProjectDirImpl(dirHandle, sceneId, opts);
+  } catch (err) {
+    return { ok: false, reason: `同步失敗：${err.message || err}` };
+  } finally {
+    projectInventorySyncPending = false;
+  }
+}
+
+async function syncSceneToProjectDirImpl(dirHandle, sceneId, opts) {
   if (!dirHandle) return { ok: false, reason: '尚未選擇專案目錄。' };
   const perm = await queryDirPermission(dirHandle, 'readwrite', !opts.silent);
   if (perm !== 'granted') return { ok: false, reason: '沒有專案目錄寫入權限，請重新授權。' };
@@ -39693,8 +40214,42 @@ async function syncSceneToProjectDir(dirHandle, sceneId = state.mode, opts = {})
   if (!isValidSpace(sp)) return { ok: false, reason: '找不到要同步的場景。' };
 
   const existingManifest = await readJsonFromDirHandle(dirHandle, '場景清單.json');
+  const previousRoomFolders = state.sceneMeta?.[sceneId]?.folderMap?.rooms || {};
   const sceneFolderMap = assignSceneFolderNames(existingManifest);
   const roomFolderMap = assignRoomFolderNames(sceneId);
+  const sceneFolders = new Set([sceneFolderMap[sceneId], existingManifest?.scenes?.find(scene => scene.id === sceneId)?.folderName].filter(Boolean));
+  const ignored = new Set();
+  const overwrites = new Map();
+  const conflicts = new Map();
+  const oldRoomFolders = { ...roomFolderMap, ...previousRoomFolders };
+  for (const folder of sceneFolders) {
+    for (const map of [roomFolderMap, oldRoomFolders]) {
+      const matches = await findProjectInventoryConflicts(dirHandle, sceneId, folder, map);
+      for (const conflict of matches) conflicts.set(`${folder}/${conflict.folder}`, { ...conflict, sceneFolder: folder });
+      if ((sp.rooms || []).every(room => roomFolderMap[room.id] === oldRoomFolders[room.id])) break;
+    }
+  }
+  for (const conflict of conflicts.values()) {
+    const choice = await askProjectInventoryConflict(conflict);
+    if (choice === 'import') {
+      openInvCsvPreviewDialog(previewInventoryCsvImport(sp, conflict.csv, sceneId, conflict.roomId));
+      return { ok: false, pendingImport: true };
+    }
+    if (conflict.sceneFolder !== sceneFolderMap[sceneId]) {
+      if (choice === 'overwrite') {
+        const previousScene = await dirHandle.getDirectoryHandle(conflict.sceneFolder);
+        const previousScope = await previousScene.getDirectoryHandle(conflict.folder);
+        const list = await previousScope.getDirectoryHandle('清單');
+        await writeProjectInventoryCsv(list, conflict.folder, buildScopedInventoryCsv(sceneId, sp.rooms.find(r => r.id === conflict.roomId)), { overwriteCsv: conflict.csv });
+      }
+    } else if (choice === 'overwrite') overwrites.set(conflict.folder, conflict.csv);
+    else ignored.add(conflict.folder);
+  }
+  if (state.spaces[sceneId] !== sp) return { ok: false, reason: '場景已變更，請重新同步。' };
+  updateInventoryVersions(state);
+  const listScopes = [['整屋', null], ...(sp.rooms || []).map(room => [roomFolderMap[room.id], room])];
+  const csvByFolder = new Map(listScopes.filter(([folder]) => folder && !ignored.has(folder))
+    .map(([folder, room]) => [folder, buildScopedInventoryCsv(sceneId, room)]));
   const nowIso = new Date().toISOString();
   const dateCompact = formatYmdCompact();
   const timeCompact = formatYmdHmCompact();
@@ -39729,7 +40284,16 @@ async function syncSceneToProjectDir(dirHandle, sceneId = state.mode, opts = {})
   await writeTextFileToDir(sceneDir, '場景資料.json', JSON.stringify(singlePayload, null, 2));
   filesWritten++;
 
-  if (!opts.metadataOnly) {
+  const syncList = async (folder, listDir) => {
+    const csv = csvByFolder.get(folder);
+    if (csv) filesWritten += await writeProjectInventoryCsv(listDir, folder, csv, { overwriteCsv: overwrites.get(folder) });
+  };
+  if (opts.metadataOnly) {
+    for (const folder of csvByFolder.keys()) {
+      const scopeDir = await ensureSubDir(sceneDir, folder);
+      await syncList(folder, await ensureSubDir(scopeDir, '清單'));
+    }
+  } else {
     // 3. 整屋資料夾（清單、備份、平面圖、紀錄）
     const wholeDir = await ensureSubDir(sceneDir, '整屋');
     const wholeListDir = await ensureSubDir(wholeDir, '清單');
@@ -39737,10 +40301,7 @@ async function syncSceneToProjectDir(dirHandle, sceneId = state.mode, opts = {})
     const wholePlanDir = await ensureSubDir(wholeDir, '平面圖');
     await ensureSubDir(wholeDir, '紀錄');
 
-    const wholeEntries = typeof collectInventoryListEntries === 'function' ? collectInventoryListEntries(sp, 'all') : [];
-    const wholeCsv = typeof buildInventoryListCsv === 'function' ? buildInventoryListCsv(wholeEntries) : '';
-    await writeTextFileToDir(wholeListDir, `物件清單-${dateCompact}.csv`, wholeCsv);
-    filesWritten++;
+    await syncList('整屋', wholeListDir);
 
     await writeTextFileToDir(wholeBackupDir, `場景備份-${timeCompact}.json`, JSON.stringify(singlePayload, null, 2));
     filesWritten++;
@@ -39778,12 +40339,7 @@ async function syncSceneToProjectDir(dirHandle, sceneId = state.mode, opts = {})
       const rPlanDir = await ensureSubDir(rDir, '平面圖');
       await ensureSubDir(rDir, '紀錄');
 
-      const rEntries = typeof collectInventoryListEntries === 'function'
-        ? collectInventoryListEntries(sp, 'room', { roomId: room.id })
-        : [];
-      const rCsv = typeof buildInventoryListCsv === 'function' ? buildInventoryListCsv(rEntries) : '';
-      await writeTextFileToDir(rListDir, `物件清單-${dateCompact}.csv`, rCsv);
-      filesWritten++;
+      await syncList(rFolder, rListDir);
 
       const rBackup = buildRoomBackupPayload(sceneId, room.id);
       if (rBackup) {
@@ -39979,6 +40535,7 @@ async function renderProjectDirDialogBody() {
       updateSettingsProjDirSummary();
       await renderProjectDirDialogBody();
       showToast(`已選擇資料夾「${picked.name || '專案目錄'}」`);
+      await checkOpenedProjectInventory(picked);
     } catch (err) {
       if (err && err.name !== 'AbortError') showToast(`選擇資料夾失敗：${err.message || err}`, true);
     }
@@ -40004,7 +40561,7 @@ async function renderProjectDirDialogBody() {
       const res = await syncSceneToProjectDir(handle, state.mode, { full: true, silent: false });
       await renderProjectDirDialogBody();
       if (res.ok) showToast(`已同步「${res.sceneFolder}」共寫入 ${res.filesWritten} 個檔案`);
-      else showToast(res.reason || '同步失敗', true);
+      else if (!res.pendingImport) showToast(res.reason || '同步失敗', true);
     };
     btnRow.append(syncBtn);
 
@@ -40033,9 +40590,9 @@ async function renderProjectDirDialogBody() {
     state.prefs.autoSyncDir = autoChk.checked;
     saveState(state, true);
     updateSettingsProjDirSummary();
-    showToast(autoChk.checked ? '已開啟自動同步（改動後 10 秒寫入 場景資料.json）' : '已關閉自動同步');
+    showToast(autoChk.checked ? '已開啟自動同步（改動後 10 秒更新場景 JSON 與清單 CSV）' : '已關閉自動同步');
   };
-  autoLbl.append(autoChk, el('span', '自動同步目前場景（改動後 10 秒防抖更新 場景清單.json 與 場景資料.json）'));
+  autoLbl.append(autoChk, el('span', '自動同步目前場景（改動後 10 秒更新場景 JSON 與清單 CSV）'));
   infoBox.append(autoLbl);
   body.append(infoBox);
 
@@ -40062,13 +40619,20 @@ async function renderProjectDirDialogBody() {
           openConfirmDialog(
             `從專案目錄載入「${sc.name || sc.folderName}」`,
             `將載入「${sc.folderName}/場景資料.json」（${sc.roomCount || 0} 間房 · ${sc.itemCount || 0} 件物品）到瀏覽器並切換至該場景；載入前會先自動備份目前資料。`,
-            () => {
-              const res = loadSingleSceneDataObjectIntoState(sc.dirData, sc.id);
-              if (res.ok) {
-                byId('project-dir-dialog')?.close();
-                showToast(`已載入場景「${sc.name || sc.folderName}」`);
-              } else {
-                showToast(res.reason || '載入失敗', true);
+            async () => {
+              try {
+                const existed = isValidSpace(state.spaces[sc.id]);
+                if (existed && await checkProjectInventoryOnOpen(handle, sc.id, sc.folderName)) return;
+                const res = loadSingleSceneDataObjectIntoState(sc.dirData, sc.id);
+                if (res.ok) {
+                  byId('project-dir-dialog')?.close();
+                  showToast(`已載入場景「${sc.name || sc.folderName}」`);
+                  if (!existed) await checkProjectInventoryOnOpen(handle, sc.id, sc.folderName);
+                } else {
+                  showToast(res.reason || '載入失敗', true);
+                }
+              } catch (err) {
+                showToast(`無法開啟專案場景：${err.message || err}`, true);
               }
             },
             { okText: '確認載入', danger: false }
@@ -40131,6 +40695,20 @@ async function openProjectDirDialog() {
   if (!dlg) return;
   await renderProjectDirDialogBody();
   dlg.showModal();
+  const handle = await getProjectDirHandle();
+  if (handle) await checkOpenedProjectInventory(handle);
+}
+
+async function checkOpenedProjectInventory(handle) {
+  try {
+    const sceneId = state.mode;
+    const manifest = await readJsonFromDirHandle(handle, '場景清單.json');
+    const folder = manifest?.scenes?.find(s => s.id === sceneId)?.folderName
+      || state.sceneMeta?.[sceneId]?.folderMap?.sceneFolder || sanitizeDirSegment(getSceneMeta(sceneId).name, sceneId);
+    await checkProjectInventoryOnOpen(handle, sceneId, folder);
+  } catch (err) {
+    showToast(`無法檢查專案目錄 CSV：${err.message || err}`, true);
+  }
 }
 
 // 事件綁定
@@ -41127,6 +41705,7 @@ byId('settings-open-photo-overview').onclick = () => {
   openPhotoOverview();
 };
 
+updateInventoryVersions(state);
 render();
 </script>
 </html>
