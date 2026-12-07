@@ -83,9 +83,15 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 .hero p{color:var(--hero-accent);font-size:14px;margin-top:4px;font-weight:700}
 
 .quick,.primary-nav,.grid{display:grid;gap:8px}
-.quick{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:8px}
+.quick{grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-bottom:8px}
+.home-search-field{display:flex;align-items:center;gap:6px;min-width:0;padding:0 6px 0 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel)}
+.home-search-field:focus-within{outline:2px solid var(--accent);outline-offset:-2px}
+.home-search-field input{width:0;min-width:0;flex:1;padding:6px 0;border:0;background:transparent;color:inherit;font-size:16px;outline:0}
+.home-search-field input::-webkit-search-cancel-button{display:none}
+.quick .home-search-clear{min-height:44px;min-width:36px;border:0;background:transparent;padding:0}
+.quick .home-search-clear[hidden]{display:none}
+.home-search-results{margin-bottom:8px;overflow-wrap:anywhere}
 .quick button{min-height:44px;font-size:13px;white-space:nowrap;border-color:var(--line)}
-.quick .btn-search{background:var(--accent);color:var(--on-accent)}
 .primary-nav{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}
 .primary-nav button{min-height:46px;font-size:15px;border:1.5px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;gap:6px}
 .primary-nav .btn-store{background:var(--accent);color:var(--on-accent)}
@@ -338,13 +344,7 @@ input,select{width:100%;padding:9px 10px;border-radius:9px;border:1.5px solid va
 .hero::after,.hero.home::after{content:none}
 .hero h1{font-weight:850;letter-spacing:-.03em}
 .quick button{min-height:66px;display:grid;place-content:center;justify-items:center;gap:4px;padding:6px 3px;font-size:14px}
-.quick button:disabled{opacity:.72}
 .quick-icon{display:block;width:22px;height:18px;position:relative}
-.quick-camera{border:2px solid currentColor;border-radius:4px}
-.quick-camera::before{content:"";position:absolute;width:8px;height:8px;border:2px solid currentColor;border-radius:50%;inset:3px auto auto 5px}
-.quick-camera::after{content:"";position:absolute;width:8px;height:3px;background:currentColor;top:-5px;left:3px;border-radius:2px 2px 0 0}
-.quick-search::before{content:"";position:absolute;top:0;left:2px;width:13px;height:13px;border:2px solid currentColor;border-radius:50%}
-.quick-search::after{content:"";position:absolute;top:13px;left:14px;width:8px;height:2px;background:currentColor;transform:rotate(45deg);transform-origin:left center}
 .quick-barcode{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 8px)}
 .category-grid{margin:14px 0}
 .category-grid .tile{min-height:106px;gap:1px;padding:4px 3px 9px;font-size:clamp(13px,3.6vw,17px)}
@@ -1775,8 +1775,8 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v48</span>
-    <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v49</span>
+    <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
         <button type="button" data-mode="lab" aria-pressed="true">LAB</button>
@@ -16060,7 +16060,7 @@ function render() {
   const hideTopActions = Boolean(ui.categoryPage) || ui.view === 'room' || ui.view === 'calendar' || ui.view === 'cabinet-designer' || ui.view === 'furn-picker' || ui.view === 'interior-editor' || ui.view === 'list';
   byId('open-settings').hidden = hideTopActions;
   if (byId('top-search-btn')) {
-    byId('top-search-btn').hidden = ui.view === 'furn-picker' || ui.view === 'interior-editor' || ui.view === 'cabinet-designer' || ui.view === 'list';
+    byId('top-search-btn').hidden = (ui.view === 'home' && !ui.categoryPage) || ui.view === 'furn-picker' || ui.view === 'interior-editor' || ui.view === 'cabinet-designer' || ui.view === 'list';
   }
   const mainEl = document.querySelector('main');
   if (mainEl) mainEl.classList.toggle('is-inv-list', ui.view === 'list');
@@ -16157,19 +16157,7 @@ function renderHomeView(root) {
   hero.append(el('h1', currentSpaceName()));
   root.append(hero);
 
-  const quick = el('nav', '', 'quick');
-  quick.setAttribute('aria-label', '快捷操作');
-  const camBtn = makeQuickButton('拍照記錄', 'camera');
-  camBtn.disabled = true;
-  camBtn.title = '此版本可從存放物品選取照片';
-  const searchBtn = makeQuickButton('找東西', 'search', 'btn-search');
-  searchBtn.onclick = () => openSearch();
-  const scanBtn = makeQuickButton('掃條碼', 'barcode');
-  scanBtn.disabled = false;
-  scanBtn.title = '開啟連續條碼掃描清單';
-  scanBtn.onclick = () => openScanListDialog();
-  quick.append(camBtn, searchBtn, scanBtn);
-  root.append(quick);
+  renderHomeSearch(root);
 
   // LAB 的家用與雜物同列於第三排，與 02 選稿一致；最後加上「書籍」與「光碟」。
   const entries = meta.groups.flatMap(([, group]) => group);
@@ -16211,12 +16199,78 @@ function renderHomeView(root) {
   root.append(statsBar);
 }
 
-function makeQuickButton(label, icon, extraClass = '') {
-  const button = el('button', '', extraClass);
-  const glyph = el('span', '', 'quick-icon quick-' + icon);
-  glyph.setAttribute('aria-hidden', 'true');
-  button.append(glyph, el('span', label));
-  return button;
+function renderHomeSearch(root) {
+  const quick = el('div', '', 'quick');
+  const field = el('div', '', 'home-search-field');
+  const icon = el('span', '🔍');
+  icon.setAttribute('aria-hidden', 'true');
+  const input = el('input');
+  input.id = 'home-search-input';
+  input.type = 'search';
+  input.placeholder = '找東西：名稱、箱號、分類…';
+  input.setAttribute('aria-label', input.placeholder);
+  input.setAttribute('enterkeyhint', 'search');
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('aria-controls', 'home-search-results');
+  const clear = el('button', '✕', 'home-search-clear');
+  clear.type = 'button';
+  clear.setAttribute('aria-label', '清除搜尋');
+  clear.hidden = true;
+  field.append(icon, input, clear);
+
+  const scan = el('button');
+  scan.type = 'button';
+  scan.title = '開啟連續條碼掃描清單';
+  const barcode = el('span', '', 'quick-icon quick-barcode');
+  barcode.setAttribute('aria-hidden', 'true');
+  scan.append(barcode, el('span', '掃條碼'));
+  scan.onclick = () => openScanListDialog();
+  quick.append(field, scan);
+
+  const panel = el('div', '', 'home-search-results');
+  panel.id = 'home-search-results';
+  panel.hidden = true;
+  panel.setAttribute('aria-live', 'polite');
+  root.append(quick, panel);
+
+  let timer;
+  function showResults() {
+    if (!input.isConnected) return;
+    const query = input.value.trim();
+    const results = findSearchResults(query);
+    panel.replaceChildren(...results.slice(0, 8).map(createSearchResultButton));
+    if (!results.length) panel.append(el('p', `找不到『${query}』`, 'muted'));
+    if (results.length > 8) {
+      const more = el('button', `看全部 ${results.length} 筆 ›`);
+      more.type = 'button';
+      more.onclick = () => openSearch(query);
+      panel.append(more);
+    }
+    panel.hidden = false;
+  }
+
+  function updateSearch() {
+    clearTimeout(timer);
+    clear.hidden = !input.value;
+    panel.hidden = true;
+    panel.replaceChildren();
+    if (input.value.trim()) timer = setTimeout(showResults, 150);
+  }
+
+  input.addEventListener('input', updateSearch);
+  clear.onclick = () => {
+    input.value = '';
+    updateSearch();
+    input.focus();
+  };
+  input.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    const query = input.value.trim();
+    const first = query && findSearchResults(query)[0];
+    if (first) locateSearchResult(first);
+    else openSearch(query);
+  });
 }
 
 function renderCategoryGrid(root, pages) {
@@ -32803,13 +32857,9 @@ function getSearchSpacesOrder() {
   return [{ key: state.mode, prefix: '', space: currentSpace() }];
 }
 
-function renderSearchResults() {
-  const q = queryInput.value.trim().toLowerCase();
-  const catFilter = searchCatSelect ? searchCatSelect.value : '';
-  const container = byId('results');
-  container.replaceChildren();
-
-  let totalMatches = 0;
+function findSearchResults(query, catFilter = '') {
+  const q = query.trim().toLowerCase();
+  const results = [];
   for (const { key: spKey, prefix, space } of getSearchSpacesOrder()) {
     const matchedItems = space.items.filter(it => {
       if (!matchesSearchCategoryFilter(getComponentCategoryPath(it), catFilter)) return false;
@@ -32830,37 +32880,7 @@ function renderSearchResults() {
       return !q || haystack.includes(q);
     });
 
-    for (const it of matchedItems) {
-      totalMatches++;
-      const locText = it.inbox ? '待整理' : formatLocation(space, getParentChain(space, it));
-      const fullLoc = it.inbox ? `${prefix}待整理` : `${prefix}${locText || '未定位'}`;
-      const btn = el('button', '', 'result-btn');
-      if (it.photo) {
-        const img = el('img', '', 'thumb');
-        img.src = it.photo;
-        img.alt = it.name;
-        btn.append(img);
-      } else {
-        btn.append(renderIcon(resolveItemIconRef(it), null, 'item-equip-icon'));
-      }
-      const info = el('div', '', 'result-info');
-      const extraMeta = [
-        it.kind === 'disc' && it.discType ? it.discType : '',
-        it.kind === 'disc' && it.purpose ? it.purpose : '',
-        it.kind === 'disc' && it.artist ? it.artist : '',
-        it.barcode ? `條碼 ${it.barcode}` : '',
-        Number.isFinite(Number(it.price)) ? `$${it.price}` : ''
-      ].filter(Boolean).join(' · ');
-      const titleStrong = el('strong');
-      titleStrong.append(el('span', '物品', 'result-kind-badge'), document.createTextNode(`${it.name}${it.qty ? '（' + it.qty + '）' : ''}`));
-      info.append(
-        titleStrong,
-        el('small', `${categoryPathLabel(itemCategoryPath(it))}${extraMeta ? ' · ' + extraMeta : ''} · ${fullLoc}`)
-      );
-      btn.append(info, el('span', '定位 →', 'badge accent'));
-      btn.onclick = () => locateItem(it, spKey);
-      container.append(btn);
-    }
+    for (const it of matchedItems) results.push({ kind: 'item', target: it, spKey, prefix, space });
 
     const matchedBooks = (space.books || []).filter(bk => {
       if (!bk) return false;
@@ -32875,24 +32895,7 @@ function renderSearchResults() {
       return !q || hay.includes(q);
     });
 
-    for (const bk of matchedBooks) {
-      totalMatches++;
-      const pile = bk.pileId ? getComponent(space, bk.pileId) : null;
-      const locText = !pile ? '未定位' : (isComponentInInbox(pile) ? '待整理' : formatLocation(space, getParentChain(space, pile)));
-      const btn = el('button', '', 'result-btn');
-      btn.append(renderIcon(resolveBookIconRef(), null, 'item-equip-icon'));
-      const info = el('div', '', 'result-info');
-      const subParts = [bk.author, bk.publisher, bk.isbn ? `ISBN ${bk.isbn}` : '', `${prefix}${locText}`].filter(Boolean);
-      const bTitle = el('strong');
-      bTitle.append(el('span', '書', 'result-kind-badge'), document.createTextNode(bk.title));
-      info.append(
-        bTitle,
-        el('small', subParts.join(' · '))
-      );
-      btn.append(info, el('span', '開書櫃 →', 'badge accent'));
-      btn.onclick = () => locateBook(bk, spKey);
-      container.append(btn);
-    }
+    for (const bk of matchedBooks) results.push({ kind: 'book', target: bk, spKey, prefix, space });
 
     if (q || catFilter) {
       const matchedBoxes = space.boxes.filter(b => {
@@ -32906,23 +32909,7 @@ function renderSearchResults() {
         ].join(' ').toLowerCase();
         return hay.includes(q);
       });
-      for (const box of matchedBoxes) {
-        totalMatches++;
-        const locText = isComponentInInbox(box) ? '待整理' : formatLocation(space, getParentChain(space, box));
-        const cPath = getComponentCategoryPath(box);
-        const btn = el('button', '', 'result-btn');
-        btn.append(createComponentArtNode(box, 'item-equip-icon'));
-        const info = el('div', '', 'result-info');
-        const bxTitle = el('strong');
-        bxTitle.append(el('span', '箱子', 'result-kind-badge'), document.createTextNode(`${box.code} · ${box.name}`));
-        info.append(
-          bxTitle,
-          el('small', `${cPath ? categoryPathLabel(cPath) + ' · ' : ''}${prefix}${locText || '未定位'}`)
-        );
-        btn.append(info, el('span', '看箱子 →', 'badge'));
-        btn.onclick = () => locateBox(box, spKey);
-        container.append(btn);
-      }
+      for (const box of matchedBoxes) results.push({ kind: 'box', target: box, spKey, prefix, space });
 
       const matchedFurns = space.furniture.filter(f => {
         if (!f) return false;
@@ -32937,28 +32924,102 @@ function renderSearchResults() {
         ].join(' ').toLowerCase();
         return hay.includes(q);
       });
-      for (const f of matchedFurns) {
-        totalMatches++;
-        const locText = isComponentInInbox(f) ? '待整理' : formatLocation(space, getParentChain(space, f));
-        const cPath = getComponentCategoryPath(f);
-        const kindTag = (f.kind === 'device' || f.type === 'device') ? '器材' : '家具';
-        const btn = el('button', '', 'result-btn');
-        btn.append(createComponentArtNode(f, 'item-equip-icon'));
-        const info = el('div', '', 'result-info');
-        const fTitle = el('strong');
-        fTitle.append(el('span', kindTag, 'result-kind-badge'), document.createTextNode(f.name));
-        info.append(
-          fTitle,
-          el('small', `${cPath ? categoryPathLabel(cPath) + ' · ' : ''}${prefix}${locText || '未定位'}`)
-        );
-        btn.append(info, el('span', '定位 →', 'badge accent'));
-        btn.onclick = () => locateComponent(f, spKey);
-        container.append(btn);
-      }
+      for (const f of matchedFurns) results.push({ kind: 'furniture', target: f, spKey, prefix, space });
     }
   }
+  return results;
+}
 
-  if (!totalMatches) {
+function createSearchResultButton(result) {
+  const { kind, target, prefix, space } = result;
+  const btn = el('button', '', 'result-btn');
+  btn.type = 'button';
+  if (kind === 'item') {
+    const it = target;
+    const locText = it.inbox ? '待整理' : formatLocation(space, getParentChain(space, it));
+    const fullLoc = it.inbox ? `${prefix}待整理` : `${prefix}${locText || '未定位'}`;
+    if (it.photo) {
+      const img = el('img', '', 'thumb');
+      img.src = it.photo;
+      img.alt = it.name;
+      btn.append(img);
+    } else {
+      btn.append(renderIcon(resolveItemIconRef(it), null, 'item-equip-icon'));
+    }
+    const info = el('div', '', 'result-info');
+    const extraMeta = [
+      it.kind === 'disc' && it.discType ? it.discType : '',
+      it.kind === 'disc' && it.purpose ? it.purpose : '',
+      it.kind === 'disc' && it.artist ? it.artist : '',
+      it.barcode ? `條碼 ${it.barcode}` : '',
+      Number.isFinite(Number(it.price)) ? `$${it.price}` : ''
+    ].filter(Boolean).join(' · ');
+    const titleStrong = el('strong');
+    titleStrong.append(el('span', '物品', 'result-kind-badge'), document.createTextNode(`${it.name}${it.qty ? '（' + it.qty + '）' : ''}`));
+    info.append(
+      titleStrong,
+      el('small', `${categoryPathLabel(itemCategoryPath(it))}${extraMeta ? ' · ' + extraMeta : ''} · ${fullLoc}`)
+    );
+    btn.append(info, el('span', '定位 →', 'badge accent'));
+  } else if (kind === 'book') {
+    const bk = target;
+    const pile = bk.pileId ? getComponent(space, bk.pileId) : null;
+    const locText = !pile ? '未定位' : (isComponentInInbox(pile) ? '待整理' : formatLocation(space, getParentChain(space, pile)));
+    btn.append(renderIcon(resolveBookIconRef(), null, 'item-equip-icon'));
+    const info = el('div', '', 'result-info');
+    const subParts = [bk.author, bk.publisher, bk.isbn ? `ISBN ${bk.isbn}` : '', `${prefix}${locText}`].filter(Boolean);
+    const bTitle = el('strong');
+    bTitle.append(el('span', '書', 'result-kind-badge'), document.createTextNode(bk.title));
+    info.append(
+      bTitle,
+      el('small', subParts.join(' · '))
+    );
+    btn.append(info, el('span', '開書櫃 →', 'badge accent'));
+  } else if (kind === 'box') {
+    const box = target;
+    const locText = isComponentInInbox(box) ? '待整理' : formatLocation(space, getParentChain(space, box));
+    const cPath = getComponentCategoryPath(box);
+    btn.append(createComponentArtNode(box, 'item-equip-icon'));
+    const info = el('div', '', 'result-info');
+    const bxTitle = el('strong');
+    bxTitle.append(el('span', '箱子', 'result-kind-badge'), document.createTextNode(`${box.code} · ${box.name}`));
+    info.append(
+      bxTitle,
+      el('small', `${cPath ? categoryPathLabel(cPath) + ' · ' : ''}${prefix}${locText || '未定位'}`)
+    );
+    btn.append(info, el('span', '看箱子 →', 'badge'));
+  } else {
+    const f = target;
+    const locText = isComponentInInbox(f) ? '待整理' : formatLocation(space, getParentChain(space, f));
+    const cPath = getComponentCategoryPath(f);
+    const kindTag = (f.kind === 'device' || f.type === 'device') ? '器材' : '家具';
+    btn.append(createComponentArtNode(f, 'item-equip-icon'));
+    const info = el('div', '', 'result-info');
+    const fTitle = el('strong');
+    fTitle.append(el('span', kindTag, 'result-kind-badge'), document.createTextNode(f.name));
+    info.append(
+      fTitle,
+      el('small', `${cPath ? categoryPathLabel(cPath) + ' · ' : ''}${prefix}${locText || '未定位'}`)
+    );
+    btn.append(info, el('span', '定位 →', 'badge accent'));
+  }
+  btn.onclick = () => locateSearchResult(result);
+  return btn;
+}
+
+function locateSearchResult({ kind, target, spKey }) {
+  if (kind === 'item') locateItem(target, spKey);
+  else if (kind === 'book') locateBook(target, spKey);
+  else if (kind === 'box') locateBox(target, spKey);
+  else locateComponent(target, spKey);
+}
+
+function renderSearchResults() {
+  const container = byId('results');
+  const results = findSearchResults(queryInput.value, searchCatSelect?.value || '');
+  container.replaceChildren();
+  for (const result of results) container.append(createSearchResultButton(result));
+  if (!results.length) {
     container.append(el('p', '目前空間找不到符合的物品、箱子或器材。', 'muted'));
   }
 }
@@ -42968,6 +43029,7 @@ if (byId('search-scope-filter')) {
     const val = byId('search-scope-filter').value;
     byId('search-title').textContent = `${val === 'all' ? '所有場景' : currentSpaceName()} · 找東西`;
     renderSearchResults();
+    byId('home-search-input')?.dispatchEvent(new Event('input'));
   });
 }
 
