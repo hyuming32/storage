@@ -697,11 +697,13 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .overlap-picker-row{width:100%;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;border:1px solid transparent;background:var(--surface);font-size:12.5px;font-weight:750}
 .overlap-picker-row:hover,.overlap-picker-row.active{background:var(--highlight-bg);border-color:var(--highlight)}
 .overlap-picker-row .furn-art,.overlap-picker-row .equip-art{height:20px;width:auto}
-.long-quick-menu{position:fixed;z-index:9500;max-width:min(340px,calc(100vw - 16px));background:var(--panel);border:2px solid var(--highlight);border-radius:12px;box-shadow:0 8px 24px #0005;padding:8px;display:grid;gap:6px}
+.long-quick-menu{box-sizing:border-box;min-width:0;max-width:100%;margin:8px 0;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:6px;overflow-wrap:anywhere}
 .long-quick-title{font-size:12px;font-weight:850;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .long-quick-btns{display:flex;flex-wrap:wrap;gap:5px}
-.long-quick-btns button{min-height:32px;padding:4px 9px;font-size:12px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
-.long-quick-btns button.btn-primary{background:var(--accent);color:var(--on-accent)}
+.long-quick-menu button{min-width:36px;min-height:36px;max-width:100%;padding:4px 9px;font-size:12px;border:1px solid var(--line);background:var(--surface);border-radius:8px}
+.long-quick-menu button.btn-primary,.long-quick-menu button.active,.zoom-ctrl .room-toolbar-toggle.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.long-quick-menu button.btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.zoom-ctrl .room-toolbar-toggle{min-width:36px;min-height:36px}
 .inbox-btn.drop-valid{border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 28%,var(--panel))!important;box-shadow:0 0 0 3px var(--accent)}
 
 /* 迷你立面圖彈窗（拖放選層／選取／尋寶共用） */
@@ -1601,11 +1603,6 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .v31-edge-handle.edge-w{left:-12px}
 .v31-elev-height-handle{position:relative;margin:0 auto -8px;width:90px;max-width:70%;height:20px;border-radius:999px;background:var(--accent);color:var(--on-accent);border:2px solid #fff;box-shadow:0 2px 8px #0004;display:grid;place-items:center;font-size:11px;font-weight:900;cursor:ns-resize;touch-action:none;z-index:30;user-select:none}
 .v31-live-pill{position:fixed;z-index:9650;padding:4px 10px;border-radius:999px;background:#111827;color:#fff;border:1.5px solid #fff;font-size:12px;font-weight:900;pointer-events:none;transform:translate(-50%,-120%);white-space:nowrap;box-shadow:0 4px 14px #0006}
-.v31-float-toolbar{position:fixed;z-index:9420;display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border-radius:11px;background:var(--panel);border:2px solid var(--line);box-shadow:0 8px 24px #0005;max-width:calc(100vw - 16px);overflow-x:auto;box-sizing:border-box}
-.v31-float-toolbar button,.v31-inline-toolbar button{min-height:28px;min-width:28px;padding:2px 7px;font-size:12px;font-weight:800;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap;flex-shrink:0}
-.v31-float-toolbar button.active,.v31-inline-toolbar button.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.v31-float-toolbar button.btn-danger,.v31-inline-toolbar button.btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
-.v31-inline-toolbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;width:100%}
 .furn-svg-card.furn-design-card{background:var(--accent);color:var(--on-accent);border:2.5px dashed color-mix(in srgb,var(--on-accent) 78%,var(--accent));box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 34%,transparent)}
 .furn-svg-card.furn-design-card:hover,.furn-svg-card.furn-design-card:focus-visible{background:color-mix(in srgb,var(--accent) 88%,var(--ink));color:var(--on-accent);transform:translateY(-1px);outline:2.5px solid var(--on-accent);outline-offset:2px}
 .furn-svg-card.furn-design-card.selected{background:var(--accent);color:var(--on-accent);border-style:solid;box-shadow:0 0 0 2.5px var(--on-accent)}
@@ -1714,7 +1711,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v38</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v39</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -3283,6 +3280,10 @@ function ensureV19Preferences(data) {
       data.prefs.hapticEnabled = false;
       changed = true;
     }
+  }
+  if (typeof data.prefs.roomToolbarDocked !== 'boolean') {
+    data.prefs.roomToolbarDocked = false;
+    changed = true;
   }
   const normDisp = normalizeDisplayPrefs(data.prefs.display);
   if (!data.prefs.display || JSON.stringify(data.prefs.display) !== JSON.stringify(normDisp)) {
@@ -16022,6 +16023,22 @@ function renderGridBoard(root, opts) {
   zIn.disabled = zoomIdx >= ZOOM_STEPS.length - 1;
   zIn.onclick = () => onZoomChange(ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, zoomIdx + 1)]);
 
+  if (opts.showRoomToolbarToggle) {
+    const toggle = el('button', '🧰', 'room-toolbar-toggle');
+    const enabled = state.prefs.roomToolbarDocked === true;
+    toggle.type = 'button';
+    toggle.title = '顯示工具列';
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.setAttribute('aria-pressed', String(enabled));
+    toggle.classList.toggle('active', enabled);
+    toggle.onclick = () => {
+      state.prefs.roomToolbarDocked = !enabled;
+      saveState();
+      render();
+      root.querySelector('.room-toolbar-toggle')?.focus({ preventScroll: true });
+    };
+    zoomCtrl.append(toggle);
+  }
   zoomCtrl.append(zOut, zLabel, zIn);
   if (showDisplaySettingBtn) {
     const dispBtn = el('button', '⚙ 顯示', 'map-display-btn');
@@ -18714,20 +18731,38 @@ function appendStackActions(container, space, comp, sourceDialog = null) {
   }
 }
 
-function showLongQuickMenu(space, room, comp, isBox) {
-  const existing = byId('long-quick-menu');
-  if (existing) existing.remove();
-  if (!comp) return;
-
+function mountQuickToolbar(anchor) {
+  byId('long-quick-menu')?.remove();
+  if (!anchor || state.prefs.roomToolbarDocked !== true) return null;
   const menu = el('div', '', 'long-quick-menu');
   menu.id = 'long-quick-menu';
+  menu.setAttribute('role', 'group');
+  menu.setAttribute('aria-label', '物件工具列');
+  anchor.after(menu);
+  return menu;
+}
+
+function showDirectQuickToolbar(space, comp, anchor) {
+  if (!comp || comp.isFurnitureGroup) return;
+  const menu = mountQuickToolbar(anchor);
+  if (!menu) return;
+  const buttons = el('div', '', 'long-quick-btns');
+  buttons.append(buildDirectSelectionActionsFragment(space, comp, isBoxComponent(comp)));
+  menu.append(buttons);
+}
+
+function showLongQuickMenu(space, comp, isBox, anchor) {
+  if (!comp) return;
+  const menu = mountQuickToolbar(anchor);
+  if (!menu) return;
   const titleBar = el('div', '', 'long-quick-title');
   titleBar.append(el('span', `已選取：${isBox ? `${comp.code} ${comp.name}` : comp.name}`));
   const closeBtn = el('button', '✕', 'close');
   closeBtn.type = 'button';
-  closeBtn.style.minHeight = '26px';
-  closeBtn.style.padding = '0 8px';
+  closeBtn.setAttribute('aria-label', '取消選取');
   closeBtn.onclick = () => {
+    if (ui.selectedFurnId === comp.id) ui.selectedFurnId = null;
+    if (ui.hostSelectedId === comp.id) ui.hostSelectedId = null;
     ui.longSelected = null;
     render();
   };
@@ -18752,9 +18787,7 @@ function showLongQuickMenu(space, room, comp, isBox) {
   const inSlot = comp.parent?.type === 'slot';
   const loc = getComponentSlotLocation(comp);
 
-  const editBtn = el('button', '✎ 編輯');
-  editBtn.type = 'button';
-  editBtn.onclick = () => openEditComponentDialog(comp, isBox);
+  btns.append(buildDirectSelectionActionsFragment(space, comp, isBox));
   if (isBox) {
     const carryBtn = el('button', '📦 移動');
     carryBtn.type = 'button';
@@ -18762,7 +18795,6 @@ function showLongQuickMenu(space, room, comp, isBox) {
     carryBtn.onclick = () => startCarryingComponent(comp, true);
     btns.append(carryBtn);
   }
-  btns.append(editBtn);
 
   if (!isBox && isFurnitureOnRoomFloor(comp) && !comp.groupId) {
     const mergeSelBtn = el('button', '☑️ 加入多選合併');
@@ -18857,15 +18889,6 @@ function showLongQuickMenu(space, room, comp, isBox) {
   }
 
   menu.append(btns);
-  document.body.append(menu);
-
-  const anchor = document.querySelector(`[data-comp-id="${comp.id}"], [data-item-id="${comp.id}"]`);
-  const aRect = anchor && typeof anchor.getBoundingClientRect === 'function' ? anchor.getBoundingClientRect() : null;
-  if (aRect && (aRect.width || aRect.height)) {
-    clampPopupBox(menu, aRect.left, aRect.top - 96 > 8 ? aRect.top - 96 : aRect.bottom + 8);
-  } else {
-    clampPopupBox(menu, 16, 72);
-  }
 }
 
 function buildTreasurePathSegments(space, targetType, target) {
@@ -19046,15 +19069,15 @@ function renderTreasureOverlay(space, room) {
   }
 }
 
-function syncRoomOverlays(space, room) {
+function syncRoomOverlays(space, room, toolbarAnchor = null) {
   if (ui.longSelected) {
     const comp = ui.longSelected.isBox
       ? space.boxes.find(b => b.id === ui.longSelected.id)
       : space.furniture.find(f => f.id === ui.longSelected.id);
-    if (!comp || isComponentInInbox(comp)) {
+    if (!comp || isComponentInInbox(comp) || getFurnitureRoomId(space, comp) !== room.id) {
       ui.longSelected = null;
     } else {
-      showLongQuickMenu(space, room, comp, ui.longSelected.isBox);
+      showLongQuickMenu(space, comp, ui.longSelected.isBox, toolbarAnchor);
       const loc = getComponentSlotLocation(comp);
       const targetHost = loc.componentId
         ? getComponent(space, loc.componentId)
@@ -19473,15 +19496,12 @@ function updateDualSelectionBar(space) {
   };
   acts.append(clearBtn);
   bar.append(info, acts);
-  if (typeof window !== 'undefined' && window.innerWidth < 640 && typeof buildDirectSelectionActionsFragment === 'function') {
-    const mobileRow = el('div', '', 'v31-inline-toolbar');
-    mobileRow.append(buildDirectSelectionActionsFragment(space, comp, entry.isBox, { scope: 'dual' }));
-    bar.append(mobileRow);
-  }
   bar.hidden = false;
+  showDirectQuickToolbar(space, comp, byId('host-top-view-panel') || byId('rack-panel'));
 }
 
 function selectDualViewComp(compId, space = null) {
+  byId('long-quick-menu')?.remove();
   const prevId = ui.hostSelectedId || null;
   const nextId = compId || null;
   ui.hostSelectedId = nextId;
@@ -19731,8 +19751,8 @@ function renderHostTopViewPanel(space, room, rawHost) {
 
   // 點空白處取消選取
   body.addEventListener('click', e => {
-    if (e.target.closest('.top-child-item, button, .v31-rot-handle, .v31-edge-handle, .v31-float-toolbar, #overlap-picker-popup')) return;
-    if (ui.hostSelectedId) selectDualViewComp(null, space);
+    if (e.target.closest('.top-child-item, button, .v31-rot-handle, .v31-edge-handle, #long-quick-menu, #overlap-picker-popup')) return;
+    if (ui.hostSelectedId || byId('long-quick-menu')) selectDualViewComp(null, space);
   });
 
   for (const entry of entries) {
@@ -21438,16 +21458,12 @@ function buildRoomSelectionBannerElement(space, room, selected) {
   clearBannerBtn.onclick = e => {
     e.stopPropagation();
     ui.selectedFurnId = null;
+    ui.longSelected = null;
     render();
   };
   if (!isGroup) appendStackActions(acts, space, target);
   acts.append(clearBannerBtn);
   banner.append(mainSpan, acts);
-  if (!isGroup && typeof window !== 'undefined' && window.innerWidth < 640 && typeof buildDirectSelectionActionsFragment === 'function') {
-    const mobileRow = el('div', '', 'v31-inline-toolbar');
-    mobileRow.append(buildDirectSelectionActionsFragment(space, target, isBox, { scope: 'room', room }));
-    banner.append(mobileRow);
-  }
   return banner;
 }
 
@@ -21948,6 +21964,7 @@ function renderRoomView(root) {
     ghostPlacement: activeGhost,
     placementBar: roomPlacementBar,
     selectionBanner: roomSelectionBanner,
+    showRoomToolbarToggle: true,
     disableCornerResize: true,
     showDisplaySettingBtn: true,
     onGhostTap: (gx, gy) => {
@@ -22320,6 +22337,7 @@ function renderRoomView(root) {
           }
         }
       }
+      ui.longSelected = null;
       ui.selectedFurnId = f.isFurnitureGroup ? f.id : getStackBottom(space, f).id;
       ui.movingFurnId = null;
       if (typeof maybeShowFirstSelectDirectHint === 'function') maybeShowFirstSelectDirectHint();
@@ -22687,7 +22705,14 @@ function renderRoomView(root) {
     else ui.openBookpileId = null;
   }
 
-  syncRoomOverlays(space, room);
+  const toolbarAnchor = canvas?.closest('.map-viewport');
+  syncRoomOverlays(space, room, toolbarAnchor);
+  if (!ui.longSelected) {
+    const toolbarTarget = contents && roomContentsSelection
+      ? getComponent(space, roomContentsSelection.childId)
+      : selectedBannerTarget;
+    showDirectQuickToolbar(space, toolbarTarget, toolbarAnchor);
+  }
 }
 
 function renderMergeSlotPanel(root, space) {
@@ -23047,8 +23072,9 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
       openBoxDetail(box.id);
     },
     onLongPress: () => {
-      const roomObj = space.rooms.find(r => r.id === (getFurnitureRoomId(space, getRootFurniture(space, rack)) || ui.roomId)) || null;
-      showLongQuickMenu(space, roomObj, box, true);
+      const panel = chip.closest('#rack-panel, #group-wall-panel');
+      const anchor = panel?.querySelector('#host-top-view-panel') || panel;
+      showLongQuickMenu(space, box, true, anchor);
     }
   });
 
@@ -26920,7 +26946,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     frontPanel.append(frontHead, frontInner);
     frontPanel.addEventListener('click', e => {
       if (e.target.closest('.box-chip, .furn-chip, .elev-level, .cabinet-drawer-face, .cabinet-hanging-rod-zone, button, input, label, select, #overlap-picker-popup')) return;
-      if (ui.hostSelectedId) selectDualViewComp(null, space);
+      if (ui.hostSelectedId || byId('long-quick-menu')) selectDualViewComp(null, space);
     });
     const alignLine = el('div', '', 'dual-align-line');
     alignLine.id = 'dual-align-line';
@@ -26932,8 +26958,8 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     frontContentHost.forEach(n => panel.append(n));
   }
   panel.addEventListener('click', e => {
-    if (e.target.closest('.dual-view-shell, button, input, label, select, .v31-rot-handle, .v31-edge-handle, .v31-elev-height-handle, .v31-float-toolbar, #overlap-picker-popup')) return;
-    if (ui.hostSelectedId) selectDualViewComp(null, space);
+    if (e.target.closest('.dual-view-shell, button, input, label, select, .v31-rot-handle, .v31-edge-handle, .v31-elev-height-handle, #long-quick-menu, #overlap-picker-popup')) return;
+    if (ui.hostSelectedId || byId('long-quick-menu')) selectDualViewComp(null, space);
   });
   root.append(panel);
   requestAnimationFrame(() => {
@@ -38215,7 +38241,7 @@ function openQuickCategoryDialog(space, comp, isBox) {
   dlg.showModal();
 }
 
-function buildDirectSelectionActionsFragment(space, comp, isBox, opts = {}) {
+function buildDirectSelectionActionsFragment(space, comp, isBox) {
   const frag = document.createDocumentFragment();
   if (!comp || comp.isFurnitureGroup) return frag;
   const labelName = isBox ? `${comp.code} ${comp.name}` : (comp.name || '物件');
@@ -38771,43 +38797,13 @@ function startFrontHeightResizeDrag(e, space, furn, visualBoxEl, isMainRack = fa
   window.addEventListener('pointercancel', onEnd);
 }
 
-function positionFloatingDirectToolbar(bar, anchorEl, canvasEl = null) {
-  if (!bar || !anchorEl || typeof window === 'undefined') return;
-  const ar = anchorEl.getBoundingClientRect();
-  if (ar.width <= 0 || ar.height <= 0) return;
-  const vw = window.innerWidth || 1280;
-  const vh = window.innerHeight || 800;
-  const cr = canvasEl ? canvasEl.getBoundingClientRect() : { left: 8, top: 48, right: vw - 8, bottom: vh - 8 };
-  const bw = Math.min(vw - 16, Math.max(220, bar.offsetWidth || 290));
-  const bh = bar.offsetHeight || 38;
-
-  const minX = Math.max(8, Math.min(vw - bw - 8, cr.left));
-  const maxX = Math.max(8, vw - bw - 8);
-  let left = ar.left + ar.width / 2 - bw / 2;
-  left = Math.max(8, Math.min(maxX, left));
-
-  let top = ar.bottom + 8;
-  const maxBottomY = Math.min(vh - 8, Math.max(cr.bottom + bh + 8, vh - 8));
-  if (top + bh > maxBottomY || (ar.bottom + bh + 10 > cr.bottom && ar.top - bh - 10 >= Math.max(52, cr.top))) {
-    const aboveTop = ar.top - bh - 8;
-    if (aboveTop >= 52) top = aboveTop;
-    else top = Math.max(52, Math.min(vh - bh - 8, ar.bottom + 8));
-  }
-  bar.style.left = `${Math.round(left)}px`;
-  bar.style.top = `${Math.round(top)}px`;
-}
-
 function syncDirectSelectionChrome() {
   if (typeof document === 'undefined' || v31DraggingDirect) return;
   document.querySelectorAll('.v31-stage-overlay, .v31-elev-height-handle').forEach(n => n.remove());
-  const oldFloat = byId('v31-float-toolbar');
-  if (oldFloat) oldFloat.remove();
-
   const space = typeof currentSpace === 'function' ? currentSpace() : null;
   if (!space || typeof ui === 'undefined' || document.querySelector('.photo-shield')) return;
-  const isDesktop = (window.innerWidth || 1280) >= 640;
 
-  // 1. 房間平面圖選中直接操作（手把 + 家具四邊拉把 + 桌機浮動工具列）
+  // 1. 房間平面圖選中直接操作（旋轉手把與家具四邊拉把）
   if (ui.view === 'room' && !ui.openRackId && !ui.openGroupId && !ui.openBookpileId && !ui.ghostPlacement && !ui.movingFurnId && ui.selectedFurnId) {
     const room = space.rooms.find(r => r.id === ui.roomId);
     const canvas = document.querySelector('.map-canvas');
@@ -38849,14 +38845,6 @@ function syncDirectSelectionChrome() {
         }
       }
       canvas.append(ov);
-
-      if (isDesktop && (!comp.isFurnitureGroup)) {
-        const bar = el('div', '', 'v31-float-toolbar');
-        bar.id = 'v31-float-toolbar';
-        bar.append(buildDirectSelectionActionsFragment(space, comp, isBox, { scope: 'room', room }));
-        document.body.append(bar);
-        positionFloatingDirectToolbar(bar, selBlock, canvas.closest('.map-viewport') || canvas);
-      }
     }
     return;
   }
@@ -38885,9 +38873,6 @@ function syncDirectSelectionChrome() {
     const topInner = topPanel?.querySelector('.dual-top-inner');
     const topSelNode = board?.querySelector(`.top-child-item[data-comp-id="${selComp.id}"]`);
     const frontChip = frontPanel?.querySelector(`[data-box-id="${selComp.id}"], [data-furn-id="${selComp.id}"]`);
-
-    let floatAnchor = topSelNode || frontChip;
-    let floatBounds = board || frontPanel;
 
     if (board && topInner && topSelNode && rack) {
       const ov = el('div', '', 'v31-stage-overlay');
@@ -38937,14 +38922,6 @@ function syncDirectSelectionChrome() {
         }
         fParent.append(fOv);
       }
-    }
-
-    if (isDesktop && floatAnchor) {
-      const bar = el('div', '', 'v31-float-toolbar');
-      bar.id = 'v31-float-toolbar';
-      bar.append(buildDirectSelectionActionsFragment(space, selComp, isBox, { scope: 'dual' }));
-      document.body.append(bar);
-      positionFloatingDirectToolbar(bar, floatAnchor, floatBounds);
     }
   }
 }
@@ -41044,7 +41021,16 @@ document.addEventListener('click', e => {
 });
 
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeSceneMenuPopover();
+  if (e.key !== 'Escape') return;
+  closeSceneMenuPopover();
+  if (e.defaultPrevented || document.querySelector('dialog[open]')) return;
+  if (ui.view !== 'room') return;
+  const onRoomMap = !ui.openRackId && !ui.openGroupId;
+  if (!byId('long-quick-menu') && !ui.longSelected && !ui.hostSelectedId && !(onRoomMap && ui.selectedFurnId)) return;
+  if (onRoomMap) ui.selectedFurnId = null;
+  ui.longSelected = null;
+  ui.hostSelectedId = null;
+  render();
 });
 
 getProjectDirHandle().then(() => { updateSettingsProjDirSummary(); }).catch(() => {});
