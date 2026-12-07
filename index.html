@@ -194,6 +194,10 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 .grid-block.compact .r-meta,.grid-block.compact .furn-dir{display:none}
 .grid-block.tiny .r-meta,.grid-block.tiny .furn-dir{display:none}
 .grid-ghost{position:absolute;border-radius:8px;border:2px dashed var(--ink);background:color-mix(in srgb,var(--accent) 45%,transparent);opacity:.82;pointer-events:none;z-index:10;box-sizing:border-box}
+.map-canvas.room-direct-drag:not(.editing) :is(.grid-block.selected,.grid-block.long-selected,.fp-child-block.selected){touch-action:none}
+.map-canvas.room-direct-drag:not(.editing) .grid-block.merge-target{transform:none}
+.room-direct-preview{position:absolute;inset:0;overflow:hidden;z-index:10;pointer-events:none}
+.inbox-drag-ghost.room-direct-label{padding:2px 5px;font-size:10px;opacity:.82;transform:translate(8px,8px)}
 .grid-ghost.invalid{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 55%,transparent)}
 .resize-handle{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;min-width:28px;min-height:28px;border-radius:8px;border:2px solid var(--ink);background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:13px;font-weight:900;line-height:1;padding:0;cursor:nwse-resize;touch-action:none;z-index:8;box-shadow:0 2px 6px #0004}
 .edit-action-bar .edit-steppers{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 8px}
@@ -1711,7 +1715,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v39</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v40</span>
     <button type="button" id="top-search-btn" class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -14258,20 +14262,21 @@ function placeComponentOnRoomFloor(space, comp, isBox, room, anchorX = 0, anchor
         const cy = y + ch / 2;
         const dist = (cx - anchorX) * (cx - anchorX) + (cy - anchorY) * (cy - anchorY) + (rot !== curRot ? 0.01 : 0);
         if (!best || dist < best.dist) {
-          best = { x, y, w: cw, h: ch, rot, dist };
+          best = { x, y, w: cw, h: ch, rotation: rot, dist };
         }
       }
     }
   }
   if (!best) return { ok: false, reason: '房間地面沒有足夠空位' };
 
+  return applyRoomFloorPlacement(space, comp, isBox, room, best);
+}
+
+function applyRoomFloorPlacement(space, comp, isBox, room, placement) {
   if (isBox && comp.parent?.type === 'stack') detachStackSection(space, comp);
+  const { x, y, w, h, rotation } = placement;
   comp.parent = { type: 'room', roomId: room.id };
-  comp.x = best.x;
-  comp.y = best.y;
-  comp.w = best.w;
-  comp.h = best.h;
-  comp.rotation = best.rot;
+  Object.assign(comp, { x, y, w, h, rotation });
   comp.roomId = room.id;
   if (isBox) {
     comp.rackId = '';
@@ -14281,7 +14286,7 @@ function placeComponentOnRoomFloor(space, comp, isBox, room, anchorX = 0, anchor
   }
   syncDescendantRoomIds(space, comp, room.id);
   syncFurnitureStackAlignment(space, comp);
-  return { ok: true, x: best.x, y: best.y, w: best.w, h: best.h, rotation: best.rot, reason: '' };
+  return { ok: true, x, y, w, h, rotation, reason: '' };
 }
 
 function pullOutFurnitureToFloor(space, furn, preferredRoomId = null) {
@@ -14813,8 +14818,11 @@ function cleanupFloatingOverlays(keepMini = false) {
   }
 }
 
+let cancelComponentFloatingDrag = null;
+
 // === 主畫面渲染 ===
 function render() {
+  cancelComponentFloatingDrag?.();
   if (typeof syncDisplayPrefsToCss === 'function') syncDisplayPrefsToCss(state);
   cleanupFloatingOverlays(false);
   const prevScrollY = typeof window.scrollY === 'number' ? window.scrollY : (document.documentElement?.scrollTop || 0);
@@ -16059,6 +16067,7 @@ function renderGridBoard(root, opts) {
   vp.dataset.zoom = String(zoom);
 
   const canvas = el('div', '', 'map-canvas' + (editMode ? ' editing' : '') + (editMode && movingId ? ' target-pick' : ''));
+  if (canDirectFloatDrag) canvas.classList.add('room-direct-drag');
   canvas.style.setProperty('--cols', String(cols));
   canvas.style.setProperty('--rows', String(rows));
   canvas.style.width = `${zoom * 100}%`;
@@ -16286,6 +16295,7 @@ function renderGridBoard(root, opts) {
                 timer = null;
               }
               if ((longFired || directFloat) && onStartDirectFloatDrag) {
+                blockLongFired = true;
                 cleanup();
                 onStartDirectFloatDrag(item, ev, canvas, e);
               }
@@ -18110,17 +18120,57 @@ function getHostDropXFromPoint(host, hostEl, clientX, clientY, dragComp) {
 
 function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
   const space = currentSpace();
-  const room = space.rooms.find(r => r.id === ui.roomId);
   if (!space || !comp) return;
+  const room = space.rooms.find(r => r.id === ui.roomId);
+  cancelComponentFloatingDrag?.();
+
+  const roomCanvas = room && opts.roomCanvas;
+  const { origin } = opts;
+  const cols = room?.cols || room?.w || 12;
+  const rows = room?.rows || room?.h || 12;
+  const rotation = normalizeRotation(comp.rotation || 0);
+  const cellCm = getSpaceCellCm(space);
+  const dim = getRotatedDimensions(getStackSectionDimensions(space, comp), rotation);
+  const onRoomFloor = roomCanvas && getStackFloorRoom(space, comp)?.id === room.id;
+  const footprint = roomCanvas && isFurnitureOnRoomFloor(comp) && getFurnitureRoomId(space, comp) === room.id
+    ? getItemRects(comp)[0]
+    : null;
+  const w = footprint?.w || Math.max(1, Math.ceil((dim.w || cellCm) / cellCm));
+  const h = footprint?.h || Math.max(1, Math.ceil((dim.d || cellCm) / cellCm));
+  const startGrid = footprint && origin && clientPointToRoomGrid(room, origin.clientX, origin.clientY, roomCanvas);
+  const offsetX = startGrid ? startGrid.gx - footprint.x : 0;
+  const offsetY = startGrid ? startGrid.gy - footprint.y : 0;
+  const localRects = roomCanvas && getRoomLocalRects(room, cols, rows);
+  const roomFloor = roomCanvas && getRoomFloorComponents(space, room.id, comp.id);
+  const floorPreview = roomCanvas && el('div', '', 'room-direct-preview');
+  const floorGhost = roomCanvas && el('div', '', 'grid-ghost');
+  if (floorPreview) floorPreview.append(floorGhost);
+
+  const getFloorDrop = ev => {
+    const point = clientPointToRoomGrid(room, ev.clientX, ev.clientY, roomCanvas);
+    if (!point) return null;
+    const snapToGrid = startGrid ? Math.round : Math.floor;
+    const x = snapToGrid(point.gx - offsetX);
+    const y = snapToGrid(point.gy - offsetY);
+    const drop = { x, y, w, h, rotation };
+    let reason = '';
+    if (x < 0 || y < 0 || x + w > cols || y + h > rows) reason = '超出房間邊界，已彈回原位';
+    else if (!isRectInsideLocalRects(drop, localRects)) reason = '此位置包含斜線保留區，已彈回原位';
+    else if (!canPlaceFurnitureInRoom(roomFloor, comp.id, drop, localRects, cols, rows, { space, cellCm, item: comp })) {
+      reason = '位置重疊，已彈回原位';
+    }
+    return { ...drop, ok: !reason, reason };
+  };
   const pid = startEvent.pointerId;
   const label = isBox ? `${comp.code} ${comp.name}` : comp.name;
   const ghost = el('div', label, 'inbox-drag-ghost');
+  if (roomCanvas) ghost.classList.add('room-direct-label');
   ghost.style.left = `${startEvent.clientX}px`;
   ghost.style.top = `${startEvent.clientY}px`;
   document.body.append(ghost);
 
   let activeMini = null;
-  let hoverHost = null;
+  let highlightedBlock = null;
   let hoverInboxBtn = null;
   const existingMini = byId('mini-elev-popup');
   if (opts.fromMiniHostId && existingMini && existingMini.dataset.hostId === opts.fromMiniHostId) {
@@ -18128,7 +18178,8 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
   }
 
   const clearHostHover = () => {
-    document.querySelectorAll('.map-canvas .grid-block.merge-target').forEach(b => b.classList.remove('merge-target'));
+    highlightedBlock?.classList.remove('merge-target');
+    highlightedBlock = null;
     if (hoverInboxBtn) {
       hoverInboxBtn.classList.remove('drop-valid');
       hoverInboxBtn = null;
@@ -18145,8 +18196,25 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     return true;
   };
 
+  const getStackCheck = host => {
+    if (!host || host.id === comp.id || (isBox !== isBoxComponent(host))) return null;
+    if (isBox && getStackFloorRoom(space, getStackBottom(space, comp))) {
+      return canFurnitureStackOn(space, comp, host);
+    }
+    if (!isBox && roomCanvas && onRoomFloor && getStackFloorRoom(space, host)?.id === room.id) {
+      return canFurnitureStackOn(space, comp, host);
+    }
+    return null;
+  };
+
+  const highlightBlock = block => {
+    highlightedBlock = block;
+    block.classList.add('merge-target');
+  };
+
   const onMove = ev => {
     if (ev.pointerId !== pid) return;
+    if (ev.cancelable) ev.preventDefault();
     ghost.style.left = `${ev.clientX}px`;
     ghost.style.top = `${ev.clientY}px`;
 
@@ -18156,6 +18224,8 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
 
     const inboxEl = under?.closest('.inbox-btn, #inbox-tray');
     clearHostHover();
+    floorPreview?.remove();
+    ghost.textContent = label;
     if (inboxEl) {
       hoverInboxBtn = document.querySelector('.inbox-btn') || inboxEl;
       hoverInboxBtn.classList.add('drop-valid');
@@ -18165,15 +18235,23 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
 
     const inMini = under?.closest('#mini-elev-popup');
     if (inMini && activeMini && inMini === activeMini) {
+      const host = activeMini._host;
+      if (host && canDropIntoHost(host)) ghost.textContent = `放進：${host.name}`;
       activeMini._updateHover(ev.clientX, ev.clientY, comp);
       return;
     }
 
     const blockEl = under?.closest('.map-canvas .grid-block');
     const hostCand = blockEl?.dataset?.itemId ? getComponent(space, blockEl.dataset.itemId) : null;
+    if (getStackCheck(hostCand)?.ok) {
+      if (activeMini) { activeMini.remove(); activeMini = null; }
+      highlightBlock(blockEl);
+      ghost.textContent = `疊上去：${hostCand.code || hostCand.name}`;
+      return;
+    }
     if (hostCand && canDropIntoHost(hostCand)) {
-      hoverHost = { host: hostCand, el: blockEl };
-      blockEl.classList.add('merge-target');
+      highlightBlock(blockEl);
+      ghost.textContent = `放進：${hostCand.name}`;
       const hKind = hostCand.kind || furnitureTypeToKind(hostCand.type);
       if (hKind !== 'stack') {
         if (!activeMini || activeMini.dataset.hostId !== hostCand.id) {
@@ -18189,17 +18267,38 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
       return;
     }
 
-    hoverHost = null;
     if (activeMini) {
       activeMini.remove();
       activeMini = null;
     }
+    if (roomCanvas && !inMini && under?.closest('.map-canvas') === roomCanvas) {
+      const drop = getFloorDrop(ev);
+      if (!drop) return;
+      floorGhost.style.left = `${drop.x / cols * 100}%`;
+      floorGhost.style.top = `${drop.y / rows * 100}%`;
+      floorGhost.style.width = `${drop.w / cols * 100}%`;
+      floorGhost.style.height = `${drop.h / rows * 100}%`;
+      floorGhost.classList.toggle('invalid', !drop.ok);
+      roomCanvas.append(floorPreview);
+    }
+  };
+
+  const preventScroll = ev => ev.preventDefault();
+
+  const onKeyDown = ev => {
+    if (ev.key === 'Escape') cleanup();
   };
 
   const cleanup = () => {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onEnd);
     window.removeEventListener('pointercancel', onEnd);
+    window.removeEventListener('keydown', onKeyDown, true);
+    window.removeEventListener('wheel', preventScroll);
+    window.removeEventListener('blur', cleanup);
+    window.removeEventListener('pagehide', cleanup);
+    cancelComponentFloatingDrag = null;
+    floorPreview?.remove();
     ghost.remove();
     clearHostHover();
     if (activeMini) {
@@ -18211,6 +18310,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
 
   const onEnd = ev => {
     if (ev.pointerId !== pid) return;
+    if (ev.type !== 'pointerup') { cleanup(); return; }
     const under = typeof document.elementFromPoint === 'function'
       ? document.elementFromPoint(ev.clientX, ev.clientY)
       : null;
@@ -18222,7 +18322,6 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     const targetMiniHost = activeMini?._host || null;
 
     cleanup();
-    if (ev.type !== 'pointerup') return;
 
     if (miniDrop && targetMiniHost) {
       const finishMini = res => {
@@ -18266,15 +18365,12 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     // 3. 鬆在宿主上（但不在彈窗內）＝放進最下面放得下的那層，x 依鬆手位置
     const blockEl = under?.closest('.map-canvas .grid-block');
     const hostCand = blockEl?.dataset?.itemId ? getComponent(space, blockEl.dataset.itemId) : null;
-    let rejectedStack = '';
-    if (hostCand?.id !== comp.id && isBox && isBoxComponent(hostCand) && getStackFloorRoom(space, getStackBottom(space, comp))) {
-      const check = canFurnitureStackOn(space, comp, hostCand);
-      if (check.ok) {
-        completeRoomStackDrop(space, comp, hostCand);
-        return;
-      }
-      rejectedStack = check.reason;
+    const stackCheck = getStackCheck(hostCand);
+    if (stackCheck?.ok) {
+      completeRoomStackDrop(space, comp, hostCand);
+      return;
     }
+    const rejectedStack = isBox ? stackCheck?.reason : '';
     if (hostCand && canDropIntoHost(hostCand)) {
       const desiredX = getHostDropXFromPoint(hostCand, blockEl, ev.clientX, ev.clientY, comp);
       const best = findLowestFitLevel(space, comp, hostCand, desiredX);
@@ -18303,14 +18399,16 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
 
     // 4. 鬆在房間空地＝放到地上
     const canvasEl = under?.closest('.map-canvas');
-    if (canvasEl && room) {
-      const rect = canvasEl.getBoundingClientRect();
-      const cols = room.cols || room.w || 12;
-      const rows = room.rows || room.h || 12;
-      const gx = Math.floor(((ev.clientX - rect.left) / Math.max(1, rect.width)) * cols);
-      const gy = Math.floor(((ev.clientY - rect.top) / Math.max(1, rect.height)) * rows);
+    if (canvasEl && room && !under?.closest('#mini-elev-popup') && (!roomCanvas || canvasEl === roomCanvas)) {
+      const drop = roomCanvas && getFloorDrop(ev);
+      if (roomCanvas && !drop) return;
+      if (drop && !drop.ok) { showToast(rejectedStack || drop.reason, true); return; }
+      const point = drop || clientPointToRoomGrid(room, ev.clientX, ev.clientY, canvasEl);
+      if (!point) return;
       const snap = captureUndoSnapshot(`移動「${label}」`);
-      const res = placeComponentOnRoomFloor(space, comp, isBox, room, gx, gy);
+      const res = drop
+        ? applyRoomFloorPlacement(space, comp, isBox, room, drop)
+        : placeComponentOnRoomFloor(space, comp, isBox, room, Math.floor(point.gx), Math.floor(point.gy));
       if (res.ok) commitUndoSnapshot(snap);
       if (!res.ok) { showToast(rejectedStack || res.reason, true); return; }
       ui.longSelected = null;
@@ -18321,9 +18419,17 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
     }
   };
 
-  window.addEventListener('pointermove', onMove);
+  cancelComponentFloatingDrag = cleanup;
+  window.addEventListener('pointermove', onMove, { passive: false });
   window.addEventListener('pointerup', onEnd);
   window.addEventListener('pointercancel', onEnd);
+  window.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('blur', cleanup);
+  window.addEventListener('pagehide', cleanup);
+  if (roomCanvas) {
+    window.addEventListener('wheel', preventScroll, { passive: false });
+    onMove(startEvent);
+  }
 }
 
 let pendingFitOverrideConfirm = null;
@@ -22254,11 +22360,12 @@ function renderRoomView(root) {
       return Boolean((childId && ui.selectedFurnId === childId) ||
         (!f.isFurnitureGroup && (ui.longSelected?.id === f.id || ui.selectedFurnId === f.id)));
     },
-    onStartDirectFloatDrag: (f, ev, _canvas, start) => {
+    onStartDirectFloatDrag: (f, ev, canvas, start) => {
       const childId = start.target.closest('.fp-child-block')?.dataset.compId;
       const child = childId === ui.selectedFurnId && getComponent(space, childId);
       const target = child || f;
-      startComponentFloatingDrag(target, isBoxComponent(target), ev);
+      const roomCanvas = canvas.isConnected ? canvas : root.querySelector('.map-canvas');
+      if (roomCanvas) startComponentFloatingDrag(target, isBoxComponent(target), ev, { roomCanvas, origin: start });
     },
     decorateBlock: (f, block) => {
       if (f.isFurnitureGroup) {
