@@ -1474,6 +1474,8 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .dual-icon-frame{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;display:flex;align-items:center;justify-content:center;pointer-events:none;box-sizing:border-box}
 [data-icon-align="top"] .dual-icon-frame{top:3px;bottom:auto;margin:0 auto}
 [data-icon-align="left"] .dual-icon-frame{left:3px;right:auto;margin:auto 0}
+.dual-icon-frame.dual-elev-laid{transform:rotate(90deg);top:0;bottom:0;left:0;right:0;margin:auto}
+.mini-posture-preview{position:absolute;inset:auto 4px 3px auto;z-index:7;pointer-events:none;background:var(--panel);padding:1px 4px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}
 .dual-icon-frame > *{pointer-events:none;flex-shrink:0}
 .dual-trimmed-icon{display:block;object-fit:contain;pointer-events:none;flex-shrink:0}
 [data-theme=pixel] .dual-trimmed-icon{image-rendering:pixelated}
@@ -1804,7 +1806,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v54</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v55</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -4708,7 +4710,15 @@ function warmupDualSpriteSheets(theme = ((typeof state !== 'undefined' && state?
 /** 建立置中縮放且去白底的大圖示外接框（用於上視圖與正視圖卡片）。 */
 function wrapDualIconNode(comp, extraClass = '') {
   const frame = el('span', '', 'dual-icon-frame');
+  if (extraClass === 'dual-elev-art' && getComponentLay(comp) !== 'none') frame.classList.add('dual-elev-laid');
   frame.setAttribute('aria-hidden', 'true');
+  if (extraClass === 'dual-elev-art' && comp?.photo) {
+    const photo = el('img', '', 'dual-trimmed-icon dual-elev-art');
+    photo.src = comp.photo;
+    photo.alt = '';
+    frame.append(photo);
+    return frame;
+  }
   const art = resolveDualComponentArtNode(comp, extraClass);
   const srcId = art?.dataset?.iconSrc;
   const idxStr = art?.dataset?.iconIndex;
@@ -10531,12 +10541,25 @@ function createFurnitureFrontSvg(furnOrSpec, opts = {}) {
   return front;
 }
 
+function withPlacementLayUndo(comp, place) {
+  const undo = canLayComponent(comp) ? captureUndoSnapshot(`移動「${comp.code || comp.name}」`) : null;
+  const res = place();
+  if (res.placementLay && undo) {
+    commitUndoSnapshot(undo);
+    return { ...res, undoPlacement: true };
+  }
+  return res;
+}
+
 function showPlacementToast(defaultMsg, res) {
+  defaultMsg += placementLaySuffix(res);
   if (res && res.warn === 'tilt') {
-    showToast(`放得進，但要斜放或抬起（開口 ${formatCmValue(res.openingH)} cm）`, 'warn');
+    showToast(`放得進，但要斜放或抬起（開口 ${formatCmValue(res.openingH)} cm）${placementLaySuffix(res)}`, 'warn');
     return;
   }
-  showToast(defaultMsg);
+  showToast(defaultMsg, res?.placementLay && res.undoPlacement ? {
+    actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot()
+  } : false);
 }
 
 function setComponentNoCollideFlag(comp, enabled) {
@@ -10920,7 +10943,7 @@ function fixRotatedFurnitureSizeIfNeeded(sp) {
   const cellCm = getSpaceCellCm(sp);
   let changed = false;
   for (const f of sp.furniture) {
-    if (f && f.presetId === null && Number(f.rotation) === 90 && f.size &&
+    if (f && getComponentLay(f) === 'none' && f.presetId === null && Number(f.rotation) === 90 && f.size &&
       f.size.w === Math.round((Number(f.w) || 1) * cellCm) &&
       f.size.d === Math.round((Number(f.h) || 1) * cellCm) &&
       Number(f.w) < Number(f.h)) {
@@ -12476,7 +12499,7 @@ function formatCmValue(n) {
   return String(rounded);
 }
 
-function getBoxDimensions(box, presets = typeof state !== 'undefined' ? state?.presets : BUILT_IN_PRESETS) {
+function getRawBoxDimensions(box, presets = typeof state !== 'undefined' ? state?.presets : BUILT_IN_PRESETS) {
   if (!box) return { w: 0, d: 0, h: 0 };
   if (box.size && typeof box.size === 'object' && Number.isFinite(Number(box.size.h))) {
     return {
@@ -12493,7 +12516,7 @@ function getBoxDimensions(box, presets = typeof state !== 'undefined' ? state?.p
   };
 }
 
-function getShelfDimensions(space, shelf) {
+function getRawShelfDimensions(space, shelf) {
   if (!shelf) return { w: 100, d: 50, h: 180 };
   const cellCm = getSpaceCellCm(space);
   const rot90 = isQuarterTurn(shelf.rotation);
@@ -12507,6 +12530,78 @@ function getShelfDimensions(space, shelf) {
     h: Number(shelf.size?.h) > 0 ? Number(shelf.size.h) : fallbackH,
     ...(shelf.kind === 'chair' && Number.isFinite(hMax) ? { hMax } : {})
   };
+}
+
+function canLayComponent(comp) {
+  if (!comp) return false;
+  if (isBoxComponent(comp)) return true;
+  const kind = comp.kind || furnitureTypeToKind(comp.type);
+  return !comp.isFurnitureGroup && !comp.groupId && !comp.layout && comp.id !== 'furn-home-sofa' &&
+    !comp.levels?.length && !comp.boards?.length &&
+    !['chair', 'pegboard', 'bed', 'sofa', 'fridge', 'washer'].includes(kind) &&
+    !['chair', 'pegboard', 'bed', 'sofa', 'fridge', 'washer'].includes(comp.type) &&
+    !String(comp.presetId || '').startsWith('preset-home-') && !canContainComponents(comp);
+}
+
+function getComponentLay(comp) {
+  return (comp?.lay === 'w' || comp?.lay === 'd') && canLayComponent(comp) ? comp.lay : 'none';
+}
+
+function applyLayToDimensions(dim, lay) {
+  if (lay === 'w') return { ...dim, w: dim.h, h: dim.w };
+  if (lay === 'd') return { ...dim, d: dim.h, h: dim.d };
+  return dim;
+}
+
+function getRawComponentDimensions(space, comp, presets) {
+  if (!comp) return { w: 0, d: 0, h: 0 };
+  return isBoxComponent(comp) ? getRawBoxDimensions(comp, presets) : getRawShelfDimensions(space, comp);
+}
+
+function getBoxDimensions(box, presets) {
+  return applyLayToDimensions(getRawBoxDimensions(box, presets), getComponentLay(box));
+}
+
+function getShelfDimensions(space, shelf) {
+  return applyLayToDimensions(getRawShelfDimensions(space, shelf), getComponentLay(shelf));
+}
+
+function resolveLayForPlacement(space, comp, tryFit) {
+  const current = getComponentLay(comp);
+  const fit = tryFit(comp, space);
+  if (fit.ok || !canLayComponent(comp)) return { lay: current, fit };
+
+  for (const lay of ['none', 'w', 'd']) {
+    if (lay === current) continue;
+    const alternative = tryFit({ ...comp, lay }, space);
+    if (alternative.ok) return { lay, fit: alternative };
+  }
+  return { lay: current, fit };
+}
+
+function resolveComponentPlacement(space, comp, opts, tryFit) {
+  const current = getComponentLay(comp);
+  const preferred = canLayComponent(comp) ? opts.placementLay : undefined;
+  const candidate = preferred && preferred !== current ? { ...comp, lay: preferred } : comp;
+  const resolved = preferred || opts.keepLay
+    ? { lay: getComponentLay(candidate), fit: tryFit(candidate, false) }
+    : resolveLayForPlacement(space, comp, choice => tryFit(choice, false));
+  const fit = !resolved.fit.ok && opts.allowFitOverride
+    ? tryFit(resolved.lay === current ? comp : { ...comp, lay: resolved.lay }, true)
+    : resolved.fit;
+  return fit.ok && resolved.lay !== current ? { ...fit, placementLay: resolved.lay } : fit;
+}
+
+function placementLaySuffix(fit) {
+  return fit?.placementLay ? (fit.placementLay === 'none' ? '（直立）' : '（橫躺）') : '';
+}
+
+function elevationPlacementBadge(fit, normalLabel) {
+  return fit?.placementLay ? '放入' + placementLaySuffix(fit) : normalLabel;
+}
+
+function componentPostureLabel(comp) {
+  return getComponentLay(comp) === 'none' ? '直立' : '橫躺';
 }
 
 function formatFurnitureDimensions(dim) {
@@ -13973,17 +14068,17 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
   if (tSlot === 'floor') {
     const fit = checkComponentFitInLevel(space, dragComp, targetRack, tLevel, tSlot, null, {});
     const label = fit.ok ? (fit.warn === 'tilt' ? '放入（要斜放）' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
-    return { mode: 'place', fit, targetRack, tLevel, tSlot, levelEl, targetCompId: null, badgeText: label };
+    return { mode: 'place', fit, targetRack, tLevel, tSlot, levelEl, targetCompId: null, badgeText: elevationPlacementBadge(fit, label) };
   }
 
   if (tSlot === 'new' || tSlot === 'auto') {
     const dropX = computeElevationDropPosX(space, ev, levelEl || slotOrLevel, targetRack, effDim.w);
     const desiredPos = dropX !== null ? { x: dropX, y: 0 } : null;
-    const fit = checkComponentFitInLevel(space, dragComp, targetRack, tLevel, desiredPos ? 'auto' : 'new', desiredPos, {});
+    const fit = checkComponentFitInLevel(space, dragComp, targetRack, tLevel, desiredPos ? 'auto' : 'new', desiredPos, { centeredPlacement: true });
     const levelTag = describeElevationTargetTag(targetRack, tLevel, '放入');
     const baseOkTag = fit.stacked ? '疊上去' : levelTag;
     const label = fit.ok ? (fit.warn === 'tilt' ? `${baseOkTag}（要斜放）` : baseOkTag) : (fit.canOverride ? `≈ ${levelTag}` : '放不下');
-    return { mode: 'place', fit, targetRack, tLevel, tSlot: desiredPos ? 'auto' : 'new', desiredPos, levelEl, targetCompId: null, badgeText: label };
+    return { mode: 'place', fit, targetRack, tLevel, tSlot: desiredPos ? 'auto' : 'new', desiredPos: fit.placementLay ? (fit.pos || desiredPos) : desiredPos, levelEl, targetCompId: null, badgeText: elevationPlacementBadge(fit, label) };
   }
 
   const fullLanes = getLevelStacks2D(space, targetRack.id, tLevel, null);
@@ -14006,8 +14101,8 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
   }
 
   const effectiveTargetId = targetStack?.items?.[0]?.id || tCompId;
-  const fit = fitsInLevel(space, targetRack, tLevel, {
-    ...rawDim,
+  const fit = resolveComponentPlacement(space, dragComp, {}, candidate => fitsInLevel(space, targetRack, tLevel, {
+    ...getComponentDimensions(space, candidate),
     rotation: rot,
     stackable: isStackableComponent(dragComp),
     noCollide: isNoCollideComponent(dragComp),
@@ -14015,7 +14110,7 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
     kind: dragComp.kind,
     isBox,
     ...(effectiveTargetId ? { targetCompId: effectiveTargetId } : {})
-  }, tSlot, dragComp.id);
+  }, tSlot, dragComp.id));
 
   if (fit.stacked && (fit.ok || fit.canOverride)) {
     return {
@@ -14026,7 +14121,7 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
       tSlot,
       levelEl,
       targetCompId: effectiveTargetId,
-      badgeText: fit.ok ? (fit.warn === 'tilt' ? '疊上去（要斜放）' : '疊上去') : '≈ 疊上去'
+      badgeText: elevationPlacementBadge(fit, fit.ok ? (fit.warn === 'tilt' ? '疊上去（要斜放）' : '疊上去') : '≈ 疊上去')
     };
   }
 
@@ -14065,7 +14160,7 @@ function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetE
     tSlot,
     levelEl,
     targetCompId: effectiveTargetId,
-    badgeText: fit.ok ? (fit.warn === 'tilt' ? `${placeBase}（要斜放）` : placeBase) : (fit.canOverride ? `≈ ${crossTag}` : '放不下')
+    badgeText: elevationPlacementBadge(fit, fit.ok ? (fit.warn === 'tilt' ? `${placeBase}（要斜放）` : placeBase) : (fit.canOverride ? `≈ ${crossTag}` : '放不下'))
   };
 }
 
@@ -14148,7 +14243,7 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
     const verb = pRes.stacked ? '疊放至' : '移至';
     showPlacementToast(`已將 ${compLabel} ${verb}${whereText}`, pRes);
   };
-  const attemptPlace = (allowOv = false) => moveAnyComponentToSlot(
+  const attemptPlace = (allowOv = false) => withPlacementLayUndo(dragComp, () => moveAnyComponentToSlot(
     space,
     dragComp,
     evalRes.targetRack.id,
@@ -14157,9 +14252,11 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
     evalRes.desiredPos || null,
     {
       allowFitOverride: allowOv,
+      placementLay: evalRes.fit?.placementLay,
+      exactPos: Boolean(evalRes.fit?.placementLay && evalRes.fit.pos),
       ...(evalRes.targetCompId ? { targetCompId: evalRes.targetCompId } : {})
     }
-  );
+  ));
   const res = attemptPlace(Boolean(opts.allowFitOverride));
   if (res.ok) { finishPlace(res); return res; }
   if (res.canOverride) {
@@ -14755,19 +14852,18 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
     }
   }
 
-  const boxDim = getBoxDimensions(box);
-  const fit = fitsInLevel(space, targetFurn, laneRef, {
-    ...boxDim,
+  const fit = resolveComponentPlacement(space, box, opts, (candidate, allowFitOverride) => fitsInLevel(space, targetFurn, laneRef, {
+    ...getBoxDimensions(candidate),
     rotation: box.rotation || 0,
     stackable: isStackableComponent(box),
     noCollide: isNoCollideComponent(box),
     presetId: box.presetId || null,
     kind: box.kind,
     isBox: true,
-    allowFitOverride: Boolean(opts?.allowFitOverride),
+    allowFitOverride,
     ...(opts?.targetCompId ? { targetCompId: opts.targetCompId } : {}),
     ...(targetPos ? { pos: targetPos, exactPos: Boolean(opts?.exactPos) } : {})
-  }, reqSlot, box.id);
+  }, reqSlot, box.id));
   if (!fit.ok) return fit;
 
   const finalSlot = fit.targetSlot || (reqSlot === 'floor' ? 'floor' : `col-${fit.targetCol ?? 0}`);
@@ -14778,7 +14874,7 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
   if (oldLoc.componentId === targetComponentId && oldLoc.slot !== 'floor' && finalSlot !== 'floor' && sameTargetLevel) {
     const origPos = getComponentPosition(box);
     const moveEps = opts?.exactPos ? ROOM_GRID_EPS : 1;
-    if (origPos && Math.abs(finalPos.x - origPos.x) < moveEps && Math.abs(finalPos.y - origPos.y) < moveEps && oldLoc.stackOrder === nextOrder) {
+    if (!fit.placementLay && origPos && Math.abs(finalPos.x - origPos.x) < moveEps && Math.abs(finalPos.y - origPos.y) < moveEps && oldLoc.stackOrder === nextOrder) {
       return { ok: false, noMove: true, reason: '沒有移動：位置與原位相同' };
     }
   }
@@ -14787,6 +14883,7 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
     ? { axis: fit.fitOverrideApplied.axis, over: fit.fitOverrideApplied.over, at: new Date().toISOString() }
     : null;
 
+  if (fit.placementLay) box.lay = fit.placementLay;
   detachStackSection(space, box);
   box.rackId = targetComponentId;
   box.layer = finalSlot === 'floor' ? null : effLevel;
@@ -14829,6 +14926,7 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
   }
   return {
     ok: true,
+    ...(fit.placementLay ? { placementLay: fit.placementLay } : {}),
     level: effLevel,
     ...(spec?.cabInfo ? { cabInfo: spec.cabInfo, targetKey: spec.targetKey } : {}),
     slot: box.parent.slot || finalSlot,
@@ -14843,6 +14941,15 @@ function moveBoxToSlot(space, box, targetComponentId, targetLevel, targetSlot = 
 }
 
 function findFirstFitSlotForBox(space, box, targetFurn, desiredX = null) {
+  return resolveComponentPlacement(space, box, {}, candidate => {
+    const fit = findFirstFitSlotForBoxInPose(space, candidate, targetFurn, desiredX);
+    return !fit.ok && candidate !== box && Number.isFinite(desiredX)
+      ? findFirstFitSlotForBoxInPose(space, candidate, targetFurn, null)
+      : fit;
+  });
+}
+
+function findFirstFitSlotForBoxInPose(space, box, targetFurn, desiredX) {
   if (!space || !box || !targetFurn) return { ok: false, reason: '找不到目標家具' };
   if (!canContainComponents(targetFurn)) return { ok: false, reason: `${targetFurn.name} 不能作為容器` };
   const tKind = targetFurn.kind || furnitureTypeToKind(targetFurn.type);
@@ -14945,6 +15052,15 @@ function canMoveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel
 }
 
 function findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX = null) {
+  return resolveComponentPlacement(space, childFurn, {}, candidate => {
+    const fit = findFirstFitSlotForFurnitureInPose(space, candidate, targetFurn, desiredX);
+    return !fit.ok && candidate !== childFurn && Number.isFinite(desiredX)
+      ? findFirstFitSlotForFurnitureInPose(space, candidate, targetFurn, null)
+      : fit;
+  });
+}
+
+function findFirstFitSlotForFurnitureInPose(space, childFurn, targetFurn, desiredX) {
   if (!space || !childFurn || !targetFurn) return { ok: false, reason: '找不到家具' };
   if (!canBeNestedFurniture(childFurn)) {
     return { ok: false, reason: `${childFurn.name} 不能放進其他家具中` };
@@ -15042,7 +15158,8 @@ function findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX = n
 }
 
 function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, targetSlot = 'auto', targetPos = null, opts = {}) {
-  const check = canMoveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, targetSlot, targetPos, opts);
+  const check = resolveComponentPlacement(space, childFurn, opts, (candidate, allowFitOverride) =>
+    canMoveFurnitureToSlot(space, candidate, targetComponentId, targetLevel, targetSlot, targetPos, { ...opts, allowFitOverride }));
   if (!check.ok) return check;
   const targetFurn = getComponent(space, targetComponentId);
   const spec = getSlotSpec(space, targetFurn, targetLevel, targetSlot);
@@ -15076,7 +15193,7 @@ function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, t
   if (oldLoc.componentId === targetComponentId && oldLoc.slot !== 'floor' && sameTargetLevel) {
     const origPos = getComponentPosition(childFurn);
     const moveEps = opts?.exactPos ? ROOM_GRID_EPS : 1;
-    if (origPos && Math.abs(finalPos.x - origPos.x) < moveEps && Math.abs(finalPos.y - origPos.y) < moveEps && oldLoc.stackOrder === nextOrder) {
+    if (!check.placementLay && origPos && Math.abs(finalPos.x - origPos.x) < moveEps && Math.abs(finalPos.y - origPos.y) < moveEps && oldLoc.stackOrder === nextOrder) {
       return { ok: false, noMove: true, reason: '沒有移動：位置與原位相同' };
     }
   }
@@ -15091,6 +15208,7 @@ function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, t
         ...(spec.cabInfo.drawerId ? { drawerId: spec.cabInfo.drawerId } : {})
       }
     : {};
+  if (check.placementLay) childFurn.lay = check.placementLay;
   childFurn.parent = {
     type: 'slot',
     componentId: targetComponentId,
@@ -15115,6 +15233,7 @@ function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, t
   syncLevelDerivedLanes(space, targetComponentId, laneRef);
   return {
     ok: true,
+    ...(check.placementLay ? { placementLay: check.placementLay } : {}),
     level: effLevel,
     ...(spec.cabInfo ? { cabInfo: spec.cabInfo, targetKey: spec.targetKey } : {}),
     slot: childFurn.parent.slot || finalSlot,
@@ -15129,7 +15248,7 @@ function moveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel, t
 function mergeFurnitureInto(space, childFurn, targetFurn, desiredX = null, opts = {}) {
   const best = findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX);
   if (!best.ok && !(opts?.allowFitOverride && best.canOverride)) return best;
-  return moveFurnitureToSlot(space, childFurn, targetFurn.id, best.level, best.slot, best.pos || (Number.isFinite(desiredX) ? { x: desiredX, y: 0 } : null), opts);
+  return moveFurnitureToSlot(space, childFurn, targetFurn.id, best.level, best.slot, best.pos || (Number.isFinite(desiredX) ? { x: desiredX, y: 0 } : null), { ...opts, placementLay: best.placementLay });
 }
 
 function canPlaceFurnitureInBox(box, furnitureKind) {
@@ -15148,6 +15267,23 @@ function moveAnyComponentToSlot(space, comp, targetComponentId, targetLevel, tar
 }
 
 function checkComponentFitInLevel(space, comp, targetFurn, level, targetSlot = 'auto', targetPos = null, opts = {}) {
+  if (!targetFurn) return { ok: false, reason: '找不到目標家具' };
+  return resolveComponentPlacement(space, comp, opts, (candidate, allowFitOverride) => {
+    let pos = targetPos;
+    if (opts.centeredPlacement && pos && candidate !== comp) {
+      const spec = getSlotSpec(space, targetFurn, level, targetSlot);
+      if (spec) {
+        const originalW = getComponentEffectiveDimensions(space, comp).w;
+        const candidateW = getComponentEffectiveDimensions(space, candidate).w;
+        const centeredX = pos.x + (originalW - candidateW) / 2;
+        pos = { ...pos, x: Math.max(0, Math.min(spec.w - candidateW, centeredX)) };
+      }
+    }
+    return checkComponentFitInLevelInPose(space, candidate, targetFurn, level, targetSlot, pos, { ...opts, allowFitOverride });
+  });
+}
+
+function checkComponentFitInLevelInPose(space, comp, targetFurn, level, targetSlot, targetPos, opts) {
   const isBox = isBoxComponent(comp);
   if (!isBox) {
     return canMoveFurnitureToSlot(space, comp, targetFurn.id, level, targetSlot, targetPos, opts);
@@ -18986,6 +19122,7 @@ function openMiniElevationPopup(rawHost, opts = {}) {
   const layerRefs = [];
   const cabTargetRefs = [];
   let dropShadowEl = null;
+  let dropPostureLabel = null;
   let stackTopZoneEl = null;
 
   if (isCustomCabMini) {
@@ -19372,6 +19509,7 @@ function openMiniElevationPopup(rawHost, opts = {}) {
   popup._clearShadow = () => {
     miniSnapLayer.remove();
     if (dropShadowEl) { dropShadowEl.remove(); dropShadowEl = null; }
+    if (dropPostureLabel) { dropPostureLabel.remove(); dropPostureLabel = null; }
     layerRefs.forEach(r => r.layerBox.classList.remove('mini-layer-hover'));
     cabTargetRefs.forEach(r => r.el.classList.remove('mini-layer-hover'));
     if (stackTopZoneEl) stackTopZoneEl.classList.remove('mini-layer-hover');
@@ -19394,6 +19532,10 @@ function openMiniElevationPopup(rawHost, opts = {}) {
         return { level: cabKey, targetHost: host, fit: { ok: true } };
       }
       const fit = checkComponentFitInLevel(space, activeDragComp, host, cabKey, 'auto');
+      if (fit.placementLay) {
+        dropShadowEl = el('span', elevationPlacementBadge(fit, ''), 'mini-posture-preview');
+        ref.el.append(dropShadowEl);
+      }
       return { level: cabKey, targetHost: host, pos: fit.pos || { x: 0, y: 0 }, fit };
     }
     const topEl = stackTopZoneEl ? under?.closest('.mini-stack-top-drop') : null;
@@ -19415,13 +19557,13 @@ function openMiniElevationPopup(rawHost, opts = {}) {
     const eff = getComponentEffectiveDimensions(space, activeDragComp);
     const relX = bRect.width > 0 ? Math.max(0, Math.min(1, (clientX - bRect.left) / bRect.width)) : 0;
     const rawX = relX * hostW - eff.w / 2;
-    const fitAt = (pos, exactPos) => checkComponentFitInLevel(
-      space, activeDragComp, ref.section, ref.localLevel, 'auto', pos, { exactPos }
+    const fitAt = (pos, exactPos, keepLay = false) => checkComponentFitInLevel(
+      space, activeDragComp, ref.section, ref.localLevel, 'auto', pos, { exactPos, keepLay, centeredPlacement: true }
     );
     const snapOn = roomSnapEnabled();
     const pose = snapOn && snapRoomPlacement({ x: rawX, y: 0, w: eff.w, h: 1 },
       hostDragReferences(space, ref.section, ref.localLevel, activeDragComp.id, true), candidate => {
-        const check = fitAt(candidate, true);
+        const check = fitAt(candidate, true, true);
         return isFitAtSnapPosition(check, candidate);
       }, { x: bRect.width / hostW, y: ref.lvPx }, false);
     const guided = Boolean(pose?.guides.length);
@@ -19430,19 +19572,26 @@ function openMiniElevationPopup(rawHost, opts = {}) {
 
     ref.layerBox.classList.add('mini-layer-hover');
     dropShadowEl = el('div', '', 'mini-drop-shadow' + (!(fit.ok || fit.canOverride) ? ' invalid' : (fit.warn === 'tilt' ? ' warn' : '')));
-    const shadowX = (fit.ok || fit.canOverride) && fit.pos ? fit.pos.x : Math.max(0, Math.min(hostW - eff.w, rawX));
-    const shadowH = Math.max(12, Math.round((eff.h / Math.max(1, ref.lvH)) * ref.lvPx));
+    const shadowDim = fit.placementLay
+      ? getComponentEffectiveDimensions(space, { ...activeDragComp, lay: fit.placementLay })
+      : eff;
+    if (fit.placementLay) {
+      dropPostureLabel = el('span', elevationPlacementBadge(fit, ''), 'mini-posture-preview');
+      ref.layerBox.append(dropPostureLabel);
+    }
+    const shadowX = (fit.ok || fit.canOverride) && fit.pos ? fit.pos.x : Math.max(0, Math.min(hostW - shadowDim.w, rawX));
+    const shadowH = Math.max(12, Math.round((shadowDim.h / Math.max(1, ref.lvH)) * ref.lvPx));
     let bottomPx = 0;
     if ((fit.ok || fit.canOverride) && fit.stacked && fit.stackTarget) {
       bottomPx = Math.round((fit.stackTarget.totalH / Math.max(1, ref.lvH)) * ref.lvPx);
     }
     dropShadowEl.style.left = `${(Math.max(0, shadowX) / hostW) * 100}%`;
-    dropShadowEl.style.width = `${Math.min(100, (eff.w / hostW) * 100)}%`;
+    dropShadowEl.style.width = `${Math.min(100, (shadowDim.w / hostW) * 100)}%`;
     dropShadowEl.style.bottom = `${bottomPx}px`;
     dropShadowEl.style.height = `${Math.min(ref.lvPx - bottomPx, shadowH)}px`;
     ref.bodyEl.append(dropShadowEl, miniSnapLayer);
-    drawRoomSnapGuides(miniSnapLayer, guided && fit.ok ? pose : null, hostW, 1, 1);
-    return { level: ref.localLevel, globalLevel: lvl, targetHost: ref.section, pos: fit.pos || { x: rawX, y: 0 }, fit, exactPos };
+    drawRoomSnapGuides(miniSnapLayer, guided && fit.ok && !fit.placementLay ? pose : null, hostW, 1, 1);
+    return { level: ref.localLevel, globalLevel: lvl, targetHost: ref.section, pos: fit.pos || { x: rawX, y: 0 }, fit, exactPos: exactPos || Boolean(fit.placementLay && fit.pos) };
   };
 
   popup._host = host;
@@ -19780,7 +19929,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
       const attemptMini = (allowOv = false) => {
         const undo = captureUndoSnapshot(`移動「${label}」`);
         const res = moveAnyComponentToSlot(space, comp, targetMiniHost.id, miniDrop.level, 'auto', miniDrop.pos,
-          { allowFitOverride: allowOv, exactPos: miniDrop.exactPos });
+          { allowFitOverride: allowOv, exactPos: miniDrop.exactPos, placementLay: miniDrop.fit.placementLay });
         if (res.ok) commitUndoSnapshot(undo);
         return res;
       };
@@ -19852,7 +20001,7 @@ function startComponentFloatingDrag(comp, isBox, startEvent, opts = {}) {
         render();
         showPlacementToast(`已將「${label}」放進「${hostCand.name}」${res.level ? `第 ${res.level} 層` : ''}`, res);
       };
-      const attemptHost = (allowOv = false) => moveAnyComponentToSlot(space, comp, hostCand.id, best.level, best.slot, best.pos || { x: desiredX, y: 0 }, { allowFitOverride: allowOv });
+      const attemptHost = (allowOv = false) => withPlacementLayUndo(comp, () => moveAnyComponentToSlot(space, comp, hostCand.id, best.level, best.slot, best.pos || { x: desiredX, y: 0 }, { allowFitOverride: allowOv, placementLay: best.placementLay }));
       const res = attemptHost(false);
       if (res.ok) { finishHost(res); return; }
       if (res.canOverride) {
@@ -20096,6 +20245,102 @@ function rotateComponentToAngle(space, comp, isBox, targetAngle, opts = {}) {
   return false;
 }
 
+function toggleComponentLay(space, comp, onRefresh) {
+  if (!canLayComponent(comp)) return false;
+  const standingUp = getComponentLay(comp) !== 'none';
+  const verb = standingUp ? '立起' : '躺下';
+  const poses = standingUp ? ['none'] : ['w', 'd'];
+  const loc = getComponentSlotLocation(comp);
+  const host = loc.componentId ? getComponent(space, loc.componentId) : null;
+  const level = loc.colId ? loc : loc.level;
+  const pos = getComponentPosition(comp);
+  const room = !host && space.rooms.find(r => r.id === getFurnitureRoomId(space, comp));
+  let result;
+
+  if (host) {
+    const slot = loc.slot === 'floor' ? 'floor' : 'auto';
+    for (const atOriginalPosition of pos ? [true, false] : [false]) {
+      for (const lay of poses) {
+        const fit = checkComponentFitInLevel(space, comp, host, level, slot, atOriginalPosition ? pos : null, {
+          exactPos: atOriginalPosition, placementLay: lay
+        });
+        if (!fit.ok || (atOriginalPosition && fit.pos &&
+            (Math.abs(fit.pos.x - pos.x) > ROOM_GRID_EPS || Math.abs(fit.pos.y - pos.y) > ROOM_GRID_EPS))) continue;
+        result = { lay, pos: fit.pos, stackOrder: fit.stackOrder };
+        break;
+      }
+      if (result) break;
+    }
+  } else if (room && !comp.stackOn && comp.parent?.type !== 'stack') {
+    const cellCm = getSpaceCellCm(space);
+    const cols = room.cols || room.w || 12;
+    const rows = room.rows || room.h || 12;
+    const rects = getRoomLocalRects(room, cols, rows);
+    const peers = getRoomFloorComponents(space, room.id, comp.id);
+    const raw = getRawComponentDimensions(space, comp);
+    for (const lay of poses) {
+      const candidate = { ...comp, lay };
+      const eff = getRotatedDimensions(applyLayToDimensions(raw, lay), comp.rotation || 0, false);
+      const w = cmToGridCells(eff.w || cellCm, cellCm);
+      const h = cmToGridCells(eff.d || cellCm, cellCm);
+      const rect = { x: comp.x, y: comp.y, w, h };
+      const ceiling = checkCeilingFit(getFurnitureMountHeight(comp, space), eff.h, getRoomCeilingCm(space, room));
+      if (ceiling.ok && canPlaceFurnitureInRoom(peers, comp.id, rect, rects, cols, rows, { space, item: candidate })) {
+        result = { lay, w, h };
+        // Legacy furniture may derive its original dimensions from its grid footprint.
+        if (!isBoxComponent(comp) && !(comp.size?.w > 0 && comp.size?.d > 0)) result.rawSize = raw;
+        break;
+      }
+    }
+  } else if (isComponentInInbox(comp)) {
+    result = { lay: poses[0] };
+  }
+
+  if (!result) {
+    showToast(host ? `這格高度不夠，無法${verb}` : `目前位置空間不足，無法${verb}`, true);
+    return false;
+  }
+  pushUndoSnapshot(`${verb}「${comp.code || comp.name}」`);
+  comp.lay = result.lay;
+  if (host) {
+    if (result.pos && comp.parent?.type === 'slot') {
+      comp.parent.pos = result.pos;
+      if (Number.isInteger(result.stackOrder)) comp.parent.stackOrder = result.stackOrder;
+    }
+    if (comp.parent) delete comp.parent.fitOverride;
+    if (loc.slot === 'floor') syncStackFootprint(space, host);
+    else syncLevelDerivedLanes(space, host.id, level);
+  } else if (result.w !== undefined) {
+    if (result.rawSize) comp.size = result.rawSize;
+    Object.assign(comp, { w: result.w, h: result.h });
+    syncFurnitureStackAlignment(space, comp);
+  }
+  saveState();
+  render();
+  onRefresh?.();
+  showToast(`已將「${comp.code || comp.name}」${verb}`, {
+    actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot()
+  });
+  return true;
+}
+
+function createComponentLayButton(space, comp, onRefresh) {
+  const btn = el('button', getComponentLay(comp) === 'none' ? '⤵ 躺下' : '⤴ 立起');
+  btn.type = 'button';
+  btn.addEventListener('pointerdown', e => e.stopPropagation());
+  btn.onclick = e => {
+    e.stopPropagation();
+    toggleComponentLay(space, comp, onRefresh);
+  };
+  return btn;
+}
+
+function createComponentPostureRow(space, comp, onRefresh) {
+  const row = el('div', '', 'btn-row');
+  row.append(el('span', `姿勢：${componentPostureLabel(comp)}`), createComponentLayButton(space, comp, onRefresh));
+  return row;
+}
+
 function createRotationControls(space, comp, isBox, opts = {}) {
   const wrap = el('div', '', 'rot-ctrl-group');
   const curRot = normalizeRotation(comp?.rotation);
@@ -20147,6 +20392,7 @@ function createRotationControls(space, comp, isBox, opts = {}) {
   };
 
   wrap.append(rot90Btn, minus15Btn, angleWrap, plus15Btn);
+  if (canLayComponent(comp) && opts.includeLay !== false) wrap.append(createComponentLayButton(space, comp));
   return wrap;
 }
 
@@ -20423,7 +20669,7 @@ function showLongQuickMenu(space, comp, isBox, anchor) {
     btns.append(pullBtn);
   }
 
-  btns.append(createRotationControls(space, comp, isBox));
+  btns.append(createRotationControls(space, comp, isBox, { includeLay: false }));
 
   if (inSlot || isBox || canBeNestedFurniture(comp)) {
     const layerBtn = el('button', '↕️ 換層');
@@ -20903,7 +21149,10 @@ function syncDualCardIconsAndLabels(scopeRoot = null) {
       const maxBoxH = isLong ? (cardW >= cardH ? cardH * stripMaxRatio : cardH * 0.30) : (cardH * iconScaleRatio);
 
       if (frame) {
-        const sz = applySpriteAspectSizeInFrame(frame.firstElementChild, maxBoxW, maxBoxH, cardW, cardH, dp.iconAlign);
+        const laid = frame.classList.contains('dual-elev-laid');
+        const sz = laid
+          ? applySpriteAspectSizeInFrame(frame.firstElementChild, maxBoxH, maxBoxW, cardH, cardW, 'center')
+          : applySpriteAspectSizeInFrame(frame.firstElementChild, maxBoxW, maxBoxH, cardW, cardH, dp.iconAlign);
         frame.style.width = `${sz.w}px`;
         frame.style.height = `${sz.h}px`;
       }
@@ -21079,6 +21328,9 @@ function updateDualSelectionBar(space) {
     el('span', `${entry.isBox ? comp.code + ' ' + comp.name : comp.name} · ${levelLabel}（左 ${formatCmValue(pos.x)} / 前後 ${formatCmValue(pos.y)} cm）`)
   );
   const acts = el('div', '', 'dual-selection-actions');
+  if (canLayComponent(comp) && state.prefs.roomToolbarDocked !== true) {
+    acts.append(createComponentLayButton(space, comp));
+  }
   const clearBtn = el('button', '✕');
   clearBtn.type = 'button';
   clearBtn.id = 'btn-dual-clear-select';
@@ -21137,7 +21389,8 @@ function syncTopViewLiveDrag(space, rawHost, dragComp, evalRes) {
   }
   const hostW = Number(board.dataset.hostW) || 1;
   const hostD = Number(board.dataset.hostD) || 1;
-  const eff = getComponentEffectiveDimensions(space, dragComp);
+  const preview = evalRes.fit?.placementLay ? { ...dragComp, lay: evalRes.fit.placementLay } : dragComp;
+  const eff = getComponentEffectiveDimensions(space, preview);
   const basePos = evalRes.fit?.pos || evalRes.desiredPos || getComponentPosition(dragComp) || { x: 0, y: 0 };
   let px = Number(basePos.x) || 0;
   const py = Number(basePos.y) || 0;
@@ -21514,18 +21767,13 @@ function renderHostTopViewPanel(space, room, rawHost) {
         const updateGhost = (desGlobalX, desY, scale) => {
           const desiredLocalX = Math.max(0, Math.min(Math.max(0, dragColW - dragEff.w), desGlobalX - dragColOffsetX));
           const raw = { x: desiredLocalX, y: desY, w: dragEff.w, h: dragEff.d };
-          const fitAt = (pos, exactPos) => resolvePlacementOnLevel(space, dragSection, dragCabOrLvKey, {
-            ...dragRawDim,
-            rotation: dragTarget.rotation || 0,
-            stackable: isStackableComponent(dragTarget),
-            noCollide: isNoCollideComponent(dragTarget),
-            presetId: dragTarget.presetId || null,
-            kind: dragTarget.kind,
-            exactPos
-          }, pos, dragTarget.id);
+          const fitAt = (pos, exactPos, keepLay = false) =>
+            checkComponentFitInLevel(space, dragTarget, dragSection, dragCabOrLvKey, 'auto', pos, {
+              exactPos, keepLay, centeredPlacement: true
+            });
           const snapOn = roomSnapEnabled();
           const pose = snapOn && snapRoomPlacement(raw, snapRefs, candidate => {
-            const check = fitAt(candidate, true);
+            const check = fitAt(candidate, true, true);
             return isFitAtSnapPosition(check, candidate);
           }, scale, false);
           const guided = Boolean(pose?.guides.length);
@@ -21537,7 +21785,8 @@ function renderHostTopViewPanel(space, room, rawHost) {
           lastDrop = {
             x: resolvedGlobalX,
             y: resolvedY,
-            exactPos,
+            exactPos: exactPos || Boolean(fit.placementLay && fit.pos),
+            placementLay: fit.placementLay,
             localX: resolvedLocalX,
             ok: fit.ok,
             pushed: Boolean(fit.pushed),
@@ -21559,9 +21808,11 @@ function renderHostTopViewPanel(space, room, rawHost) {
           ghostEl.className = 'zoom-drag-ghost' + (fit.ok || fit.canOverride ? (fit.stacked ? ' stacked' : '') : ' invalid');
           ghostEl.style.left = `${(lastDrop.x / hostW) * 100}%`;
           ghostEl.style.top = `${(lastDrop.y / hostD) * 100}%`;
-          ghostEl.style.width = `${(dragEff.w / hostW) * 100}%`;
-          ghostEl.style.height = `${(dragEff.d / hostD) * 100}%`;
-          ghostEl.textContent = fit.ok
+          const ghostDim = fit.placementLay
+            ? getComponentEffectiveDimensions(space, { ...dragTarget, lay: fit.placementLay }) : dragEff;
+          ghostEl.style.width = `${(ghostDim.w / hostW) * 100}%`;
+          ghostEl.style.height = `${(ghostDim.d / hostD) * 100}%`;
+          ghostEl.textContent = fit.placementLay ? elevationPlacementBadge(fit, '') : fit.ok
             ? (fit.stacked ? '疊放' : (fit.pushed ? `避重疊 ${lastDrop.x},${lastDrop.y}` : `${lastDrop.x},${lastDrop.y}`))
             : (fit.canOverride ? '≈ 確認放' : '放不下');
 
@@ -21665,7 +21916,7 @@ function renderHostTopViewPanel(space, room, rawHost) {
               );
               return;
             }
-            if (!lastDrop.stackedFurniture &&
+            if (!lastDrop.stackedFurniture && !lastDrop.placementLay &&
                 Math.abs(lastDrop.x - dragStartGlobalPos.x) < 0.1 &&
                 Math.abs(lastDrop.y - dragStartGlobalPos.y) < 0.1) {
               cleanup(true);
@@ -21674,7 +21925,7 @@ function renderHostTopViewPanel(space, room, rawHost) {
             const preSnap = captureUndoSnapshot(`調整「${dragTarget.code || dragTarget.name}」位置`);
             const attemptTopDrop = (allowOv = false) => (lastDrop.stackedFurniture && lastDrop.stackTargetFurn)
               ? stackFurnitureOn(space, dragTarget, lastDrop.stackTargetFurn, { allowFitOverride: allowOv })
-              : moveAnyComponentToSlot(space, dragTarget, dragSection.id, dragCabOrLvKey, 'auto', { x: lastDrop.localX, y: lastDrop.y }, { allowFitOverride: allowOv, exactPos: lastDrop.exactPos });
+              : moveAnyComponentToSlot(space, dragTarget, dragSection.id, dragCabOrLvKey, 'auto', { x: lastDrop.localX, y: lastDrop.y }, { allowFitOverride: allowOv, exactPos: lastDrop.exactPos, placementLay: lastDrop.placementLay });
             const res = attemptTopDrop(false);
             if (res.ok) {
               commitUndoSnapshot(preSnap);
@@ -21687,7 +21938,7 @@ function renderHostTopViewPanel(space, room, rawHost) {
                 : (lastDrop.pushed
                   ? `已避開同格重疊，移至 ${lastDrop.x},${lastDrop.y}`
                   : `已調整「${dragTarget.code || dragTarget.name}」位置`);
-              showToast(moveMsg, {
+              showToast(moveMsg + placementLaySuffix(res), {
                 variant: 'success',
                 actionLabel: '復原',
                 onAction: () => popAndRestoreUndoSnapshot()
@@ -22204,10 +22455,11 @@ function buildFurnDraftFromPickerState(picker, space, room) {
       ...(spec.categoryPath?.length ? { category: spec.categoryPath[0] } : {})
     };
   }
-  const w = Math.max(10, Number(picker.w) || Number(item.w) || 80);
-  const d = Math.max(2, Number(picker.d) || Number(item.d) || 35);
-  const h = Math.max(10, Number(picker.h) || Number(item.h) || 180);
   const kind = item.kind || 'shelf';
+  const small = kind === 'device' || kind === 'bookpile';
+  const w = Math.max(small ? 1 : 10, Number(picker.w) || Number(item.w) || 80);
+  const d = Math.max(small ? 1 : 2, Number(picker.d) || Number(item.d) || 35);
+  const h = Math.max(small ? 1 : 10, Number(picker.h) || Number(item.h) || 180);
   const count = Math.max(1, Math.min(12, Number(picker.count) || Number(item.layers) || 4));
   const door = picker.door || item.door || 'none';
   const baseName = (picker.name || '').trim() || item.defaultName || item.title || '家具';
@@ -22365,7 +22617,7 @@ function finishFurnPickerPlacement(space, room, draft, targetHost) {
   const undoAction = { actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot() };
   if (res.ok) {
     const where = describeHostDropLevel(host, res.targetKey || res.level);
-    showToast(`已放進 ${host.name}${where}`, undoAction);
+    showToast(`已放進 ${host.name}${where}${placementLaySuffix(res)}`, undoAction);
     byId('rack-panel')?.querySelector('.box-chip.highlighted, .furn-chip.highlighted')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   } else {
@@ -22764,10 +23016,11 @@ function renderFurnPickerView(root) {
         wrap.append(lbl, inp);
         return wrap;
       };
+      const small = item.boxPreset || item.kind === 'device' || item.kind === 'bookpile';
       dimGrid.append(
-        makeDimField('picker-dim-w', '寬 ↔ cm', picker.w, item.boxPreset ? 1 : 10, 400, v => { picker.w = v; }),
-        makeDimField('picker-dim-d', '深 cm', picker.d, item.boxPreset ? 1 : 2, 300, v => { picker.d = v; }),
-        makeDimField('picker-dim-h', '高 ↕ cm', picker.h, item.boxPreset ? 1 : 10, 300, v => { picker.h = v; })
+        makeDimField('picker-dim-w', '寬 ↔ cm', picker.w, small ? 1 : 10, 400, v => { picker.w = v; }),
+        makeDimField('picker-dim-d', '深 cm', picker.d, small ? 1 : 2, 300, v => { picker.d = v; }),
+        makeDimField('picker-dim-h', '高 ↕ cm', picker.h, small ? 1 : 10, 300, v => { picker.h = v; })
       );
       confirmBox.append(dimGrid);
     }
@@ -23271,13 +23524,16 @@ function buildRoomSelectionBannerElement(space, selected, isChild = false) {
   mainSpan.append(
     renderIcon(isGroup ? (target.iconRef || { src: 'furn2', index: 9 }) : resolveHostDisplayIconRef(space, target), 20),
     el('span', fullName, 'room-selection-banner-name'),
-    el('span', dim, 'badge')
+    el('span', dim + (!isGroup && getComponentLay(target) !== 'none' ? '（橫躺）' : ''), 'badge')
   );
   const acts = el('div', '', 'room-selection-banner-actions');
   const openBtn = el('button', isGroup ? '開櫃牆' : '打開', 'btn-primary');
   openBtn.type = 'button';
   openBtn.onclick = () => openRoomMapTarget(space, selected, isChild);
   acts.append(openBtn);
+  if (!isGroup && canLayComponent(target) && state.prefs.roomToolbarDocked !== true) {
+    acts.append(createComponentLayButton(space, target));
+  }
   const clearBannerBtn = el('button', '✕');
   clearBannerBtn.type = 'button';
   clearBannerBtn.setAttribute('aria-label', '取消選取');
@@ -23975,7 +24231,7 @@ function renderRoomView(root) {
           const attemptMini = (allowOv = false) => {
             const undo = captureUndoSnapshot(`移動「${getComponentShortLabel(dragItem)}」`);
             const res = moveAnyComponentToSlot(space, dragItem, destHost.id, hover.level, 'auto', hover.pos,
-              { allowFitOverride: allowOv, exactPos: hover.exactPos });
+              { allowFitOverride: allowOv, exactPos: hover.exactPos, placementLay: hover.fit.placementLay });
             if (res.ok) commitUndoSnapshot(undo);
             return res;
           };
@@ -24014,7 +24270,7 @@ function renderRoomView(root) {
         render();
         showPlacementToast(`已將「${dragItem.code || dragItem.name}」放進「${targetItem.name}」第 ${res.level} 層`, res);
       };
-      const attemptHost = (allowOv = false) => moveAnyComponentToSlot(space, dragItem, targetItem.id, best.level, best.slot, best.pos || { x: desiredX, y: 0 }, { allowFitOverride: allowOv });
+      const attemptHost = (allowOv = false) => withPlacementLayUndo(dragItem, () => moveAnyComponentToSlot(space, dragItem, targetItem.id, best.level, best.slot, best.pos || { x: desiredX, y: 0 }, { allowFitOverride: allowOv, placementLay: best.placementLay }));
       const res = attemptHost(false);
       if (res.ok) { finishHost(res); return true; }
       if (res.canOverride) {
@@ -24044,7 +24300,7 @@ function renderRoomView(root) {
           render();
           showPlacementToast(`已將 ${dragItem.code} 併入「${targetItem.name}」第 ${res.level} 層`, res);
         };
-        const attemptBox = (allowOv = false) => moveBoxToSlot(space, dragItem, targetItem.id, best.level, best.slot, best.pos || null, { allowFitOverride: allowOv });
+        const attemptBox = (allowOv = false) => withPlacementLayUndo(dragItem, () => moveBoxToSlot(space, dragItem, targetItem.id, best.level, best.slot, best.pos || null, { allowFitOverride: allowOv, placementLay: best.placementLay }));
         const res = attemptBox(false);
         if (res.ok) { finishBox(res); return; }
         if (res.canOverride) {
@@ -24277,7 +24533,7 @@ function renderRoomView(root) {
         if (!simComp) return;
         const rot90 = isQuarterTurn(simComp.rotation);
         const oldW = getStackSectionDimensions(space, f).w;
-        const oldH = Number(simComp.size.h) || 0;
+        const oldH = getStackSectionDimensions(space, f).h;
         const nextW = rect[rot90 ? 'h' : 'w'] === f[rot90 ? 'h' : 'w'] ? oldW
           : Number(formatCmValue((rot90 ? rect.h : rect.w) * cellCm));
         const nextD = rect[rot90 ? 'w' : 'h'] === f[rot90 ? 'w' : 'h'] ? getStackSectionDimensions(space, f).d
@@ -24286,8 +24542,7 @@ function renderRoomView(root) {
         simComp.y = rect.y;
         simComp.w = cmToGridCells(rot90 ? nextD : nextW, cellCm);
         simComp.h = cmToGridCells(rot90 ? nextW : nextD, cellCm);
-        simComp.size.w = nextW;
-        simComp.size.d = nextD;
+        simComp.size = applyLayToDimensions({ ...simComp.size, w: nextW, d: nextD, h: oldH }, getComponentLay(simComp));
         if (!isBoxComponent(simComp)) {
           simComp.approxSize = true;
           if (simComp.layout && Array.isArray(simComp.layout.columns) && Math.abs(nextW - oldW) > 1e-6) {
@@ -24783,11 +25038,11 @@ function placeComponentInFirstFit(space, comp, host, opts = {}) {
   if (!isBoxComponent(comp)) return mergeFurnitureInto(space, comp, host, null, opts);
   const best = findFirstFitSlotForBox(space, comp, host);
   if (!best.ok && !(opts.allowFitOverride && best.canOverride)) return best;
-  return moveBoxToSlot(space, comp, host.id, best.level, best.slot, best.pos, opts);
+  return moveBoxToSlot(space, comp, host.id, best.level, best.slot, best.pos, { ...opts, placementLay: best.placementLay });
 }
 
 function commitElevationContainerDrop(space, entry, drop, isItem = false) {
-  const { host, level, pos, exactPos } = drop;
+  const { host, level, pos, exactPos, fit } = drop;
   const name = entry.code || entry.name;
   const attempt = (allowFitOverride = false) => {
     const undo = captureUndoSnapshot(`移動「${name}」`);
@@ -24795,13 +25050,13 @@ function commitElevationContainerDrop(space, entry, drop, isItem = false) {
       ? moveItemToTarget(space, entry, { containerId: host.id, level: level ?? 1 })
       : level == null
         ? placeComponentInFirstFit(space, entry, host, { allowFitOverride })
-        : moveAnyComponentToSlot(space, entry, host.id, level, 'auto', pos, { allowFitOverride, exactPos });
+        : moveAnyComponentToSlot(space, entry, host.id, level, 'auto', pos, { allowFitOverride, exactPos, placementLay: fit?.placementLay });
     if (res.ok) {
       commitUndoSnapshot(undo);
       saveState();
       render();
       const where = describeHostDropLevel(host, res.targetKey || res.cab || res.level || level, space);
-      showPlacementToast(`已將「${name}」放進「${host.code || host.name}」${where}`, res);
+      showPlacementToast(`已將「${name}」放進「${host.code || host.name}」${where}`, { ...res, undoPlacement: true });
     }
     return res;
   };
@@ -24904,11 +25159,11 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
         const bounds = cell.closest('.elev-level, .cabinet-drawer-face') || cell;
         const x = isItem ? null : computeElevationDropPosX(space, ev, bounds, host, getComponentEffectiveDimensions(space, dragComp).w);
         const pos = x === null ? null : { x, y: 0 };
-        const fit = isItem ? { ok: true } : checkComponentFitInLevel(space, dragComp, host, level, 'auto', pos);
+        const fit = isItem ? { ok: true } : checkComponentFitInLevel(space, dragComp, host, level, 'auto', pos, { centeredPlacement: true });
         return {
-          drop: { host, level, pos },
+          drop: { host, level, pos: fit.placementLay ? (fit.pos || pos) : pos, fit, exactPos: Boolean(fit.placementLay && fit.pos) },
           inContainerHoverArea,
-          evalRes: { mode: 'place', fit, levelEl: bounds, badgeText: describeElevationTargetTag(host, level) }
+          evalRes: { mode: 'place', fit, levelEl: bounds, badgeText: fit.placementLay ? elevationPlacementBadge(fit, '') : describeElevationTargetTag(host, level) }
         };
       }
       if (specialEl || targetSlotEl || targetLevelEl) {
@@ -24984,7 +25239,9 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
       if (previewChip) {
         const previewHost = targetChip ? host : mini._host;
         const level = targetChip ? hit.drop.level : null;
-        const badgeText = `放進 ${previewHost.code || previewHost.name}${describeHostDropLevel(previewHost, level, space)}`;
+        const badgeText = hit.drop?.fit?.placementLay
+          ? elevationPlacementBadge(hit.drop.fit, '')
+          : `放進 ${previewHost.code || previewHost.name}${describeHostDropLevel(previewHost, level, space)}`;
         ghostLabel.hidden = false;
         ghostLabel.textContent = badgeText;
         applyElevDropHover({ mode: 'contain', fit: { ok: true }, targetRack: previewHost, badgeText }, null, previewChip);
@@ -25087,7 +25344,7 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   applyDisplayToneToEl(chip, tone);
   chip.style.height = `${boxPx}px`;
   chip.style.width = `${widthPct.toFixed(3)}%`;
-  chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${rot ? ` · ${rot}°` : ''} · ${itemCount} 件${bNoCollide ? ' · 不檢查碰撞' : ''}${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}）`;
+  chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${getComponentLay(box) === 'none' ? '' : '（橫躺）'}${rot ? ` · ${rot}°` : ''} · ${itemCount} 件${bNoCollide ? ' · 不檢查碰撞' : ''}${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}）`;
   chip.setAttribute('aria-label', `${box.code} ${box.name}，${itemCount} 件`);
 
   if (ui.highlightBoxId === box.id) chip.classList.add('highlighted');
@@ -25191,7 +25448,7 @@ function renderElevationFurnChip(space, rack, childFurn, slotW, shelfD, levelH, 
   chip.style.width = `${widthPct.toFixed(3)}%`;
   const noteStr = childFurn.note ? ` · ${childFurn.note}` : '';
   const unitTxt = isBookpile ? '本' : '件';
-  chip.title = `${childFurn.name}（${formatCmValue(childDim.w)}×${formatCmValue(childDim.d)}×${formatCmValue(childDim.h)} cm${rot ? ` · ${rot}°` : ''}${isDevice ? '' : ` · 內含 ${innerCount} ${unitTxt}`}${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}${noteStr}）`;
+  chip.title = `${childFurn.name}（${formatCmValue(childDim.w)}×${formatCmValue(childDim.d)}×${formatCmValue(childDim.h)} cm${getComponentLay(childFurn) === 'none' ? '' : '（橫躺）'}${rot ? ` · ${rot}°` : ''}${isDevice ? '' : ` · 內含 ${innerCount} ${unitTxt}`}${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}${noteStr}）`;
   chip.setAttribute('aria-label', isDevice ? `${childFurn.name}，器材` : (isBookpile ? `${childFurn.name}，${childBooks} 本書，點選打開書櫃` : `${childFurn.name}，內含 ${innerCount} 件，點選打開立面圖`));
 
   const hlSet = new Set(Array.isArray(ui.highlightChainIds) ? ui.highlightChainIds : []);
@@ -25296,8 +25553,11 @@ function openNestedFurnDialog(furn) {
     if (curFurn && byId('nested-furn-dialog').open) openNestedFurnDialog(curFurn);
   }));
   body.append(
-    el('p', `位置：${locText || '未知'}（${formatFurnitureDimensions(rawDim)} cm · 目前方向 ${rot}°${rot !== 0 && rot !== 180 ? `，佔寬 ${formatCmValue(effDim.w)}×深 ${formatCmValue(effDim.d)} cm` : ''}）`, 'muted')
+    el('p', `位置：${locText || '未知'}（${formatFurnitureDimensions(rawDim)} cm${getComponentLay(furn) === 'none' ? '' : '（橫躺）'} · 目前方向 ${rot}°${rot !== 0 && rot !== 180 ? `，佔寬 ${formatCmValue(effDim.w)}×深 ${formatCmValue(effDim.d)} cm` : ''}）`, 'muted')
   );
+  if (canLayComponent(furn)) body.append(createComponentPostureRow(space, furn, () => {
+    if (byId('nested-furn-dialog').open) openNestedFurnDialog(furn);
+  }));
   if (kind === 'chair') {
     const preview = el('div', '', 'furn-confirm-preview');
     preview.append(createFurnitureFrontSvg(furn, { showDimCallouts: true }));
@@ -25373,6 +25633,7 @@ function openNestedFurnDialog(furn) {
   actions.append(editBtn);
 
   actions.append(createRotationControls(space, furn, false, {
+    includeLay: false,
     onAfterRotate: () => {
       if (byId('nested-furn-dialog').open) openNestedFurnDialog(furn);
     }
@@ -25842,16 +26103,10 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
     const rawDim = getBoxDimensions(movingBox);
     const fit = isAlreadySolo
       ? { ok: false, reason: '箱子已在獨立欄中' }
-      : fitsInLevel(space, rack, levelNum, {
-          ...rawDim,
-          rotation: movingBox.rotation || 0,
-          stackable: isStackableComponent(movingBox),
-          presetId: movingBox.presetId || null,
-          kind: movingBox.kind
-        }, 'new', movingBox.id);
+      : checkComponentFitInLevel(space, movingBox, rack, levelNum, 'new');
     const cls = fit.ok ? (fit.warn === 'tilt' ? 'drop-warn' : 'drop-valid') : (fit.canOverride ? 'drop-valid' : 'drop-invalid');
     bgDrop.classList.add(cls);
-    bgDrop.dataset.dropAction = fit.ok ? (fit.warn === 'tilt' ? '放入·要斜放' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下');
+    bgDrop.dataset.dropAction = elevationPlacementBadge(fit, fit.ok ? (fit.warn === 'tilt' ? '放入·要斜放' : '放入') : (fit.canOverride ? '≈ 放入' : '放不下'));
     bgDrop.onclick = ev => {
       const boxDim = getRotatedDimensions(rawDim, normalizeRotation(movingBox.rotation));
       const tapX = sortedLanes.length > 0 ? computeElevationDropPosX(space, ev, slots, rack, boxDim.w) : null;
@@ -25863,7 +26118,13 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
         const where = levelRefIsCab ? levelDisplayWhere : `${levelDisplayWhere} ${getShelfSlotLabel(rack, res.slot, levelNum)}`;
         showPlacementToast(`已將 ${movingBox.code} 移至${where}`, res);
       };
-      const attemptNewLane = (allowOv = false) => moveBoxToSlot(space, movingBox, rack.id, levelNum, desiredPos ? 'auto' : 'new', desiredPos, { allowFitOverride: allowOv });
+      const attemptNewLane = (allowOv = false) => withPlacementLayUndo(movingBox, () => {
+        const slot = desiredPos ? 'auto' : 'new';
+        const preview = checkComponentFitInLevel(space, movingBox, rack, levelNum, slot, desiredPos, { centeredPlacement: true });
+        return moveBoxToSlot(space, movingBox, rack.id, levelNum, slot, preview.placementLay ? preview.pos : desiredPos, {
+          allowFitOverride: allowOv, placementLay: preview.placementLay, exactPos: Boolean(preview.placementLay && preview.pos)
+        });
+      });
       const res = attemptNewLane(false);
       if (res.ok) { finishNewLane(res); return; }
       if (res.canOverride) {
@@ -25933,22 +26194,14 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
         : Number(mLoc.level) === Number(levelNum);
       const isOwnSolo = mLoc.componentId === rack.id && sameTargetLevel &&
         lane.items.length === 1 && lane.items[0]?.id === movingBox.id;
-      const rawDim = getBoxDimensions(movingBox);
       const fit = isOwnSolo
         ? { ok: false, noMove: true, reason: '箱子已在這一欄' }
-        : fitsInLevel(space, rack, levelNum, {
-            ...rawDim,
-            rotation: movingBox.rotation || 0,
-            stackable: isStackableComponent(movingBox),
-            presetId: movingBox.presetId || null,
-            kind: movingBox.kind,
-            targetCompId: lane.items[0]?.id || null
-          }, colKey, movingBox.id);
+        : checkComponentFitInLevel(space, movingBox, rack, levelNum, colKey, null, { targetCompId: lane.items[0]?.id });
       const cls = fit.ok ? (fit.warn === 'tilt' ? 'drop-warn' : 'drop-valid') : (fit.canOverride ? 'drop-valid' : 'drop-invalid');
       slotEl.classList.add(cls);
-      slotEl.dataset.dropAction = fit.ok
+      slotEl.dataset.dropAction = elevationPlacementBadge(fit, fit.ok
         ? (fit.warn === 'tilt' ? (fit.stacked ? '疊上去·要斜放' : '放入·要斜放') : (fit.stacked ? '疊上去' : '放入'))
-        : (fit.canOverride ? '≈ 放入' : '放不下');
+        : (fit.canOverride ? '≈ 放入' : '放不下'));
       slotEl.onclick = () => {
         const finishLaneMove = res => {
           ui.movingBoxId = null;
@@ -25957,10 +26210,10 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
           const where = levelRefIsCab ? levelDisplayWhere : `${levelDisplayWhere} ${getShelfSlotLabel(rack, res.slot, levelNum)}`;
           showPlacementToast(`已將 ${movingBox.code} 移至${where}`, res);
         };
-        const attemptLaneMove = (allowOv = false) => moveBoxToSlot(
-          space, movingBox, rack.id, levelNum, colKey, null,
-          { allowFitOverride: allowOv, targetCompId: lane.items[0]?.id || null }
-        );
+        const attemptLaneMove = (allowOv = false) => withPlacementLayUndo(movingBox, () =>
+          moveBoxToSlot(space, movingBox, rack.id, levelNum, colKey, null, {
+            allowFitOverride: allowOv, targetCompId: lane.items[0]?.id || null, placementLay: fit.placementLay
+          }));
         const res = attemptLaneMove(false);
         if (res.ok) { finishLaneMove(res); return; }
         if (res.canOverride) {
@@ -30157,8 +30410,10 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false,
             }
             if (miniDrop && miniHost) {
               if (!miniDrop.fit.ok && !miniDrop.fit.canOverride) { showToast(miniDrop.fit.reason, true); return; }
-              const attemptMini = (allowOv = false) => moveAnyComponentToSlot(space, entry, miniHost.id, miniDrop.level, 'auto', miniDrop.pos,
-                { allowFitOverride: allowOv, exactPos: miniDrop.exactPos });
+              const attemptMini = (allowOv = false) => withPlacementLayUndo(entry, () =>
+                moveAnyComponentToSlot(space, entry, miniHost.id, miniDrop.level, 'auto', miniDrop.pos, {
+                  allowFitOverride: allowOv, exactPos: miniDrop.exactPos, placementLay: miniDrop.fit.placementLay
+                }));
               const finishMini = res => {
                 ui.openRackId = miniHost.id;
                 saveState();
@@ -30187,7 +30442,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false,
                 if (entryType === 'box') {
                   const best = findFirstFitSlotForBox(space, entry, target);
                   if (!best.ok && !best.canOverride) { showToast(best.reason, true); return; }
-                  const attemptBox = (allowOv = false) => moveBoxToSlot(space, entry, target.id, best.level, best.slot, best.pos || null, { allowFitOverride: allowOv });
+                  const attemptBox = (allowOv = false) => withPlacementLayUndo(entry, () => moveBoxToSlot(space, entry, target.id, best.level, best.slot, best.pos || null, { allowFitOverride: allowOv, placementLay: best.placementLay }));
                   const finishBox = res => {
                     ui.openRackId = target.id;
                     saveState();
@@ -30217,11 +30472,11 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false,
                     render();
                     showPlacementToast(`已將「${entry.name}」放入「${target.name}」第 ${res.level} 層`, res);
                   };
-                  const res = mergeFurnitureInto(space, entry, target);
+                  const res = withPlacementLayUndo(entry, () => mergeFurnitureInto(space, entry, target));
                   if (!res.ok) {
                     if (res.canOverride) {
                       promptFitOverrideConfirm(res, () => {
-                        const ovRes = mergeFurnitureInto(space, entry, target, null, { allowFitOverride: true });
+                        const ovRes = withPlacementLayUndo(entry, () => mergeFurnitureInto(space, entry, target, null, { allowFitOverride: true }));
                         if (!ovRes.ok) { showToast(ovRes.reason, true); return; }
                         finishFurn(ovRes);
                       });
@@ -30521,10 +30776,10 @@ function openInboxPlaceDialog(entryType, entryId) {
       }
       const boxHost = getComponent(space, val.slice(4));
       if (!boxHost) return;
-      const fit = canMoveFurnitureToSlot(space, entry, boxHost.id, 1, 'auto');
+      const fit = checkComponentFitInLevel(space, entry, boxHost, 1, 'auto');
       fitStatus.className = 'fit-status ' + (fit.ok ? 'ok' : (fit.canOverride ? 'warn' : 'err'));
       fitStatus.textContent = fit.ok
-        ? '✓ 此箱子放得下'
+        ? '✓ 此箱子放得下' + placementLaySuffix(fit)
         : (fit.canOverride ? `≈ ${fit.reason}（放入時可確認依實際擺放）` : `✗ ${fit.reason}`);
       return;
     }
@@ -30541,19 +30796,10 @@ function openInboxPlaceDialog(entryType, entryId) {
     const tSlot = isStack ? 'floor' : 'auto';
     const rawLvVal = levelSel.value;
     const tLevel = isStack ? null : (isBed ? 1 : (isCustomCabinetView(furn) ? rawLvVal : Number(rawLvVal)));
-    const rawDim = isBox ? getBoxDimensions(entry) : getShelfDimensions(space, entry);
-    const fit = isFurn
-      ? canMoveFurnitureToSlot(space, entry, furn.id, tLevel, tSlot)
-      : fitsInLevel(space, furn, tLevel, {
-          ...rawDim,
-          rotation: entry.rotation || 0,
-          stackable: isStackableComponent(entry),
-          presetId: entry.presetId || null,
-          kind: entry.kind
-        }, tSlot, entry.id);
+    const fit = checkComponentFitInLevel(space, entry, furn, tLevel, tSlot);
     fitStatus.className = 'fit-status ' + (fit.ok ? (fit.warn === 'tilt' ? 'warn' : 'ok') : (fit.canOverride ? 'warn' : 'err'));
     fitStatus.textContent = fit.ok
-      ? (fit.warn === 'tilt' ? `↗ 可放入，但要斜放或抬起（開口 ${formatCmValue(fit.openingH)} cm）` : '✓ 此層位放得下')
+      ? (fit.warn === 'tilt' ? `↗ 可放入，但要斜放或抬起（開口 ${formatCmValue(fit.openingH)} cm）` : '✓ 此層位放得下' + placementLaySuffix(fit))
       : (fit.canOverride ? `≈ ${fit.reason}（放入時可確認依實際擺放）` : `✗ ${fit.reason}`);
   };
 
@@ -30670,9 +30916,8 @@ function openInboxPlaceDialog(entryType, entryId) {
     const tSlot = isStack ? 'floor' : 'auto';
     const rawLv = levelSel.value;
     const tLevel = isStack ? null : ((isBed || isBoxTarget) ? 1 : (isCustomCabinetView(furn) ? rawLv : Number(rawLv)));
-    const attemptInboxSlot = (allowOv = false) => isFurn
-      ? moveFurnitureToSlot(space, entry, furn.id, tLevel, tSlot, null, { allowFitOverride: allowOv })
-      : moveBoxToSlot(space, entry, furn.id, tLevel, tSlot, null, { allowFitOverride: allowOv });
+    const attemptInboxSlot = (allowOv = false) => withPlacementLayUndo(entry, () =>
+      moveAnyComponentToSlot(space, entry, furn.id, tLevel, tSlot, null, { allowFitOverride: allowOv }));
     const finishInboxSlot = placeRes => {
       saveState();
       byId('inbox-place-dialog').close();
@@ -30982,7 +31227,10 @@ function openBoxDetail(boxId) {
   body.append(buildDetailIconRow(space, box, true, () => {
     if (byId('box-detail-dialog').open) openBoxDetail(box.id);
   }));
-  body.append(el('p', `位置：${loc.text}（${formatCmValue(dim.w)}×${formatCmValue(dim.d)}×${formatCmValue(dim.h)} cm · ${rot}°）`, 'muted'));
+  body.append(el('p', `位置：${loc.text}（${formatCmValue(dim.w)}×${formatCmValue(dim.d)}×${formatCmValue(dim.h)} cm${getComponentLay(box) === 'none' ? '' : '（橫躺）'} · ${rot}°）`, 'muted'));
+  if (canLayComponent(box)) body.append(createComponentPostureRow(space, box, () => {
+    if (byId('box-detail-dialog').open) openBoxDetail(box.id);
+  }));
   if (box.note) {
     body.append(el('p', `備註：${box.note}`, 'muted'));
   }
@@ -31228,7 +31476,8 @@ function openBoxDetail(boxId) {
 
   if (isBoxOnRoomFloor(box) || !isComponentInInbox(box)) {
     actions.append(createRotationControls(space, box, true, {
-      onAfterRotate: () => {
+      includeLay: false,
+    onAfterRotate: () => {
         if (byId('box-detail-dialog').open) openBoxDetail(box.id);
       }
     }));
@@ -31425,19 +31674,10 @@ function updateMoveBoxFitStatus() {
   const rawLvVal = byId('move-box-level').value;
   const targetLevel = isStack ? null : ((isBed || targetIsBox) ? 1 : (isCustomCabinetView(furn) ? rawLvVal : Number(rawLvVal)));
   const targetSlot = isStack ? 'floor' : 'auto';
-  const rawDim = activeMoveKind === 'furniture' ? getShelfDimensions(space, comp) : getBoxDimensions(comp);
-  const fit = activeMoveKind === 'furniture'
-    ? canMoveFurnitureToSlot(space, comp, furn.id, targetLevel, targetSlot)
-    : fitsInLevel(space, furn, targetLevel, {
-        ...rawDim,
-        rotation: comp.rotation || 0,
-        stackable: isStackableComponent(comp),
-        presetId: comp.presetId || null,
-        kind: comp.kind
-      }, targetSlot, comp.id);
+  const fit = checkComponentFitInLevel(space, comp, furn, targetLevel, targetSlot);
   fitEl.className = 'fit-status ' + (fit.ok ? (fit.warn === 'tilt' ? 'warn' : 'ok') : (fit.canOverride ? 'warn' : 'err'));
   fitEl.textContent = fit.ok
-    ? (fit.warn === 'tilt' ? `↗ 可放入，但要斜放或抬起（開口 ${formatCmValue(fit.openingH)} cm）` : '✓ 此層位放得下')
+    ? (fit.warn === 'tilt' ? `↗ 可放入，但要斜放或抬起（開口 ${formatCmValue(fit.openingH)} cm）` : '✓ 此層位放得下' + placementLaySuffix(fit))
     : (fit.canOverride ? `≈ ${fit.reason}（儲存時可確認依實際擺放）` : `✗ ${fit.reason}`);
 }
 
@@ -31463,9 +31703,8 @@ byId('move-box-form').addEventListener('submit', e => {
   const rawLvVal = byId('move-box-level').value;
   const targetLevel = isStack ? null : ((isBed || targetIsBox) ? 1 : (isCustomCabinetView(furn) ? rawLvVal : Number(rawLvVal)));
   const targetSlot = isStack ? 'floor' : 'auto';
-  const attemptMove = (allowOv = false) => activeMoveKind === 'furniture'
-    ? moveFurnitureToSlot(space, comp, furn.id, targetLevel, targetSlot, null, { allowFitOverride: allowOv })
-    : moveBoxToSlot(space, comp, furn.id, targetLevel, targetSlot, null, { allowFitOverride: allowOv });
+  const attemptMove = (allowOv = false) => withPlacementLayUndo(comp, () =>
+    moveAnyComponentToSlot(space, comp, furn.id, targetLevel, targetSlot, null, { allowFitOverride: allowOv }));
   const finishMove = moveRes => {
     ui.movingBoxId = null;
     if (getFurnitureRoomId(space, furn) === ui.roomId) ui.openRackId = furn.id;
@@ -31700,6 +31939,7 @@ function renderBookpileShelfContent(container, space, pile, isDialog = false) {
   head.append(title, actBtns);
   container.append(head);
 
+  if (canLayComponent(pile)) container.append(createComponentPostureRow(space, pile, isDialog ? () => openBookpileDialog(pile) : null));
   container.append(el('p', `位置：${locText || '未定位'}（${formatCmValue(dim.w)}×${formatCmValue(dim.d)}×${formatCmValue(dim.h)} cm）`, 'muted'));
 
   // 排序與篩選控制列
@@ -32372,7 +32612,7 @@ function openBookpileDialog(pile) {
   const body = byId('bookpile-dialog-body');
   body.replaceChildren();
   renderBookpileShelfContent(body, space, pile, true);
-  byId('bookpile-dialog').showModal();
+  if (!byId('bookpile-dialog').open) byId('bookpile-dialog').showModal();
 }
 
 let activeBookEditId = null;
@@ -34551,9 +34791,10 @@ function getSelectedFurnSpec() {
   const val = byId('furn-preset').value;
   if (val === 'custom') {
     const kind = byId('furn-custom-kind').value || 'shelf';
-    const w = Math.max(10, Number(byId('furn-custom-w').value) || 100);
+    const small = kind === 'device' || kind === 'bookpile';
+    const w = Math.max(small ? 1 : 10, Number(byId('furn-custom-w').value) || 100);
     const d = Math.max(2, Number(byId('furn-custom-d').value) || 45);
-    const h = Math.max(10, Number(byId('furn-custom-h').value) || 180);
+    const h = Math.max(small ? 1 : 10, Number(byId('furn-custom-h').value) || 180);
     const layers = Math.max(1, Math.min(8, Number(byId('furn-layers').value) || 4));
     const iconRef = cloneIconRef(furnCustomIconRef || getDefaultCustomFurnIconRef(kind));
     if (kind === 'device') {
@@ -34705,6 +34946,9 @@ function updateFurnDialogPreview() {
   byId('furn-custom-fields').hidden = !isCustom;
   if (byId('furn-cabinet-template-fields')) byId('furn-cabinet-template-fields').hidden = !isCabTpl;
   const cKind = byId('furn-custom-kind').value;
+  const small = cKind === 'device' || cKind === 'bookpile';
+  byId('furn-custom-w').min = String(small ? 1 : 10);
+  byId('furn-custom-h').min = String(small ? 1 : 10);
   byId('furn-custom-layers-wrap').hidden = cKind === 'stack' || cKind === 'desk' || cKind === 'furniture' || cKind === 'device' || cKind === 'pegboard' || cKind === 'bookpile';
   if (isCustom && !furnCustomIconUserPicked) {
     furnCustomIconRef = getDefaultCustomFurnIconRef(cKind);
@@ -35825,7 +36069,7 @@ function collectAffectedAfterEdit(space, editedIds) {
     const pos = getComponentPosition(comp);
     const targetSlot = loc.slot === 'floor' ? 'floor' : 'auto';
     const targetLevelRef = isCabHost ? (loc.colId ? loc : loc.level) : loc.level;
-    const checkFit = (allowOv = false) => checkComponentFitInLevel(space, comp, host, targetLevelRef, targetSlot, pos, { allowFitOverride: allowOv });
+    const checkFit = (allowOv = false) => checkComponentFitInLevel(space, comp, host, targetLevelRef, targetSlot, pos, { allowFitOverride: allowOv, keepLay: true });
     const fit = checkFit(false);
     if (!fit.ok) {
       if (existingOv && fit.fitOverrideInfo && fit.fitOverrideInfo.axis === existingOv.axis && fit.fitOverrideInfo.over <= existingOv.over + 1e-6) {
@@ -36044,7 +36288,7 @@ function openEditComponentDialog(comp, isBox = null) {
   if (!comp) return;
   const space = currentSpace();
   const realIsBox = isBox !== null ? Boolean(isBox) : isBoxComponent(comp);
-  const dim = realIsBox ? getBoxDimensions(comp) : getShelfDimensions(space, comp);
+  const dim = getRawComponentDimensions(space, comp);
   editCompCtx = {
     compId: comp.id,
     isBox: realIsBox,
@@ -36173,7 +36417,7 @@ if (byId('edit-comp-form')) {
       : simSpace.furniture.find(f => f.id === comp.id);
     if (!simComp) return;
 
-    const oldDim = editCompCtx.isBox ? getBoxDimensions(simComp) : getShelfDimensions(simSpace, simComp);
+    const oldDim = getRawComponentDimensions(simSpace, simComp);
     const oldName = simComp.name || '';
     if (editCompCtx.isBox) simComp.code = nextCode;
     simComp.name = nextName === oldName ? updateDimensionStringInName(nextName, nextW, nextD, nextH) : nextName;
@@ -37470,7 +37714,7 @@ function applyPresetPatchAcrossSpaces(preset, patch, allowedIds = null) {
       const isLinked = obj.presetId === preset.id || obj.specId === preset.id;
       if (!isLinked) continue;
       if (allowedIds && !allowedIds.has(obj.id)) continue;
-      const oldH = isBoxComponent(obj) ? getBoxDimensions(obj).h : getShelfDimensions(sp, obj).h;
+      const oldH = getRawComponentDimensions(sp, obj).h;
       obj.size = { ...patch.size };
       obj.stackable = Boolean(patch.stackable);
       setComponentNoCollideFlag(obj, Boolean(patch.noCollide));
@@ -38640,7 +38884,7 @@ function collectInventoryListEntries(space, scope = 'space', scopeCtx = {}) {
       ? getBoxDimensions(obj)
       : ((kindKey === 'furniture' || kindKey === 'device') ? getShelfDimensions(space, obj) : null);
     const sizeText = sizeObj && sizeObj.w
-      ? `${formatFurnitureDimensions(sizeObj)} cm`
+      ? `${formatFurnitureDimensions(sizeObj)} cm${getComponentLay(obj) === 'none' ? '' : '（橫躺）'}`
       : '—';
     const qtyText = kindKey === 'item' ? String(obj.qty || '') : '';
     const artNode = () => {
@@ -38892,7 +39136,8 @@ function executeInventoryMove(space, obj, kindKey, dest, opts = {}) {
     }
     if (opts.forceNoCollide) setComponentNoCollideFlag(obj, true);
     return moveAnyComponentToSlot(space, obj, dest.furnId, dest.cabKey || dest.level, dest.slot || 'auto', null, {
-      allowFitOverride: Boolean(opts.allowFitOverride)
+      allowFitOverride: Boolean(opts.allowFitOverride),
+      keepLay: Boolean(opts.keepLay)
     });
   }
   return { ok: false, reason: '不支援的目標類型' };
@@ -39111,7 +39356,7 @@ function openListMoveDialog(entries) {
 }
 
 const INVENTORY_CSV_SLOT_CODE = '格位代碼';
-const INVENTORY_CSV_EXTRA = ['場景', '房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', INVENTORY_CSV_SLOT_CODE, '不受碰撞', '圖示', '群組(系統櫃)'];
+const INVENTORY_CSV_EXTRA = ['場景', '房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', '格位', INVENTORY_CSV_SLOT_CODE, '不受碰撞', '圖示', '群組(系統櫃)', '姿勢'];
 const INVENTORY_CSV_SIZES = [['寬', 'w'], ['深', 'd'], ['高', 'h']];
 
 function inventoryVersionTime(stamp = Date.now()) {
@@ -39271,7 +39516,7 @@ function inventoryCsvPlacement(space, obj, kindKey, sceneName) {
     sceneName, room?.name || '', onFloor ? cm(rect.x) : '', onFloor ? cm(rect.y) : '',
     kindKey === 'item' || kindKey === 'book' ? '' : normalizeRotation(group?.rotation ?? obj.rotation ?? 0),
     parentId, parent?.name || '', inventoryCsvSlotLabel(parent, slotName), slotName, isNoCollideComponent(obj) ? '是' : '',
-    icon?.custom ? `custom:${icon.custom}` : icon ? `${icon.src}:${icon.index}` : '', group?.id || ''
+    icon?.custom ? `custom:${icon.custom}` : icon ? `${icon.src}:${icon.index}` : '', group?.id || '', canLayComponent(obj) && !['item', 'book'].includes(kindKey) ? getComponentLay(obj) : ''
   ].map(String);
 }
 
@@ -39292,10 +39537,11 @@ function buildInventoryListCsv(entries, { space = currentSpace(), sceneId = stat
     ['id', '種類', '名稱', '分類', '子分類', '位置', '數量', '寬', '深', '高', '備註', ...INVENTORY_CSV_EXTRA, '最高高度', '箱號']
   ];
   for (const e of entries) {
+    const size = e.sizeObj && getRawComponentDimensions(space, e.rawObj);
     rows.push([
       e.id, e.kindLabel, e.name, e.catPath?.[0] || '', e.catPath?.slice(1).join(' › ') || '',
-      e.locPath, e.qtyText, ...INVENTORY_CSV_SIZES.map(([, axis]) => e.sizeObj?.[axis] ? formatCmValue(e.sizeObj[axis]) : ''),
-      e.noteText, ...inventoryCsvPlacement(space, e.rawObj, e.kindKey, sceneName), e.sizeObj?.hMax ?? '', e.kindKey === 'box' ? e.rawObj.code || '' : ''
+      e.locPath, e.qtyText, ...INVENTORY_CSV_SIZES.map(([, axis]) => size?.[axis] ? formatCmValue(size[axis]) : ''),
+      e.noteText, ...inventoryCsvPlacement(space, e.rawObj, e.kindKey, sceneName), size?.hMax ?? '', e.kindKey === 'box' ? e.rawObj.code || '' : ''
     ]);
   }
   return '\uFEFF' + rows.map(r => r.map(csvEscapeCell).join(',')).join('\r\n');
@@ -39555,8 +39801,7 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
     }
 
     const sizeChange = {};
-    const oldSize = kindKey === 'box' ? getBoxDimensions(obj)
-      : kindKey === 'furniture' || kindKey === 'device' ? getShelfDimensions(space, obj) : null;
+    const oldSize = ['box', 'furniture', 'device'].includes(kindKey) ? getRawComponentDimensions(space, obj) : null;
     for (const [column, axis] of INVENTORY_CSV_SIZES) {
       const raw = getCell(r, column);
       if (!oldSize || !raw || raw === (oldSize[axis] ? formatCmValue(oldSize[axis]) : '')) continue;
@@ -39620,7 +39865,7 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
       }
     }
 
-    if (pegAddressChanged) {
+    if (pegAddressChanged || Object.hasOwn(placement, '姿勢')) {
       const result = applyInventoryCsvPlacement(simSpace, simObj, { kindKey, csvPlacement, placement, sizeChange });
       if (!result.ok) errors.push(result.reason || '無法放到指定位置');
     }
@@ -39707,10 +39952,15 @@ function applyInventoryCsvPlacement(space, obj, item) {
     if (angle && !Number.isFinite(Number(angle))) return failure('旋轉角度無效');
     obj.rotation = normalizeRotation(Number(angle));
   }
+  if (Object.hasOwn(changed, '姿勢')) {
+    const lay = changed['姿勢'];
+    if (!['none', 'w', 'd'].includes(lay) || !canLayComponent(obj)) return failure('姿勢欄請填 none、w 或 d');
+    obj.lay = lay;
+  }
   const hasSize = Object.keys(item.sizeChange).length > 0;
-  const movedInLayout = ['房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE, '群組(系統櫃)', '不受碰撞']
+  const movedInLayout = ['房間', 'X(cm)', 'Y(cm)', '旋轉(°)', '放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE, '群組(系統櫃)', '不受碰撞', '姿勢']
     .some(key => Object.hasOwn(changed, key));
-  const opts = { noUndo: true, keepContents: true };
+  const opts = { noUndo: true, keepContents: true, keepLay: Object.hasOwn(changed, '姿勢') };
   if (!movedInLayout && item.rawLocChanged) {
     if (item.locAction === 'inbox' && kindKey !== 'book') {
       if (obj.groupId) detachInventoryCsvGroup(space, obj);
@@ -39785,7 +40035,16 @@ function applyInventoryCsvPlacement(space, obj, item) {
     const oldLoc = getComponentSlotLocation(obj);
     const sameAddress = oldLoc.componentId === parent.id && !['放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE].some(key => Object.hasOwn(changed, key));
     if (sameAddress) {
-      const fit = checkComponentFitInLevel(space, obj, parent, level, slot, getComponentPosition(obj));
+      const postureChanged = Object.hasOwn(changed, '姿勢');
+      const checkSlot = postureChanged && slot !== 'floor' ? 'auto' : slot;
+      const pos = getComponentPosition(obj);
+      const fit = checkComponentFitInLevel(space, obj, parent, level, checkSlot, pos, {
+        keepLay: true, exactPos: postureChanged
+      });
+      if (postureChanged && fit.ok && fit.pos && pos &&
+          (Math.abs(fit.pos.x - pos.x) > ROOM_GRID_EPS || Math.abs(fit.pos.y - pos.y) > ROOM_GRID_EPS)) {
+        return failure('目前格位無法套用此姿勢');
+      }
       return fit.ok ? { ok: true } : fit;
     }
     const result = executeInventoryMove(space, obj, kindKey, dest, opts);
@@ -39907,8 +40166,9 @@ function applyInventoryCsvImport(preview, asCopy) {
     }
     const stackAddressChanged = (obj.stackOn || item.csvPlacement?.[INVENTORY_CSV_SLOT_CODE] === '疊放') &&
       ['放在(父id)', '放在(父名稱)', INVENTORY_CSV_SLOT_CODE].some(key => Object.hasOwn(item.placement, key));
-    if (asCopy || stackAddressChanged || item.pegAddressChanged) {
-      const previous = item.pegAddressChanged && { ...obj };
+    const postureChanged = Object.hasOwn(item.placement, '姿勢');
+    if (asCopy || stackAddressChanged || item.pegAddressChanged || postureChanged) {
+      const previous = (item.pegAddressChanged || postureChanged) && { ...obj };
       const result = applyInventoryCsvPlacement(space, obj, item);
       parkedPegboards += result.parkedPegboards || 0;
       if (!result.ok && previous) {
@@ -40753,6 +41013,7 @@ function pickLayoutEntryFields(obj, isBox) {
   if (obj.w !== undefined) out.w = obj.w;
   if (obj.h !== undefined) out.h = obj.h;
   if (obj.rotation !== undefined) out.rotation = obj.rotation;
+  if (obj.lay !== undefined) out.lay = obj.lay;
   if (obj.size && typeof obj.size === 'object') out.size = { ...obj.size };
   if (obj.parent !== undefined) out.parent = JSON.parse(JSON.stringify(obj.parent));
   if (obj.rackId !== undefined) out.rackId = obj.rackId;
@@ -40775,7 +41036,7 @@ function pickLayoutEntryFields(obj, isBox) {
 }
 
 function applyLayoutEntryFieldsToComp(comp, entry) {
-  const fields = ['roomId', 'x', 'y', 'w', 'h', 'rotation', 'rackId', 'layer', 'slot', 'level', 'colId', 'segId', 'zone', 'drawerId', 'stackOrder', 'stackOn', 'noCollide', 'groupId', 'mount', 'mountHeight'];
+  const fields = ['roomId', 'x', 'y', 'w', 'h', 'rotation', 'lay', 'rackId', 'layer', 'slot', 'level', 'colId', 'segId', 'zone', 'drawerId', 'stackOrder', 'stackOn', 'noCollide', 'groupId', 'mount', 'mountHeight'];
   for (const fk of fields) {
     if (Object.hasOwn(entry, fk) && entry[fk] !== undefined) {
       comp[fk] = entry[fk];
@@ -41270,6 +41531,7 @@ function buildDirectSelectionActionsFragment(space, comp, isBox) {
     return b;
   };
 
+  if (canLayComponent(comp)) frag.append(createComponentLayButton(space, comp));
   frag.append(
     mkBtn('↺15°', '逆時針旋轉 15°', '', () => {
       rotateComponentToAngle(space, comp, isBox, (normalizeRotation(comp.rotation) + 345) % 360);
@@ -41544,7 +41806,7 @@ function startRoomEdgeResizeDrag(e, edge, space, room, furn, canvasEl) {
       if (!simComp) return;
       const oldW = Number(simComp.size?.w) || origDim.w;
       const oldH = Number(simComp.size?.h) || origDim.h;
-      simComp.size = { ...origDim, [axis]: curCm };
+      simComp.size = applyLayToDimensions({ ...origDim, [axis]: curCm }, getComponentLay(simComp));
       simComp.x = curRect.x;
       simComp.y = curRect.y;
       simComp.w = curRect.w;
@@ -41687,7 +41949,7 @@ function startHostTopEdgeResizeDrag(e, edge, space, rawHost, childFurn, boardEl)
       if (!simComp) return;
       const oldW = Number(simComp.size?.w) || origDim.w;
       const oldH = Number(simComp.size?.h) || origDim.h;
-      simComp.size = { ...origDim, [axis]: curCm };
+      simComp.size = applyLayToDimensions({ ...origDim, [axis]: curCm }, getComponentLay(simComp));
       if (simComp.parent?.type === 'slot') {
         simComp.parent.pos = { x: curLocalPos.x, y: curLocalPos.y };
       }
@@ -41769,14 +42031,14 @@ function startFrontHeightResizeDrag(e, space, furn, visualBoxEl, isMainRack = fa
       const simSpace = JSON.parse(JSON.stringify(space));
       const simComp = getComponent(simSpace, furn.id);
       if (!simComp) return;
-      simComp.size = { ...origDim, h: curH };
+      simComp.size = applyLayToDimensions({ ...origDim, h: curH }, getComponentLay(simComp));
       if (allowOv) {
         if (!simComp.parent || typeof simComp.parent !== 'object') simComp.parent = { type: isMainRack ? 'room' : 'slot', roomId: room?.id || '' };
         simComp.parent.fitOverride = { axis: 'h', over: Math.max(0, curH - (isMainRack ? ceilingCm - mountH : (slotLimitH || curH))), at: new Date().toISOString() };
       }
       if (Array.isArray(simComp.boards)) applyNewHeightToFurnitureBoards(simComp, origH, curH);
       if (simComp.layout && Array.isArray(simComp.layout.columns)) applyNewHeightToCabinetLayout(simComp, origH, curH);
-      simComp.name = updateDimensionStringInName(simComp.name, simComp.size.w, simComp.size.d, curH);
+      simComp.name = updateDimensionStringInName(simComp.name, simComp.size.w, simComp.size.d, simComp.size.h);
       if (simComp.groupId) {
         const grp = getFurnitureGroupById(simSpace, simComp.groupId);
         if (grp) syncFurnitureGroupGeometry(simSpace, grp);
