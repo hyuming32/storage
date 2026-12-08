@@ -2,7 +2,7 @@
 <html lang="zh-Hant" data-theme="illustration">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fu2young 收納</title>
+<title>Fun2young 收納</title>
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1791,7 +1791,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v52</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v53</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -1810,7 +1810,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
     </div>
   </div>
   <div id="app-view"></div>
-  <footer class="site-foot"><strong>Fu2young 收納</strong> · <a href="privacy.html">隱私權政策</a></footer>
+  <footer class="site-foot"><strong>Fun2young 收納</strong> · <a href="privacy.html">隱私權政策</a></footer>
 </main>
 
 <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -1864,7 +1864,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
   <div class="settings-group" id="gdrive-settings" style="margin-top:10px">
     <div class="field" style="margin-bottom:6px">
       <label>Google 雲端備份</label>
-      <p class="muted" style="margin:0 0 4px">手動把完整備份存到你 Google 雲端硬碟的「Fu2young 收納」資料夾，並另存每個場景的清單 CSV（可用 Google 試算表或 Excel 打開）。各保留最近 20 份。照片不包含在內。</p>
+      <p class="muted" style="margin:0 0 4px">手動把完整備份存到你 Google 雲端硬碟的「Fun2young 收納」資料夾，並另存每個場景的清單 CSV（可用 Google 試算表或 Excel 打開）。各保留最近 20 份。照片不包含在內。</p>
       <p id="gdrive-age" class="muted" style="margin:0">上次雲端備份：尚未</p>
     </div>
     <div class="backup-actions">
@@ -9262,7 +9262,7 @@ function getBoxSizeCode(box) {
 
 const spaceMeta = {
   lab: {
-    title: 'Fu2young LAB',
+    title: 'Fun2young LAB',
     groups: [
       ['工作室', [
         ['音樂製作','🎹','#40536d',['線材','設備','轉接頭']],
@@ -29151,7 +29151,8 @@ const GOOGLE_CLIENT_ID = '189536473449-sc3por3mv64mp60oq0ssk0bsj4f0aaq8.apps.goo
 const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const GDRIVE_API = 'https://www.googleapis.com/drive/v3';
 const GDRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
-const GDRIVE_FOLDER_NAME = 'Fu2young 收納';
+const GDRIVE_FOLDER_NAME = 'Fun2young 收納';
+const GDRIVE_OLD_FOLDER_NAME = 'Fu2young 收納';
 const GDRIVE_FOLDER_TYPE = 'application/vnd.google-apps.folder';
 const GDRIVE_FOLDER_KEY = 'fu2young-gdrive-folder-id';
 const GDRIVE_SESSION_KEY = 'fu2young-gdrive-session';
@@ -29276,30 +29277,49 @@ async function gdriveRequest(token, url, options = {}) {
   return response;
 }
 
+async function gdriveRenameOldFolder(token, folder) {
+  if (!folder?.id || folder.name !== GDRIVE_OLD_FOLDER_NAME) return;
+  try {
+    await gdriveRequest(token, `${GDRIVE_API}/files/${encodeURIComponent(folder.id)}?fields=id`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: GDRIVE_FOLDER_NAME })
+    });
+  } catch (error) {
+    if (error.status === 401) throw error;
+  }
+}
+
 async function gdriveFolder(token, create) {
   let remembered;
   try { remembered = localStorage.getItem(GDRIVE_FOLDER_KEY); } catch {}
   if (remembered) {
     try {
-      const response = await gdriveRequest(token, `${GDRIVE_API}/files/${encodeURIComponent(remembered)}?fields=id,trashed`);
+      const response = await gdriveRequest(token, `${GDRIVE_API}/files/${encodeURIComponent(remembered)}?fields=id,trashed,name`);
       const folder = await response.json();
-      if (folder.id && !folder.trashed) return folder.id;
+      if (folder.id && !folder.trashed) {
+        await gdriveRenameOldFolder(token, folder);
+        return folder.id;
+      }
     } catch (error) {
       if (error.status !== 404) throw error;
     }
   }
   const query = new URLSearchParams({
-    q: `name='${GDRIVE_FOLDER_NAME}' and mimeType='${GDRIVE_FOLDER_TYPE}' and trashed=false and 'root' in parents`,
-    fields: 'nextPageToken,files(id)'
+    q: `(name='${GDRIVE_FOLDER_NAME}' or name='${GDRIVE_OLD_FOLDER_NAME}') and mimeType='${GDRIVE_FOLDER_TYPE}' and trashed=false and 'root' in parents`,
+    fields: 'nextPageToken,files(id,name)'
   });
-  let id;
+  let found = [];
   do {
     const response = await gdriveRequest(token, `${GDRIVE_API}/files?${query}`);
     const page = await response.json();
-    id = page.files?.[0]?.id;
-    if (id || !page.nextPageToken) break;
+    found.push(...(page.files || []));
+    if (!page.nextPageToken) break;
     query.set('pageToken', page.nextPageToken);
   } while (true);
+  const folder = found.find(f => f.name === GDRIVE_FOLDER_NAME) || found[0];
+  let id = folder?.id;
+  if (folder) await gdriveRenameOldFolder(token, folder);
   if (!id && create) {
     const response = await gdriveRequest(token, `${GDRIVE_API}/files?fields=id`, {
       method: 'POST',
