@@ -629,6 +629,10 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 /* 待整理背包與示範資料說明條 */
 .demo-info-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--highlight);background:var(--highlight-bg);margin-bottom:10px;font-size:13px;font-weight:750;max-width:100%;box-sizing:border-box}
 .demo-info-banner[hidden]{display:none}
+.demo-info-banner > span{flex-basis:100%}
+.backup-reminder{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:12.5px;overflow-wrap:anywhere}
+.backup-reminder > span{flex:1 1 190px}
+.backup-reminder button{min-height:32px;padding:4px 10px;font-size:12.5px}
 .demo-info-actions{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .demo-info-actions button{min-height:32px;padding:4px 10px;font-size:12.5px}
 .backup-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -1780,7 +1784,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v49</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v50</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -1833,18 +1837,20 @@ main.is-inv-list{max-width:min(1180px,100%)}
   <div class="settings-group" style="margin-top:10px">
     <div class="field" style="margin-bottom:6px">
       <label>備份與還原</label>
-      <p class="muted" style="margin:0 0 4px">資料自動存在這台裝置的瀏覽器，換裝置請用匯出／匯入。</p>
+      <p class="muted" style="margin:0 0 4px">資料只存在<strong>這支手機（這個瀏覽器）</strong>裡，不會自動上雲端。換手機、清除瀏覽器資料前，請先下載完整備份。</p>
       <p id="settings-last-saved" class="muted" style="margin:0"></p>
+      <p id="settings-last-full-backup" class="muted" style="margin:0"></p>
       <p id="settings-storage-usage" class="muted" style="margin:2px 0 0"></p>
     </div>
     <div class="backup-actions">
-      <button type="button" id="settings-export-backup" class="btn-primary">匯出備份</button>
-      <button type="button" id="settings-export-scene">只匯出目前場景</button>
+      <button type="button" id="settings-export-backup" class="btn-primary">下載完整備份（換手機用）</button>
+      <button type="button" id="settings-export-scene">只下載目前場景（不是完整備份）</button>
       <button type="button" id="settings-import-backup">匯入備份</button>
       <button type="button" id="settings-import-room-btn">匯入房間備份…</button>
       <input type="file" id="backup-import-file" accept=".json,application/json" hidden>
       <input type="file" id="room-backup-import-file" accept=".json,application/json" hidden>
     </div>
+    <p id="settings-backup-status" class="muted" role="status" hidden></p>
     <div id="backup-import-preview" class="backup-preview" hidden></div>
   </div>
   <div class="settings-group" style="margin-top:10px">
@@ -1892,16 +1898,15 @@ main.is-inv-list{max-width:min(1180px,100%)}
     </div>
     <div id="pack-import-preview" class="backup-preview" hidden></div>
   </div>
-  <details class="settings-option">
-    <summary>雲端同步</summary>
-    <p>尚未連接 Google 試算表。目前資料儲存在這個瀏覽器。</p>
-  </details>
   <div class="settings-group" style="margin-top:10px">
     <div class="field" style="margin-bottom:6px">
       <label>資料管理</label>
-      <p class="muted" style="margin:0">清除目前空間並換成空白示範資料（確認後會先自動下載 JSON 備份）。</p>
+      <p class="muted" style="margin:0">把<strong>所有空間</strong>（包含你自己建立的場景）換回內建的示範資料。確認後會先自動下載一份完整備份。</p>
     </div>
-    <button type="button" id="settings-reset-seed" class="btn-danger">重設為示範資料</button>
+    <div class="backup-actions">
+      <button type="button" id="settings-create-blank-scene">從空白建立新場景…</button>
+      <button type="button" id="settings-reset-seed" class="btn-danger">重設為示範資料</button>
+    </div>
   </div>
 </dialog>
 
@@ -11428,6 +11433,7 @@ function createInitialUiState() {
 }
 
 const inventoryVersionCache = new WeakMap();
+const BACKUP_DAY_MS = 24 * 60 * 60 * 1000;
 let state = null;
 state = loadState();
 if (typeof restoreUndoRedoFromSession === 'function') restoreUndoRedoFromSession();
@@ -11491,7 +11497,8 @@ function estimateStorageUsage(targetState = state) {
   }
 }
 
-function saveState(targetState = state, silent = false) {
+function saveState(targetState = state, silent = false, { preserveLastSavedAt = false } = {}) {
+  const previousSavedAt = targetState?.lastSavedAt;
   const warn = byId('storage-warn');
   try {
     if (targetState && typeof targetState === 'object') {
@@ -11499,12 +11506,12 @@ function saveState(targetState = state, silent = false) {
       for (const space of Object.values(targetState.spaces || {})) parked += syncHostedPegboards(space);
       if (parked && !silent) showToast(`已將 ${parked} 片洞洞板連同物品移到待整理`);
       updateInventoryVersions(targetState);
-      targetState.lastSavedAt = new Date().toISOString();
+      if (!preserveLastSavedAt) targetState.lastSavedAt = new Date().toISOString();
     }
     const serialized = JSON.stringify(targetState);
     const usage = estimateStorageUsage(targetState);
-    localStorage.setItem(STORAGE_KEY, serialized);
     localStorage.setItem(MODE_KEY, targetState.mode);
+    localStorage.setItem(STORAGE_KEY, serialized);
     if (warn) {
       if (usage.over4Mb) {
         warn.textContent = `自訂圖示佔用 ${usage.customMb} MB，建議刪除不用的（目前總存檔 ${usage.totalMb} MB）。`;
@@ -11520,6 +11527,10 @@ function saveState(targetState = state, silent = false) {
     if (!silent && typeof scheduleAutoProjectDirSync === 'function') scheduleAutoProjectDirSync();
     return true;
   } catch (err) {
+    if (targetState && !preserveLastSavedAt) {
+      if (previousSavedAt === undefined) delete targetState.lastSavedAt;
+      else targetState.lastSavedAt = previousSavedAt;
+    }
     if (warn) {
       warn.textContent = '無法寫入本機儲存空間（localStorage 已滿或被停用），本次變更在重新整理後可能遺失。';
       warn.classList.add('show');
@@ -16163,6 +16174,7 @@ function renderHomeView(root) {
   root.append(hero);
 
   renderHomeSearch(root);
+  renderBackupReminder(root);
 
   // LAB 的家用與雜物同列於第三排，與 02 選稿一致；最後加上「書籍」與「光碟」。
   const entries = meta.groups.flatMap(([, group]) => group);
@@ -23104,12 +23116,54 @@ function buildGhostPlaceBarElement(space, room, gp) {
   return bar;
 }
 
-function buildRoomSelectionBannerElement(space, room, selected) {
+function openRoomMapTarget(space, targetObj, isChild = false) {
+  if (!targetObj) return;
+  if (isChild) {
+    openDualSelectedCompDetailGuarded(space, targetObj);
+    return;
+  }
+  if (targetObj.isFurnitureGroup) {
+    ui.selectedFurnId = targetObj.id;
+    ui.openGroupId = targetObj.id;
+    ui.openRackId = null;
+    ui.openBookpileId = null;
+    render();
+    return;
+  }
+  if (isPegboard(targetObj)) { focusPegboard(space, targetObj); return; }
+  const isBox = isBoxComponent(targetObj);
+  ui.selectedFurnId = targetObj.id;
+  ui.movingFurnId = null;
+  if (isBox) {
+    openBoxDetail(targetObj.id);
+    return;
+  }
+  if (targetObj.groupId && getFurnitureGroupById(space, targetObj.groupId)) {
+    ui.openGroupId = targetObj.groupId;
+    ui.openRackId = null;
+    render();
+    return;
+  }
+  const fKind = targetObj.kind || furnitureTypeToKind(targetObj.type);
+  if (fKind === 'bookpile') {
+    ui.openBookpileId = targetObj.id;
+    ui.openRackId = null;
+    render();
+    return;
+  }
+  if (fKind === 'device' || !isElevationFurniture(targetObj)) {
+    openNestedFurnDialog(targetObj);
+    return;
+  }
+  enterHostView(targetObj);
+  render();
+}
+
+function buildRoomSelectionBannerElement(space, selected, isChild = false) {
   if (!selected) return null;
   const isGroup = Boolean(selected.isFurnitureGroup && selected.group);
   const target = isGroup ? selected.group : selected;
   const isBox = !isGroup && isBoxComponent(target);
-  const sKind = isGroup ? 'group' : (target.kind || furnitureTypeToKind(target.type));
   const fullName = isBox ? `${target.code} · ${target.name}` : (target.name || '未命名物件');
   const dim = isGroup
     ? (() => { const b = computeGroupBoundsCm(space, target); return `${formatCmValue(b.totalW)}×${formatCmValue(b.maxD)} cm`; })()
@@ -23124,16 +23178,10 @@ function buildRoomSelectionBannerElement(space, room, selected) {
     el('span', dim, 'badge')
   );
   const acts = el('div', '', 'room-selection-banner-actions');
-  if (isGroup) {
-    const openBtn = el('button', '開櫃牆', 'btn-primary');
-    openBtn.type = 'button';
-    openBtn.onclick = () => {
-      ui.openGroupId = target.id;
-      ui.openRackId = null;
-      render();
-    };
-    acts.append(openBtn);
-  }
+  const openBtn = el('button', isGroup ? '開櫃牆' : '打開', 'btn-primary');
+  openBtn.type = 'button';
+  openBtn.onclick = () => openRoomMapTarget(space, selected, isChild);
+  acts.append(openBtn);
   const clearBannerBtn = el('button', '✕');
   clearBannerBtn.type = 'button';
   clearBannerBtn.setAttribute('aria-label', '取消選取');
@@ -23586,7 +23634,7 @@ function renderRoomView(root) {
   const hintText = activeGhost
     ? '點房間任一處移動新家具，或直接拖曳；確認無誤點上方「✓ 放這裡」。'
     : !ui.roomEdit
-      ? '點選選中方塊可直接拖移、旋轉或調整尺寸；雙擊（或雙點）打開詳細頁。'
+      ? '點一下選取，按「打開」或雙點進入。選取後也可拖移、旋轉或調整尺寸。'
       : ui.roomMergeSelectMode
         ? '請點選多個相鄰家具或在空白處拖曳框選，再按「合併成系統櫃」（間距 ≤ 5 cm）。'
         : ui.movingFurnId
@@ -23643,7 +23691,9 @@ function renderRoomView(root) {
       });
     }
   };
-  const roomSelectionBanner = selectedBannerTarget ? buildRoomSelectionBannerElement(space, room, selectedBannerTarget) : null;
+  const roomSelectionBanner = buildRoomSelectionBannerElement(
+    space, selectedBannerTarget, contents && selectedBannerTarget?.id === selection.childId
+  );
 
   let activeDragMiniPopup = null;
   const dragRefsById = new Map();
@@ -24092,54 +24142,16 @@ function renderRoomView(root) {
     },
     onDoubleSelect: (f, rectIdx, ev) => {
       const child = getComponent(space, ev?.target.closest('.fp-child-block')?.dataset.compId);
-      if (child) { openDualSelectedCompDetailGuarded(space, child); return; }
-      const openSingleTarget = targetObj => {
-        if (!targetObj) return;
-        if (targetObj.isFurnitureGroup) {
-          ui.selectedFurnId = targetObj.id;
-          ui.openGroupId = targetObj.id;
-          ui.openRackId = null;
-          ui.openBookpileId = null;
-          render();
-          return;
-        }
-        if (isPegboard(targetObj)) { focusPegboard(space, targetObj); return; }
-        const isBox = isBoxComponent(targetObj);
-        ui.selectedFurnId = targetObj.id;
-        ui.movingFurnId = null;
-        if (isBox) {
-          openBoxDetail(targetObj.id);
-          return;
-        }
-        if (targetObj.groupId && getFurnitureGroupById(space, targetObj.groupId)) {
-          ui.openGroupId = targetObj.groupId;
-          ui.openRackId = null;
-          render();
-          return;
-        }
-        const fKind = targetObj.kind || furnitureTypeToKind(targetObj.type);
-        if (fKind === 'bookpile') {
-          ui.openBookpileId = targetObj.id;
-          ui.openRackId = null;
-          render();
-          return;
-        }
-        if (fKind === 'device' || !isElevationFurniture(targetObj)) {
-          openNestedFurnDialog(targetObj);
-          return;
-        }
-        enterHostView(targetObj);
-        render();
-      };
+      if (child) { openRoomMapTarget(space, child, true); return; }
       if (f.isFurnitureGroup && f.group) {
         const canvasEl = ev?.currentTarget?.closest?.('.map-canvas') || document.querySelector('.map-canvas');
         const resolved = resolveRoomFloorPointTarget(space, room, f.group, ev?.clientX, ev?.clientY, canvasEl);
         if (resolved?.kind === 'item' && resolved.item) {
-          openSingleTarget(resolved.item);
+          openRoomMapTarget(space, resolved.item);
           return;
         }
       }
-      openSingleTarget(f);
+      openRoomMapTarget(space, f);
     },
     onUpdateItemRects: (f, nextRects, reason) => {
       const rect = nextRects[0];
@@ -28756,12 +28768,59 @@ function formatLocalDateTime(isoStr) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
+function fullBackupAgeText(neverText) {
+  const saved = Date.parse(state?.lastFullBackupAt);
+  if (!Number.isFinite(saved)) return neverText;
+  const calendarDay = date => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const days = (calendarDay(new Date()) - calendarDay(new Date(saved))) / BACKUP_DAY_MS;
+  return days > 0 ? `${days} 天前` : '今天';
+}
+
+function renderBackupReminder(root) {
+  if (isDemoInfoBannerVisible()) return;
+  // 示範場景保留在裝置上，開新場景時不將範例物品算入提醒條件。
+  const hasOwnInventory = Object.values(state.spaces).some(space =>
+    [space.items, space.boxes].some(entries => entries?.some(entry =>
+      entry && !/^(demo-(home|lab)-|(?:box|item)-demo-cab-)/.test(entry.id))));
+  if (!hasOwnInventory) return;
+
+  const now = Date.now();
+  const backedUpAt = Date.parse(state.lastFullBackupAt);
+  if (Date.parse(state.backupReminderSnoozeUntil) > now) return;
+  if (Number.isFinite(backedUpAt) &&
+      (now - backedUpAt <= 14 * BACKUP_DAY_MS || !(Date.parse(state.lastSavedAt) > backedUpAt))) return;
+
+  const banner = el('div', '', 'backup-reminder');
+  const status = el('p', '', 'muted');
+  status.setAttribute('role', 'status');
+  status.hidden = true;
+  const downloadBtn = el('button', '下載備份', 'btn-primary');
+  downloadBtn.onclick = () => {
+    if (downloadFullBackup(status)) {
+      banner.remove();
+      status.classList.add('backup-reminder');
+      status.hidden = false;
+    }
+  };
+  const laterBtn = el('button', '稍後');
+  laterBtn.onclick = () => {
+    state.backupReminderSnoozeUntil = new Date(Date.now() + 3 * BACKUP_DAY_MS).toISOString();
+    saveState(state, true, { preserveLastSavedAt: true });
+    banner.remove();
+    status.remove();
+  };
+  banner.append(el('span', `資料只存在這支手機。上次備份：${fullBackupAgeText('尚未')}`), downloadBtn, laterBtn);
+  root.append(banner, status);
+}
+
 function updateSettingsLastSavedText() {
   const elSaved = byId('settings-last-saved');
   if (elSaved) {
     const txt = state?.lastSavedAt ? formatLocalDateTime(state.lastSavedAt) : '尚未儲存';
     elSaved.textContent = `最後儲存時間：${txt}`;
   }
+  const elBackup = byId('settings-last-full-backup');
+  if (elBackup) elBackup.textContent = `上次完整備份：${fullBackupAgeText('尚未備份')}`;
   const elUsage = byId('settings-storage-usage');
   if (elUsage && typeof estimateStorageUsage === 'function') {
     const usage = estimateStorageUsage(state);
@@ -28794,11 +28853,11 @@ function formatBackupFilename(now = new Date()) {
   return `fu2young-backup-${stamp}.json`;
 }
 
-function downloadStateBackup(targetState = state) {
+function downloadStateBackup(targetState = state, { filename = formatBackupFilename(), lastFullBackupAt } = {}) {
   try {
     const payload = buildBackupPayload(targetState);
+    if (lastFullBackupAt) payload.lastFullBackupAt = lastFullBackupAt;
     const json = JSON.stringify(payload, null, 2);
-    const filename = formatBackupFilename(new Date());
     if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
       const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -28813,6 +28872,22 @@ function downloadStateBackup(targetState = state) {
     }
   } catch {}
   return false;
+}
+
+function downloadFullBackup(status) {
+  const now = new Date();
+  const filename = formatBackupFilename(now);
+  const lastFullBackupAt = now.toISOString();
+  const ok = downloadStateBackup(state, { filename, lastFullBackupAt });
+  status.hidden = false;
+  if (!ok) {
+    status.textContent = '下載沒有成功，請再試一次';
+    return false;
+  }
+  state.lastFullBackupAt = lastFullBackupAt;
+  saveState(state, true, { preserveLastSavedAt: true });
+  status.textContent = `已開始下載 ${filename}。iPhone：到「檔案」App →「下載項目」確認檔案在，再用 AirDrop 或雲端硬碟傳到新手機，在新手機按「匯入備份」。`;
+  return true;
 }
 
 function validateAndParseBackup(rawText) {
@@ -28915,9 +28990,18 @@ function clearImportBackupPreview() {
   if (fileInput) fileInput.value = '';
 }
 
-function applyImportedBackup(validResult) {
+function applyImportedBackup(validResult, overwriteWithoutBackup = false) {
   if (!validResult || !validResult.ok || !validResult.stateData) return false;
-  downloadStateBackup(state);
+  const backedUp = !overwriteWithoutBackup && downloadStateBackup(state);
+  if (!backedUp && !overwriteWithoutBackup) {
+    openConfirmDialog(
+      '取代目前資料',
+      '目前資料的備份沒有下載成功，仍要用匯入檔覆蓋嗎？',
+      () => applyImportedBackup(validResult, true),
+      { okText: '仍要覆蓋' }
+    );
+    return false;
+  }
   const imported = JSON.parse(JSON.stringify(validResult.stateData));
   if (imported.rememberTheme !== true || !Object.hasOwn(themes, imported.theme)) {
     imported.theme = defaultTheme;
@@ -28931,15 +29015,19 @@ function applyImportedBackup(validResult) {
   migrateStateGrid(imported);
   if (typeof ensureLayoutSnapshots === 'function') ensureLayoutSnapshots(imported);
 
+  if (!saveState(imported, true)) {
+    showToast('匯入失敗：手機的儲存空間無法寫入。', true);
+    return false;
+  }
   state = imported;
   ui = createInitialUiState();
   lastViewportScroll = null;
   applyTheme(state.theme);
-  saveState(state, true);
   clearImportBackupPreview();
   if (settingsDialog?.open) settingsDialog.close();
   render();
-  showToast('已自動備份原資料並匯入備份');
+  updateSettingsLastSavedText();
+  showToast(backedUp ? '已開始下載原資料的備份，並已匯入備份' : '已匯入備份');
   return true;
 }
 
@@ -28973,7 +29061,7 @@ function renderImportBackupPreview(result) {
     el('li', `匯出時間：${s.exportedAt ? formatLocalDateTime(s.exportedAt) : '未記錄'}`)
   );
   preview.append(list);
-  preview.append(el('p', '按下「取代目前資料」前，系統會先自動下載一份目前資料的備份。', 'muted'));
+  preview.append(el('p', '匯入會取代這支手機上的所有空間。按下「取代目前資料」後，系統會先下載一份目前資料的備份。', 'muted'));
 
   const row = el('div', '', 'btn-row');
   const cancelBtn = el('button', '取消', 'close');
@@ -28994,10 +29082,7 @@ function triggerImportBackupPicker() {
 }
 
 if (byId('settings-export-backup')) {
-  byId('settings-export-backup').onclick = () => {
-    const ok = downloadStateBackup(state);
-    showToast(ok ? '已下載備份檔案' : '無法在此瀏覽器下載備份檔案', !ok);
-  };
+  byId('settings-export-backup').onclick = () => downloadFullBackup(byId('settings-backup-status'));
 }
 
 if (byId('settings-import-backup')) {
@@ -29032,25 +29117,38 @@ if (byId('backup-import-file')) {
   });
 }
 
-function resetToDemoSeedData() {
-  downloadStateBackup(state);
+function resetToDemoSeedData(resetWithoutBackup = false) {
+  const backedUp = !resetWithoutBackup && downloadStateBackup(state);
+  if (!backedUp && !resetWithoutBackup) {
+    openConfirmDialog(
+      '全部重設',
+      '備份沒有下載成功，仍要全部重設嗎？',
+      () => resetToDemoSeedData(true),
+      { okText: '仍要全部重設' }
+    );
+    return;
+  }
   const fresh = createSeedData();
   fresh.showDemoBanner = true;
+  if (!saveState(fresh, true)) {
+    showToast('重設失敗：手機的儲存空間無法寫入。', true);
+    return;
+  }
   state = fresh;
   ui = createInitialUiState();
   lastViewportScroll = null;
   applyTheme(state.theme);
-  saveState(state, true);
+  updateSettingsLastSavedText();
   render();
-  showToast('已自動備份原資料並重設為示範資料');
+  showToast(backedUp ? '已開始下載原資料的備份，並已全部重設' : '已全部重設為示範資料');
 }
 
 function confirmResetToDemoSeed() {
   openConfirmDialog(
     '重設為示範資料',
-    '確定要重設為示範資料嗎？這會清除目前的空間、家具、箱子與物品，並換成空白示範資料（確認後會先自動下載一份 JSON 備份）。',
+    '把所有空間（包含你自己建立的場景）換回內建的示範資料。確認後會先自動下載一份完整備份。',
     resetToDemoSeedData,
-    { okText: '備份並重設', danger: true }
+    { okText: '備份並全部重設', danger: true }
   );
 }
 
@@ -29061,14 +29159,29 @@ if (byId('settings-reset-seed')) {
   };
 }
 
+function isDemoInfoBannerVisible() {
+  return state.showDemoBanner && (state.mode === 'home' || state.mode === 'lab');
+}
+
+function openBlankSceneSetup() {
+  if (settingsDialog?.open) settingsDialog.close();
+  const name = getSceneTemplate(state.mode) === 'studio' ? '我的工作室' : '我的家';
+  openCreateSceneDialog({ template: 'blank', name, startOnFloor: true });
+}
+
+byId('settings-create-blank-scene').onclick = openBlankSceneSetup;
+
 function renderDemoInfoBanner(root) {
-  if (!root || !state?.showDemoBanner) return;
+  if (!root || !isDemoInfoBannerVisible()) return;
   const banner = el('div', '', 'demo-info-banner');
   banner.setAttribute('role', 'region');
   banner.setAttribute('aria-label', '示範資料說明');
-  const textWrap = el('span', '這是示範資料。已有備份？');
+  const textWrap = el('span', '這是示範資料，可以先隨便點點看。');
   const actions = el('div', '', 'demo-info-actions');
-  const importBtn = el('button', '點這裡匯入', 'btn-primary');
+  const createBtn = el('button', '建立我的家（從空白開始）', 'btn-primary');
+  createBtn.type = 'button';
+  createBtn.onclick = openBlankSceneSetup;
+  const importBtn = el('button', '點這裡匯入舊備份');
   importBtn.type = 'button';
   importBtn.onclick = triggerImportBackupPicker;
   const closeBtn = el('button', '關閉', 'close');
@@ -29079,7 +29192,7 @@ function renderDemoInfoBanner(root) {
     saveState(state, true);
     render();
   };
-  actions.append(importBtn, closeBtn);
+  actions.append(createBtn, importBtn, closeBtn);
   banner.append(textWrap, actions);
   root.append(banner);
 }
@@ -33464,7 +33577,7 @@ storeForm.addEventListener('submit', e => {
   if (!name || !targetVal || !categoryPath?.length) return;
 
   const space = currentSpace();
-  pushUndoSnapshot(`存入物品「${name}」`);
+  const undo = captureUndoSnapshot(`存入物品「${name}」`);
   const itemObj = {
     id: uid('item'),
     name,
@@ -33485,7 +33598,12 @@ storeForm.addEventListener('submit', e => {
     itemObj.containerId = targetVal;
   }
   space.items.push(itemObj);
-  saveState();
+  if (!saveState()) {
+    space.items.splice(space.items.indexOf(itemObj), 1);
+    showToast('沒有存成功：手機的儲存空間可能滿了。可先刪掉不用的自訂圖示或照片再試。', true);
+    return;
+  }
+  commitUndoSnapshot(undo);
 
   if (e.submitter?.dataset.continue === '1') {
     byId('store-name').value = '';
@@ -40341,7 +40459,7 @@ function buildDirectSelectionActionsFragment(space, comp, isBox) {
     mkBtn('↻15°', '順時針旋轉 15°', '', () => {
       rotateComponentToAngle(space, comp, isBox, (normalizeRotation(comp.rotation) + 15) % 360);
     }),
-    mkBtn('✎', '編輯（名稱、尺寸等表單）', '', () => {
+    mkBtn('✎ 編輯', '編輯（名稱、尺寸等表單）', '', () => {
       openEditComponentDialog(comp, isBox);
     }),
     mkBtn('🏷', '設定分類', '', () => {
@@ -40367,7 +40485,7 @@ function buildDirectSelectionActionsFragment(space, comp, isBox) {
       render();
       showToast(next ? `「${labelName}」已設為可重疊` : `「${labelName}」已恢復檢查碰撞`);
     }),
-    mkBtn('↦', '移到其他位置…', '', () => {
+    mkBtn('↦ 移動', '移到其他位置…', '', () => {
       if (isBox || comp.parent?.type === 'slot') {
         openMoveComponentDialog(comp, isBox ? 'box' : 'furniture');
       } else {
@@ -40376,7 +40494,7 @@ function buildDirectSelectionActionsFragment(space, comp, isBox) {
         render();
       }
     }),
-    mkBtn('🗑', '刪除', 'btn-danger', () => {
+    mkBtn('🗑 刪除', '刪除', 'btn-danger', () => {
       openConfirmDialog('刪除確認', `確定要刪除「${labelName}」嗎？`, () => {
         if (isBox) deleteBoxComponent(space, comp);
         else deleteFurniture(comp);
@@ -41264,6 +41382,13 @@ function hasDirectoryPickerSupport() {
   return typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function';
 }
 
+function configureProjectDirectoryButton(button) {
+  if (!hasDirectoryPickerSupport()) {
+    button.textContent = '📁 專案目錄（僅限電腦版 Chrome／Edge）';
+    button.disabled = true;
+  }
+}
+
 function formatYmdCompact(d = new Date()) {
   const pad = n => String(n).padStart(2, '0');
   return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
@@ -41469,6 +41594,7 @@ function renderSceneMenuPopover() {
   const dirBtn = el('button', '📁 專案目錄…', 'scene-menu-item');
   dirBtn.type = 'button';
   dirBtn.id = 'menu-scene-proj-dir';
+  configureProjectDirectoryButton(dirBtn);
   dirBtn.onclick = () => {
     closeSceneMenuPopover();
     openProjectDirDialog();
@@ -41668,7 +41794,7 @@ function cloneSpaceWithFreshIds(srcSpace, newTitle) {
   return clone;
 }
 
-function createNewScene(name, template = 'home') {
+function createNewScene(name, template = 'home', { startOnFloor = false } = {}) {
   const cleanName = String(name || '').trim();
   if (!cleanName || cleanName.length > 40) {
     return { ok: false, reason: '請輸入 1 到 40 個字的場景名稱。' };
@@ -41725,11 +41851,14 @@ function createNewScene(name, template = 'home') {
   state.layoutSnapshots[id] = [];
   state.mode = id;
   ui = createInitialUiState();
+  if (startOnFloor) ui.view = 'floor';
   lastViewportScroll = null;
   ensureScenesMigrated(state);
   saveState();
   render();
-  showToast(`已建立並切換到「${cleanName}」`);
+  showToast(startOnFloor
+    ? `已建立「${cleanName}」。點房間進去，按「＋ 家具」放第一個櫃子。`
+    : `已建立並切換到「${cleanName}」`);
   return { ok: true, id };
 }
 
@@ -41849,13 +41978,14 @@ function deleteSceneWithBackup(sceneId) {
   );
 }
 
-function openCreateSceneDialog() {
+function openCreateSceneDialog({ template = 'home', name = '', startOnFloor = false } = {}) {
   const dlg = byId('scene-create-dialog');
   const nameIn = byId('scene-create-name');
   const tplIn = byId('scene-create-template');
   if (!dlg || !nameIn || !tplIn) return;
-  nameIn.value = '';
-  tplIn.value = 'home';
+  nameIn.value = name;
+  tplIn.value = template;
+  dlg.dataset.startOnFloor = String(startOnFloor);
   dlg.showModal();
   nameIn.focus();
 }
@@ -41875,6 +42005,7 @@ function renderManageScenesBody() {
   };
   const dirBtn = el('button', '📁 專案目錄…');
   dirBtn.type = 'button';
+  configureProjectDirectoryButton(dirBtn);
   dirBtn.onclick = () => {
     byId('scene-manage-dialog')?.close();
     openProjectDirDialog();
@@ -43053,6 +43184,7 @@ if (byId('settings-open-scene-mgr')) {
 }
 
 if (byId('settings-open-proj-dir')) {
+  configureProjectDirectoryButton(byId('settings-open-proj-dir'));
   byId('settings-open-proj-dir').onclick = () => {
     if (settingsDialog?.open) settingsDialog.close();
     openProjectDirDialog();
@@ -43084,8 +43216,12 @@ if (byId('scene-create-cancel')) {
 if (byId('scene-create-form')) {
   byId('scene-create-form').addEventListener('submit', e => {
     e.preventDefault();
-    const res = createNewScene(byId('scene-create-name')?.value, byId('scene-create-template')?.value);
-    if (res.ok) byId('scene-create-dialog')?.close();
+    const dlg = byId('scene-create-dialog');
+    const template = byId('scene-create-template').value;
+    const res = createNewScene(byId('scene-create-name').value, template, {
+      startOnFloor: dlg.dataset.startOnFloor === 'true' && template === 'blank'
+    });
+    if (res.ok) dlg.close();
     else showToast(res.reason || '建立場景失敗', true);
   });
 }
