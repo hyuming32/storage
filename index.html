@@ -1791,7 +1791,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v51</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v52</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -1864,7 +1864,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
   <div class="settings-group" id="gdrive-settings" style="margin-top:10px">
     <div class="field" style="margin-bottom:6px">
       <label>Google 雲端備份</label>
-      <p class="muted" style="margin:0 0 4px">手動把完整備份存到你 Google 雲端硬碟的「Fu2young 收納」資料夾，最多保留最近 20 份。照片不包含在內。</p>
+      <p class="muted" style="margin:0 0 4px">手動把完整備份存到你 Google 雲端硬碟的「Fu2young 收納」資料夾，並另存每個場景的清單 CSV（可用 Google 試算表或 Excel 打開）。各保留最近 20 份。照片不包含在內。</p>
       <p id="gdrive-age" class="muted" style="margin:0">上次雲端備份：尚未</p>
     </div>
     <div class="backup-actions">
@@ -29315,15 +29315,20 @@ async function gdriveFolder(token, create) {
   return id;
 }
 
-async function gdriveList(token, folderId, appFilesOnly = false) {
+async function gdriveList(token, folderId, appFilesOnly = false, kind = 'json') {
+  const csv = kind === 'csv';
+  const mimeType = csv ? 'text/csv' : 'application/json';
   const parent = folderId.replace(/['\\]/g, '\\$&');
   const query = new URLSearchParams({
-    q: `'${parent}' in parents and trashed=false and mimeType='application/json'`,
+    q: `'${parent}' in parents and trashed=false and mimeType='${mimeType}'`,
     orderBy: 'createdTime desc',
-    fields: 'nextPageToken,files(id,name,size,createdTime)'
+    fields: 'nextPageToken,files(id,name,size,createdTime,appProperties)'
   });
   if (appFilesOnly) {
-    query.set('q', query.get('q') + " and appProperties has { key='backupApp' and value='fu2young-storage' }");
+    query.set('q', query.get('q') + ` and appProperties has { key='backupApp' and value='${BACKUP_APP_ID}' }`);
+  }
+  if (csv) {
+    query.set('q', query.get('q') + " and appProperties has { key='backupKind' and value='csv' }");
   }
   const files = [];
   do {
@@ -29335,9 +29340,19 @@ async function gdriveList(token, folderId, appFilesOnly = false) {
   } while (true);
 }
 
-async function gdrivePrune(token, folderId) {
-  const files = await gdriveList(token, folderId, true);
-  for (const file of files.slice(20)) {
+async function gdrivePrune(token, folderId, kind = 'json') {
+  const files = await gdriveList(token, folderId, true, kind);
+  let outdated = files.slice(20);
+  if (kind === 'csv') {
+    const batches = new Map();
+    for (const file of files) {
+      const stamp = file.appProperties?.backupStamp || file.createdTime;
+      if (!batches.has(stamp)) batches.set(stamp, []);
+      batches.get(stamp).push(file);
+    }
+    outdated = Array.from(batches.values()).slice(20).flat();
+  }
+  for (const file of outdated) {
     try {
       await gdriveRequest(token, `${GDRIVE_API}/files/${encodeURIComponent(file.id)}`, {
         method: 'PATCH',
@@ -29350,22 +29365,19 @@ async function gdrivePrune(token, folderId) {
   }
 }
 
-async function gdriveUpload(token, folderId, beforeRestore = false) {
-  const now = new Date();
-  const stamp = formatBackupFilename(now).slice('fu2young-backup-'.length, -'.json'.length);
-  const filename = `收納備份-${stamp}${beforeRestore ? '-還原前' : ''}.json`;
+async function gdriveUploadMultipart(token, folderId, filename, kind, stamp, content) {
   const metadata = {
     name: filename,
-    mimeType: 'application/json',
+    mimeType: kind === 'csv' ? 'text/csv' : 'application/json',
     parents: [folderId],
-    appProperties: { backupApp: BACKUP_APP_ID }
+    appProperties: { backupApp: BACKUP_APP_ID, backupKind: kind, backupStamp: stamp }
   };
   const boundary = `fu2young-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const body = new Blob([
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
     JSON.stringify(metadata),
-    `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n`,
-    JSON.stringify(buildBackupPayload(state), null, 2),
+    `\r\n--${boundary}\r\nContent-Type: ${metadata.mimeType}\r\n\r\n`,
+    content,
     `\r\n--${boundary}--\r\n`
   ]);
   await gdriveRequest(token, `${GDRIVE_UPLOAD_API}/files?uploadType=multipart&fields=id`, {
@@ -29373,6 +29385,13 @@ async function gdriveUpload(token, folderId, beforeRestore = false) {
     headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
     body
   });
+}
+
+async function gdriveUpload(token, folderId, beforeRestore = false) {
+  const stamp = formatBackupFilename().slice('fu2young-backup-'.length, -'.json'.length);
+  const filename = `收納備份-${stamp}${beforeRestore ? '-還原前' : ''}.json`;
+  await gdriveUploadMultipart(token, folderId, filename, 'json', stamp,
+    JSON.stringify(buildBackupPayload(state), null, 2));
   const savedAt = new Date().toISOString();
   let expired = false;
   try {
@@ -29380,7 +29399,41 @@ async function gdriveUpload(token, folderId, beforeRestore = false) {
   } catch (error) {
     expired = error.status === 401;
   }
-  return { filename, savedAt, expired };
+  return { filename, stamp, savedAt, expired };
+}
+
+function gdriveBuildCsvLists() {
+  return Object.entries(state.spaces).filter(([, space]) => isValidSpace(space)).map(([sceneId]) => {
+    try {
+      const name = getSceneMeta(sceneId).name.replace(/[\/\\:*?"<>|]/g, '_');
+      return { name, content: buildScopedInventoryCsv(sceneId) };
+    } catch {
+      return null;
+    }
+  });
+}
+
+async function gdriveUploadCsvLists(token, folderId, backup, lists) {
+  let saved = 0;
+  let expired = backup.expired;
+  for (const list of lists) {
+    if (!list || expired) continue;
+    try {
+      const filename = `收納清單-${list.name}-${backup.stamp}.csv`;
+      await gdriveUploadMultipart(token, folderId, filename, 'csv', backup.stamp, list.content);
+      saved++;
+    } catch (error) {
+      expired = error.status === 401;
+    }
+  }
+  if (!expired && lists.length) {
+    try {
+      await gdrivePrune(token, folderId, 'csv');
+    } catch (error) {
+      expired = error.status === 401;
+    }
+  }
+  return { saved, failed: lists.length - saved, expired };
 }
 
 function gdriveClearResults() {
@@ -29488,12 +29541,15 @@ async function gdriveDisconnect() {
 const gdriveBackupButton = byId('gdrive-backup');
 gdriveBackupButton.onclick = () => gdriveRun(gdriveBackupButton, '備份中…', async token => {
   const folderId = await gdriveFolder(token, true);
+  const lists = gdriveBuildCsvLists();
   const backup = await gdriveUpload(token, folderId);
   state.lastCloudBackupAt = backup.savedAt;
   const savedLocally = saveState(state, true, { preserveLastSavedAt: true });
   gdriveRenderAge(state);
   gdriveClearResults();
-  gdriveStatus(`已備份到雲端：${backup.filename}${backup.expired ? `。${GDRIVE_EXPIRED}` : ''}${savedLocally ? '' : '。手機無法儲存這次備份時間'}`);
+  const csv = await gdriveUploadCsvLists(token, folderId, backup, lists);
+  const csvStatus = csv.failed ? `。清單 CSV 有 ${csv.failed} 份沒存成功` : `，另存 ${csv.saved} 份清單 CSV`;
+  gdriveStatus(`已備份到雲端：${backup.filename}${csvStatus}${csv.expired ? `。${GDRIVE_EXPIRED}` : ''}${savedLocally ? '' : '。手機無法儲存這次備份時間'}`);
 });
 
 const gdriveListButton = byId('gdrive-list');
