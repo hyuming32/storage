@@ -132,6 +132,14 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 .rack-edit-menu-popup{position:fixed;z-index:9600;min-width:185px;max-width:min(280px,calc(100vw - 16px));background:var(--panel);border:2px solid var(--line);border-radius:12px;box-shadow:0 10px 28px #0006;padding:6px;display:grid;gap:4px}
 .rack-edit-menu-item{width:100%;text-align:left;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid transparent;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:750;min-height:34px}
 .rack-edit-menu-item:hover,.rack-edit-menu-item.active{background:var(--highlight-bg);border-color:var(--highlight)}
+.host-bottom-actions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(6px);z-index:190}
+.host-bottom-actions button{flex:1 1 auto;min-width:0;min-height:44px;padding:6px 8px;white-space:normal;overflow-wrap:anywhere}
+.host-inbox-tray{padding:8px 0;min-width:0}
+.host-inbox-tray .inbox-card.highlighted{outline:2px solid var(--highlight);background:var(--highlight-bg)}
+@media(max-width:600px){
+  #rack-panel:has(.host-bottom-actions){padding-bottom:56px}
+  .host-bottom-actions{position:sticky;bottom:0}
+}
 .host-move-sticky{position:sticky;top:var(--sticky-top-offset,48px);z-index:200;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(6px);padding:3px 0;margin-bottom:4px;border-bottom:1px solid color-mix(in srgb,var(--line) 28%,transparent)}
 .host-move-top-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap;min-width:0;min-height:36px}
 .host-move-top-row .back{min-height:34px;padding:4px 8px;font-size:12.5px;flex-shrink:0;white-space:nowrap}
@@ -1539,7 +1547,12 @@ dialog.display-prefs-dialog{max-width:520px;width:calc(100% - 20px);max-height:9
 .elev-col.elev-col-exact{position:absolute;bottom:0;padding:2px 0 0;margin:0;box-sizing:border-box;min-width:0}
 .elev-col.elev-col-exact.stretch-full{top:0}
 .elev-col.elev-col-exact.drag-pass-through{pointer-events:none!important}
-.elev-col.elev-col-exact .elev-col-head{padding:0 2px;pointer-events:none}
+.elev-col.elev-col-exact .elev-col-head{padding:0 2px;pointer-events:none;width:100%;box-sizing:border-box;container-type:inline-size}
+@container (max-width:59px){.elev-col-head>span{visibility:hidden}}
+.elevation-hit-chip{position:relative;overflow:visible}
+.elevation-hit-chip::before{content:"";position:absolute;left:50%;top:50%;width:max(44px,100%);height:max(44px,100%);transform:translate(-50%,-50%)}
+.dragging-game-item .elevation-hit-chip::before,.game-drag-ghost.elevation-hit-chip::before{display:none}
+.game-drag-ghost>.elevation-ghost-label{top:auto;bottom:100%}
 /* v24：選取外框改為深黑3px外框＋白色2px外暈＋高對比外線，不與任何格色撞色 */
 .dual-selected{outline:3px solid #111827!important;outline-offset:-1px;box-shadow:0 0 0 4.5px #ffffff,0 0 0 6px #111827,0 4px 12px rgba(0,0,0,.42)!important;transition:none!important;z-index:95!important;opacity:1!important}
 .top-child-item.dual-selected{z-index:95!important}
@@ -1791,7 +1804,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v53</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v54</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -11400,6 +11413,7 @@ function createInitialUiState() {
     rackEdit: false,
     hostMoveMode: false,
     inboxOpen: false,
+    hostInboxOpenId: null,
     floorZoom: 1,
     roomZoom: 1,
     selectedRoomId: null,
@@ -13450,10 +13464,9 @@ function resolvePlacementOnLevel(space, shelfObj, levelNum, candSpec, desiredPos
 function fitsInLevel(space, shelf, level, size, slot, ignoreId = null) {
   const shelfObj = typeof shelf === 'string' ? getComponent(space, shelf) : shelf;
   if (!shelfObj) return { ok: false, canOverride: false, reason: '找不到對應層架' };
-  const hostIsBox = isBoxComponent(shelfObj);
   const existingForKind = ignoreId ? getComponent(space, ignoreId) : null;
   const sizeKind = (typeof size === 'object' && size ? size.kind : null) || existingForKind?.kind || null;
-  if (!canContainComponents(shelfObj) && !(hostIsBox && sizeKind === 'bookpile')) {
+  if (!canContainComponents(shelfObj) && !canPlaceFurnitureInBox(shelfObj, sizeKind)) {
     return { ok: false, canOverride: false, reason: '此家具無法放入物件' };
   }
 
@@ -13921,11 +13934,8 @@ function computeElevationDropPosX(space, ev, levelEl, targetRack, effW) {
 }
 
 function describeElevationTargetTag(targetRack, tLevel, fallback = '放入') {
-  if (targetRack && isCustomCabinetView(targetRack) && typeof tLevel === 'string' && tLevel.startsWith('cab:')) {
-    const norm = normalizeCabinetTarget(targetRack, tLevel);
-    return norm?.isCabinet ? `放到${norm.shortLabel || norm.label}` : fallback;
-  }
-  return tLevel ? `放到第 ${tLevel} 層` : fallback;
+  const label = describeHostDropLevel(targetRack, tLevel);
+  return label ? `放到${label.trimStart()}` : fallback;
 }
 
 function evaluateElevationDropAction(space, dragComp, srcRack, srcLevel, targetEl, ev = null, chipEl = null, specialEl = null) {
@@ -14128,11 +14138,12 @@ function commitElevationDropAction(space, dragComp, srcRack, evalRes, opts = {})
     let whereText;
     if (isBedFurniture(evalRes.targetRack)) {
       whereText = '床下';
-    } else if (isCustomCabinetView(evalRes.targetRack) && typeof evalRes.tLevel === 'string' && evalRes.tLevel.startsWith('cab:')) {
-      const norm = normalizeCabinetTarget(evalRes.targetRack, evalRes.tLevel);
-      whereText = norm?.isCabinet ? (norm.shortLabel || norm.label) : `第 ${evalRes.tLevel} 層`;
     } else {
-      whereText = `第 ${evalRes.tLevel} 層 ${getShelfSlotLabel(evalRes.targetRack, pRes.slot, evalRes.tLevel)}`;
+      const level = pRes.targetKey || pRes.level || evalRes.tLevel;
+      const label = describeHostDropLevel(evalRes.targetRack, level).trimStart();
+      whereText = pRes.targetKey || (typeof level === 'string' && level.startsWith('cab:'))
+        ? label
+        : `${label} ${getShelfSlotLabel(evalRes.targetRack, pRes.slot, level)}`;
     }
     const verb = pRes.stacked ? '疊放至' : '移至';
     showPlacementToast(`已將 ${compLabel} ${verb}${whereText}`, pRes);
@@ -14243,7 +14254,7 @@ function applyElevDropHover(evalRes, slotEl, chipEl = null) {
   }
 
   let badgeEl = null;
-  const targetVisual = ((evalRes.mode === 'stack' || isSwap) && chipEl) ? chipEl : slotEl;
+  const targetVisual = ((evalRes.mode === 'stack' || evalRes.mode === 'contain' || isSwap) && chipEl) ? chipEl : slotEl;
   if (targetVisual && evalRes.badgeText) {
     badgeEl = el('span', evalRes.badgeText, 'drag-action-badge' + (!valid ? ' invalid' : (isSwap ? ' swap' : (isTiltWarn ? ' warn' : ''))));
     targetVisual.append(badgeEl);
@@ -14906,8 +14917,7 @@ function canMoveFurnitureToSlot(space, childFurn, targetComponentId, targetLevel
   const targetFurn = getComponent(space, targetComponentId);
   if (!targetFurn) return { ok: false, reason: '找不到目標家具' };
   const childKind = childFurn.kind || furnitureTypeToKind(childFurn.type);
-  const targetIsBox = isBoxComponent(targetFurn);
-  if (!canContainComponents(targetFurn) && !(targetIsBox && childKind === 'bookpile')) {
+  if (!canContainComponents(targetFurn) && !canPlaceFurnitureInBox(targetFurn, childKind)) {
     return { ok: false, reason: `${targetFurn.name} 不能作為容器` };
   }
   const targetKind = targetFurn.kind || furnitureTypeToKind(targetFurn.type);
@@ -14940,8 +14950,7 @@ function findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX = n
     return { ok: false, reason: `${childFurn.name} 不能放進其他家具中` };
   }
   const childKind = childFurn.kind || furnitureTypeToKind(childFurn.type);
-  const targetIsBox = isBoxComponent(targetFurn);
-  if (!canContainComponents(targetFurn) && !(targetIsBox && childKind === 'bookpile')) {
+  if (!canContainComponents(targetFurn) && !canPlaceFurnitureInBox(targetFurn, childKind)) {
     return { ok: false, reason: `${targetFurn.name} 不能作為容器放入物件` };
   }
   if (isAncestorOrSelf(space, childFurn.id, targetFurn.id)) {
@@ -15121,6 +15130,10 @@ function mergeFurnitureInto(space, childFurn, targetFurn, desiredX = null, opts 
   const best = findFirstFitSlotForFurniture(space, childFurn, targetFurn, desiredX);
   if (!best.ok && !(opts?.allowFitOverride && best.canOverride)) return best;
   return moveFurnitureToSlot(space, childFurn, targetFurn.id, best.level, best.slot, best.pos || (Number.isFinite(desiredX) ? { x: desiredX, y: 0 } : null), opts);
+}
+
+function canPlaceFurnitureInBox(box, furnitureKind) {
+  return isBoxComponent(box) && (furnitureKind === 'device' || furnitureKind === 'bookpile');
 }
 
 function isBoxComponent(comp) {
@@ -18911,8 +18924,9 @@ function getShortFitReason(fit) {
 
 function openMiniElevationPopup(rawHost, opts = {}) {
   const space = currentSpace();
-  const host = rawHost ? (getStackBottom(space, rawHost) || rawHost) : null;
-  if (!space || !host || !canContainComponents(host)) return null;
+  const host = rawHost ? (opts.anchorToChip ? rawHost : getStackBottom(space, rawHost) || rawHost) : null;
+  const boxInterior = opts.anchorToChip && isBoxComponent(host);
+  if (!space || !host || (!canContainComponents(host) && !boxInterior)) return null;
   const hKind = host.kind || furnitureTypeToKind(host.type);
   if (hKind === 'stack') return null;
 
@@ -18922,13 +18936,16 @@ function openMiniElevationPopup(rawHost, opts = {}) {
   }
   if (existing) existing.remove();
 
-  const merged = getMergedStackLevels(space, host);
+  const merged = boxInterior ? {
+    chain: [host],
+    levels: [{ section: host, localLevel: 1, levelObj: { height: getBoxDimensions(host).h } }]
+  } : getMergedStackLevels(space, host);
   const levels = merged.levels;
-  const hostDim = getShelfDimensions(space, host);
+  const hostDim = boxInterior ? getBoxDimensions(host) : getShelfDimensions(space, host);
   const hostW = Math.max(1, hostDim.w);
   const mode = opts.mode || 'inspect';
   const dragComp = opts.dragComp || null;
-  const canStackTopDrag = Boolean(mode === 'drag' && dragComp && !isBoxComponent(dragComp) && isFurnitureStackEligible(dragComp) && isFurnitureStackEligible(host));
+  const canStackTopDrag = Boolean(!opts.anchorToChip && mode === 'drag' && dragComp && !isBoxComponent(dragComp) && isFurnitureStackEligible(dragComp) && isFurnitureStackEligible(host));
   const topStackCheck = canStackTopDrag ? canFurnitureStackOn(space, dragComp, host) : null;
   const focusLevel = Number.isFinite(Number(opts.focusLevel)) ? Number(opts.focusLevel) : null;
   const highlightId = opts.highlightId || ui.longSelected?.id || null;
@@ -19190,7 +19207,7 @@ function openMiniElevationPopup(rawHost, opts = {}) {
     }
 
     const lHead = el('div', '', 'mini-layer-head');
-    const lblText = getHostLevelDisplayLabel(host, l);
+    const lblText = boxInterior ? '箱內' : formatHostLevelDisplayLabel(host, l, merged);
     const dimLabel = lvOpenH < lvH - 1e-6
       ? `${lblText} · 內${formatCmValue(lvH)}/口${formatCmValue(lvOpenH)}cm`
       : `${lblText} · ${formatCmValue(lvH)}cm`;
@@ -19330,11 +19347,21 @@ function openMiniElevationPopup(rawHost, opts = {}) {
   const spaceLeft = hostRect ? hostRect.left - 8 : 0;
   const spaceRight = hostRect ? (vw - hostRect.right - 8) : 0;
 
-  if (vw <= 420 || !hostRect || (spaceLeft < POPUP_W && spaceRight < POPUP_W)) {
+  if (opts.anchorToChip && hostRect && (vw <= 420 || Math.max(spaceLeft, spaceRight) < POPUP_W)) {
+    const above = hostRect.top - 8;
+    const below = vh - hostRect.bottom - 8;
+    popup.style.left = '8px';
+    popup.style.right = '8px';
+    popup.style.width = 'auto';
+    popup.style.maxHeight = `${Math.min(vh * 0.52, Math.max(above, below))}px`;
+    if (below >= above) popup.style.top = `${hostRect.bottom - 4}px`;
+    else popup.style.bottom = `${vh - hostRect.top - 4}px`;
+  } else if (vw <= 420 || !hostRect || (spaceLeft < POPUP_W && spaceRight < POPUP_W)) {
     popup.classList.add('bottom-sheet');
   } else {
     const placeRight = spaceRight >= spaceLeft;
-    const left = placeRight ? hostRect.right + 8 : hostRect.left - POPUP_W - 8;
+    const gap = opts.anchorToChip ? -4 : 8;
+    const left = placeRight ? hostRect.right + gap : hostRect.left - POPUP_W - gap;
     const desiredTop = opts.pointerPos ? opts.pointerPos.y - 80 : hostRect.top;
     const pH = popup.getBoundingClientRect ? (popup.getBoundingClientRect().height || 260) : 260;
     popup.style.left = `${Math.max(8, Math.min(vw - POPUP_W - 8, Math.round(left)))}px`;
@@ -22306,11 +22333,52 @@ function makeUniqueRoomFurnitureName(space, roomId, baseName) {
   return `${base} ${idx}`;
 }
 
-function openFurnPicker(roomId) {
+function openHostFurnPicker(space, host, level = null) {
+  const roomId = getFurnitureRoomId(space, host) || ui.roomId;
+  if (!roomId) return;
+  openFurnPicker(roomId, { hostId: host.id, level });
+}
+
+function finishFurnPickerPlacement(space, room, draft, targetHost) {
+  ui.furnPicker = null;
+  if (!targetHost) {
+    startGhostPlacement(space, room, draft);
+    return;
+  }
+
+  const host = getComponent(space, targetHost.hostId);
+  const isBox = isBoxComponent(draft);
+  const undo = captureUndoSnapshot(`新增「${draft.code || draft.name}」`);
+  (isBox ? space.boxes : space.furniture).push(draft);
+  const res = !host ? { ok: false } : targetHost.level == null
+    ? placeComponentInFirstFit(space, draft, host)
+    : moveAnyComponentToSlot(space, draft, host.id, targetHost.level, 'auto');
+  if (!res.ok) moveComponentToInbox(space, draft, isBox, { noUndo: true });
+  commitUndoSnapshot(undo);
+  ui.view = 'room';
+  if (host) enterHostView(host, { preserveMoveMode: true });
+  ui.highlightBoxId = isBox ? draft.id : null;
+  ui.highlightRackId = isBox ? null : draft.id;
+  if (!res.ok && host) ui.hostInboxOpenId = (getStackBottom(space, host) || host).id;
+  saveState();
+  render();
+  const undoAction = { actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot() };
+  if (res.ok) {
+    const where = describeHostDropLevel(host, res.targetKey || res.level);
+    showToast(`已放進 ${host.name}${where}`, undoAction);
+    byId('rack-panel')?.querySelector('.box-chip.highlighted, .furn-chip.highlighted')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  } else {
+    showToast('這個架子放不下，已放到待整理', { ...undoAction, variant: 'warn' });
+  }
+}
+
+function openFurnPicker(roomId, targetHost = null) {
   ui.view = 'furn-picker';
   ui.roomId = roomId;
   ui.furnPicker = {
     roomId,
+    targetHost,
     tab: 'box',
     selectedItem: null,
     doorsClosed: false,
@@ -22374,6 +22442,7 @@ function renderFurnPickerView(root) {
   if (!room) { ui.view = 'floor'; render(); return; }
   if (!ui.furnPicker) openFurnPicker(room.id);
   const picker = ui.furnPicker;
+  const targetHost = getComponent(space, picker.targetHost?.hostId);
   const tab = normalizeFurnPickerTab(picker);
   picker.tab = tab.key;
 
@@ -22384,6 +22453,7 @@ function renderFurnPickerView(root) {
   backBtn.onclick = () => {
     ui.furnPicker = null;
     ui.view = 'room';
+    if (targetHost) enterHostView(targetHost, { preserveMoveMode: true });
     render();
   };
   const advLink = el('button', '進階（表單）', 'furn-picker-adv');
@@ -22392,6 +22462,10 @@ function renderFurnPickerView(root) {
   advLink.onclick = () => openFurnDialog('furn');
   head.append(backBtn, el('h2', `＋ 家具 · ${room.name}`), advLink);
   page.append(head);
+  if (targetHost) {
+    const where = describeHostDropLevel(targetHost, picker.targetHost.level).trim();
+    page.append(el('p', `要放進：${targetHost.name}${where ? `（${where}）` : ''}`, 'muted'));
+  }
 
   const tabs = el('div', '', 'furn-picker-tabs');
   tabs.setAttribute('role', 'tablist');
@@ -22515,7 +22589,7 @@ function renderFurnPickerView(root) {
     body.append(grid);
     page.append(body);
     if (sectionKey === 'syscab') {
-      appendFurnPickerSystemCards(grid, room);
+      if (!picker.targetHost) appendFurnPickerSystemCards(grid, room);
       grid.append(createCabinetDesignCard());
       if (picker.designMode && typeof renderInlineCustomCabinetDesigner === 'function') {
         renderInlineCustomCabinetDesigner(body, picker, space, room);
@@ -22724,14 +22798,13 @@ function renderFurnPickerView(root) {
     nameField.append(nameLbl, nameInp);
     confirmBox.append(nameField);
 
-    const ctaBtn = el('button', '放進房間', 'btn-primary furn-place-cta');
+    const ctaBtn = el('button', picker.targetHost ? '放進容器' : '放進房間', 'btn-primary furn-place-cta');
     ctaBtn.type = 'button';
     ctaBtn.id = 'picker-place-in-room';
     ctaBtn.onclick = () => {
       const finalDraft = buildFurnDraftFromPickerState(picker, space, room);
       if (!finalDraft || (isBoxComponent(finalDraft) && !validateNewBoxCode(space, finalDraft.code))) return;
-      ui.furnPicker = null;
-      startGhostPlacement(space, room, finalDraft);
+      finishFurnPickerPlacement(space, room, finalDraft, picker.targetHost);
     };
     confirmBox.append(ctaBtn);
     page.append(confirmBox);
@@ -24664,12 +24737,98 @@ function deleteFurniture(furn) {
 }
 
 // === 實際公分立面圖（貨架／有層的櫃子／地面箱堆共用） ===
+function describeHostDropLevel(host, localLevel, space = currentSpace()) {
+  if (!host || !localLevel) return '';
+  if (isBoxComponent(host)) return ' 箱內';
+  if (isCustomCabinetView(host) || (typeof localLevel === 'string' && localLevel.startsWith('cab:'))) {
+    const target = normalizeCabinetTarget(host, localLevel);
+    if (target?.isCabinet) return ` ${target.shortLabel || target.label}`;
+  }
+  const merged = space ? getMergedStackLevels(space, host) : null;
+  const globalLevel = merged?.levels.find(entry =>
+    entry.section.id === host.id && entry.localLevel === Number(localLevel)
+  )?.globalLevel ?? localLevel;
+  return ` ${formatHostLevelDisplayLabel(merged?.bottom || host, globalLevel, merged)}`;
+}
+
+function isInElevationContainerHoverArea(x, y, chipRect, popupRect) {
+  const padding = 24;
+  const inExpandedRect = r => x >= r.left - padding && x <= r.right + padding &&
+    y >= r.top - padding && y <= r.bottom + padding;
+  if (inExpandedRect(chipRect) || inExpandedRect(popupRect)) return true;
+
+  // 上下或並排時，保留兩個外框之間的整段通道。
+  const inHorizontalGap = x >= Math.min(chipRect.right, popupRect.right) &&
+    x <= Math.max(chipRect.left, popupRect.left) &&
+    y >= Math.min(chipRect.top, popupRect.top) && y <= Math.max(chipRect.bottom, popupRect.bottom);
+  const inVerticalGap = y >= Math.min(chipRect.bottom, popupRect.bottom) &&
+    y <= Math.max(chipRect.top, popupRect.top) &&
+    x >= Math.min(chipRect.left, popupRect.left) && x <= Math.max(chipRect.right, popupRect.right);
+  return inHorizontalGap || inVerticalGap;
+}
+
+function resolveElevationContainer(space, entry, chip, ev, isItem) {
+  if (!chip || !isPointerInTargetCenterZone(ev, chip)) return null;
+  const host = getComponent(space, chip.dataset.boxId || chip.dataset.furnId);
+  if (!host || (host.kind || furnitureTypeToKind(host.type)) === 'stack') return null;
+  if (isItem) return isBoxComponent(host) || canContainComponents(host) ? host : null;
+  if (isAncestorOrSelf(space, entry.id, host.id) || isAncestorOrSelf(space, host.id, entry.id)) return null;
+  const entryIsBox = isBoxComponent(entry);
+  if (!entryIsBox && !canBeNestedFurniture(entry)) return null;
+  const boxAcceptsDevice = !entryIsBox && entry.kind === 'device' && canPlaceFurnitureInBox(host, entry.kind);
+  return canContainComponents(host) || boxAcceptsDevice ? host : null;
+}
+
+function placeComponentInFirstFit(space, comp, host, opts = {}) {
+  if (!isBoxComponent(comp)) return mergeFurnitureInto(space, comp, host, null, opts);
+  const best = findFirstFitSlotForBox(space, comp, host);
+  if (!best.ok && !(opts.allowFitOverride && best.canOverride)) return best;
+  return moveBoxToSlot(space, comp, host.id, best.level, best.slot, best.pos, opts);
+}
+
+function commitElevationContainerDrop(space, entry, drop, isItem = false) {
+  const { host, level, pos, exactPos } = drop;
+  const name = entry.code || entry.name;
+  const attempt = (allowFitOverride = false) => {
+    const undo = captureUndoSnapshot(`移動「${name}」`);
+    const res = isItem
+      ? moveItemToTarget(space, entry, { containerId: host.id, level: level ?? 1 })
+      : level == null
+        ? placeComponentInFirstFit(space, entry, host, { allowFitOverride })
+        : moveAnyComponentToSlot(space, entry, host.id, level, 'auto', pos, { allowFitOverride, exactPos });
+    if (res.ok) {
+      commitUndoSnapshot(undo);
+      saveState();
+      render();
+      const where = describeHostDropLevel(host, res.targetKey || res.cab || res.level || level, space);
+      showPlacementToast(`已將「${name}」放進「${host.code || host.name}」${where}`, res);
+    }
+    return res;
+  };
+  const res = attempt();
+  if (res.ok) return;
+  if (res.canOverride) {
+    promptFitOverrideConfirm(res, () => {
+      const confirmed = attempt(true);
+      if (!confirmed.ok) showToast(confirmed.reason, true);
+    });
+  } else {
+    showToast(res.reason, true);
+  }
+}
+
 function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
   const draggable = Boolean(opts.draggable);
   const srcLevel = opts.srcLevel ?? null;
   const fallbackLabel = opts.fallbackLabel || getComponentShortLabel(dragComp);
 
-  if (draggable) chip.classList.add('draggable-box');
+  const fromInbox = Boolean(opts.fromInbox);
+  const isItem = Boolean(opts.isItem);
+  if (fromInbox) chip.classList.add('draggable-inbox');
+  else {
+    chip.classList.add('elevation-hit-chip');
+    if (draggable) chip.classList.add('draggable-box');
+  }
 
   chip.addEventListener('pointerdown', e => {
     if (e.button !== undefined && e.button !== 0) return;
@@ -24680,9 +24839,26 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
     const startY = e.clientY;
     let dragging = false;
     let longPressFired = false;
-    let lastEval = null;
     let ghost = null;
+    let ghostLabel = null;
+    let mini = null;
+    let hoverChip = null;
+    let dwellTimer = null;
+    let closeTimer = null;
+    let pointerPos = null;
+    let lastMove = null;
     const autoScroller = createEdgeAutoScroller();
+
+    const clearContainerHover = () => {
+      clearTimeout(dwellTimer);
+      clearTimeout(closeTimer);
+      dwellTimer = null;
+      closeTimer = null;
+      hoverChip = null;
+      mini?._clearShadow();
+      mini?.remove();
+      mini = null;
+    };
 
     const longTimer = setTimeout(() => {
       if (!dragging) {
@@ -24699,15 +24875,52 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
       const specialEl = elUnder?.closest('#rack-pullout-zone, #rack-inbox-dropzone, .inbox-btn, #inbox-tray') || null;
       const targetSlotEl = elUnder?.closest('[data-rack-id][data-slot], .cabinet-drawer-face[data-rack-id][data-cab-key]') || null;
       const targetLevelEl = elUnder?.closest('.elev-level[data-rack-id][data-level], .elev-level[data-rack-id][data-cab-key]') || null;
-      const hitChip = elUnder?.closest('.box-chip, .furn-chip') || null;
+      const hitChip = elUnder?.closest('.box-chip[data-box-id], .furn-chip[data-furn-id]') || null;
+      const popupRect = mini?.getBoundingClientRect();
+      const inPopup = popupRect && ev.clientX >= popupRect.left && ev.clientX <= popupRect.right &&
+        ev.clientY >= popupRect.top && ev.clientY <= popupRect.bottom;
+      if (!specialEl && inPopup) {
+        const picked = mini._updateHover(ev.clientX, ev.clientY, isItem ? null : dragComp);
+        return {
+          drop: { ...picked, host: picked?.targetHost || mini._host },
+          hitChip: hoverChip,
+          inContainerHoverArea: true
+        };
+      }
+      mini?._clearShadow();
+      const container = !specialEl && resolveElevationContainer(space, dragComp, hitChip, ev, isItem);
+      const inContainerHoverArea = popupRect && isInElevationContainerHoverArea(
+        ev.clientX, ev.clientY, hoverChip.getBoundingClientRect(), popupRect
+      );
+      if (container) return { drop: { host: container }, hitChip, inContainerHoverArea };
+      if (fromInbox) {
+        if (specialEl) return { specialEl, inContainerHoverArea };
+        const cell = isItem
+          ? elUnder?.closest('.cabinet-hanging-rod-zone[data-cab-key], .cabinet-drawer-face[data-cab-key]') || targetLevelEl || targetSlotEl
+          : targetSlotEl || targetLevelEl;
+        const host = cell && getComponent(space, cell.dataset.rackId);
+        const level = cell?.dataset.cabKey || Number(cell?.dataset.level);
+        if (!host || !level || (!isItem && !canContainComponents(host))) return { inContainerHoverArea };
+        const bounds = cell.closest('.elev-level, .cabinet-drawer-face') || cell;
+        const x = isItem ? null : computeElevationDropPosX(space, ev, bounds, host, getComponentEffectiveDimensions(space, dragComp).w);
+        const pos = x === null ? null : { x, y: 0 };
+        const fit = isItem ? { ok: true } : checkComponentFitInLevel(space, dragComp, host, level, 'auto', pos);
+        return {
+          drop: { host, level, pos },
+          inContainerHoverArea,
+          evalRes: { mode: 'place', fit, levelEl: bounds, badgeText: describeElevationTargetTag(host, level) }
+        };
+      }
       if (specialEl || targetSlotEl || targetLevelEl) {
         return {
           evalRes: evaluateElevationDropAction(space, dragComp, rack, srcLevel, targetSlotEl || targetLevelEl, ev, hitChip, specialEl),
           slotEl: targetSlotEl,
+          specialEl,
+          inContainerHoverArea,
           hitChip
         };
       }
-      return { evalRes: null, slotEl: null, hitChip: null };
+      return { evalRes: null, slotEl: null, hitChip: null, inContainerHoverArea };
     };
 
     const onMove = ev => {
@@ -24726,28 +24939,79 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
         const soloCol = chip.closest('.elev-col.elev-col-exact');
         if (soloCol && soloCol.dataset.soloId === dragComp.id) soloCol.classList.add('drag-pass-through');
         ghost = createGameDragGhost(chip, fallbackLabel, ev.clientX, ev.clientY);
+        ghostLabel = el('span', '', 'drag-action-badge elevation-ghost-label');
+        ghostLabel.hidden = true;
+        ghost.append(ghostLabel);
       }
       moveGameDragGhost(ghost, ev.clientX, ev.clientY);
-      autoScroller.update(ev.clientY);
       const hit = resolveAt(ev);
-      lastEval = hit.evalRes;
-      applyElevDropHover(hit.evalRes, hit.slotEl, hit.hitChip);
-      if (typeof syncTopViewLiveDrag === 'function') syncTopViewLiveDrag(space, rack, dragComp, lastEval);
+      pointerPos = { x: ev.clientX, y: ev.clientY };
+      lastMove = ev;
+      const host = hit.drop?.host;
+      const targetChip = hit.drop ? (hit.hitChip || null) : null;
+      if (targetChip || hit.inContainerHoverArea) autoScroller.stop();
+      else autoScroller.update(ev.clientY);
+      if (mini) {
+        if (hit.inContainerHoverArea) {
+          clearTimeout(closeTimer);
+          closeTimer = null;
+        } else if (closeTimer === null) {
+          closeTimer = setTimeout(() => {
+            clearContainerHover();
+            onMove(lastMove);
+          }, 250);
+        }
+      } else if (targetChip !== hoverChip) {
+        clearContainerHover();
+        if (targetChip) {
+          hoverChip = targetChip;
+          dwellTimer = setTimeout(() => {
+            const under = document.elementFromPoint(pointerPos.x, pointerPos.y);
+            const evAtPointer = { clientX: pointerPos.x, clientY: pointerPos.y };
+            if (!targetChip.contains(under) || !isPointerInTargetCenterZone(evAtPointer, targetChip)) return;
+            mini = openMiniElevationPopup(host, {
+              mode: 'drag',
+              dragComp: isItem ? null : dragComp,
+              dragItem: isItem ? dragComp : null,
+              hostEl: targetChip,
+              pointerPos,
+              anchorToChip: true
+            });
+          }, 350);
+        }
+      }
+      const previewChip = targetChip || (hit.inContainerHoverArea && !hit.specialEl ? hoverChip : null);
+      if (previewChip) {
+        const previewHost = targetChip ? host : mini._host;
+        const level = targetChip ? hit.drop.level : null;
+        const badgeText = `放進 ${previewHost.code || previewHost.name}${describeHostDropLevel(previewHost, level, space)}`;
+        ghostLabel.hidden = false;
+        ghostLabel.textContent = badgeText;
+        applyElevDropHover({ mode: 'contain', fit: { ok: true }, targetRack: previewHost, badgeText }, null, previewChip);
+      } else {
+        ghostLabel.hidden = true;
+        applyElevDropHover(hit.evalRes, hit.slotEl, hit.hitChip);
+      }
+      if (!fromInbox) syncTopViewLiveDrag(space, rack, dragComp, hit.evalRes);
     };
 
     const cleanup = (bounceBack = false) => {
       clearTimeout(longTimer);
+      clearContainerHover();
       autoScroller.stop();
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('blur', cancel);
+      window.removeEventListener('pagehide', cancel);
+      window.removeEventListener('keydown', onKeyDown);
       if (draggable) { try { chip.releasePointerCapture(pid); } catch {} }
       document.body.classList.remove('dragging-game-item');
       chip.classList.remove('dragging-box', 'drag-source-dim');
       const soloCol = chip.closest('.elev-col.elev-col-exact');
       if (soloCol) soloCol.classList.remove('drag-pass-through');
       clearElevDropHover(true);
-      if (typeof syncTopViewLiveDrag === 'function') syncTopViewLiveDrag(space, rack, dragComp, null);
+      if (!fromInbox) syncTopViewLiveDrag(space, rack, dragComp, null);
       if (ghost) {
         dismissGameDragGhost(ghost, bounceBack ? chip : null);
         ghost = null;
@@ -24761,10 +25025,13 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
       const movedDist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
       if (!dragging) {
         cleanup(false);
-        if (ev.type === 'pointerup' && movedDist < 6 && typeof opts.onTap === 'function') opts.onTap();
+        if (ev.type === 'pointerup' && movedDist < 6 && typeof opts.onTap === 'function') opts.onTap(ev);
         return;
       }
-      if (hit.evalRes) {
+      if (hit.drop) {
+        cleanup(false);
+        commitElevationContainerDrop(space, dragComp, hit.drop, isItem);
+      } else if (hit.evalRes) {
         const validPreview = Boolean(
           hit.evalRes.mode === 'pullout' ||
           hit.evalRes.mode === 'inbox' ||
@@ -24778,6 +25045,11 @@ function attachElevationComponentDrag(chip, space, rack, dragComp, opts = {}) {
       }
     };
 
+    const cancel = () => cleanup(true);
+    const onKeyDown = ev => { if (ev.key === 'Escape') cancel(); };
+    window.addEventListener('blur', cancel);
+    window.addEventListener('pagehide', cancel);
+    window.addEventListener('keydown', onKeyDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onEnd);
     window.addEventListener('pointercancel', onEnd);
@@ -25712,6 +25984,7 @@ function renderLevelLanesSection(space, rack, levelNum, levelH, levelPx, pxPerCm
       : (lane.stackable
         ? (hasLipLimit ? `高剩 ${formatCmValue(laneRemOpenH)} cm（內 ${formatCmValue(laneRemIntH)}）` : `高剩 ${formatCmValue(laneRemIntH)} cm`)
         : `${formatCmValue(lane.totalHeight)} cm`);
+    slotEl.title = `寬 ${formatCmValue(lane.width)} cm · 高 ${formatCmValue(lane.totalHeight)} cm`;
     const slotHeadRem = el('span', remLabelText);
     sHead.append(el('span', isNarrowLane ? `${formatCmValue(lane.width)}cm` : `${formatCmValue(lane.width)} cm`), slotHeadRem);
     slotEl.append(sHead);
@@ -26090,7 +26363,14 @@ function openCellActionSheet(rack, cellRef, cellTitle, levelH = null) {
       closeCellActionSheet();
       openBoxDialog(rack, cellRef, 'auto');
     };
-    quickRow.append(addBoxBtn);
+    const addFurnBtn = el('button', '＋ 家具／設備放這格');
+    addFurnBtn.type = 'button';
+    addFurnBtn.id = 'cell-sheet-add-furn';
+    addFurnBtn.onclick = () => {
+      closeCellActionSheet();
+      openHostFurnPicker(space, rack, cellRef);
+    };
+    quickRow.append(addBoxBtn, addFurnBtn);
   }
   const addItemBtn = el('button', isRodZone ? '＋ 吊掛衣物' : '＋ 放物品', isRodZone ? 'btn-primary' : '');
   addItemBtn.type = 'button';
@@ -27527,6 +27807,51 @@ function renderCabinetColumnSegments(segsWrap, space, rack, col, rackDim, colAva
   }
 }
 
+function appendHostBottomActions(panel, space, rack, merged) {
+  const actions = el('div', '', 'host-bottom-actions');
+  const tray = el('div', '', 'host-inbox-tray');
+  tray.id = 'host-inbox-tray';
+  tray.hidden = ui.hostInboxOpenId !== rack.id;
+
+  const resolveDefaultCell = () => {
+    const ref = ui.hostTopViewLayer;
+    if (ref === 'all') return { host: rack, level: null };
+    if (typeof ref === 'string' && ref.startsWith('cab:')) return { host: rack, level: ref };
+    const section = merged.levels.find(entry => entry.globalLevel === Number(ref));
+    return section ? { host: section.section, level: section.localLevel } : { host: rack, level: null };
+  };
+
+  const addFurn = el('button', '＋ 家具／設備');
+  addFurn.type = 'button';
+  addFurn.onclick = () => {
+    const { host, level } = resolveDefaultCell();
+    openHostFurnPicker(space, host, level);
+  };
+  const addItem = el('button', '＋ 存放物品');
+  addItem.type = 'button';
+  addItem.onclick = () => {
+    const { host, level } = resolveDefaultCell();
+    openStoreDialog();
+    const sel = byId('store-box');
+    const val = `furn:${host.id}:${level}`;
+    if (level != null && [...sel.options].some(option => option.value === val)) sel.value = val;
+  };
+  const fillTray = () => renderInboxGrid(tray, space, null, true, rack);
+  const inbox = makeInboxButton(space, () => {
+    tray.hidden = !tray.hidden;
+    if (!tray.hidden && !tray.hasChildNodes()) fillTray();
+    ui.hostInboxOpenId = tray.hidden ? null : rack.id;
+    inbox.classList.toggle('active', !tray.hidden);
+    inbox.setAttribute('aria-expanded', String(!tray.hidden));
+    if (!tray.hidden) tray.scrollIntoView({ block: 'nearest' });
+  }, !tray.hidden);
+  inbox.setAttribute('aria-controls', tray.id);
+  inbox.setAttribute('aria-expanded', String(!tray.hidden));
+  if (!tray.hidden) fillTray();
+  actions.append(addFurn, addItem, inbox);
+  panel.append(tray, actions);
+}
+
 function renderRackPanel(root, space, rawRack, roomArg = null) {
   const rack = getStackBottom(space, rawRack) || rawRack;
   const merged = getMergedStackLevels(space, rack);
@@ -28046,6 +28371,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     } else {
       frontContentHost.forEach(n => panel.append(n));
     }
+    appendHostBottomActions(panel, space, rack, merged);
     root.append(panel);
     return;
   }
@@ -28772,6 +29098,7 @@ function renderRackPanel(root, space, rawRack, roomArg = null) {
     if (e.target.closest('.dual-view-shell, button, input, label, select, .v31-rot-handle, .v31-edge-handle, .v31-elev-height-handle, #long-quick-menu, #overlap-picker-popup')) return;
     if (ui.hostSelectedId || byId('long-quick-menu')) selectDualViewComp(null, space);
   });
+  appendHostBottomActions(panel, space, rack, merged);
   root.append(panel);
   requestAnimationFrame(() => {
     if (typeof syncDirectSelectionChrome === 'function') syncDirectSelectionChrome();
@@ -29683,7 +30010,7 @@ function makeInboxButton(space, onClick, isActive = false) {
   return btn;
 }
 
-function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false) {
+function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false, host = null) {
   const { boxes, furns, items, books, totalCount } = getInboxEntries(space);
   if (!totalCount) {
     container.append(el('p', '待整理區目前是空的，所有箱子與器材都已擺好。', 'muted'));
@@ -29692,7 +30019,18 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
   const grid = el('div', '', 'inbox-grid');
 
   const attachInboxCardBehavior = (card, entryType, entry, label) => {
-    if (allowDrag && roomOrNull) {
+    if (allowDrag && host) {
+      attachElevationComponentDrag(card, space, host, entry, {
+        draggable: true,
+        fromInbox: true,
+        isItem: entryType === 'item',
+        fallbackLabel: label,
+        onTap: () => openInboxPlaceDialog(entryType, entry.id)
+      });
+      card.onclick = ev => {
+        if (ev.detail === 0) openInboxPlaceDialog(entryType, entry.id);
+      };
+    } else if (allowDrag && roomOrNull) {
       card.classList.add('draggable-inbox');
       card.addEventListener('pointerdown', e => {
         if (e.button !== undefined && e.button !== 0) return;
@@ -29940,6 +30278,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
     card.type = 'button';
     card.dataset.inboxType = 'box';
     card.dataset.inboxId = box.id;
+    if (host && ui.highlightBoxId === box.id) card.classList.add('highlighted');
     const iconWrap = el('span', '', 'inbox-card-icon');
     iconWrap.append(createComponentArtNode(box));
     card.append(
@@ -29957,6 +30296,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false)
     card.type = 'button';
     card.dataset.inboxType = 'furn';
     card.dataset.inboxId = furn.id;
+    if (host && ui.highlightRackId === furn.id) card.classList.add('highlighted');
     const iconWrap = el('span', '', 'inbox-card-icon');
     iconWrap.append(createComponentArtNode(furn));
     card.append(
@@ -30675,28 +31015,30 @@ function openBoxDetail(boxId) {
   if (stackActions.childElementCount) body.append(stackActions);
 
   const items = space.items.filter(it => (it.containerId || it.boxId) === box.id);
-  const childBookpiles = getDirectChildFurniture(space, box.id);
+  const childFurniture = getDirectChildFurniture(space, box.id);
   const projects = projectsFor(space).filter(project => (project.containerId || project.boxId) === box.id);
   const list = el('div');
-  if (!items.length && !childBookpiles.length && !projects.length) {
+  if (!items.length && !childFurniture.length && !projects.length) {
     list.append(el('p', '這個箱子目前是空的。', 'muted'));
   } else {
-    for (const childBp of childBookpiles) {
+    for (const child of childFurniture) {
       const row = el('div', '', 'item-row');
-      row.append(createComponentArtNode(childBp, 'item-equip-icon'));
+      row.append(createComponentArtNode(child, 'item-equip-icon'));
       const info = el('div', '', 'result-info');
-      const cnt = getBooksInPile(space, childBp.id).length;
-      info.append(
-        el('strong', `${childBp.name}（書堆）`),
-        el('small', `${cnt} 本書`)
-      );
-      const openBpBtn = el('button', '打開書櫃', 'close');
-      openBpBtn.type = 'button';
-      openBpBtn.onclick = () => {
+      const isBookpile = child.kind === 'bookpile';
+      if (isBookpile) {
+        info.append(el('strong', `${child.name}（書堆）`), el('small', `${getBooksInPile(space, child.id).length} 本書`));
+      } else {
+        info.append(el('strong', child.name), el('small', formatFurnitureDimensions(getShelfDimensions(space, child)) + ' cm'));
+      }
+      const details = el('button', isBookpile ? '打開書櫃' : '查看設備', 'close');
+      details.type = 'button';
+      details.onclick = () => {
         byId('box-detail-dialog').close();
-        openBookpileView(childBp);
+        if (isBookpile) openBookpileView(child);
+        else openNestedFurnDialog(child);
       };
-      row.append(info, openBpBtn);
+      row.append(info, details);
       list.append(row);
     }
     for (const it of items) {
@@ -34573,32 +34915,37 @@ byId('furn-form').addEventListener('submit', e => {
   const name = byId('furn-name').value.trim();
   if (!spec || !name) return;
 
-  const cellCm = getSpaceCellCm(space);
-  const wCells = cmToGridCells(spec.size.w, cellCm);
-  const hCells = cmToGridCells(spec.size.d, cellCm);
-
-  const roomFloorItems = getRoomFloorComponents(space, room.id);
-  const cols = room.cols || room.w || 12;
-  const rows = room.rows || room.h || 12;
-  const localRects = getRoomLocalRects(room, cols, rows);
-
+  const targetHost = ui.view === 'furn-picker' ? ui.furnPicker?.targetHost : null;
   let pos = null;
-  let w = wCells;
-  let h = hCells;
+  let w = 0;
+  let h = 0;
   let rotation = 0;
-  for (const [cw, ch, crot] of [[wCells, hCells, 0], [hCells, wCells, 90]]) {
-    const candidate = findFreeCellInRoom(roomFloorItems, cw, ch, localRects, cols, rows, { space, heightRange: [0, Number(spec.size?.h) || 100] });
-    if (candidate) {
-      pos = candidate;
-      w = cw;
-      h = ch;
-      rotation = crot;
-      break;
+  if (!targetHost) {
+    const cellCm = getSpaceCellCm(space);
+    const wCells = cmToGridCells(spec.size.w, cellCm);
+    const hCells = cmToGridCells(spec.size.d, cellCm);
+
+    const roomFloorItems = getRoomFloorComponents(space, room.id);
+    const cols = room.cols || room.w || 12;
+    const rows = room.rows || room.h || 12;
+    const localRects = getRoomLocalRects(room, cols, rows);
+
+    w = wCells;
+    h = hCells;
+    for (const [cw, ch, crot] of [[wCells, hCells, 0], [hCells, wCells, 90]]) {
+      const candidate = findFreeCellInRoom(roomFloorItems, cw, ch, localRects, cols, rows, { space, heightRange: [0, Number(spec.size?.h) || 100] });
+      if (candidate) {
+        pos = candidate;
+        w = cw;
+        h = ch;
+        rotation = crot;
+        break;
+      }
     }
-  }
-  if (!pos) {
-    showToast(`房間剩餘空間不足以放入此尺寸（需要 ${formatFurnSize(wCells, hCells, cellCm)}）`, true);
-    return;
+    if (!pos) {
+      showToast(`房間剩餘空間不足以放入此尺寸（需要 ${formatFurnSize(wCells, hCells, cellCm)}）`, true);
+      return;
+    }
   }
 
   const fType = kindToFurnitureType(spec.kind);
@@ -34614,10 +34961,7 @@ byId('furn-form').addEventListener('submit', e => {
     ...(Array.isArray(spec.categoryPath) && spec.categoryPath.length ? { category: spec.categoryPath[0], categoryPath: [...spec.categoryPath] } : {}),
     size: { ...spec.size },
     presetId: spec.presetId,
-    x: pos.x,
-    y: pos.y,
-    w,
-    h,
+    ...(pos ? { x: pos.x, y: pos.y, w, h } : {}),
     rotation,
     parent: { type: 'room', roomId: room.id },
     ...(spec.slotsPerLevel ? { slotsPerLevel: spec.slotsPerLevel } : {}),
@@ -34641,6 +34985,12 @@ byId('furn-form').addEventListener('submit', e => {
   };
   if (isCabinetCapable(newFurn)) {
     migrateShelfToBoards(newFurn);
+  }
+  if (targetHost) {
+    byId('furn-name').value = '';
+    byId('furn-dialog').close();
+    finishFurnPickerPlacement(space, room, newFurn, targetHost);
+    return;
   }
   space.furniture.push(newFurn);
   ui.selectedFurnId = newFurn.id;
@@ -41796,13 +42146,12 @@ function renderInlineCustomCabinetDesigner(page, picker, space, room) {
   };
 
   const ctaRow = el('div', '', 'furn-design-cta-row');
-  const placeBtn = el('button', '放進房間', 'btn-primary');
+  const placeBtn = el('button', picker.targetHost ? '放進容器' : '放進房間', 'btn-primary');
   placeBtn.id = 'picker-design-place-room';
   placeBtn.type = 'button';
   placeBtn.onclick = () => {
     const finalFurn = buildFinalizedCabinet();
-    ui.furnPicker = null;
-    startGhostPlacement(space, room, finalFurn);
+    finishFurnPickerPlacement(space, room, finalFurn, picker.targetHost);
   };
 
   const savePresetBtn = el('button', '存成我的規格');
