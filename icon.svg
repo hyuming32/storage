@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">LAB E 收納抽屜</title>
+  <defs>
+    <linearGradient id="cabinet" x2=".6" y2="1">
+      <stop stop-color="#dfc4a1"/>
+      <stop offset="1" stop-color="#c69d6f"/>
+    </linearGradient>
+    <linearGradient id="ivory" x2=".65" y2="1">
+      <stop stop-color="#fff7e4"/>
+      <stop offset="1" stop-color="#f5dfb9"/>
+    </linearGradient>
+    <linearGradient id="yellow" x2=".8" y2="1">
+      <stop stop-color="#ffd267"/>
+      <stop offset="1" stop-color="#ffb43e"/>
+    </linearGradient>
+    <linearGradient id="yellow-side" x2="1" y2="0">
+      <stop stop-color="#db8c23"/>
+      <stop offset="1" stop-color="#f4a635"/>
+    </linearGradient>
+  </defs>
+
+  <path fill="#ffebba" d="M0 0h1024v1024H0z"/>
+  <g transform="translate(512 512) scale(2.225) translate(-773 -746)">
+    <path fill="#edbc64" opacity=".23" d="M595 851c14-18 73-24 124-19l197-3c21 0 35 8 33 18-2 15-35 27-96 40-37 8-62 10-81 0l-17-10-103 15c-24 3-53-14-57-27-1-5-1-10 0-14z"/>
+
+    <!-- Cabinet shell and its top plane -->
+    <path fill="url(#cabinet)" stroke="#58381f" stroke-width="10" stroke-linejoin="round"
+      d="M597 670q0-23 19-29l186-31q10-2 19 3l45 24q13 7 13 22v146q0 19-18 25l-209 49q-13 3-22-3l-21-13q-12-7-12-24z"/>
+    <path fill="#fff3da" d="M610 650q3-2 9-4l183-31q8-2 16 3l42 22-213 35z"/>
+    <path fill="#fffaeb" opacity=".52" d="M611 650l36 25 213-35-8-4-204 34z"/>
+
+    <!-- Top left and top right drawers -->
+    <path fill="#bd9364" d="M647 678l105-20q15-3 15 11v76q0 11-13 14l-104 22q-12 2-17-9l-2-10z"/>
+    <path fill="url(#ivory)" d="M649 675l99-17q11-2 11 8v77q0 11-10 13l-98 17q-10 2-10-9v-77q0-9 8-12z"/>
+    <path fill="none" stroke="#fff8e7" stroke-width="5" stroke-linecap="round" d="M646 765v-78q0-7 7-8l94-16"/>
+    <path fill="#593820" d="M681 690l43-9q5-1 4 4l-4 9q-2 6-8 7l-24 4q-8 1-11-4l-3-6q-2-4 3-5z"/>
+
+    <path fill="#b98e5d" d="M767 662l95-22q15-3 15 10v77q0 13-11 16l-92 18q-9 2-9-9z"/>
+    <path fill="url(#ivory)" d="M775 658l89-16q10-2 10 8v76q0 9-9 11l-90 15q-8 2-8-7v-78q0-7 8-9z"/>
+    <path fill="#fff7e4" d="M775 658l89-16q8-1 10 5l-104 20q0-6 5-9z"/>
+    <path fill="#593820" d="M799 670l43-9q4-1 4 3l-3 9q-2 6-8 7l-25 4q-7 1-10-4l-4-6q-2-3 3-4z"/>
+
+    <!-- Bottom left closed drawer -->
+    <path fill="url(#ivory)" d="M649 781l103-20q7-1 7 7v73q0 11-10 14l-99 20q-9 1-9-9v-75q0-8 8-10z"/>
+    <path fill="none" stroke="#fff5dd" stroke-width="4" stroke-linecap="round" d="M646 865v-73q0-6 7-8l96-18"/>
+    <path fill="#593820" d="M681 790l43-9q5-1 4 4l-4 9q-2 6-8 7l-24 4q-8 1-11-4l-3-6q-2-4 3-5z"/>
+
+    <!-- Pulled-out bottom right drawer, cavity, and rim -->
+    <path fill="url(#yellow-side)" d="M763 759l109-22 61 31q5 3 5 10v68q0 10-10 14l-104 22q-12 3-21-2l-37-22q-6-3-6-11v-82q0-4 3-6z"/>
+    <path fill="#69421e" d="M771 761l101-21 53 26-111 23z"/>
+    <path fill="#8c5623" d="M855 744l17-4 53 26-70 15z"/>
+    <path fill="url(#yellow)" d="M811 787l116-23q10-2 10 10v70q0 10-10 13l-107 25q-11 2-11-9v-76q0-8 2-10z"/>
+    <path fill="#ffdf87" d="M764 757l49 26 113-22 8 5q2 1 2 4l-122 23q-4 1-8-2l-46-26q0-6 4-8z"/>
+    <path fill="#ffce62" d="M814 791v83q0 5 5 7l-8 1q-4-2-4-8v-83z"/>
+    <path fill="#fff3d6" d="M856 802l34-7q8-2 8 5 0 8-7 10l-35 8q-7 1-7-6 0-8 7-10z"/>
+    <path fill="none" stroke="#58381f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"
+      d="M935 770q3 3 3 9v65q0 13-11 16l-104 22q-11 3-20-2l-38-22-113 22q-12 2-22-4l-21-13q-12-7-12-24"/>
+
+    <path fill="none" stroke="#694523" stroke-width="13" stroke-linecap="round" d="M910 721l14-23m3 41 22-10"/>
+  </g>
+</svg>
