@@ -642,6 +642,12 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .backup-preview[hidden]{display:none}
 .backup-preview.error{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:var(--danger);font-weight:700}
 .backup-preview-stats{margin:0;padding-left:18px;display:grid;gap:2px}
+#gdrive-settings{min-width:0;overflow-wrap:anywhere}
+#gdrive-settings .backup-actions button{min-width:0;white-space:normal}
+#gdrive-disconnect{margin-top:6px;font-size:12px}
+.gdrive-file{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+.gdrive-file>div{flex:1 1 145px;min-width:0}
+#gdrive-preview .btn-row{flex-wrap:wrap}
 .inbox-btn{border:1.5px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .inbox-tray{border-color:var(--accent);margin-bottom:10px}
 .inbox-tray-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
@@ -1785,7 +1791,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v50</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v51</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -1854,6 +1860,21 @@ main.is-inv-list{max-width:min(1180px,100%)}
     </div>
     <p id="settings-backup-status" class="muted" role="status" hidden></p>
     <div id="backup-import-preview" class="backup-preview" hidden></div>
+  </div>
+  <div class="settings-group" id="gdrive-settings" style="margin-top:10px">
+    <div class="field" style="margin-bottom:6px">
+      <label>Google 雲端備份</label>
+      <p class="muted" style="margin:0 0 4px">手動把完整備份存到你 Google 雲端硬碟的「Fu2young 收納」資料夾，最多保留最近 20 份。照片不包含在內。</p>
+      <p id="gdrive-age" class="muted" style="margin:0">上次雲端備份：尚未</p>
+    </div>
+    <div class="backup-actions">
+      <button type="button" id="gdrive-backup" class="btn-primary">備份到雲端</button>
+      <button type="button" id="gdrive-list">從雲端還原…</button>
+    </div>
+    <button type="button" id="gdrive-disconnect">中斷 Google 連結</button>
+    <p id="gdrive-status" class="muted" role="status" hidden></p>
+    <div id="gdrive-files" class="backup-preview" hidden></div>
+    <div id="gdrive-preview" class="backup-preview" hidden></div>
   </div>
   <div class="settings-group" style="margin-top:10px">
     <div class="field" style="margin-bottom:6px">
@@ -28823,6 +28844,7 @@ function updateSettingsLastSavedText() {
   }
   const elBackup = byId('settings-last-full-backup');
   if (elBackup) elBackup.textContent = `上次完整備份：${fullBackupAgeText('尚未備份')}`;
+  gdriveRenderAge(state);
   const elUsage = byId('settings-storage-usage');
   if (elUsage && typeof estimateStorageUsage === 'function') {
     const usage = estimateStorageUsage(state);
@@ -28992,10 +29014,10 @@ function clearImportBackupPreview() {
   if (fileInput) fileInput.value = '';
 }
 
-function applyImportedBackup(validResult, overwriteWithoutBackup = false) {
+function applyImportedBackup(validResult, overwriteWithoutBackup = false, { skipLocalBackup = false } = {}) {
   if (!validResult || !validResult.ok || !validResult.stateData) return false;
-  const backedUp = !overwriteWithoutBackup && downloadStateBackup(state);
-  if (!backedUp && !overwriteWithoutBackup) {
+  const backedUp = !skipLocalBackup && !overwriteWithoutBackup && downloadStateBackup(state);
+  if (!skipLocalBackup && !backedUp && !overwriteWithoutBackup) {
     openConfirmDialog(
       '取代目前資料',
       '目前資料的備份沒有下載成功，仍要用匯入檔覆蓋嗎？',
@@ -29033,23 +29055,28 @@ function applyImportedBackup(validResult, overwriteWithoutBackup = false) {
   return true;
 }
 
-function renderImportBackupPreview(result) {
-  const preview = byId('backup-import-preview');
+function renderImportBackupPreview(result, {
+  preview = byId('backup-import-preview'),
+  warning = '匯入會取代這支手機上的所有空間。按下「取代目前資料」後，系統會先下載一份目前資料的備份。',
+  onCancel = clearImportBackupPreview,
+  onApply = () => applyImportedBackup(pendingBackupImport)
+} = {}) {
+  const isLocal = preview === byId('backup-import-preview');
   if (!preview) return;
   preview.hidden = false;
   preview.replaceChildren();
   if (!result.ok) {
-    pendingBackupImport = null;
+    if (isLocal) pendingBackupImport = null;
     preview.classList.add('error');
     preview.append(el('p', result.reason, ''));
     const closeBtn = el('button', '關閉提示', 'close');
     closeBtn.type = 'button';
-    closeBtn.onclick = clearImportBackupPreview;
+    closeBtn.onclick = onCancel;
     preview.append(closeBtn);
     return;
   }
 
-  pendingBackupImport = result;
+  if (isLocal) pendingBackupImport = result;
   preview.classList.remove('error');
   const s = result.summary;
   preview.append(el('strong', '備份預覽（驗證通過）'));
@@ -29063,15 +29090,15 @@ function renderImportBackupPreview(result) {
     el('li', `匯出時間：${s.exportedAt ? formatLocalDateTime(s.exportedAt) : '未記錄'}`)
   );
   preview.append(list);
-  preview.append(el('p', '匯入會取代這支手機上的所有空間。按下「取代目前資料」後，系統會先下載一份目前資料的備份。', 'muted'));
+  preview.append(el('p', warning, 'muted'));
 
   const row = el('div', '', 'btn-row');
   const cancelBtn = el('button', '取消', 'close');
   cancelBtn.type = 'button';
-  cancelBtn.onclick = clearImportBackupPreview;
+  cancelBtn.onclick = onCancel;
   const applyBtn = el('button', '取代目前資料', 'btn-danger');
   applyBtn.type = 'button';
-  applyBtn.onclick = () => applyImportedBackup(pendingBackupImport);
+  applyBtn.onclick = () => onApply(applyBtn);
   row.append(cancelBtn, applyBtn);
   preview.append(row);
 }
@@ -29118,6 +29145,369 @@ if (byId('backup-import-file')) {
     reader.readAsText(file, 'utf-8');
   });
 }
+
+// ===== Google 雲端備份 =====
+const GOOGLE_CLIENT_ID = '189536473449-sc3por3mv64mp60oq0ssk0bsj4f0aaq8.apps.googleusercontent.com';
+const GDRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const GDRIVE_API = 'https://www.googleapis.com/drive/v3';
+const GDRIVE_UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
+const GDRIVE_FOLDER_NAME = 'Fu2young 收納';
+const GDRIVE_FOLDER_TYPE = 'application/vnd.google-apps.folder';
+const GDRIVE_FOLDER_KEY = 'fu2young-gdrive-folder-id';
+const GDRIVE_SESSION_KEY = 'fu2young-gdrive-session';
+const GDRIVE_NETWORK_ERROR = '無法連到 Google，請檢查網路';
+const GDRIVE_EXPIRED = 'Google 登入過期，請再按一次';
+const GDRIVE_CANCELLED = '已取消 Google 登入';
+let gdriveSession;
+let gdriveBusy = false;
+
+function gdriveRenderAge(targetState) {
+  const saved = Date.parse(targetState?.lastCloudBackupAt);
+  let age = '尚未';
+  if (Number.isFinite(saved)) {
+    const date = new Date(saved);
+    const calendarDay = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const days = (calendarDay(new Date()) - calendarDay(date)) / BACKUP_DAY_MS;
+    age = days > 0 ? `${days} 天前` : `今天 ${formatLocalDateTime(date).slice(11, 16)}`;
+  }
+  byId('gdrive-age').textContent = `上次雲端備份：${age}`;
+}
+
+function gdriveStatus(message) {
+  byId('gdrive-status').textContent = message;
+  byId('gdrive-status').hidden = !message;
+}
+
+function gdriveReadSession() {
+  if (gdriveSession === undefined) {
+    gdriveSession = null;
+    try {
+      gdriveSession = JSON.parse(sessionStorage.getItem(GDRIVE_SESSION_KEY));
+    } catch {}
+  }
+  return gdriveSession;
+}
+
+function gdriveStoreSession(session) {
+  gdriveSession = session;
+  try {
+    if (session) sessionStorage.setItem(GDRIVE_SESSION_KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(GDRIVE_SESSION_KEY);
+  } catch {}
+}
+
+function gdriveLoadIdentity() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const complete = () => {
+      clearTimeout(timeout);
+      if (window.google?.accounts?.oauth2) {
+        resolve();
+      } else {
+        script.remove();
+        reject(new Error(GDRIVE_NETWORK_ERROR));
+      }
+    };
+    const timeout = setTimeout(complete, 15000);
+    script.onload = complete;
+    script.onerror = complete;
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    document.head.append(script);
+  });
+}
+
+function gdriveAuthorize() {
+  const session = gdriveReadSession();
+  if (session?.token && session.expiresAt > Date.now() + 60000) {
+    return Promise.resolve(session.token);
+  }
+  if (!window.google?.accounts?.oauth2) {
+    // 首次載入後保留下一次點擊的使用者啟用狀態給登入視窗。
+    return gdriveLoadIdentity().then(() => {
+      gdriveStatus('Google 已準備好，請再按一次開啟登入。');
+      return null;
+    });
+  }
+  return new Promise((resolve, reject) => {
+    const client = window.google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID,
+      scope: GDRIVE_SCOPE,
+      include_granted_scopes: false,
+      callback: response => {
+        if (!response.access_token) {
+          const message = response.error === 'access_denied' ? GDRIVE_CANCELLED : '雲端備份失敗（錯誤碼 403）';
+          reject(new Error(message));
+          return;
+        }
+        gdriveStoreSession({
+          token: response.access_token,
+          expiresAt: Date.now() + Number(response.expires_in) * 1000,
+          granted: true
+        });
+        resolve(response.access_token);
+      },
+      error_callback: error => {
+        reject(new Error(error.type === 'popup_closed' ? GDRIVE_CANCELLED : GDRIVE_NETWORK_ERROR));
+      }
+    });
+    client.requestAccessToken({ prompt: session?.granted ? '' : 'consent' });
+  });
+}
+
+async function gdriveRequest(token, url, options = {}) {
+  let response;
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers: { ...options.headers, Authorization: `Bearer ${token}` }
+    });
+  } catch {
+    throw new Error(GDRIVE_NETWORK_ERROR);
+  }
+  if (response.status === 401) {
+    gdriveStoreSession({ granted: true });
+    throw Object.assign(new Error(GDRIVE_EXPIRED), { status: 401 });
+  }
+  if (!response.ok) {
+    throw Object.assign(new Error(`雲端備份失敗（錯誤碼 ${response.status}）`), { status: response.status });
+  }
+  return response;
+}
+
+async function gdriveFolder(token, create) {
+  let remembered;
+  try { remembered = localStorage.getItem(GDRIVE_FOLDER_KEY); } catch {}
+  if (remembered) {
+    try {
+      const response = await gdriveRequest(token, `${GDRIVE_API}/files/${encodeURIComponent(remembered)}?fields=id,trashed`);
+      const folder = await response.json();
+      if (folder.id && !folder.trashed) return folder.id;
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+  }
+  const query = new URLSearchParams({
+    q: `name='${GDRIVE_FOLDER_NAME}' and mimeType='${GDRIVE_FOLDER_TYPE}' and trashed=false and 'root' in parents`,
+    fields: 'nextPageToken,files(id)'
+  });
+  let id;
+  do {
+    const response = await gdriveRequest(token, `${GDRIVE_API}/files?${query}`);
+    const page = await response.json();
+    id = page.files?.[0]?.id;
+    if (id || !page.nextPageToken) break;
+    query.set('pageToken', page.nextPageToken);
+  } while (true);
+  if (!id && create) {
+    const response = await gdriveRequest(token, `${GDRIVE_API}/files?fields=id`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: GDRIVE_FOLDER_NAME, mimeType: GDRIVE_FOLDER_TYPE, parents: ['root'] })
+    });
+    id = (await response.json()).id;
+  }
+  try {
+    if (id) localStorage.setItem(GDRIVE_FOLDER_KEY, id);
+    else localStorage.removeItem(GDRIVE_FOLDER_KEY);
+  } catch {}
+  return id;
+}
+
+async function gdriveList(token, folderId, appFilesOnly = false) {
+  const parent = folderId.replace(/['\\]/g, '\\$&');
+  const query = new URLSearchParams({
+    q: `'${parent}' in parents and trashed=false and mimeType='application/json'`,
+    orderBy: 'createdTime desc',
+    fields: 'nextPageToken,files(id,name,size,createdTime)'
+  });
+  if (appFilesOnly) {
+    query.set('q', query.get('q') + " and appProperties has { key='backupApp' and value='fu2young-storage' }");
+  }
+  const files = [];
+  do {
+    const response = await gdriveRequest(token, `${GDRIVE_API}/files?${query}`);
+    const page = await response.json();
+    files.push(...(page.files || []));
+    if (!page.nextPageToken) return files;
+    query.set('pageToken', page.nextPageToken);
+  } while (true);
+}
+
+async function gdrivePrune(token, folderId) {
+  const files = await gdriveList(token, folderId, true);
+  for (const file of files.slice(20)) {
+    try {
+      await gdriveRequest(token, `${GDRIVE_API}/files/${encodeURIComponent(file.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: true })
+      });
+    } catch (error) {
+      if (error.status === 401) throw error;
+    }
+  }
+}
+
+async function gdriveUpload(token, folderId, beforeRestore = false) {
+  const now = new Date();
+  const stamp = formatBackupFilename(now).slice('fu2young-backup-'.length, -'.json'.length);
+  const filename = `收納備份-${stamp}${beforeRestore ? '-還原前' : ''}.json`;
+  const metadata = {
+    name: filename,
+    mimeType: 'application/json',
+    parents: [folderId],
+    appProperties: { backupApp: BACKUP_APP_ID }
+  };
+  const boundary = `fu2young-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const body = new Blob([
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
+    JSON.stringify(metadata),
+    `\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n`,
+    JSON.stringify(buildBackupPayload(state), null, 2),
+    `\r\n--${boundary}--\r\n`
+  ]);
+  await gdriveRequest(token, `${GDRIVE_UPLOAD_API}/files?uploadType=multipart&fields=id`, {
+    method: 'POST',
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+    body
+  });
+  const savedAt = new Date().toISOString();
+  let expired = false;
+  try {
+    await gdrivePrune(token, folderId);
+  } catch (error) {
+    expired = error.status === 401;
+  }
+  return { filename, savedAt, expired };
+}
+
+function gdriveClearResults() {
+  for (const id of ['gdrive-files', 'gdrive-preview']) {
+    const panel = byId(id);
+    panel.hidden = true;
+    panel.replaceChildren();
+  }
+}
+
+async function gdriveRun(button, busyLabel, action, { authorize = true } = {}) {
+  if (gdriveBusy) return;
+  gdriveBusy = true;
+  const label = button.textContent;
+  const group = byId('gdrive-settings');
+  const controls = Array.from(group.querySelectorAll('button:not(:disabled)'));
+  controls.forEach(control => { control.disabled = true; });
+  button.textContent = busyLabel;
+  gdriveStatus('');
+  try {
+    // 權杖請求必須發生在此點擊事件的第一個 await 之前。
+    const token = authorize ? await gdriveAuthorize() : null;
+    if (token || !authorize) await action(token);
+  } catch (error) {
+    gdriveStatus(error.status || [GDRIVE_NETWORK_ERROR, GDRIVE_EXPIRED, GDRIVE_CANCELLED,
+      '雲端備份失敗（錯誤碼 403）'].includes(error.message)
+      ? error.message : '雲端備份失敗（錯誤碼 500）');
+  } finally {
+    controls.forEach(control => { control.disabled = false; });
+    button.textContent = label;
+    gdriveBusy = false;
+  }
+}
+
+function gdriveRestore(token, result, folderId) {
+  return gdriveUpload(token, folderId, true).then(backup => {
+    const restored = {
+      ...result,
+      stateData: { ...result.stateData, lastCloudBackupAt: backup.savedAt }
+    };
+    gdriveApplyRestore(restored);
+    if (backup.expired) showToast(GDRIVE_EXPIRED, true);
+  }, error => {
+    gdriveStatus(error.message);
+    openConfirmDialog(
+      '取代目前資料',
+      '目前資料沒有備份成功，仍要用雲端備份覆蓋嗎？',
+      () => gdriveApplyRestore(result),
+      { okText: '仍要覆蓋' }
+    );
+  });
+}
+
+function gdriveApplyRestore(result) {
+  if (applyImportedBackup(result, false, { skipLocalBackup: true })) gdriveClearResults();
+}
+
+function gdriveRenderFiles(files, folderId) {
+  const panel = byId('gdrive-files');
+  panel.hidden = false;
+  panel.append(el('strong', '雲端備份清單'));
+  for (const file of files) {
+    const row = el('div', '', 'gdrive-file');
+    const info = el('div', '');
+    const size = file.size == null ? '大小未記錄' : `${(Number(file.size) / 1024).toFixed(1)} KB`;
+    info.append(el('strong', file.name),
+      el('div', `${formatLocalDateTime(file.createdTime)}｜${size}${file.name.endsWith('-還原前.json') ? '｜還原前' : ''}`, 'muted'));
+    const button = el('button', '還原這份');
+    button.type = 'button';
+    button.onclick = () => gdriveRun(button, '讀取中…', async token => {
+      const preview = byId('gdrive-preview');
+      preview.hidden = true;
+      preview.replaceChildren();
+      const response = await gdriveRequest(token, `${GDRIVE_API}/files/${encodeURIComponent(file.id)}?alt=media`);
+      const result = validateAndParseBackup(await response.text());
+      renderImportBackupPreview(result, {
+        preview,
+        warning: '會取代這台手機目前的所有資料。確認後會先把目前資料備份到雲端。',
+        onCancel: () => { preview.hidden = true; preview.replaceChildren(); },
+        onApply: confirmButton => gdriveRun(confirmButton, '還原中…', currentToken => gdriveRestore(currentToken, result, folderId))
+      });
+      preview.scrollIntoView({ block: 'nearest' });
+    });
+    row.append(info, button);
+    panel.append(row);
+  }
+}
+
+async function gdriveDisconnect() {
+  const token = gdriveReadSession()?.token;
+  gdriveStoreSession(null);
+  gdriveClearResults();
+  if (token) {
+    await gdriveLoadIdentity();
+    await new Promise((resolve, reject) => {
+      window.google.accounts.oauth2.revoke(token, response => {
+        if (response?.successful === false) reject(new Error(GDRIVE_NETWORK_ERROR));
+        else resolve();
+      });
+    });
+  }
+  gdriveStatus('已中斷 Google 連結');
+}
+
+const gdriveBackupButton = byId('gdrive-backup');
+gdriveBackupButton.onclick = () => gdriveRun(gdriveBackupButton, '備份中…', async token => {
+  const folderId = await gdriveFolder(token, true);
+  const backup = await gdriveUpload(token, folderId);
+  state.lastCloudBackupAt = backup.savedAt;
+  const savedLocally = saveState(state, true, { preserveLastSavedAt: true });
+  gdriveRenderAge(state);
+  gdriveClearResults();
+  gdriveStatus(`已備份到雲端：${backup.filename}${backup.expired ? `。${GDRIVE_EXPIRED}` : ''}${savedLocally ? '' : '。手機無法儲存這次備份時間'}`);
+});
+
+const gdriveListButton = byId('gdrive-list');
+gdriveListButton.onclick = () => gdriveRun(gdriveListButton, '讀取中…', async token => {
+  gdriveClearResults();
+  const folderId = await gdriveFolder(token, false);
+  const files = folderId ? await gdriveList(token, folderId) : [];
+  if (files.length) gdriveRenderFiles(files, folderId);
+  else gdriveStatus('雲端還沒有備份');
+});
+
+const gdriveDisconnectButton = byId('gdrive-disconnect');
+gdriveDisconnectButton.onclick = () => gdriveRun(gdriveDisconnectButton, '中斷中…', gdriveDisconnect, { authorize: false });
+// ===== Google 雲端備份結束 =====
 
 function resetToDemoSeedData(resetWithoutBackup = false) {
   const backedUp = !resetWithoutBackup && downloadStateBackup(state);
