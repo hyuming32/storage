@@ -1275,6 +1275,35 @@ body.dragging-game-item .elev-drag-dock.has-targets{display:flex}
 .furn-picker-section{display:grid;min-width:0;gap:8px}
 .furn-picker-section-title{margin:0;padding-bottom:5px;border-bottom:1px solid var(--line);font-size:12px;font-weight:750;color:var(--muted);scroll-margin-top:8px}
 .furn-card-mine{position:absolute;top:0;right:0;padding:2px 5px;border-radius:6px;background:var(--soft);color:var(--ink);font-size:10px;font-weight:750}
+.picker-multi-controls,.picker-multi-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.picker-multi-controls p{flex:1 1 180px;margin:0;overflow-wrap:anywhere}
+#picker-multi-toggle,.picker-multi-bar button,.picker-multi-dialog button{min-height:44px}
+#picker-multi-toggle[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:800}
+.picker-multi-bar{position:sticky;bottom:0;z-index:4;padding:8px 10px max(8px,env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 -3px 12px #0002}
+.picker-multi-bar strong{margin-inline-end:auto}
+.picker-multi-card{min-width:0;display:flex;flex-direction:column;gap:4px}
+.picker-multi-card>.furn-svg-card{flex:1}
+.furn-svg-card.multi-selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.picker-multi-check{position:absolute;top:0;right:0;padding:2px 5px;border-radius:6px;background:var(--accent);color:var(--on-accent);font-weight:850}
+.furn-svg-card.multi-selected .furn-card-mine{right:24px}
+.furn-card-usage{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.furn-card-mine + .furn-card-usage{position:absolute;top:20px;right:0;max-width:100%;padding:1px 4px;border-radius:5px;background:var(--panel)}
+.picker-multi-qty{display:flex;align-items:center;justify-content:center;gap:2px}
+.picker-multi-qty[hidden]{display:none}
+.picker-multi-qty button{min-width:44px;min-height:44px;padding:0}
+.picker-multi-qty output{min-width:2ch;text-align:center}
+.picker-multi-mode .furn-svg-card:disabled{opacity:.55}
+.picker-multi-dialog{box-sizing:border-box;max-height:85dvh;overflow:auto}
+.picker-multi-dialog form{display:grid;gap:8px}
+.picker-multi-dialog h2{margin:0}
+.picker-multi-dialog label{display:flex;align-items:center;gap:8px;min-height:44px;overflow-wrap:anywhere}
+.picker-multi-dialog input[type=radio]{width:auto;flex:none}
+.picker-multi-other{display:grid;gap:4px;min-width:0}
+.picker-multi-other[hidden]{display:none}
+.picker-multi-options{max-height:32dvh;overflow:auto}
+.picker-multi-options label{padding:4px;border-bottom:1px solid var(--line)}
+.picker-multi-dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+@media (max-width:460px){.picker-multi-mode .furn-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .furn-picker-tab[aria-selected=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .furn-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:350px){.furn-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1806,7 +1835,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v55</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v56</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -9241,6 +9270,20 @@ function addStackedSection(space, anyFurn, opts = {}) {
 
 function isComponentInInbox(comp) {
   return Boolean(comp && comp.parent && comp.parent.type === 'inbox');
+}
+
+function countPresetUsage(space, presetId) {
+  const usage = { placed: 0, inbox: 0 };
+  if (!presetId) return usage;
+  for (const furn of space?.furniture || []) {
+    if (furn?.presetId === presetId) usage[isComponentInInbox(furn) ? 'inbox' : 'placed']++;
+  }
+  for (const box of space?.boxes || []) {
+    if (box && (box.presetId === presetId || box.specId === presetId)) {
+      usage[isComponentInInbox(box) ? 'inbox' : 'placed']++;
+    }
+  }
+  return usage;
 }
 
 function isBoxOnRoomFloor(box) {
@@ -22631,6 +22674,9 @@ function openFurnPicker(roomId, targetHost = null) {
   ui.furnPicker = {
     roomId,
     targetHost,
+    multi: false,
+    multiSel: {},
+    multiItems: new Map(),
     tab: 'box',
     selectedItem: null,
     doorsClosed: false,
@@ -22645,7 +22691,208 @@ function openFurnPicker(roomId, targetHost = null) {
   render();
 }
 
-function appendFurnPickerSystemCards(grid, room) {
+function placeFurnPickerBatch(space, room, entries, destination) {
+  const total = entries.reduce((sum, [, count]) => sum + count, 0);
+  if (!total) return null;
+  const undo = captureUndoSnapshot(`一次新增 ${total} 件`);
+  const host = getComponent(space, destination.hostId);
+  const placed = [];
+  const inbox = [];
+  for (const [item, count] of entries) {
+    for (let i = 0; i < count; i++) {
+      const draft = buildFurnDraftFromPickerState({
+        selectedItem: item,
+        w: item.w, d: item.d, h: item.h,
+        code: item.boxPreset ? generateNextBoxCode(space, item.presetId) : '',
+        name: item.boxPreset
+          ? generateNextBoxName(space, item.presetId, item.title)
+          : makeUniqueRoomFurnitureName(space, room.id, item.defaultName || item.title)
+      }, space, room);
+      const isBox = isBoxComponent(draft);
+      if (isBox && !validateNewBoxCode(space, draft.code)) {
+        applyUndoSnapshotPayload(undo);
+        return null;
+      }
+
+      let result;
+      if (destination.type === 'floor') {
+        const spot = findWallHuggingInitialGhost(space, room, draft);
+        result = spot.valid
+          ? applyRoomFloorPlacement(space, draft, isBox, room, spot)
+          : placeComponentOnRoomFloor(space, draft, isBox, room);
+      }
+      (isBox ? space.boxes : space.furniture).push(draft);
+      if (host) {
+        result = destination.level == null
+          ? placeComponentInFirstFit(space, draft, host)
+          : moveAnyComponentToSlot(space, draft, host.id, destination.level, 'auto');
+      }
+      if (result?.ok) {
+        placed.push(draft);
+      } else {
+        moveComponentToInbox(space, draft, isBox, { noUndo: true });
+        inbox.push(draft);
+      }
+    }
+  }
+  commitUndoSnapshot(undo);
+  return { placed, inbox };
+}
+
+function finishFurnPickerBatch(space, room, picker, destination) {
+  const entries = Object.entries(picker.multiSel).map(([id, count]) => [picker.multiItems.get(id), count]);
+  const result = placeFurnPickerBatch(space, room, entries, destination);
+  if (!result) return;
+
+  const origin = getComponent(space, picker.targetHost?.hostId);
+  ui.furnPicker = null;
+  ui.view = 'room';
+  if (origin) {
+    enterHostView(origin, { preserveMoveMode: true });
+    if (result.inbox.length) ui.hostInboxOpenId = (getStackBottom(space, origin) || origin).id;
+  } else {
+    exitHostViewToRoom();
+  }
+  const added = [...result.placed, ...result.inbox];
+  ui.highlightChainIds = added.map(draft => draft.id);
+  ui.highlightBoxId = added.find(isBoxComponent)?.id || null;
+  ui.highlightRackId = added.find(draft => !isBoxComponent(draft))?.id || null;
+  saveState();
+  render();
+
+  const placed = result.placed.length;
+  const inbox = result.inbox.length;
+  const host = getComponent(space, destination.hostId);
+  const prefix = host ? `已放進 ${host.code || host.name}：` : '已放在房間地上：';
+  const message = destination.type === 'inbox'
+    ? `已放到待整理：${inbox} 件`
+    : `${prefix}${placed} 件${inbox ? `，${inbox} 件放不下已放到待整理` : ''}`;
+  showToast(message, {
+    ...(destination.type !== 'inbox' && inbox ? { variant: 'warn' } : {}),
+    actionLabel: '復原',
+    onAction: () => popAndRestoreUndoSnapshot()
+  });
+  byId('rack-panel')?.querySelector('.box-chip.highlighted, .furn-chip.highlighted')
+    ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+function getFurnPickerBatchDestinations(space) {
+  const destinations = [];
+  for (const box of space.boxes) {
+    const location = describeBoxLocation(space, box).text;
+    const name = isComponentInInbox(box) && box.code ? `${box.code} · ${box.name}` : box.name;
+    destinations.push({ type: 'host', hostId: box.id, level: 1, label: `${location}（${name}）` });
+  }
+  for (const furn of space.furniture) {
+    if (isComponentInInbox(furn) || !canContainComponents(furn)) continue;
+    const label = formatLocation(space, furn) || furn.name;
+    destinations.push({ type: 'host', hostId: furn.id, level: null, label: `${label}（自動找格）` });
+    for (const { level, target } of getCandidateSlotsForFurniture(furn).reverse()) {
+      destinations.push({
+        type: 'host', hostId: furn.id, level,
+        label: `${label} › ${target?.label || describeHostDropLevel(furn, level, space).trim()}`
+      });
+    }
+  }
+  return destinations;
+}
+
+function openFurnPickerBatchDialog(page, space, room, picker, targetHost) {
+  const dialog = el('dialog', '', 'picker-multi-dialog');
+  dialog.id = 'picker-multi-destination';
+  const form = el('form');
+  const title = el('h2', '放到哪裡？');
+  title.id = 'picker-multi-destination-title';
+  dialog.setAttribute('aria-labelledby', title.id);
+  form.append(title);
+
+  const addChoice = (parent, name, labelText, value) => {
+    const label = el('label');
+    const radio = el('input');
+    radio.type = 'radio';
+    radio.name = name;
+    radio.value = value;
+    label.append(radio, el('span', labelText));
+    parent.append(label);
+    return radio;
+  };
+
+  let defaultChoice;
+  const choices = new Map();
+  if (targetHost) {
+    const level = picker.targetHost.level;
+    const label = `${targetHost.code || targetHost.name}（${describeHostDropLevel(targetHost, level, space).trim() || '自動'}）`;
+    choices.set('host', { type: 'host', hostId: targetHost.id, level, label });
+    defaultChoice = addChoice(form, 'destination', label, 'host');
+  }
+  const other = addChoice(form, 'destination', '選其他位置', 'other');
+  const otherPanel = el('div', '', 'picker-multi-other');
+  const search = el('input');
+  search.type = 'search';
+  search.placeholder = '搜尋房間、家具、箱子或格位';
+  search.setAttribute('aria-label', search.placeholder);
+  const locations = el('div', '', 'picker-multi-options');
+  const destinations = getFurnPickerBatchDestinations(space);
+  otherPanel.append(search, locations);
+  form.append(otherPanel);
+
+  if (!picker.targetHost) {
+    choices.set('floor', { type: 'floor' });
+    defaultChoice = addChoice(form, 'destination', '放在房間地上', 'floor');
+  }
+  choices.set('inbox', { type: 'inbox' });
+  const inboxChoice = addChoice(form, 'destination', '全部放到待整理', 'inbox');
+  (defaultChoice || inboxChoice).checked = true;
+
+  const actions = el('div', '', 'picker-multi-dialog-actions');
+  const cancel = el('button', '取消');
+  cancel.type = 'button';
+  cancel.onclick = () => dialog.close();
+  const confirm = el('button', '確定', 'btn-primary');
+  confirm.type = 'submit';
+  actions.append(cancel, confirm);
+  form.append(actions);
+
+  const getLocation = () => locations.querySelector('input:checked');
+  const syncChoices = () => {
+    otherPanel.hidden = !other.checked;
+    confirm.disabled = other.checked && !getLocation();
+  };
+  search.oninput = () => {
+    const previous = getLocation()?.value;
+    const query = search.value.trim().toLocaleLowerCase();
+    locations.replaceChildren();
+    destinations.forEach((destination, index) => {
+      if (!destination.label.toLocaleLowerCase().includes(query)) return;
+      const radio = addChoice(locations, 'location', destination.label, index + 1);
+      radio.checked = radio.value === previous;
+    });
+    if (!locations.childElementCount) locations.append(el('p', '找不到符合的位置', 'muted'));
+    syncChoices();
+  };
+  form.onchange = syncChoices;
+  form.onsubmit = event => {
+    event.preventDefault();
+    const destination = other.checked
+      ? destinations[Number(getLocation()?.value) - 1]
+      : choices.get(form.elements.destination.value);
+    if (!destination) return;
+    dialog.close();
+    finishFurnPickerBatch(space, room, picker, destination);
+  };
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  dialog.append(form);
+  page.append(dialog);
+  search.oninput();
+  dialog.showModal();
+}
+
+function disableFurnPickerDesignCard(card) {
+  card.disabled = true;
+  card.append(el('span', '多選模式僅支援現成規格', 'furn-svg-card-dim'));
+}
+
+function appendFurnPickerSystemCards(grid, room, multi = false) {
   const sysDesignCard = el('button', '', 'furn-svg-card furn-design-card');
   sysDesignCard.id = 'picker-design-syscab-card';
   sysDesignCard.type = 'button';
@@ -22660,6 +22907,7 @@ function appendFurnPickerSystemCards(grid, room) {
     ui.furnPicker = null;
     openSystemCabinetDesigner({ roomId: room.id });
   };
+  if (multi) disableFurnPickerDesignCard(sysDesignCard);
   grid.append(sysDesignCard);
 
   const sysCards = [
@@ -22684,6 +22932,7 @@ function appendFurnPickerSystemCards(grid, room) {
       ui.furnPicker = null;
       openSystemCabinetDesigner({ roomId: room.id, templateKey: sc.key || undefined });
     };
+    if (multi) disableFurnPickerDesignCard(card);
     grid.append(card);
   }
 }
@@ -22698,7 +22947,7 @@ function renderFurnPickerView(root) {
   const tab = normalizeFurnPickerTab(picker);
   picker.tab = tab.key;
 
-  const page = el('section', '', 'furn-picker-page');
+  const page = el('section', '', 'furn-picker-page' + (picker.multi ? ' picker-multi-mode' : ''));
   const head = el('div', '', 'furn-picker-head');
   const backBtn = el('button', `← 返回`, 'back');
   backBtn.type = 'button';
@@ -22712,12 +22961,51 @@ function renderFurnPickerView(root) {
   advLink.type = 'button';
   advLink.id = 'btn-picker-advanced-form';
   advLink.onclick = () => openFurnDialog('furn');
-  head.append(backBtn, el('h2', `＋ 家具 · ${room.name}`), advLink);
+  head.append(backBtn, el('h2', `＋ 家具 · ${room.name}`));
+  if (!picker.multi) head.append(advLink);
   page.append(head);
+  const controls = el('div', '', 'picker-multi-controls');
   if (targetHost) {
     const where = describeHostDropLevel(targetHost, picker.targetHost.level).trim();
-    page.append(el('p', `要放進：${targetHost.name}${where ? `（${where}）` : ''}`, 'muted'));
+    controls.append(el('p', `要放進：${targetHost.name}${where ? `（${where}）` : ''}`, 'muted'));
   }
+  const multiToggle = el('button', '☑ 多選');
+  multiToggle.id = 'picker-multi-toggle';
+  multiToggle.type = 'button';
+  multiToggle.setAttribute('aria-pressed', String(picker.multi));
+  multiToggle.onclick = () => {
+    picker.multi = !picker.multi;
+    picker.selectedItem = null;
+    picker.designMode = false;
+    if (!picker.multi) {
+      picker.multiSel = {};
+      picker.multiItems.clear();
+    }
+    render();
+    byId('picker-multi-toggle')?.focus({ preventScroll: true });
+  };
+  controls.append(multiToggle);
+  page.append(controls);
+
+  const multiBar = el('div', '', 'picker-multi-bar');
+  const multiCount = el('strong');
+  multiCount.setAttribute('aria-live', 'polite');
+  const multiClear = el('button', '清除');
+  multiClear.type = 'button';
+  multiClear.onclick = () => {
+    picker.multiSel = {};
+    picker.multiItems.clear();
+    render();
+  };
+  const multiPlace = el('button', '放到…', 'btn-primary');
+  multiPlace.type = 'button';
+  multiPlace.onclick = () => openFurnPickerBatchDialog(page, space, room, picker, targetHost);
+  multiBar.append(multiCount, multiClear, multiPlace);
+  const updateMultiBar = () => {
+    const total = Object.values(picker.multiSel).reduce((sum, count) => sum + count, 0);
+    multiCount.textContent = `已選 ${total} 件`;
+    multiClear.disabled = multiPlace.disabled = total === 0;
+  };
 
   const tabs = el('div', '', 'furn-picker-tabs');
   tabs.setAttribute('role', 'tablist');
@@ -22785,6 +23073,7 @@ function renderFurnPickerView(root) {
         }
       });
     };
+    if (picker.multi) disableFurnPickerDesignCard(cabDesignCard);
     return cabDesignCard;
   };
 
@@ -22804,14 +23093,72 @@ function renderFurnPickerView(root) {
     const iconBadge = el('span', '', 'furn-card-icon-badge');
     iconBadge.append(createComponentArtNode(previewDraft));
     thumb.append(iconBadge, createFurnitureFrontSvg(previewDraft, { compact: true, doorsClosed: true, showNumbers: true }));
-    if (item.isMine) thumb.append(el('span', '我的', 'furn-card-mine'));
+    if (item.isMine) {
+      thumb.append(el('span', '我的', 'furn-card-mine'));
+      const { placed, inbox } = countPresetUsage(space, item.presetId);
+      if (placed || inbox) {
+        thumb.append(el('span', `已收 ${placed}${inbox ? ` · 待整理 ${inbox}` : ''}`, 'furn-card-usage'));
+      }
+    }
     card.append(
       thumb,
       el('span', item.title, 'furn-svg-card-name'),
       el('span', `${formatCmValue(item.w)}×${formatCmValue(item.d)}×${formatCmValue(item.h)}`, 'furn-svg-card-dim')
     );
-    card.onclick = () => selectPickerItem(item);
-    return card;
+    if (!picker.multi) {
+      card.onclick = () => selectPickerItem(item);
+      return card;
+    }
+
+    const wrapper = el('div', '', 'picker-multi-card');
+    const check = el('span', '✓', 'picker-multi-check');
+    check.setAttribute('aria-hidden', 'true');
+    thumb.append(check);
+    const qty = el('div', '', 'picker-multi-qty');
+    const minus = el('button', '－');
+    const plus = el('button', '＋');
+    minus.type = plus.type = 'button';
+    minus.setAttribute('aria-label', `減少 ${item.title} 的數量`);
+    plus.setAttribute('aria-label', `增加 ${item.title} 的數量`);
+    const value = el('output');
+    value.setAttribute('aria-label', '數量');
+    qty.append(minus, value, plus);
+    wrapper.append(card, qty);
+
+    const syncCard = () => {
+      const count = picker.multiSel[item.id] || 0;
+      card.classList.toggle('multi-selected', count > 0);
+      card.setAttribute('aria-pressed', String(count > 0));
+      check.hidden = qty.hidden = count === 0;
+      value.textContent = String(count);
+      minus.disabled = count <= 1;
+      plus.disabled = count >= 20;
+    };
+    card.onclick = () => {
+      if (picker.multiSel[item.id]) {
+        delete picker.multiSel[item.id];
+        picker.multiItems.delete(item.id);
+      } else {
+        picker.multiSel[item.id] = 1;
+        picker.multiItems.set(item.id, item);
+      }
+      syncCard();
+      updateMultiBar();
+    };
+    minus.onclick = event => {
+      event.stopPropagation();
+      picker.multiSel[item.id] = Math.max(1, picker.multiSel[item.id] - 1);
+      syncCard();
+      updateMultiBar();
+    };
+    plus.onclick = event => {
+      event.stopPropagation();
+      picker.multiSel[item.id] = Math.min(20, picker.multiSel[item.id] + 1);
+      syncCard();
+      updateMultiBar();
+    };
+    syncCard();
+    return wrapper;
   };
 
   const jumps = tab.sections ? el('nav', '', 'furn-picker-jumps') : null;
@@ -22841,9 +23188,9 @@ function renderFurnPickerView(root) {
     body.append(grid);
     page.append(body);
     if (sectionKey === 'syscab') {
-      if (!picker.targetHost) appendFurnPickerSystemCards(grid, room);
+      if (!picker.targetHost) appendFurnPickerSystemCards(grid, room, picker.multi);
       grid.append(createCabinetDesignCard());
-      if (picker.designMode && typeof renderInlineCustomCabinetDesigner === 'function') {
+      if (!picker.multi && picker.designMode && typeof renderInlineCustomCabinetDesigner === 'function') {
         renderInlineCustomCabinetDesigner(body, picker, space, room);
       }
       continue;
@@ -22884,7 +23231,7 @@ function renderFurnPickerView(root) {
   }
 
   // 下半部展開「確認」區（不跳頁）
-  if (picker.selectedItem) {
+  if (!picker.multi && picker.selectedItem) {
     const item = picker.selectedItem;
     const confirmBox = el('div', '', 'furn-picker-confirm');
     confirmBox.id = 'furn-picker-confirm';
@@ -23067,7 +23414,12 @@ function renderFurnPickerView(root) {
   manageLibrary.type = 'button';
   manageLibrary.setAttribute('aria-label', '⚙ 規格庫（管理規格庫）');
   manageLibrary.onclick = () => openPresetManagerDialog();
-  page.append(manageLibrary);
+  if (picker.multi) {
+    updateMultiBar();
+    page.append(multiBar);
+  } else {
+    page.append(manageLibrary);
+  }
   root.append(page);
 }
 
@@ -25347,7 +25699,7 @@ function renderElevationBoxChip(space, rack, box, idx, stackLen, slotW, shelfD, 
   chip.title = `${box.code} · ${box.name}（${formatCmValue(boxDim.w)}×${formatCmValue(boxDim.d)}×${formatCmValue(boxDim.h)} cm${getComponentLay(box) === 'none' ? '' : '（橫躺）'}${rot ? ` · ${rot}°` : ''} · ${itemCount} 件${bNoCollide ? ' · 不檢查碰撞' : ''}${tiltStatus ? ` · 需斜放（開口 ${formatCmValue(tiltStatus.openingH)} cm）` : ''}）`;
   chip.setAttribute('aria-label', `${box.code} ${box.name}，${itemCount} 件`);
 
-  if (ui.highlightBoxId === box.id) chip.classList.add('highlighted');
+  if (ui.highlightBoxId === box.id || ui.highlightChainIds?.includes(box.id)) chip.classList.add('highlighted');
   if (ui.hostSelectedId === box.id) chip.classList.add('dual-selected');
   if (ui.movingBoxId === box.id) chip.classList.add('moving-source');
   if (!hasFitAck && (isOverWidth || isOverDepth || isOverHeight)) chip.classList.add('over-limit');
@@ -30533,7 +30885,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false,
     card.type = 'button';
     card.dataset.inboxType = 'box';
     card.dataset.inboxId = box.id;
-    if (host && ui.highlightBoxId === box.id) card.classList.add('highlighted');
+    if (host && (ui.highlightBoxId === box.id || ui.highlightChainIds?.includes(box.id))) card.classList.add('highlighted');
     const iconWrap = el('span', '', 'inbox-card-icon');
     iconWrap.append(createComponentArtNode(box));
     card.append(
@@ -30551,7 +30903,7 @@ function renderInboxGrid(container, space, roomOrNull = null, allowDrag = false,
     card.type = 'button';
     card.dataset.inboxType = 'furn';
     card.dataset.inboxId = furn.id;
-    if (host && ui.highlightRackId === furn.id) card.classList.add('highlighted');
+    if (host && (ui.highlightRackId === furn.id || ui.highlightChainIds?.includes(furn.id))) card.classList.add('highlighted');
     const iconWrap = el('span', '', 'inbox-card-icon');
     iconWrap.append(createComponentArtNode(furn));
     card.append(
@@ -37418,7 +37770,7 @@ function buildDetailIconRow(space, comp, isBox, onRefresh) {
   return row;
 }
 
-function countPresetUsage(presetId, targetState = state) {
+function countPresetUsageAcrossScenes(presetId, targetState = state) {
   let count = 0;
   const spKeys = typeof getOrderedSceneIds === 'function' ? getOrderedSceneIds(targetState) : Object.keys(targetState?.spaces || {});
   for (const spKey of spKeys) {
@@ -37453,7 +37805,7 @@ function renderPresetManagerList() {
     const h3 = el('h3', grp.title, 'preset-mgr-group-title');
     listEl.append(h3);
     for (const p of rows) {
-      const usage = countPresetUsage(p.id);
+      const usage = countPresetUsageAcrossScenes(p.id);
       const row = el('div', '', 'preset-mgr-row' + (p.hidden ? ' is-hidden-preset' : ''));
       const iconWrap = el('div', '', 'icon-preview-box');
       iconWrap.append(renderIcon(resolveComponentIconRef(p), 30));
