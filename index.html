@@ -1848,12 +1848,46 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .pegboard-elevation{position:relative;margin-inline:auto;z-index:2;pointer-events:none}
 .pegboard-elevation-board{position:absolute;box-sizing:border-box;min-width:12px;min-height:12px;padding:2px;overflow:hidden;overflow-wrap:anywhere;background:var(--card,#eef3f7);opacity:.9;pointer-events:auto}
 .pegboard-elevation-board.fit-override-note{border:2px solid currentColor}
+@media (min-width:900px){
+  main:has(> #app-view > .split-map){max-width:1600px}
+  #app-view:has(> .split-map){
+    --split-top:calc(var(--sticky-top-offset, 48px) + 8px);
+    --split-height:calc(100dvh - var(--split-top) - 24px);
+    display:grid;
+    grid-template-columns:minmax(0,2fr) minmax(320px,1fr);
+    grid-template-rows:auto 1fr;
+    column-gap:20px;
+  }
+  #app-view > .split-map{
+    grid-area:1 / 1 / 3;
+    position:sticky;
+    top:var(--split-top);
+    align-self:start;
+    display:flex;
+    flex-direction:column;
+    height:var(--split-height);
+    min-width:0;
+  }
+  #app-view > .split-map-before{grid-area:1 / 2;min-width:0}
+  #app-view > .split-map-after{grid-area:2 / 2;min-width:0}
+  .split-map > :is(.map-controls,.map-zone-hint){flex:none}
+  .split-map > .map-viewport{
+    flex:1;
+    min-height:0;
+    max-height:none;
+    container-type:size;
+  }
+  .split-map > .map-viewport[data-zoom="1"] > .map-canvas{
+    max-width:min(100cqw, calc(100cqh * var(--cols) / var(--rows)));
+    margin-inline:auto;
+  }
+}
 </style>
 
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v57</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v58</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -16404,6 +16438,42 @@ function cleanupFloatingOverlays(keepMini = false) {
 let cancelComponentFloatingDrag = null;
 
 // === 主畫面渲染 ===
+const splitMapQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width:900px)') : null;
+
+function syncSplitMapLayout(root) {
+  const splitMap = root.querySelector(':scope > .split-map');
+  if (!splitMapQuery?.matches) {
+    if (splitMap) {
+      for (const column of root.querySelectorAll(':scope > .split-map-before, :scope > .split-map, :scope > .split-map-after')) {
+        column.replaceWith(...column.childNodes);
+      }
+    }
+    return;
+  }
+  if (splitMap) {
+    const after = root.querySelector(':scope > .split-map-after');
+    while (after.nextSibling) after.append(after.nextSibling);
+    return;
+  }
+
+  const viewport = root.querySelector(':scope > .map-viewport');
+  const controls = root.querySelector(':scope > .map-controls');
+  if (!viewport || !controls) return;
+
+  // Wrap the contiguous map controls and viewport in place to keep the existing tab order.
+  const before = el('div', '', 'split-map-before');
+  const map = el('div', '', 'split-map');
+  const after = el('div', '', 'split-map-after');
+  root.prepend(before);
+  while (before.nextSibling !== controls) before.append(before.nextSibling);
+  controls.before(map);
+  while (map.nextSibling !== viewport) map.append(map.nextSibling);
+  map.append(viewport);
+  map.after(after);
+  while (after.nextSibling) after.append(after.nextSibling);
+}
+splitMapQuery?.addEventListener('change', () => syncSplitMapLayout(byId('app-view')));
+
 function render() {
   if (ui.roomZoneMode && (ui.view !== 'room' || ui.roomZoneMode.scene !== state.mode ||
       ui.roomZoneMode.roomId !== ui.roomId || ui.openRackId || ui.openGroupId)) ui.roomZoneMode = null;
@@ -16457,6 +16527,7 @@ function render() {
   else if (ui.view === 'interior-editor' && typeof renderInteriorEditorView === 'function') renderInteriorEditorView(root);
   else if (ui.view === 'list' && typeof renderInventoryListView === 'function') renderInventoryListView(root);
 
+  if (splitMapQuery?.matches) syncSplitMapLayout(root);
   if (typeof syncCarryStickyBar === 'function') syncCarryStickyBar();
   if (typeof syncTopBarUndoUi === 'function') syncTopBarUndoUi();
   if (typeof syncStickyTopOffset === 'function') syncStickyTopOffset();
@@ -18579,6 +18650,7 @@ function renderGridBoard(root, opts) {
   if (zoneMode) mountRoomZoneEditor(canvas, zoneRoom, cols, rows);
   vp.append(canvas);
   root.append(vp);
+  if (splitMapQuery?.matches && root.id === 'app-view') syncSplitMapLayout(root);
 
   // 依方塊實際像素大小自適應顯示（縮放或視窗寬度改變時重新量測）
   if (activeGridResizeObserver) {
