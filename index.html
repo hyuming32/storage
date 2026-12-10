@@ -174,6 +174,24 @@ main{max-width:540px;min-height:100vh;margin:auto;padding:16px 16px 48px;backgro
 .stepper-val{min-width:26px;text-align:center;font-weight:800;font-size:14px}
 .map-viewport{width:100%;max-width:100%;max-height:66vh;overflow:auto;border-radius:var(--card-radius);border:1.5px solid var(--line);background:var(--soft);-webkit-overflow-scrolling:touch;position:relative}
 .map-canvas{position:relative;background-color:color-mix(in srgb,var(--surface) 78%,transparent);background-image:linear-gradient(to right,color-mix(in srgb,var(--line) 42%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) 42%,transparent) 1px,transparent 1px);background-size:calc(100% / var(--cols)) calc(100% / var(--rows));box-shadow:inset -1px -1px 0 color-mix(in srgb,var(--line) 42%,transparent);user-select:none}
+.map-zone-rect{position:absolute;z-index:1;box-sizing:border-box;border:2px dashed var(--zone-color);background:color-mix(in srgb,var(--zone-color) 18%,transparent);pointer-events:none}
+.map-zone-label-layer{position:absolute;inset:0;z-index:81;pointer-events:none;overflow:hidden}
+.map-zone-label{position:absolute;left:var(--zone-label-left);box-sizing:border-box;width:max-content;max-width:calc(100% - var(--zone-label-left));padding:0 2px;font-size:10px;line-height:13px;background:color-mix(in srgb,var(--panel) 84%,transparent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.map-zone-editor{position:absolute;inset:0;z-index:80;cursor:crosshair;touch-action:none}
+.map-zone-preview{position:absolute;box-sizing:border-box;border:2px dashed var(--ink);background:color-mix(in srgb,var(--ink) 12%,transparent);pointer-events:none}
+#btn-map-zone-mode.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.map-zone-controls .zoom-ctrl{flex-wrap:wrap;max-width:100%}
+.map-zone-hint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px;margin-bottom:8px;border:1px solid var(--line);border-radius:9px}
+.map-zone-hint span{min-width:0}
+.map-zone-choices{display:grid;gap:6px;margin-bottom:10px}
+.map-zone-choices button{display:flex;align-items:center;gap:8px;text-align:left;min-width:0;overflow-wrap:anywhere}
+.map-zone-swatch{display:inline-block;width:16px;height:16px;border-radius:4px;flex:none;background:var(--zone-color)}
+.map-zone-palette{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.map-zone-palette button{width:32px;min-height:32px;background:var(--zone-color);border:2px solid var(--panel);border-radius:6px}
+.map-zone-palette button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-1px}
+.map-zone-custom-color{display:inline-flex;flex:none;align-items:center;gap:4px;font-size:12px}
+.map-zone-custom-color input[type=color]{box-sizing:border-box;width:44px;height:32px;padding:2px;flex:none;border-radius:6px;cursor:pointer}
+.map-zone-dialog .btn-row{flex-wrap:wrap}
 .map-canvas.target-pick{cursor:crosshair}
 .grid-block{position:absolute;border-radius:8px;border:2px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;padding:2px;text-align:center;font-weight:750;cursor:pointer;min-width:0;min-height:0;overflow:hidden;box-sizing:border-box;z-index:2}
 .grid-block-inner{width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;pointer-events:none;min-width:0;min-height:0}
@@ -1835,7 +1853,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v56</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v57</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -3492,6 +3510,7 @@ function createDefaultDisplayPrefs() {
     labelForceShow: false,
     showRoomChildren: true,
     showPhotoPoints: true,
+    showRoomZones: true,
     colorMode: 'level',
     levelColors: [null, null, null, null, null, null],
     singleColor: '#5b8fb9',
@@ -3530,6 +3549,7 @@ function normalizeDisplayPrefs(raw) {
     labelForceShow: raw.labelForceShow === undefined ? def.labelForceShow : Boolean(raw.labelForceShow),
     showRoomChildren: raw.showRoomChildren === undefined ? def.showRoomChildren : Boolean(raw.showRoomChildren),
     showPhotoPoints: raw.showPhotoPoints !== false,
+    showRoomZones: raw.showRoomZones !== false,
     colorMode,
     levelColors,
     singleColor: normalizeHexColorOrNull(raw.singleColor) || def.singleColor,
@@ -10803,6 +10823,45 @@ function computeBoundingBox(rects) {
   return { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
 }
 
+function normalizeRoomZones(room) {
+  const previous = room.zones;
+  if (!Array.isArray(room.zones)) room.zones = [];
+  if (!room.zones.length) return previous !== room.zones;
+  const cols = Math.floor(room.cols || room.w || 12);
+  const rows = Math.floor(room.rows || room.h || 12);
+  const ids = new Set();
+  const zones = [];
+  let changed = false;
+  for (const zone of room.zones) {
+    const name = typeof zone?.name === 'string' ? zone.name.trim() : '';
+    const color = normalizeHexColorOrNull(zone?.color) || '#c43d4b';
+    if (!name || typeof zone.id !== 'string' || !zone.id || ids.has(zone.id) || !Array.isArray(zone.rects)) {
+      changed = true;
+      continue;
+    }
+    const rects = [];
+    for (const rect of zone.rects) {
+      if (!rect || ![rect.x, rect.y, rect.w, rect.h].every(Number.isFinite) || rect.w <= 0 || rect.h <= 0) {
+        changed = true;
+        continue;
+      }
+      const x = Math.max(0, Math.round(rect.x));
+      const y = Math.max(0, Math.round(rect.y));
+      const w = Math.min(cols, Math.round(rect.x + rect.w)) - x;
+      const h = Math.min(rows, Math.round(rect.y + rect.h)) - y;
+      if (w > 0 && h > 0) rects.push({ x, y, w, h });
+      if (w <= 0 || h <= 0 || x !== rect.x || y !== rect.y || w !== rect.w || h !== rect.h) changed = true;
+    }
+    if (rects.length) {
+      ids.add(zone.id);
+      zones.push({ id: zone.id, name, color, rects });
+    }
+    if (!rects.length || name !== zone.name || color !== zone.color) changed = true;
+  }
+  if (changed) room.zones = zones;
+  return changed;
+}
+
 function syncRoomBounds(room) {
   if (!Array.isArray(room.rects) || !room.rects.length) {
     room.rects = [{
@@ -10817,6 +10876,7 @@ function syncRoomBounds(room) {
   room.y = bbox.y;
   room.w = bbox.w;
   room.h = bbox.h;
+  normalizeRoomZones(room);
   return room;
 }
 
@@ -11019,6 +11079,9 @@ function migrateStateGrid(data) {
       if (migrateSlotPositions(sp)) changed = true;
       if (migrateStackAndDiscs(sp)) changed = true;
       if (ensureFurnitureGroups(sp)) changed = true;
+      for (const room of sp.rooms) {
+        if (room && normalizeRoomZones(room)) changed = true;
+      }
     }
     if (migrateBooksAndProjects(data)) changed = true;
     for (const sp of Object.values(data.spaces)) {
@@ -11211,6 +11274,9 @@ function migrateStateGrid(data) {
     if (!isValidSpace(sp)) continue;
     if (migrateStackAndDiscs(sp)) changed = true;
     if (ensureFurnitureGroups(sp)) changed = true;
+    for (const room of sp.rooms) {
+      if (room && normalizeRoomZones(room)) changed = true;
+    }
     if (syncRoomObjectFootprints(sp, data.presets)) changed = true;
   }
   if (migrateBooksAndProjects(data)) changed = true;
@@ -12535,6 +12601,86 @@ function formatLocation(space, chainOrObj) {
     }
   }
   return parts.join(' › ');
+}
+
+function getZonesAtRect(room, rect) {
+  if (!Array.isArray(room?.zones) || !rect ||
+      ![rect.x, rect.y, rect.w, rect.h].every(Number.isFinite) || rect.w <= 0 || rect.h <= 0) return [];
+  // 中心點含左、上邊界，不含右、下邊界。保留所有命中的分區。
+  const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2;
+  const centered = room.zones.filter(zone => zone.rects.some(part =>
+    cx >= part.x && cx < part.x + part.w && cy >= part.y && cy < part.y + part.h));
+  if (centered.length) return centered;
+
+  // 中心在所有分區外時，只取重疊面積最大者，同面積保留陣列中較早的分區。
+  let bestZone = null, bestArea = 0;
+  for (const zone of room.zones) {
+    const area = getZoneOverlapArea(zone, rect);
+    if (area > bestArea) {
+      bestZone = zone;
+      bestArea = area;
+    }
+  }
+  return bestZone ? [bestZone] : [];
+}
+
+function getZoneOverlapArea(zone, rect) {
+  const overlaps = zone.rects.filter(part => rectOverlaps(rect, part)).map(part => ({
+    left: Math.max(rect.x, part.x),
+    right: Math.min(rect.x + rect.w, part.x + part.w),
+    top: Math.max(rect.y, part.y),
+    bottom: Math.min(rect.y + rect.h, part.y + part.h)
+  })).sort((a, b) => a.top - b.top);
+  const edges = [...new Set(overlaps.flatMap(part => [part.left, part.right]))].sort((a, b) => a - b);
+  let area = 0;
+  // 沿左右邊界切片，在每片合併垂直區間，避免同一分區的重疊區塊重複計算。
+  for (let i = 1; i < edges.length; i++) {
+    const left = edges[i - 1], right = edges[i];
+    let bottom = rect.y;
+    for (const part of overlaps) {
+      if (part.left > left || part.right < right || part.bottom <= bottom) continue;
+      area += (right - left) * (part.bottom - Math.max(bottom, part.top));
+      bottom = part.bottom;
+    }
+  }
+  return area;
+}
+
+function getComponentZones(space, comp) {
+  if (!space || !comp || comp.inbox) return [];
+  let cur = isInventoryItemNode(space, comp)
+    ? getComponent(space, comp.containerId || comp.boxId) : comp;
+  const seen = new Set();
+  while (cur && !seen.has(cur)) {
+    seen.add(cur);
+    const parent = cur.parent;
+    if (cur.inbox || parent?.type === 'inbox') return [];
+    const hostId = cur.pegMount?.hostId || cur.stackOn ||
+      (parent?.type === 'slot' || parent?.type === 'stack' ? parent.componentId : null) ||
+      (parent?.type !== 'room' ? cur.rackId : null);
+    if (hostId) {
+      cur = getComponent(space, hostId);
+      continue;
+    }
+    if (parent?.type === 'slot' || parent?.type === 'stack') return [];
+    const roomId = parent?.roomId || cur.roomId;
+    const room = space.rooms?.find(r => r && r.id === roomId);
+    return getZonesAtRect(room, cur);
+  }
+  return [];
+}
+
+function insertLocationZones(space, comp, room, text) {
+  const roomText = formatLocation(space, room);
+  if (!roomText || (text !== roomText && !text.startsWith(roomText + ' › '))) return text;
+  const names = getComponentZones(space, comp).map(zone => zone.name);
+  return names.length ? roomText + ' › ' + names.join('／') + text.slice(roomText.length) : text;
+}
+
+function formatLocationWithZones(space, comp) {
+  const chain = getParentChain(space, comp);
+  const room = space.rooms?.includes(chain[0]) ? chain[0] : null;
+  return insertLocationZones(space, comp, room, formatLocation(space, chain));
 }
 
 function formatCmValue(n) {
@@ -16259,6 +16405,8 @@ let cancelComponentFloatingDrag = null;
 
 // === 主畫面渲染 ===
 function render() {
+  if (ui.roomZoneMode && (ui.view !== 'room' || ui.roomZoneMode.scene !== state.mode ||
+      ui.roomZoneMode.roomId !== ui.roomId || ui.openRackId || ui.openGroupId)) ui.roomZoneMode = null;
   cancelComponentFloatingDrag?.();
   if (typeof syncDisplayPrefsToCss === 'function') syncDisplayPrefsToCss(state);
   cleanupFloatingOverlays(false);
@@ -16585,7 +16733,7 @@ function renderCategoryPage(root, page) {
     root.append(el('p', '這個分類還沒有登記物品、箱子或家具器材。', 'muted'));
   }
   for (const item of items) {
-    const locText = item.inbox ? '待整理' : formatLocation(space, getParentChain(space, item));
+    const locText = item.inbox ? '待整理' : formatLocationWithZones(space, item);
     const result = el('button', '', 'result-btn');
     if (item.photo) {
       const img = el('img', '', 'thumb');
@@ -16602,7 +16750,7 @@ function renderCategoryPage(root, page) {
     root.append(result);
   }
   for (const comp of matchedFurns) {
-    const locText = isComponentInInbox(comp) ? '待整理' : formatLocation(space, getParentChain(space, comp));
+    const locText = isComponentInInbox(comp) ? '待整理' : formatLocationWithZones(space, comp);
     const kindTag = (comp.kind === 'device' || comp.type === 'device') ? '器材' : '家具';
     const result = el('button', '', 'result-btn');
     result.append(createComponentArtNode(comp, 'item-equip-icon'));
@@ -16613,7 +16761,7 @@ function renderCategoryPage(root, page) {
     root.append(result);
   }
   for (const box of matchedBoxes) {
-    const locText = isComponentInInbox(box) ? '待整理' : formatLocation(space, getParentChain(space, box));
+    const locText = isComponentInInbox(box) ? '待整理' : formatLocationWithZones(space, box);
     const result = el('button', '', 'result-btn');
     result.append(createComponentArtNode(box, 'item-equip-icon'));
     const info = el('div', '', 'result-info');
@@ -17430,6 +17578,233 @@ function buildFloorMoveBar(titleText, statusText, onCancel) {
   return bar;
 }
 
+function setRoomZoneMode(room, enabled) {
+  ui.roomZoneMode = enabled ? { scene: state.mode, roomId: room.id } : null;
+  if (enabled) {
+    ui.movingFurnId = null;
+    ui.ghostPlacement = null;
+    ui.longSelected = null;
+    ui.selectedFurnId = null;
+    ui.photoMode = null;
+  }
+  render();
+  byId('btn-map-zone-mode')?.focus({ preventScroll: true });
+}
+
+function placeZoneRectNode(node, rect, cols, rows) {
+  Object.assign(node.style, {
+    left: `${rect.x / cols * 100}%`, top: `${rect.y / rows * 100}%`,
+    width: `${rect.w / cols * 100}%`, height: `${rect.h / rows * 100}%`
+  });
+}
+
+function renderRoomZoneLayer(canvas, room, cols, rows) {
+  const labels = el('div', '', 'map-zone-label-layer');
+  for (const zone of room.zones || []) {
+    const largest = zone.rects.reduce((best, rect) => !best || rect.w * rect.h > best.w * best.h ? rect : best, null);
+    for (const rect of zone.rects) {
+      const node = el('div', '', 'map-zone-rect');
+      node.style.setProperty('--zone-color', zone.color);
+      placeZoneRectNode(node, rect, cols, rows);
+      canvas.append(node);
+    }
+    if (largest) {
+      const label = el('span', zone.name, 'map-zone-label');
+      label.style.setProperty('--zone-label-left', `calc(${largest.x / cols * 100}% + 2px)`);
+      label.style.top = `max(0px, calc(${(largest.y + largest.h) / rows * 100}% - 15px))`;
+      labels.append(label);
+    }
+  }
+  if (labels.children.length) canvas.append(labels);
+}
+
+function mountRoomZoneEditor(canvas, room, cols, rows) {
+  // 由獨立的操作層接收手勢，家具、拍攝點和其他地圖操作在此模式中鎖定。
+  for (const node of canvas.children) {
+    if (!node.classList.contains('map-zone-label-layer')) node.inert = true;
+  }
+  const editor = el('div', '', 'map-zone-editor');
+  const preview = el('div', '', 'map-zone-preview');
+  preview.hidden = true;
+  editor.append(preview);
+  canvas.append(editor);
+
+  let drag = null;
+  const getPoint = event => {
+    const bounds = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - bounds.left) / bounds.width * cols,
+      y: (event.clientY - bounds.top) / bounds.height * rows
+    };
+  };
+  const getCell = point => ({
+    x: Math.max(0, Math.min(cols - 1, Math.floor(point.x))),
+    y: Math.max(0, Math.min(rows - 1, Math.floor(point.y)))
+  });
+  const selection = point => {
+    const end = getCell(point);
+    return {
+      x: Math.min(drag.cell.x, end.x), y: Math.min(drag.cell.y, end.y),
+      w: Math.abs(drag.cell.x - end.x) + 1, h: Math.abs(drag.cell.y - end.y) + 1
+    };
+  };
+  const clear = () => { drag = null; preview.hidden = true; };
+  for (const type of ['click', 'dblclick', 'contextmenu']) {
+    editor.addEventListener(type, event => event.stopPropagation());
+  }
+  editor.onpointerdown = event => {
+    event.stopPropagation();
+    if (drag || event.button !== 0 || event.isPrimary === false) return;
+    const point = getPoint(event);
+    drag = { id: event.pointerId, cell: getCell(point), clientX: event.clientX, clientY: event.clientY, moved: false };
+    editor.setPointerCapture(event.pointerId);
+    placeZoneRectNode(preview, selection(point), cols, rows);
+    preview.hidden = false;
+  };
+  function track(event) {
+    const rect = selection(getPoint(event));
+    drag.moved ||= rect.w > 1 || rect.h > 1 ||
+      Math.hypot(event.clientX - drag.clientX, event.clientY - drag.clientY) >= 4;
+    return rect;
+  }
+  editor.onpointermove = event => {
+    if (drag?.id === event.pointerId) placeZoneRectNode(preview, track(event), cols, rows);
+  };
+  editor.onpointerup = event => {
+    if (drag?.id !== event.pointerId) return;
+    event.stopPropagation();
+    const rect = track(event);
+    const hits = [];
+    if (!drag.moved) {
+      const point = getPoint(event);
+      for (const zone of room.zones || []) {
+        zone.rects.forEach((part, index) => {
+          if (point.x >= part.x && point.x < part.x + part.w &&
+              point.y >= part.y && point.y < part.y + part.h) hits.push({ zone, index });
+        });
+      }
+    }
+    clear();
+    if (hits.length === 1) openRoomZoneForm(room, hits[0]);
+    else if (hits.length > 1) openRoomZoneChoices(room, null, hits);
+    else openRoomZoneChoices(room, rect);
+  };
+  editor.onpointercancel = editor.onlostpointercapture = event => {
+    if (drag?.id === event.pointerId) clear();
+  };
+}
+
+function commitRoomZoneEdit(room, label, update) {
+  if (!currentSpace().rooms.includes(room)) return;
+  const snapshot = captureUndoSnapshot(label);
+  update(room.zones ??= []);
+  commitUndoSnapshot(snapshot);
+  const saved = saveState();
+  render();
+  if (saved) showToast(label);
+}
+
+function openRoomZoneChoices(room, rect, hits = null) {
+  const { dialog, body } = photoDialog(hits ? '選擇要編輯的分區' : '加入分區或新增分區', 'map-zone-dialog');
+  const list = el('div', '', 'map-zone-choices');
+  const options = hits || (room.zones || []).map(zone => ({ zone }));
+  for (const entry of options) {
+    const { zone, index } = entry;
+    const button = photoButton('', () => {
+      dialog.close();
+      if (hits) openRoomZoneForm(room, entry);
+      else commitRoomZoneEdit(room, `已加入「${zone.name}」`, () => zone.rects.push(rect));
+    });
+    const swatch = el('span', '', 'map-zone-swatch');
+    swatch.style.setProperty('--zone-color', zone.color);
+    const suffix = hits && hits.filter(hit => hit.zone === zone).length > 1 ? `（第 ${index + 1} 塊）` : '';
+    button.append(swatch, el('span', hits ? zone.name + suffix : `加入此分區「${zone.name}」`));
+    list.append(button);
+  }
+  body.append(list);
+  if (!hits) body.append(photoButton('新增分區', () => {
+    dialog.close();
+    openRoomZoneForm(room, { rect });
+  }, 'btn-primary'));
+  dialog.showModal();
+}
+
+function openRoomZoneForm(room, { zone, index, rect }) {
+  const { dialog, body } = photoDialog(zone ? '編輯分區' : '新增分區', 'map-zone-dialog');
+  const form = el('form', '', 'photo-form');
+  const name = document.createElement('input');
+  name.type = 'text';
+  name.required = true;
+  name.value = zone?.name || '';
+  name.oninput = () => name.setCustomValidity('');
+  photoField(form, '分區名稱', name);
+
+  const color = document.createElement('input');
+  color.type = 'color';
+  color.value = zone?.color || '#c43d4b';
+  form.append(el('div', '分區顏色'));
+  const palette = el('div', '', 'map-zone-palette');
+  for (const [label, hex] of [
+    ['紅色', '#c43d4b'], ['橙色', '#ce6928'], ['黃色', '#b68913'], ['綠色', '#44843b'],
+    ['青色', '#168778'], ['藍色', '#3276bf'], ['紫色', '#8060ba'], ['灰色', '#697383']
+  ]) {
+    const swatch = photoButton('', () => { color.value = hex; syncPalette(); });
+    swatch.title = label;
+    swatch.setAttribute('aria-label', label);
+    swatch.style.setProperty('--zone-color', hex);
+    swatch.dataset.color = hex;
+    palette.append(swatch);
+  }
+  const swatches = [...palette.children];
+  const custom = el('label', '', 'map-zone-custom-color');
+  custom.append(el('span', '自訂'), color);
+  palette.append(custom);
+  function syncPalette() {
+    for (const swatch of swatches) swatch.setAttribute('aria-pressed', String(swatch.dataset.color === color.value));
+  }
+  color.oninput = syncPalette;
+  syncPalette();
+  form.append(palette);
+
+  const actions = el('div', '', 'btn-row');
+  const save = el('button', zone ? '儲存' : '建立', 'btn-primary');
+  save.type = 'submit';
+  actions.append(save, photoButton('取消', () => dialog.close()));
+  if (zone) {
+    const remove = whole => {
+      const action = whole ? '刪除整個分區' : '刪除這一塊';
+      openConfirmDialog(action, whole ? `確定刪除「${zone.name}」及其全部區塊？` : `確定刪除「${zone.name}」的這一塊？`, () => {
+        dialog.close();
+        commitRoomZoneEdit(room, whole ? `已刪除「${zone.name}」` : `已刪除「${zone.name}」的區塊`, zones => {
+          if (!whole) zone.rects.splice(index, 1);
+          if (whole || !zone.rects.length) zones.splice(zones.indexOf(zone), 1);
+        });
+      });
+    };
+    actions.append(photoButton('刪除這一塊', () => remove(false)), photoButton('刪除整個分區', () => remove(true), 'btn-danger'));
+  }
+  form.append(actions);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const value = name.value.trim();
+    if (!value) {
+      name.setCustomValidity('請輸入分區名稱');
+      name.reportValidity();
+      return;
+    }
+    dialog.close();
+    if (zone && zone.name === value && zone.color === color.value) return;
+    commitRoomZoneEdit(room, zone ? `已更新「${value}」` : `已新增「${value}」`, zones => {
+      const fields = { name: value, color: color.value };
+      if (zone) Object.assign(zone, fields);
+      else zones.push({ id: uid('zone'), ...fields, rects: [rect] });
+    });
+  };
+  body.append(form);
+  dialog.showModal();
+  name.focus();
+}
+
 function renderGridBoard(root, opts) {
   const {
     cols, rows, minDim, maxDim, minCols = minDim, minRows = minDim,
@@ -17444,6 +17819,7 @@ function renderGridBoard(root, opts) {
     marqueeSelect = false, multiSelectedIds = null, onMarqueeSelect = null,
     ghostPlacement = null, onGhostTap = null, onGhostDrag = null,
     placementBar = null, selectionBanner = null, showDisplaySettingBtn = false,
+    zoneRoom = null, zoneMode = false,
     onSelect, onDoubleSelect = null, disableCornerResize = false, onUpdateItemRects, onInvalidMove = null, onGridResize, onToggleTapMove,
     renderBlockContent, renderSelectionActions, formatSelectionSize
   } = opts;
@@ -17500,7 +17876,7 @@ function renderGridBoard(root, opts) {
   }
 
   // 地圖控制列：尺寸資訊、縮放按鈕與 ⚙ 顯示面板按鈕
-  const controls = el('div', '', 'map-controls');
+  const controls = el('div', '', zoneRoom ? 'map-controls map-zone-controls' : 'map-controls');
   controls.append(el('span', formatRoomSize(cols, rows, cellCm), 'badge'));
   const zoomIdx = Math.max(0, ZOOM_STEPS.indexOf(zoom));
   const zoomCtrl = el('div', '', 'zoom-ctrl');
@@ -17550,8 +17926,22 @@ function renderGridBoard(root, opts) {
     };
     zoomCtrl.append(dispBtn);
   }
+  if (zoneRoom) {
+    const zoneBtn = el('button', '▦ 分區', zoneMode ? 'active' : '');
+    zoneBtn.id = 'btn-map-zone-mode';
+    zoneBtn.type = 'button';
+    zoneBtn.setAttribute('aria-pressed', String(zoneMode));
+    zoneBtn.onclick = () => setRoomZoneMode(zoneRoom, !zoneMode);
+    zoomCtrl.append(zoneBtn);
+  }
   controls.append(zoomCtrl);
   root.append(controls);
+  if (zoneMode) {
+    const hint = el('div', '', 'map-zone-hint');
+    hint.append(el('span', '拖曳框選格子建立分區，點分區可編輯。'),
+      photoButton('完成', () => setRoomZoneMode(zoneRoom, false)));
+    root.append(hint);
+  }
 
   // 可捲動地圖視窗 + CSS 背景格線畫布
   const vp = el('div', '', 'map-viewport');
@@ -17575,6 +17965,8 @@ function renderGridBoard(root, opts) {
     vEl.style.height = `${(vr.h / rows) * 100}%`;
     canvas.append(vEl);
   }
+
+  if (zoneRoom && (zoneMode || getDisplayPrefs().showRoomZones)) renderRoomZoneLayer(canvas, zoneRoom, cols, rows);
 
   const snapGuideLayer = el('div', '', 'room-snap-guides');
   snapGuideLayer.hidden = true;
@@ -18184,6 +18576,7 @@ function renderGridBoard(root, opts) {
   }
 
   if (Object.hasOwn(opts, 'photoRoomId')) mountPhotoMap(canvas, opts);
+  if (zoneMode) mountRoomZoneEditor(canvas, zoneRoom, cols, rows);
   vp.append(canvas);
   root.append(vp);
 
@@ -18404,6 +18797,10 @@ function syncRoomInteriorScaleIfMatched(space, room, oldX, oldY, oldW, oldH) {
     }
     room.cols = room.w;
     room.rows = room.h;
+    for (const zone of room.zones || []) {
+      for (const rect of zone.rects) { rect.x += dx; rect.y += dy; }
+    }
+    normalizeRoomZones(room);
   }
 }
 
@@ -24169,6 +24566,7 @@ function renderRoomView(root) {
   const cellCm = getSpaceCellCm(space);
   const room = space.rooms.find(r => r.id === ui.roomId);
   if (!room) { ui.view = 'floor'; render(); return; }
+  const zoneMode = ui.roomZoneMode?.roomId === room.id && ui.roomZoneMode.scene === state.mode;
 
   // 若處於整面櫃牆立面頁
   if (ui.openGroupId) {
@@ -24344,7 +24742,7 @@ function renderRoomView(root) {
         : ui.movingFurnId
           ? '請點選房間網格上的目標位置放置物件（斜線陰影處不可放置）。'
           : '拖動方塊移動位置，移到別的家具上會彈出迷你立面圖選層；點選可拖圓點旋轉或拉四邊調整尺寸。';
-  root.append(el('p', hintText, 'muted'));
+  if (!zoneMode) root.append(el('p', hintText, 'muted'));
 
   const movingComp = ui.roomEdit && ui.movingFurnId ? displayItems.find(x => x.id === ui.movingFurnId) : null;
   const carryLabel = ui.carrying ? getCarryLabel(space, ui.carrying) : '';
@@ -24426,10 +24824,12 @@ function renderRoomView(root) {
     highlightId: ui.highlightRackId || ui.highlightBoxId,
     viewportKey: `room:${room.id}`,
     photoRoomId: room.id,
+    zoneRoom: room,
+    zoneMode,
     voidRects,
     ghostPlacement: activeGhost,
-    placementBar: roomPlacementBar,
-    selectionBanner: roomSelectionBanner,
+    placementBar: zoneMode ? null : roomPlacementBar,
+    selectionBanner: zoneMode ? null : roomSelectionBanner,
     showRoomToolbarToggle: true,
     disableCornerResize: true,
     showDisplaySettingBtn: true,
@@ -24957,6 +25357,7 @@ function renderRoomView(root) {
       pushUndoSnapshot(`調整房間「${room.name}」大小`);
       room.cols = nextCols;
       room.rows = nextRows;
+      normalizeRoomZones(room);
       saveState();
       render();
       return true;
@@ -31457,7 +31858,7 @@ function openItemDetailDialog(itemId, isEditMode = false) {
   } else {
     body.append(renderIcon(resolveItemIconRef(it), null, 'detail-equip-icon'));
   }
-  const locText = it.inbox ? '待整理' : formatLocation(space, getParentChain(space, it));
+  const locText = it.inbox ? '待整理' : formatLocationWithZones(space, it);
   const catBadgeRow = el('p', '', 'muted');
   catBadgeRow.style.display = 'flex';
   catBadgeRow.style.alignItems = 'center';
@@ -31579,7 +31980,7 @@ function openBoxDetail(boxId) {
   body.append(buildDetailIconRow(space, box, true, () => {
     if (byId('box-detail-dialog').open) openBoxDetail(box.id);
   }));
-  body.append(el('p', `位置：${loc.text}（${formatCmValue(dim.w)}×${formatCmValue(dim.d)}×${formatCmValue(dim.h)} cm${getComponentLay(box) === 'none' ? '' : '（橫躺）'} · ${rot}°）`, 'muted'));
+  body.append(el('p', `位置：${insertLocationZones(space, box, loc.room, loc.text)}（${formatCmValue(dim.w)}×${formatCmValue(dim.d)}×${formatCmValue(dim.h)} cm${getComponentLay(box) === 'none' ? '' : '（橫躺）'} · ${rot}°）`, 'muted'));
   if (canLayComponent(box)) body.append(createComponentPostureRow(space, box, () => {
     if (byId('box-detail-dialog').open) openBoxDetail(box.id);
   }));
@@ -32580,7 +32981,7 @@ function getItemLocationRefValue(space, item) {
 
 function formatDiscLocShort(space, item) {
   if (!item || item.inbox) return '待整理';
-  const locText = formatLocation(space, getParentChain(space, item));
+  const locText = formatLocationWithZones(space, item);
   return locText || '未定位';
 }
 
@@ -34386,7 +34787,7 @@ function findSearchResults(query, catFilter = '') {
       const cid = it.containerId || it.boxId;
       const box = cid ? space.boxes.find(b => b.id === cid) : null;
       const furn = cid && !box ? space.furniture.find(f => f.id === cid) : null;
-      const locText = it.inbox ? '待整理' : formatLocation(space, getParentChain(space, it));
+      const locText = it.inbox ? '待整理' : formatLocationWithZones(space, it);
       const fullLoc = it.inbox ? `${prefix}待整理` : `${prefix}${locText}`;
       const haystack = [
         it.name, it.title || '', categoryPathLabel(itemCategoryPath(it)), it.qty || '',
@@ -34407,7 +34808,7 @@ function findSearchResults(query, catFilter = '') {
       const bkPath = getComponentCategoryPath(bk) || ['書籍雜誌'];
       if (!matchesSearchCategoryFilter(bkPath, catFilter)) return false;
       const pile = bk.pileId ? getComponent(space, bk.pileId) : null;
-      const locText = !pile ? '未定位' : (isComponentInInbox(pile) ? '待整理' : formatLocation(space, getParentChain(space, pile)));
+      const locText = !pile ? '未定位' : (isComponentInInbox(pile) ? '待整理' : formatLocationWithZones(space, pile));
       const hay = [
         bk.title || '', bk.author || '', bk.isbn || '', bk.publisher || '',
         bk.category || '', bk.note || '', pile ? pile.name : '', `${prefix}${locText}`
@@ -34425,6 +34826,7 @@ function findSearchResults(query, catFilter = '') {
         if (!q) return true;
         const hay = [
           b.code || '', b.name || '', b.note || '',
+          ...getComponentZones(space, b).map(zone => zone.name),
           cPath ? categoryPathLabel(cPath) : ''
         ].join(' ').toLowerCase();
         return hay.includes(q);
@@ -34456,7 +34858,7 @@ function createSearchResultButton(result) {
   btn.type = 'button';
   if (kind === 'item') {
     const it = target;
-    const locText = it.inbox ? '待整理' : formatLocation(space, getParentChain(space, it));
+    const locText = it.inbox ? '待整理' : formatLocationWithZones(space, it);
     const fullLoc = it.inbox ? `${prefix}待整理` : `${prefix}${locText || '未定位'}`;
     if (it.photo) {
       const img = el('img', '', 'thumb');
@@ -34484,7 +34886,7 @@ function createSearchResultButton(result) {
   } else if (kind === 'book') {
     const bk = target;
     const pile = bk.pileId ? getComponent(space, bk.pileId) : null;
-    const locText = !pile ? '未定位' : (isComponentInInbox(pile) ? '待整理' : formatLocation(space, getParentChain(space, pile)));
+    const locText = !pile ? '未定位' : (isComponentInInbox(pile) ? '待整理' : formatLocationWithZones(space, pile));
     btn.append(renderIcon(resolveBookIconRef(), null, 'item-equip-icon'));
     const info = el('div', '', 'result-info');
     const subParts = [bk.author, bk.publisher, bk.isbn ? `ISBN ${bk.isbn}` : '', `${prefix}${locText}`].filter(Boolean);
@@ -34497,7 +34899,7 @@ function createSearchResultButton(result) {
     btn.append(info, el('span', '開書櫃 →', 'badge accent'));
   } else if (kind === 'box') {
     const box = target;
-    const locText = isComponentInInbox(box) ? '待整理' : formatLocation(space, getParentChain(space, box));
+    const locText = isComponentInInbox(box) ? '待整理' : formatLocationWithZones(space, box);
     const cPath = getComponentCategoryPath(box);
     btn.append(createComponentArtNode(box, 'item-equip-icon'));
     const info = el('div', '', 'result-info');
@@ -34510,7 +34912,7 @@ function createSearchResultButton(result) {
     btn.append(info, el('span', '看箱子 →', 'badge'));
   } else {
     const f = target;
-    const locText = isComponentInInbox(f) ? '待整理' : formatLocation(space, getParentChain(space, f));
+    const locText = isComponentInInbox(f) ? '待整理' : formatLocationWithZones(space, f);
     const cPath = getComponentCategoryPath(f);
     const kindTag = (f.kind === 'device' || f.type === 'device') ? '器材' : '家具';
     btn.append(createComponentArtNode(f, 'item-equip-icon'));
@@ -41312,7 +41714,19 @@ function renderFpDisplayPanelBody(panel) {
   };
   snapLabel.prepend(snapInput);
   snapRow.append(snapLabel);
-  panel.append(iconRow, lblSizeRow, lblModeRow, kidsRow, photoRow, snapRow, moreBtn);
+  const zoneRow = el('div', '', 'display-ctrl-row');
+  const zoneLabel = el('label', '顯示分區', 'display-ctrl-head');
+  const zoneInput = document.createElement('input');
+  zoneInput.type = 'checkbox';
+  zoneInput.id = 'fp-disp-room-zones';
+  zoneInput.checked = dp.showRoomZones;
+  zoneInput.onchange = () => {
+    ensureDisplayPrefsObj().showRoomZones = zoneInput.checked;
+    liveRefresh();
+  };
+  zoneLabel.prepend(zoneInput);
+  zoneRow.append(zoneLabel);
+  panel.append(iconRow, lblSizeRow, lblModeRow, kidsRow, photoRow, zoneRow, snapRow, moreBtn);
 }
 
 function openFpDisplayPanel(anchorBtn = null) {
@@ -43708,6 +44122,7 @@ function applyRoomBackupIntoScene(backupData, targetSceneId, targetRoomId) {
       srcRoom.rects = [{ x: pos.x, y: pos.y, w: rw, h: rh }];
     }
     delete srcRoom.linkSpace;
+    normalizeRoomZones(srcRoom);
     space.rooms.push(srcRoom);
   } else {
     const existing = (space.rooms || []).find(r => r && r.id === targetRoomId);
@@ -43715,6 +44130,8 @@ function applyRoomBackupIntoScene(backupData, targetSceneId, targetRoomId) {
     removeRoomScopedContents(space, targetRoomId);
     existing.cols = srcRoom.cols || existing.cols;
     existing.rows = srcRoom.rows || existing.rows;
+    existing.zones = srcRoom.zones;
+    normalizeRoomZones(existing);
     finalRoomId = existing.id;
   }
 
