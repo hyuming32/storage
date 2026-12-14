@@ -1928,12 +1928,61 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .open-projects-edit{font-size:12px;padding-inline:8px}
 .open-projects-more{margin-top:8px}
 .open-projects .proj-due-badge.due-soon{background:#fff0c2;border-color:#ad6b00;color:#754500}
+
+/* v61 平面圖：符合畫面、全螢幕、標籤清楚化 */
+.map-canvas{background-image:linear-gradient(to right,color-mix(in srgb,var(--line) var(--grid-alpha,42%),transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--line) var(--grid-alpha,42%),transparent) 1px,transparent 1px)}
+.map-viewport[data-fit="1"]{max-height:none;margin-inline:auto;overflow:hidden;border:3px solid color-mix(in srgb,var(--ink) 78%,transparent)}
+.split-map > .map-viewport[data-fit="1"]{flex:none}
+.map-viewport[data-fit="1"] > .map-canvas,.map-viewport.map-fs > .map-canvas{max-width:none!important}
+.map-canvas .grid-block.room-block:not(.multi-rect){border-width:3px;border-color:color-mix(in srgb,var(--ink) 80%,var(--line))}
+.map-canvas .room-block .room-edge{background:color-mix(in srgb,var(--ink) 80%,var(--line))}
+.map-canvas .room-block .room-edge.top,.map-canvas .room-block .room-edge.bottom{height:3px}
+.map-canvas .room-block .room-edge.left,.map-canvas .room-block .room-edge.right{width:3px}
+.map-canvas .fp-card-labels,.map-canvas .furn-host-caption{background:color-mix(in srgb,var(--panel) 92%,transparent);box-shadow:0 1px 3px #0002;border-radius:5px}
+.map-canvas .grid-block .f-name,.map-canvas .fp-child-block .fp-child-label,.map-canvas .furn-host-caption,.map-canvas .room-block .r-name{font-size:calc(var(--label-size,10px) + var(--map-label-boost,2px))}
+.map-canvas .fp-label-small .f-name,.map-canvas .fp-child-block.fp-label-small .fp-child-label,.map-canvas .furn-host-caption.fp-label-small,.map-canvas .room-block.fp-label-small .r-name{font-size:var(--label-size,10px)}
+.map-canvas .fp-label-top > .fp-card-labels,.map-canvas .fp-label-top > .grid-block-inner > .fp-card-labels,.map-canvas .fp-label-top > .fp-rot-body > .fp-card-labels,.map-canvas .fp-label-top > .fp-child-upright > .fp-card-labels{top:2px;bottom:auto}
+.map-canvas .fp-label-collide > .fp-card-labels,.map-canvas .fp-label-collide > .grid-block-inner > .fp-card-labels,.map-canvas .fp-label-collide > .fp-rot-body > .fp-card-labels,.map-canvas .fp-label-collide > .fp-child-upright > .fp-card-labels,.map-canvas .furn-host-caption.fp-label-collide{display:none!important}
+.map-fs-btn{font-size:15px}
+body.map-fs-open{overflow:hidden}
+body.map-fs-open #app-view > .split-map{z-index:1000}
+.map-controls.map-fs-bar{position:fixed;top:0;left:0;right:0;z-index:1001;margin:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:var(--surface);border-bottom:1.5px solid var(--line);flex-wrap:nowrap;box-sizing:border-box;box-shadow:0 2px 10px #0002}
+.map-fs-bar .map-fs-close{min-height:36px;padding:4px 12px;border:1.5px solid var(--line);background:var(--panel);font-weight:800;flex:none}
+.map-fs-bar .room-toolbar-toggle{display:none}
+.map-fs-bar.has-rotate-hint{flex-wrap:wrap}
+.map-fs-rotate-hint{flex:1 0 100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px 5px 10px;border-radius:9px;background:var(--highlight-bg,#fff3c4);font-size:13px;font-weight:750}
+.map-fs-rotate-hint button{min-width:32px;min-height:30px;padding:2px 8px;border:1.5px solid var(--line);background:var(--panel)}
+@media (orientation:landscape){.map-fs-rotate-hint{display:none}}
+.map-viewport.map-fs{position:fixed;left:0;right:0;bottom:0;top:var(--map-fs-top,56px);width:auto!important;height:auto!important;max-height:none;max-width:none;z-index:1000;border-radius:0;border:0;margin:0;display:grid;touch-action:none;overscroll-behavior:contain;background:var(--soft);padding:8px;box-sizing:border-box}
+.map-viewport.map-fs > .map-canvas{margin:auto}
+.map-viewport.map-fs.panning,.map-viewport.map-fs.panning *{cursor:grabbing!important}
+.map-hint .hint-short{display:none}
+.toolbar-more{position:relative;flex:none}
+.toolbar-more > summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:38px;padding:4px 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--panel);font-size:13px;font-weight:700;box-sizing:border-box;white-space:nowrap}
+.toolbar-more > summary::-webkit-details-marker{display:none}
+.toolbar-more[open] > summary{background:var(--accent);color:var(--on-accent)}
+.toolbar-more-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:230;display:grid;gap:6px;min-width:180px;padding:8px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 22px #0003}
+.toolbar-more-menu button{width:100%;text-align:left;justify-content:flex-start}
+@media (max-width:600px){
+  .toolbar.toolbar-collapsed{flex-wrap:wrap;gap:6px}
+  .toolbar.toolbar-collapsed > button,.toolbar.toolbar-collapsed > .toolbar-more > summary{min-height:36px;padding:4px 9px;font-size:12.5px;white-space:nowrap}
+  .map-hint{margin:4px 0 6px;font-size:12.5px}
+  .map-hint .hint-long{display:none}
+  .map-hint .hint-short{display:inline}
+  .map-controls{gap:6px;margin-bottom:6px}
+  .map-controls .badge{font-size:11px;padding:2px 7px}
+  .map-controls .zoom-ctrl{gap:3px}
+  .map-controls .zoom-ctrl button{min-width:32px;min-height:32px;padding:3px 7px;font-size:13px}
+  .map-controls .zoom-label{min-width:44px}
+  .map-fs-bar .badge{display:none}
+  .map-viewport.map-fs{padding:4px}
+}
 </style>
 
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v59</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v61</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -3000,7 +3049,7 @@ main.is-inv-list{max-width:min(1180px,100%)}
 <!-- v28：CSV 匯入預覽對話框 -->
 <dialog id="inv-csv-preview-dialog" aria-labelledby="inv-csv-prev-title">
   <div class="dialog-head">
-    <span id="inv-csv-prev-title">匯入 CSV 變更預覽</span>
+    <span id="inv-csv-prev-title">匯入 CSV / Excel 預覽</span>
     <form method="dialog"><button class="close">取消</button></form>
   </div>
   <div id="inv-csv-prev-body"></div>
@@ -11639,6 +11688,10 @@ function createInitialUiState() {
     hostInboxOpenId: null,
     floorZoom: 1,
     roomZoom: 1,
+    floorFit: true,
+    roomFit: true,
+    mapFullscreen: false,
+    mapFsScale: 1,
     selectedRoomId: null,
     selectedRoomRectIdx: 0,
     selectedFurnId: null,
@@ -16545,6 +16598,234 @@ function syncSplitMapLayout(root) {
   map.after(after);
   while (after.nextSibling) after.append(after.nextSibling);
 }
+
+// === v61 平面圖：符合畫面、全螢幕、手機工具列 ===
+const phoneToolbarQuery = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width:600px)') : null;
+
+function mapStickyTopPx() {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-top-offset'));
+  return Number.isFinite(v) ? v : 48;
+}
+
+function layoutMapViewport(vp) {
+  if (!vp || !vp.isConnected) return;
+  const canvas = vp.querySelector(':scope > .map-canvas');
+  if (!canvas) return;
+  const cols = Number(vp.dataset.cols) || 1;
+  const rows = Number(vp.dataset.rows) || 1;
+  if (vp.classList.contains('map-fs')) {
+    const bar = document.querySelector('.map-controls.map-fs-bar');
+    const top = bar ? Math.ceil(bar.getBoundingClientRect().bottom) : 0;
+    document.documentElement.style.setProperty('--map-fs-top', `${top}px`);
+    const cs = getComputedStyle(vp);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const availW = Math.max(80, window.innerWidth - padX);
+    const availH = Math.max(80, window.innerHeight - top - padY);
+    const base = Math.min(availW, availH * cols / rows);
+    canvas.style.width = `${Math.floor(base * (ui.mapFsScale || 1))}px`;
+    return;
+  }
+  if (vp.dataset.fit !== '1') return;
+  vp.style.width = '';
+  vp.style.height = '';
+  const cs = getComputedStyle(vp);
+  const bx = parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+  const by = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+  const parent = vp.parentElement;
+  const ps = getComputedStyle(parent);
+  const availW = parent.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
+  let availH;
+  const split = vp.closest('.split-map');
+  if (split) {
+    availH = split.getBoundingClientRect().bottom - vp.getBoundingClientRect().top;
+  } else {
+    const docTop = vp.getBoundingClientRect().top + (window.scrollY || 0);
+    const maxH = window.innerHeight - mapStickyTopPx() - 20;
+    const rest = window.innerHeight - docTop - 20;
+    availH = Math.max(Math.min(maxH, window.innerHeight * 0.5), Math.min(maxH, rest));
+  }
+  const w = Math.floor(Math.max(60, Math.min(availW - bx, (availH - by) * cols / rows)));
+  canvas.style.width = `${w}px`;
+  vp.style.width = `${w + bx}px`;
+  vp.style.height = `${Math.ceil(w * rows / cols) + by}px`;
+}
+
+function setMapFsScale(next, cx, cy) {
+  next = Math.max(1, Math.min(8, Number(next) || 1));
+  if (Math.abs(next - 1) < 0.01) next = 1;
+  const vp = document.querySelector('.map-viewport.map-fs');
+  const canvas = vp?.querySelector(':scope > .map-canvas');
+  if (!vp || !canvas) { ui.mapFsScale = next; return; }
+  const vr = vp.getBoundingClientRect();
+  const px = (cx ?? vr.left + vr.width / 2) - vr.left;
+  const py = (cy ?? vr.top + vr.height / 2) - vr.top;
+  const fx = (vp.scrollLeft + px - canvas.offsetLeft) / Math.max(1, canvas.offsetWidth);
+  const fy = (vp.scrollTop + py - canvas.offsetTop) / Math.max(1, canvas.offsetHeight);
+  ui.mapFsScale = next;
+  vp.dataset.zoom = String(next);
+  layoutMapViewport(vp);
+  vp.scrollLeft = canvas.offsetLeft + fx * canvas.offsetWidth - px;
+  vp.scrollTop = canvas.offsetTop + fy * canvas.offsetHeight - py;
+  const label = document.querySelector('.map-fs-bar .zoom-label');
+  if (label) label.textContent = next === 1 ? '符合' : `${Math.round(next * 100)}%`;
+}
+
+function exitMapFullscreen() {
+  ui.mapFullscreen = false;
+  ui.mapFsScale = 1;
+  render();
+}
+
+// 全螢幕地圖：空白處單指／滑鼠拖曳平移、雙指縮放、滾輪縮放；家具拖移與點選照舊
+function attachMapFsGestures(vp, canvas, { panBlocked = false } = {}) {
+  const pts = new Map();
+  let pinch = null;
+  let pan = null;
+  let suppressClick = false;
+  const isLocked = t => {
+    if (!(t instanceof Element)) return false;
+    if (t.closest('button, input, select, textarea, a, .resize-handle, .map-zone-editor, .photo-map.placing, .rot-handle, .rotate-handle')) return true;
+    const blk = t.closest('.grid-block, .fp-child-block, .pegboard-map-icon, .photo-point');
+    if (!blk) return false;
+    if (canvas.classList.contains('editing')) return true;
+    return Boolean(blk.closest('.selected, .long-selected, .room-contents-map-selected'));
+  };
+  const mid = () => {
+    const [a, b] = [...pts.values()];
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) };
+  };
+  const stopPan = () => {
+    pan = null;
+    vp.classList.remove('panning');
+  };
+  vp.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      const m = mid();
+      pinch = { d: Math.max(1, m.d), s: ui.mapFsScale || 1, x: m.x, y: m.y };
+      stopPan();
+      return;
+    }
+    if (pts.size !== 1 || (e.button !== undefined && e.button > 0) || panBlocked || isLocked(e.target)) return;
+    pan = { id: e.pointerId, x: e.clientX, y: e.clientY, sl: vp.scrollLeft, st: vp.scrollTop, moved: false };
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size >= 2) {
+      const m = mid();
+      setMapFsScale(pinch.s * m.d / pinch.d, m.x, m.y);
+      vp.scrollLeft -= m.x - pinch.x;
+      vp.scrollTop -= m.y - pinch.y;
+      pinch.x = m.x;
+      pinch.y = m.y;
+      suppressClick = true;
+      return;
+    }
+    if (!pan || pan.id !== e.pointerId) return;
+    const dx = e.clientX - pan.x;
+    const dy = e.clientY - pan.y;
+    if (!pan.moved && Math.hypot(dx, dy) < 6) return;
+    pan.moved = true;
+    vp.classList.add('panning');
+    vp.scrollLeft = pan.sl - dx;
+    vp.scrollTop = pan.st - dy;
+  });
+  const end = e => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pan && pan.id === e.pointerId) {
+      if (pan.moved) suppressClick = true;
+      stopPan();
+    }
+    if (suppressClick) setTimeout(() => { suppressClick = false; }, 350);
+  };
+  vp.addEventListener('pointerup', end);
+  vp.addEventListener('pointercancel', end);
+  vp.addEventListener('click', e => {
+    if (!suppressClick) return;
+    suppressClick = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  vp.addEventListener('wheel', e => {
+    e.preventDefault();
+    const k = e.ctrlKey ? 0.01 : 0.002;
+    setMapFsScale((ui.mapFsScale || 1) * Math.exp(-e.deltaY * k), e.clientX, e.clientY);
+  }, { passive: false });
+}
+
+// 標籤互相重疊時：先改放上緣錯開，仍重疊就只留圖示
+function resolveMapLabelCollisions(canvas) {
+  if (!canvas?.closest?.('.map-viewport')) return;
+  const nodes = [];
+  canvas.querySelectorAll('.furn-host-caption:not(.fp-caption-hidden), .fp-sync-card:not(.fp-icon-only) .fp-card-labels').forEach(n => {
+    const card = n.classList.contains('furn-host-caption') ? null : n.closest('.fp-sync-card');
+    if (card && (card.classList.contains('fp-child-tiny') || card.closest('.dimmed'))) return;
+    const r = n.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return;
+    nodes.push({ n, card, r, pri: card && card.classList.contains('fp-child-block') ? 1 : 0, area: r.width * r.height });
+  });
+  nodes.sort((a, b) => a.pri - b.pri || b.area - a.area);
+  const placed = [];
+  const hits = r => placed.some(p => Math.min(p.right, r.right) - Math.max(p.left, r.left) > 2 &&
+    Math.min(p.bottom, r.bottom) - Math.max(p.top, r.top) > 2);
+  for (const it of nodes) {
+    let r = it.r;
+    if (hits(r) && it.card) {
+      it.card.classList.add('fp-label-top');
+      r = it.n.getBoundingClientRect();
+      if (hits(r)) {
+        it.card.classList.remove('fp-label-top');
+        r = it.r;
+      }
+    }
+    if (hits(r)) {
+      (it.card || it.n).classList.add('fp-label-collide');
+      continue;
+    }
+    placed.push(r);
+  }
+}
+
+function collapseToolbarOnPhone(toolbar, primaries) {
+  if (!phoneToolbarQuery?.matches) return;
+  const extra = [...toolbar.children].filter(n => n.tagName === 'BUTTON' && !primaries.includes(n) && !n.classList.contains('active'));
+  if (extra.length < 2) return;
+  const more = el('details', '', 'toolbar-more');
+  const summary = el('summary', '更多…');
+  summary.setAttribute('aria-label', '更多操作');
+  const menu = el('div', '', 'toolbar-more-menu');
+  menu.append(...extra);
+  menu.addEventListener('click', e => { if (e.target.closest('button')) more.open = false; });
+  more.append(summary, menu);
+  const firstNonButton = [...toolbar.children].find(n => n.tagName !== 'BUTTON');
+  toolbar.insertBefore(more, firstNonButton || null);
+  toolbar.classList.add('toolbar-collapsed');
+}
+
+function mapHint(longText, shortText) {
+  const p = el('p', '', 'muted map-hint');
+  p.append(el('span', longText, 'hint-long'), el('span', shortText, 'hint-short'));
+  return p;
+}
+
+phoneToolbarQuery?.addEventListener('change', () => {
+  if (ui.view === 'floor' || ui.view === 'room') render();
+});
+let mapLayoutFrame = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(mapLayoutFrame);
+  mapLayoutFrame = requestAnimationFrame(() => document.querySelectorAll('.map-viewport').forEach(layoutMapViewport));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && ui.mapFullscreen && !document.querySelector('dialog[open]')) exitMapFullscreen();
+});
+document.addEventListener('click', e => {
+  document.querySelectorAll('details.toolbar-more[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
+
 function isResponsiveDetailView() {
   return ui.view === 'calendar' || (ui.view === 'room' && Boolean(byId('rack-panel')));
 }
@@ -16607,6 +16888,7 @@ function render() {
   if (mainEl) mainEl.classList.toggle('is-inv-list', ui.view === 'list');
   const root = byId('app-view');
   root.replaceChildren();
+  document.body.classList.remove('map-fs-open');
   if (!ui.categoryPage && (ui.view === 'home' || ui.view === 'floor')) {
     renderDemoInfoBanner(root);
   }
@@ -16618,6 +16900,10 @@ function render() {
   else if (ui.view === 'furn-picker' && typeof renderFurnPickerView === 'function') renderFurnPickerView(root);
   else if (ui.view === 'interior-editor' && typeof renderInteriorEditorView === 'function') renderInteriorEditorView(root);
   else if (ui.view === 'list' && typeof renderInventoryListView === 'function') renderInventoryListView(root);
+  if (ui.mapFullscreen && !root.querySelector('.map-viewport.map-fs')) {
+    ui.mapFullscreen = false;
+    ui.mapFsScale = 1;
+  }
 
   if (splitMapQuery?.matches) syncSplitMapLayout(root);
   if (typeof syncCarryStickyBar === 'function') syncCarryStickyBar();
@@ -17685,7 +17971,7 @@ function syncRoomFloorplanCards(canvas) {
     const frame = rotBody ? rotBody.querySelector(':scope > .dual-icon-frame') : card.querySelector(':scope > .grid-block-inner > .dual-icon-frame, :scope > .fp-rot-body > .dual-icon-frame, :scope > .fp-child-upright > .dual-icon-frame, :scope > .dual-icon-frame');
     const labels = rotBody ? rotBody.querySelector(':scope > .fp-card-labels') : card.querySelector(':scope > .grid-block-inner > .fp-card-labels, :scope > .fp-rot-body > .fp-card-labels, :scope > .fp-child-upright > .fp-card-labels, :scope > .fp-card-labels');
 
-    card.classList.remove('fp-icon-only', 'fp-force-labels');
+    card.classList.remove('fp-icon-only', 'fp-force-labels', 'fp-label-small', 'fp-label-top', 'fp-label-collide');
 
     if (frame && frame.firstElementChild) {
       const ratio = Math.max(cardW / Math.max(1, cardH), cardH / Math.max(1, cardW));
@@ -17750,7 +18036,9 @@ function syncRoomFloorplanCards(canvas) {
     if (nm && nm.dataset.shortName && nm.dataset.shortName !== nm.textContent && isOverflow()) {
       nm.textContent = nm.dataset.shortName;
     }
+    if (isOverflow() && card.closest('.map-canvas')) card.classList.add('fp-label-small');
     if (isOverflow() || availW < 18) {
+      card.classList.remove('fp-label-small');
       card.classList.add('fp-icon-only');
     }
   };
@@ -17760,9 +18048,10 @@ function syncRoomFloorplanCards(canvas) {
     sizeAndCheckCard(block, rotBody, true);
     const caption = block.querySelector('.furn-host-caption');
     if (caption) {
-      caption.classList.remove('fp-caption-hidden');
+      caption.classList.remove('fp-caption-hidden', 'fp-label-small', 'fp-label-collide');
       const bw = block.getBoundingClientRect().width;
       const bh = block.getBoundingClientRect().height;
+      if (!dp.labelForceShow && caption.scrollWidth > bw - 6) caption.classList.add('fp-label-small');
       if (dp.labelMode === 'none' || (!dp.labelForceShow && (bh < 32 || caption.scrollWidth > bw - 6))) {
         caption.classList.add('fp-caption-hidden');
       }
@@ -17787,10 +18076,18 @@ function syncRoomFloorplanCards(canvas) {
   canvas.querySelectorAll('.grid-block.room-block').forEach(rb => {
     sizeAndCheckCard(rb, null, true);
   });
+  if (!dp.labelForceShow) resolveMapLabelCollisions(canvas);
 }
 
 function syncCanvasBlockSizes(canvas) {
   if (!canvas) return;
+  const gridCols = Number(canvas.style.getPropertyValue('--cols')) || 0;
+  const gridW = canvas.getBoundingClientRect().width;
+  if (gridCols && gridW) {
+    const cell = gridW / gridCols;
+    canvas.style.setProperty('--grid-alpha', cell < 12 ? '16%' : cell < 20 ? '24%' : cell < 30 ? '32%' : '42%');
+    canvas.style.setProperty('--map-label-boost', cell < 20 ? '1px' : cell < 40 ? '2px' : cell < 70 ? '4px' : '6px');
+  }
   canvas.querySelectorAll('.grid-block').forEach(applyBlockAdaptiveSize);
   syncRoomFloorplanCards(canvas);
 }
@@ -18110,26 +18407,39 @@ function renderGridBoard(root, opts) {
   // 地圖控制列：尺寸資訊、縮放按鈕與 ⚙ 顯示面板按鈕
   const controls = el('div', '', zoneRoom ? 'map-controls map-zone-controls' : 'map-controls');
   controls.append(el('span', formatRoomSize(cols, rows, cellCm), 'badge'));
+  // v61：fit = 符合畫面（預設）；全螢幕時縮放改為相對「符合」的連續倍率
+  const fsOn = Boolean(ui.mapFullscreen);
+  const fitOn = !fsOn && Boolean(opts.fit) && zoom === 1;
   const zoomIdx = Math.max(0, ZOOM_STEPS.indexOf(zoom));
   const zoomCtrl = el('div', '', 'zoom-ctrl');
   const zOut = el('button', '－');
   zOut.type = 'button';
   zOut.title = '縮小';
   zOut.setAttribute('aria-label', '縮小地圖');
-  zOut.disabled = zoomIdx <= 0;
-  zOut.onclick = () => onZoomChange(ZOOM_STEPS[Math.max(0, zoomIdx - 1)]);
-
-  const zLabel = el('button', `${Math.round(zoom * 100)}%`, 'zoom-label');
+  const zLabel = el('button', '', 'zoom-label');
   zLabel.type = 'button';
-  zLabel.title = '重設為 100%';
-  zLabel.onclick = () => { if (zoom !== 1) onZoomChange(1); };
-
   const zIn = el('button', '＋');
   zIn.type = 'button';
   zIn.title = '放大';
   zIn.setAttribute('aria-label', '放大地圖');
-  zIn.disabled = zoomIdx >= ZOOM_STEPS.length - 1;
-  zIn.onclick = () => onZoomChange(ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, zoomIdx + 1)]);
+  if (fsOn) {
+    const fsScale = () => ui.mapFsScale || 1;
+    zLabel.textContent = fsScale() === 1 ? '符合' : `${Math.round(fsScale() * 100)}%`;
+    zLabel.title = '符合畫面';
+    zLabel.setAttribute('aria-label', '縮放比例，點一下符合畫面');
+    zOut.onclick = () => setMapFsScale(fsScale() / 1.25);
+    zIn.onclick = () => setMapFsScale(fsScale() * 1.25);
+    zLabel.onclick = () => setMapFsScale(1);
+  } else {
+    zLabel.textContent = fitOn ? '符合' : `${Math.round(zoom * 100)}%`;
+    zLabel.title = fitOn ? '目前符合畫面，點一下改為 100%' : '點一下改為符合畫面';
+    zLabel.setAttribute('aria-label', zLabel.title);
+    zLabel.onclick = () => onZoomChange(1, !fitOn);
+    zOut.disabled = fitOn;
+    zOut.onclick = () => (zoom === 1 ? onZoomChange(1, true) : onZoomChange(ZOOM_STEPS[Math.max(0, zoomIdx - 1)]));
+    zIn.disabled = zoomIdx >= ZOOM_STEPS.length - 1;
+    zIn.onclick = () => (fitOn ? onZoomChange(ZOOM_STEPS[1], true) : onZoomChange(ZOOM_STEPS[Math.min(ZOOM_STEPS.length - 1, zoomIdx + 1)]));
+  }
 
   if (opts.showRoomToolbarToggle) {
     const toggle = el('button', '🧰', 'room-toolbar-toggle');
@@ -18148,6 +18458,15 @@ function renderGridBoard(root, opts) {
     zoomCtrl.append(toggle);
   }
   zoomCtrl.append(zOut, zLabel, zIn);
+  if (!fsOn) {
+    const fsBtn = el('button', '⛶', 'map-fs-btn');
+    fsBtn.id = 'btn-map-fullscreen';
+    fsBtn.type = 'button';
+    fsBtn.title = '全螢幕檢視地圖';
+    fsBtn.setAttribute('aria-label', fsBtn.title);
+    fsBtn.onclick = () => { ui.mapFullscreen = true; ui.mapFsScale = 1; render(); };
+    zoomCtrl.append(fsBtn);
+  }
   if (showDisplaySettingBtn) {
     const dispBtn = el('button', '⚙ 顯示', 'map-display-btn');
     dispBtn.id = 'btn-map-display-settings';
@@ -18167,6 +18486,33 @@ function renderGridBoard(root, opts) {
     zoomCtrl.append(zoneBtn);
   }
   controls.append(zoomCtrl);
+  if (fsOn) {
+    controls.classList.add('map-fs-bar');
+    const closeFs = el('button', '✕ 關閉', 'map-fs-close');
+    closeFs.id = 'btn-map-fs-close';
+    closeFs.type = 'button';
+    closeFs.title = '離開全螢幕（Esc）';
+    closeFs.onclick = () => exitMapFullscreen();
+    controls.prepend(closeFs);
+    if (!ui.mapFsRotateHintClosed && cols / rows >= 1.3 && Math.min(window.innerWidth, window.innerHeight) <= 600) {
+      const hint = el('div', '', 'map-fs-rotate-hint');
+      hint.setAttribute('role', 'note');
+      const closeHint = el('button', '✕');
+      closeHint.type = 'button';
+      closeHint.title = '關閉提示';
+      closeHint.setAttribute('aria-label', '關閉提示');
+      closeHint.onclick = () => {
+        ui.mapFsRotateHintClosed = true;
+        hint.remove();
+        controls.classList.remove('has-rotate-hint');
+        document.querySelectorAll('.map-viewport.map-fs').forEach(layoutMapViewport);
+      };
+      hint.append(el('span', '📱↻ 轉成橫向看更大'), closeHint);
+      controls.append(hint);
+      controls.classList.add('has-rotate-hint');
+    }
+    document.body.classList.add('map-fs-open');
+  }
   root.append(controls);
   if (zoneMode) {
     const hint = el('div', '', 'map-zone-hint');
@@ -18177,8 +18523,12 @@ function renderGridBoard(root, opts) {
 
   // 可捲動地圖視窗 + CSS 背景格線畫布
   const vp = el('div', '', 'map-viewport');
-  vp.dataset.vpKey = viewportKey;
-  vp.dataset.zoom = String(zoom);
+  vp.dataset.vpKey = fsOn ? `${viewportKey}:fs` : viewportKey;
+  vp.dataset.zoom = String(fsOn ? (ui.mapFsScale || 1) : zoom);
+  vp.dataset.cols = String(cols);
+  vp.dataset.rows = String(rows);
+  if (fitOn) vp.dataset.fit = '1';
+  if (fsOn) vp.classList.add('map-fs');
 
   const canvas = el('div', '', 'map-canvas' + (editMode ? ' editing' : '') + (editMode && movingId ? ' target-pick' : ''));
   if (canDirectFloatDrag) canvas.classList.add('room-direct-drag');
@@ -18812,6 +19162,9 @@ function renderGridBoard(root, opts) {
   vp.append(canvas);
   root.append(vp);
   if (splitMapQuery?.matches && root.id === 'app-view') syncSplitMapLayout(root);
+  layoutMapViewport(vp);
+  if (fsOn) attachMapFsGestures(vp, canvas, { panBlocked: Boolean(editMode && marqueeSelect) });
+  if (fitOn || fsOn) requestAnimationFrame(() => layoutMapViewport(vp));
 
   // 依方塊實際像素大小自適應顯示（縮放或視窗寬度改變時重新量測）
   if (activeGridResizeObserver) {
@@ -18831,12 +19184,13 @@ function renderGridBoard(root, opts) {
   }
 
   // 恢復同一地圖視圖的捲動位置（縮放時依中心點等比例縮放捲軸）
-  if (lastViewportScroll && lastViewportScroll.key === viewportKey) {
-    if (lastViewportScroll.zoom === zoom) {
+  const effZoom = fsOn ? (ui.mapFsScale || 1) : zoom;
+  if (lastViewportScroll && lastViewportScroll.key === vp.dataset.vpKey) {
+    if (lastViewportScroll.zoom === effZoom) {
       vp.scrollLeft = lastViewportScroll.left;
       vp.scrollTop = lastViewportScroll.top;
     } else {
-      const ratio = zoom / lastViewportScroll.zoom;
+      const ratio = effZoom / lastViewportScroll.zoom;
       vp.scrollLeft = Math.max(0, (lastViewportScroll.left + vp.clientWidth / 2) * ratio - vp.clientWidth / 2);
       vp.scrollTop = Math.max(0, (lastViewportScroll.top + vp.clientHeight / 2) * ratio - vp.clientHeight / 2);
     }
@@ -19097,6 +19451,7 @@ function renderFloorView(root) {
       toolbar.append(presetBtn);
     }
   }
+  collapseToolbarOnPhone(toolbar, [addRoomBtn, inboxFloorBtn]);
   root.append(toolbar);
 
   const hintText = !ui.floorEdit
@@ -19104,7 +19459,7 @@ function renderFloorView(root) {
     : ui.movingRoomId
       ? '請點選平面圖上的目標位置放置房間。'
       : '拖動房間移動位置，點選某一塊可拉右下角、加減長方形區塊或調整寬／高。';
-  root.append(el('p', hintText, 'muted'));
+  root.append(!ui.floorEdit ? mapHint(hintText, '點房間進入 · 「編輯」可調整') : el('p', hintText, 'muted'));
 
   const cols = space.floorCols || 20;
   const rows = space.floorRows || 20;
@@ -19130,7 +19485,8 @@ function renderFloorView(root) {
     },
     dimUnit: 'm',
     zoom: ui.floorZoom || 1,
-    onZoomChange: z => { ui.floorZoom = z; render(); },
+    fit: ui.floorFit !== false,
+    onZoomChange: (z, fit) => { ui.floorZoom = z; if (typeof fit === 'boolean') ui.floorFit = fit; render(); },
     editMode: ui.floorEdit,
     items: space.rooms,
     selectedId: ui.floorEdit ? ui.selectedRoomId : null,
@@ -24954,6 +25310,7 @@ function renderRoomView(root) {
     };
     toolbar.append(mergeModeBtn);
   }
+  collapseToolbarOnPhone(toolbar, [addFurnBtn, inboxBtn, storeBtn]);
   root.append(toolbar);
 
   if (ui.roomEdit && (ui.roomMergeSelectMode || (ui.roomMultiSelectedIds && ui.roomMultiSelectedIds.length > 0))) {
@@ -25010,7 +25367,7 @@ function renderRoomView(root) {
         : ui.movingFurnId
           ? '請點選房間網格上的目標位置放置物件（斜線陰影處不可放置）。'
           : '拖動方塊移動位置，移到別的家具上會彈出迷你立面圖選層；點選可拖圓點旋轉或拉四邊調整尺寸。';
-  if (!zoneMode) root.append(el('p', hintText, 'muted'));
+  if (!zoneMode) root.append(!activeGhost && !ui.roomEdit ? mapHint(hintText, '點一下選取 · 雙點進入') : el('p', hintText, 'muted'));
 
   const movingComp = ui.roomEdit && ui.movingFurnId ? displayItems.find(x => x.id === ui.movingFurnId) : null;
   const carryLabel = ui.carrying ? getCarryLabel(space, ui.carrying) : '';
@@ -25084,7 +25441,8 @@ function renderRoomView(root) {
     dimUnit: 'cm',
     formatSelectionSize: f => formatRoomObjectSize(space, f),
     zoom: ui.roomZoom || 1,
-    onZoomChange: z => { ui.roomZoom = z; render(); },
+    fit: ui.roomFit !== false,
+    onZoomChange: (z, fit) => { ui.roomZoom = z; if (typeof fit === 'boolean') ui.roomFit = fit; render(); },
     editMode: ui.roomEdit,
     items: displayItems,
     selectedId: ui.selectedFurnId,
@@ -40579,7 +40937,7 @@ function inventoryCsvPlacement(space, obj, kindKey, sceneName) {
   ].map(String);
 }
 
-function buildInventoryListCsv(entries, { space = currentSpace(), sceneId = state.mode, room = null } = {}) {
+function buildInventoryListRows(entries, { space = currentSpace(), sceneId = state.mode, room = null } = {}) {
   const sceneName = getSceneMeta(sceneId).name;
   const time = inventoryVersionTime(Date.parse((room || space).dataUpdatedAt || state.lastSavedAt) || Date.now());
   const scopedPresetIds = room && new Set(entries.filter(e => e.kindKey === 'box')
@@ -40603,13 +40961,134 @@ function buildInventoryListCsv(entries, { space = currentSpace(), sceneId = stat
       e.noteText, ...inventoryCsvPlacement(space, e.rawObj, e.kindKey, sceneName), size?.hMax ?? '', e.kindKey === 'box' ? e.rawObj.code || '' : ''
     ]);
   }
-  return '\uFEFF' + rows.map(r => r.map(csvEscapeCell).join(',')).join('\r\n');
+  return rows;
+}
+
+function buildInventoryListCsv(entries, options) {
+  return '\uFEFF' + buildInventoryListRows(entries, options).map(r => r.map(csvEscapeCell).join(',')).join('\r\n');
 }
 
 function buildScopedInventoryCsv(sceneId, room = null) {
   const space = state.spaces[sceneId];
   const entries = collectInventoryListEntries(space, room ? 'room' : 'space', { roomId: room?.id });
   return buildInventoryListCsv(entries, { space, sceneId, room });
+}
+
+const INVENTORY_XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const INVENTORY_EXCEL_SHEET = '物品清單';
+const inventoryExcelLibraries = {
+  XLSX: { url: 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js' },
+  ExcelJS: { url: 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js' }
+};
+
+function loadInventoryExcelLibrary(name) {
+  const library = inventoryExcelLibraries[name];
+  if (!library.promise) {
+    library.promise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = library.url;
+      const fail = () => {
+        script.remove();
+        reject(new Error('讀取 Excel 需要網路；CSV 不需要'));
+      };
+      script.onload = () => window[name] ? resolve(window[name]) : fail();
+      script.onerror = fail;
+      document.body.append(script);
+    }).catch(error => {
+      delete library.promise;
+      throw error;
+    });
+  }
+  return library.promise;
+}
+
+function downloadInventoryFile(data, filename, type) {
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  showToast(`已匯出 ${filename}`);
+}
+
+async function readInventoryImportFile(file) {
+  if (!/\.xlsx?$/i.test(file.name)) return file.text();
+  const xlsx = await loadInventoryExcelLibrary('XLSX');
+  const book = xlsx.read(await file.arrayBuffer());
+  const sheet = book.Sheets[INVENTORY_EXCEL_SHEET] || book.Sheets[book.SheetNames[0]];
+  if (!sheet) throw new Error('Excel 檔案沒有工作表');
+  return xlsx.utils.sheet_to_csv(sheet, { rawNumbers: false });
+}
+
+function buildInventoryExcelFile(xlsx, rows) {
+  const sheet = xlsx.utils.aoa_to_sheet(rows.map(row => row.map(value => String(value ?? ''))));
+  sheet['!cols'] = rows[2].map((_, index) => ({
+    wch: index === 2 ? 28 : index === 5 ? 46 : index === 10 ? 32 : 14,
+    hidden: index === 0
+  }));
+  const book = xlsx.utils.book_new();
+  xlsx.utils.book_append_sheet(book, sheet, INVENTORY_EXCEL_SHEET);
+  const data = xlsx.write(book, { bookType: 'xlsx', type: 'array', bookSST: true });
+  // SheetJS CE 不寫入凍結窗格，補上工作表的 OOXML pane 與 selection。
+  const archive = xlsx.CFB.read(new Uint8Array(data), { type: 'array' });
+  const entry = xlsx.CFB.find(archive, '/xl/worksheets/sheet1.xml');
+  const xml = new TextDecoder().decode(entry.content);
+  const view = '<sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView>';
+  const updated = xml.replace(/<sheetViews>.*?<\/sheetViews>/s, `<sheetViews>${view}</sheetViews>`);
+  if (updated === xml) throw new Error('無法設定 Excel 凍結窗格');
+  entry.content = new TextEncoder().encode(updated);
+  entry.size = entry.content.length;
+  return xlsx.CFB.write(archive, { fileType: 'zip', type: 'array', compression: true });
+}
+
+async function downloadInventoryImportTemplate(space, sceneId) {
+  const categories = getCategoriesList().map(cat => cat.name).filter(name => !['未分類', '待整理'].includes(name));
+  const subcategories = [...new Set(categories.flatMap(name =>
+    getSubcategoryOptionsForCategory(name, sceneId).map(path => path.join(' › '))))];
+  const locations = [...new Set(getInventoryDestinationOptions(space, ['item']).map(option => option.label))];
+  const filename = `Fun2young-匯入範本-${sanitizeDirSegment(getSceneMeta(sceneId).name, sceneId)}.xlsx`;
+  const ExcelJS = await loadInventoryExcelLibrary('ExcelJS');
+  const book = new ExcelJS.Workbook();
+  const help = book.addWorksheet('說明');
+  help.getColumn(1).width = 95;
+  for (const line of [
+    '在「物品清單」每列填寫一個物品，名稱必填。',
+    '分類、子分類與位置可從下拉選單選擇，也可自行輸入。',
+    '位置留空或找不到時，物品會先放待整理。',
+    '匯入前會先預覽，完成後可一鍵復原。',
+    '要修改既有物品，請使用「匯出 Excel」的檔案並保留 id 欄。'
+  ]) help.addRow([line]);
+
+  const items = book.addWorksheet(INVENTORY_EXCEL_SHEET, { views: [{ state: 'frozen', ySplit: 1 }] });
+  items.columns = [14, 12, 28, 20, 26, 10, 46, 32].map(width => ({ width }));
+  items.getColumn(1).hidden = true;
+  const header = items.addRow(['id', '種類', '名稱', '分類', '子分類', '數量', '位置', '備註']);
+  header.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+  header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF315A69' } };
+
+  const lists = book.addWorksheet('選單');
+  lists.columns = [22, 30, 50].map(width => ({ width }));
+  lists.addRow(['分類', '子分類', '位置']);
+  for (let i = 0; i < Math.max(categories.length, subcategories.length, locations.length); i++) {
+    lists.addRow([categories[i], subcategories[i], locations[i]]);
+  }
+  for (const [column, formula] of [
+    ['B', '"物品"'],
+    ['D', `'選單'!$A$2:$A$${Math.max(2, categories.length + 1)}`],
+    ['E', `'選單'!$B$2:$B$${Math.max(2, subcategories.length + 1)}`],
+    ['G', `'選單'!$C$2:$C$${Math.max(2, locations.length + 1)}`]
+  ]) {
+    items.dataValidations.add(`${column}2:${column}500`, {
+      type: 'list', allowBlank: true, showErrorMessage: false, formulae: [formula]
+    });
+  }
+  downloadInventoryFile(await book.xlsx.writeBuffer(), filename, INVENTORY_XLSX_TYPE);
 }
 
 function normalizeCsvLocTokens(rawStr) {
@@ -40633,18 +41112,35 @@ function makeLocMatchKey(tokens, stripParens = false) {
 function buildImportLocationResolver(space) {
   const exactMap = new Map();
   const fuzzyMap = new Map();
+  const zoneFreeMap = new Map();
+  const suffixMap = new Map();
+  const zonesByRoom = new Map();
+  for (const room of space.rooms || []) {
+    const key = makeLocMatchKey([room.name]);
+    if (!zonesByRoom.has(key)) zonesByRoom.set(key, new Set());
+    for (const zone of room.zones || []) zonesByRoom.get(key).add(makeLocMatchKey([zone.name]));
+  }
+  const withoutZone = tokens => tokens.length > 2 &&
+    tokens[1].split('／').every(name =>
+      zonesByRoom.get(makeLocMatchKey(tokens.slice(0, 1)))?.has(makeLocMatchKey([name])))
+      ? [tokens[0], ...tokens.slice(2)] : tokens;
+  const add = (map, key, dest) => {
+    if (!key) return;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(dest);
+  };
   const register = (pathStr, dest, allowFuzzy = true) => {
     const tokens = normalizeCsvLocTokens(pathStr);
     if (!tokens.length) return;
     const ek = makeLocMatchKey(tokens, false);
-    if (!exactMap.has(ek)) exactMap.set(ek, []);
-    exactMap.get(ek).push(dest);
+    add(exactMap, ek, dest);
+    add(zoneFreeMap, makeLocMatchKey(withoutZone(tokens)), dest);
+    for (const length of [1, 2]) {
+      if (tokens.length >= length) add(suffixMap, makeLocMatchKey(tokens.slice(-length)), dest);
+    }
     if (allowFuzzy) {
       const fk = makeLocMatchKey(tokens, true);
-      if (fk && fk !== ek) {
-        if (!fuzzyMap.has(fk)) fuzzyMap.set(fk, []);
-        fuzzyMap.get(fk).push(dest);
-      }
+      if (fk !== ek) add(fuzzyMap, fk, dest);
     }
   };
   const opts = getInventoryDestinationOptions(space, null);
@@ -40681,12 +41177,18 @@ function buildImportLocationResolver(space) {
       if (uniqJson.size > 1) return { ambiguous: true };
       return null;
     };
-    let hit = pickUnique(exactMap.get(ek));
-    if (hit && !hit.ambiguous) return { ok: true, dest: hit };
-    if (hit && hit.ambiguous) return { ok: false, reason: `位置路徑「${rawLocStr}」有多個同名目標，無法唯一比對` };
-    hit = pickUnique(fuzzyMap.get(fk));
-    if (hit && !hit.ambiguous) return { ok: true, dest: hit };
-    if (hit && hit.ambiguous) return { ok: false, reason: `位置路徑「${rawLocStr}」有多個同名目標，無法唯一比對` };
+    const candidates = [
+      exactMap.get(ek),
+      fuzzyMap.get(fk),
+      zoneFreeMap.get(makeLocMatchKey(withoutZone(tokens))),
+      ...(tokens.length > 1 ? [suffixMap.get(makeLocMatchKey(tokens.slice(-2)))] : []),
+      suffixMap.get(makeLocMatchKey(tokens.slice(-1)))
+    ];
+    for (const list of candidates) {
+      const hit = pickUnique(list);
+      if (hit?.ambiguous) return { ok: false, reason: `位置路徑「${rawLocStr}」有多個同名目標，無法唯一比對` };
+      if (hit) return { ok: true, dest: hit };
+    }
     return { ok: false, reason: `找不到位置路徑「${rawLocStr}」` };
   };
 }
@@ -40724,8 +41226,8 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
   header.forEach((h, idx) => {
     if (h && !idxMap.has(h)) idxMap.set(h, idx);
   });
-  if (!idxMap.has('id')) {
-    return { ok: false, reason: 'CSV 缺少「id」欄位標題，請先使用清單匯出 CSV 再編輯匯入' };
+  if (!idxMap.has('id') && !idxMap.has('名稱')) {
+    return { ok: false, reason: '匯入檔案缺少「名稱」或「id」欄位標題' };
   }
   const getRawCell = (r, colName) => String(r[idxMap.get(colName)] ?? '');
   const getCell = (r, colName) => getRawCell(r, colName).trim();
@@ -40733,6 +41235,7 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
   const simSpace = JSON.parse(JSON.stringify(space));
   const resolveLoc = buildImportLocationResolver(simSpace);
   const seenIds = new Set();
+  const existingItemNames = new Set((space.items || []).map(item => item.name));
 
   const items = [];
   let renameCount = 0, catCount = 0, locCount = 0, qtyCount = 0, errorCount = 0;
@@ -40742,8 +41245,32 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
     const rowNum = ri + (meta.hasMetadata ? 3 : 1);
     const id = getCell(r, 'id');
     if (!id) {
-      errorCount++;
-      items.push({ rowNum, id: '（空）', status: 'error', reason: '缺少 id 欄位', changes: [] });
+      const name = getCell(r, '名稱');
+      const kind = getCell(r, '種類');
+      const qty = getCell(r, '數量') || '1';
+      let reason = '';
+      if (!name) reason = '缺少名稱';
+      else if (kind && kind !== '物品') reason = '新增只支援物品，箱子/家具請在 App 內建立';
+      else if (!/^\d+$/.test(qty) || !Number.isSafeInteger(Number(qty)) || Number(qty) < 1) reason = '數量須為正整數';
+      if (reason) {
+        errorCount++;
+        items.push({ rowNum, name, status: 'error', reason, changes: [], applyChecked: false });
+        continue;
+      }
+      const category = getCell(r, '分類') || '待整理';
+      const nextCatPath = [category, ...getCell(r, '子分類').split(/[›>]/).map(part => part.trim()).filter(Boolean)];
+      const missingCatName = ['待整理', '未分類'].includes(category) || existingCatNames.has(category) ? null : category;
+      const rawLoc = getCell(r, '位置');
+      const resolved = resolveLoc(rawLoc, 'item');
+      const warnings = [];
+      if (!resolved.ok) warnings.push('找不到位置，先放待整理');
+      if (existingItemNames.has(name)) warnings.push('場景已有同名物品（若要更新請用匯出檔的 id）');
+      items.push({
+        rowNum, name, status: 'add', applyChecked: true, reason: warnings.join('；'),
+        changes: [{ label: `${categoryPathLabel(nextCatPath)} ・ ${qty} ・ ${resolved.ok ? rawLoc : '待整理'}` }],
+        nextCatPath, missingCatName, nextQty: qty, note: getRawCell(r, '備註'),
+        nextDest: resolved.ok ? resolved.dest : { kind: 'inbox' }
+      });
       continue;
     }
     if (seenIds.has(id)) {
@@ -40756,7 +41283,7 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
     const simFound = findEntryByIdInSpace(simSpace, id);
     if (!found || !simFound) {
       errorCount++;
-      items.push({ rowNum, id, name: getCell(r, '名稱') || id, status: 'error', reason: `找不到 id「${id}」（匯入不會新增物件）`, changes: [] });
+      items.push({ rowNum, id, name: getCell(r, '名稱') || id, status: 'error', reason: `找不到 id「${id}」`, changes: [] });
       continue;
     }
     const { obj, kindKey } = found;
@@ -40976,7 +41503,13 @@ function previewInventoryCsvImport(space, csvText, sceneId = state.mode, scopedR
     ok: true,
     totalRows: rows.length - 1,
     sceneId, sourceSpace: space, sourceVersion: space.dataUpdatedAt, meta, localStamp, older,
-    stats: { renameCount, catCount, locCount, qtyCount, errorCount },
+    stats: {
+      renameCount, catCount, locCount, qtyCount, errorCount,
+      addCount: items.filter(item => item.status === 'add').length,
+      updateCount: items.filter(item => item.status === 'ok' || item.status === 'warn').length,
+      unchangedCount: rows.length - 1 - items.length,
+      invalidCount: items.filter(item => item.status === 'error').length
+    },
     items, prefixChanges
   };
 }
@@ -41186,16 +41719,33 @@ function applyInventoryCsvImport(preview, asCopy) {
     !state.presets.includes(preset) || (preset.codePrefix || '') !== before)) {
     return { ok: false, reason: '預覽後規格有變更，請重新匯入 CSV。' };
   }
-  const snap = captureUndoSnapshot(asCopy ? 'CSV 另存新場景' : 'CSV 批次匯入更新', {
+  const snap = captureUndoSnapshot(asCopy ? '匯入另存新場景' : '批次匯入物品清單', {
     mode: preview.sceneId, multiSpace: asCopy, withLayouts: !asCopy, withPresets: prefixChanges.length > 0
   });
   const space = asCopy ? JSON.parse(JSON.stringify(original)) : original;
   const conflicts = [];
   const categories = new Set();
   let applied = 0;
+  let added = 0;
   let parkedPegboards = 0;
   for (const item of preview.items) {
-    if (!item.applyChecked) continue;
+    if (!item.applyChecked || item.status === 'error') continue;
+    if (item.status === 'add') {
+      const obj = {
+        id: uid('item'), name: item.name, category: item.nextCatPath[0], categoryPath: [...item.nextCatPath],
+        qty: item.nextQty, ...(item.note ? { note: item.note } : {}),
+        boxId: '', containerId: '', photo: '', createdAt: new Date().toISOString()
+      };
+      const result = executeInventoryMove(space, obj, 'item', item.nextDest, { noUndo: true });
+      if (!result.ok) {
+        executeInventoryMove(space, obj, 'item', { kind: 'inbox' }, { noUndo: true });
+        conflicts.push(`${item.name}：${result.reason || '放不下'}，已放待整理`);
+      }
+      space.items.push(obj);
+      if (item.missingCatName) categories.add(item.missingCatName);
+      added++;
+      continue;
+    }
     const { obj, kindKey } = findEntryByIdInSpace(space, item.id);
     let changed = false;
     if (asCopy && item.hasNameChange) {
@@ -41278,8 +41828,9 @@ function applyInventoryCsvImport(preview, asCopy) {
     preset.codePrefix = after;
     if (preset.builtIn) preset.userEdited = true;
   }
-  if (asCopy || applied || prefixChanges.length) {
-    if (!asCopy && applied) {
+  const changed = asCopy || added || applied || prefixChanges.length;
+  if (changed) {
+    if (!asCopy && (added || applied)) {
       const name = `自動備份 ${formatSnapshotShortTime()}（CSV 匯入）`;
       const layout = captureFloorLayoutSnapshot(JSON.parse(snap.spaceJson), name, { auto: true });
       saveLayoutSnapshotToState(layout, preview.sceneId);
@@ -41288,7 +41839,7 @@ function applyInventoryCsvImport(preview, asCopy) {
     saveState();
     render();
   }
-  return { ok: true, applied, appliedPrefixes: prefixChanges.length, conflicts, parkedPegboards };
+  return { ok: true, added, applied, appliedPrefixes: prefixChanges.length, conflicts, parkedPegboards, snapshot: changed ? snap : null };
 }
 
 function openInvCsvPreviewDialog(preview) {
@@ -41305,17 +41856,25 @@ function openInvCsvPreviewDialog(preview) {
   const appTime = inventoryVersionTime(preview.localStamp);
   const csvTime = Number.isFinite(preview.meta.stamp) ? preview.meta.time : '未知';
   const message = preview.older ? '這份 CSV 比目前資料舊' : csvTime === '未知' ? '這份 CSV 的版本時間未知' : 'CSV 與目前資料的版本時間';
-  body.append(el('p', `${message}（CSV：${csvTime}／目前：${appTime}）`, preview.older ? 'fit-status warn' : 'muted'));
-  body.append(el('p', '只更新清單欄位會套用分類、可辨識的位置文字、洞洞板掛載與分區、數量、尺寸與備註。另存成新場景可套用平面欄位。', 'muted'));
+  if (preview.meta.hasMetadata) body.append(el('p', `${message}（CSV：${csvTime}／目前：${appTime}）`, preview.older ? 'fit-status warn' : 'muted'));
+  body.append(el('p', '套用匯入會新增物品，並更新分類、可辨識的位置、洞洞板掛載與分區、數量、尺寸和備註。另存成新場景可套用平面欄位。', 'muted'));
   const statsWrap = el('div', '', 'csv-prev-stats');
   statsWrap.append(
+    el('span', `🟢 新增 ${st.addCount}`, 'badge'),
+    el('span', `🟡 更新 ${st.updateCount}`, 'badge'),
+    el('span', `⚪ 無變更 ${st.unchangedCount}`, 'badge'),
+    el('span', `🔴 錯誤 ${st.invalidCount}`, st.invalidCount ? 'badge accent' : 'badge')
+  );
+  body.append(statsWrap);
+  const updateStats = el('div', '', 'csv-prev-stats');
+  updateStats.append(
     el('span', `改名稱 ${st.renameCount}`, 'badge'),
     el('span', `改分類 ${st.catCount}`, 'badge'),
     el('span', `位置差異 ${st.locCount}`, 'badge'),
     el('span', `改數量 ${st.qtyCount}`, 'badge'),
-    el('span', `錯誤 ${st.errorCount}`, st.errorCount ? 'badge accent' : 'badge')
+    el('span', `更新待確認 ${st.errorCount - st.invalidCount}`, 'badge')
   );
-  body.append(statsWrap);
+  if (st.updateCount) body.append(updateStats);
 
   if (!preview.items.length && !preview.prefixChanges.length) {
     body.append(el('p', '比對結果與目前資料完全相同，沒有需要修改的項目。', 'muted'));
@@ -41343,9 +41902,12 @@ function openInvCsvPreviewDialog(preview) {
     headLine.style.alignItems = 'center';
     headLine.style.justifyContent = 'space-between';
     headLine.style.gap = '6px';
-    const titleLeft = el('strong', `第 ${item.rowNum} 列 · ${item.name || item.id}${item.kindLabel ? `（${item.kindLabel}）` : ''}`);
+    const status = item.status === 'add' ? '🟢 新增' : item.status === 'error' ? '🔴 錯誤' : '🟡 更新';
+    const titleLeft = el('div');
+    titleLeft.append(el('span', status, 'badge'),
+      el('strong', ` 第 ${item.rowNum} 列 · ${item.name || item.id || '（空）'}${item.kindLabel ? `（${item.kindLabel}）` : ''}`));
     headLine.append(titleLeft);
-    if (item.status !== 'error' || item.changes.length) {
+    if (item.status !== 'error') {
       const chk = el('input');
       chk.type = 'checkbox';
       chk.checked = item.applyChecked !== false;
@@ -41360,7 +41922,9 @@ function openInvCsvPreviewDialog(preview) {
     if (item.reason) {
       rowEl.append(el('div', `⚠️ ${item.reason}`, 'err-inline'));
     }
-    if (item.missingCatName) {
+    if (item.status === 'add' && item.missingCatName) {
+      rowEl.append(el('div', `將新增分類 ${item.missingCatName}`));
+    } else if (item.missingCatName) {
       const selCatAct = el('select');
       const optAuto = el('option', `自動新增分類「${item.missingCatName}」並套用`);
       optAuto.value = 'auto_create';
@@ -41393,7 +41957,7 @@ function openInvCsvPreviewDialog(preview) {
   const cancelBtn = el('button', '取消');
   cancelBtn.type = 'button';
   cancelBtn.onclick = () => dlg.close();
-  const applyBtn = el('button', '只更新清單欄位', preview.older ? '' : 'btn-primary');
+  const applyBtn = el('button', st.addCount ? '套用清單匯入' : '只更新清單欄位', preview.older ? '' : 'btn-primary');
   applyBtn.id = 'btn-inv-csv-apply';
   applyBtn.type = 'button';
   const copyBtn = el('button', '另存成新場景');
@@ -41405,22 +41969,28 @@ function openInvCsvPreviewDialog(preview) {
       body.prepend(el('p', result.reason, 'fit-status err'));
       return;
     }
-    const { applied, appliedPrefixes, conflicts } = result;
-    dlg.close();
-    const message = asCopy ? `已另存「${currentSpaceName()}」` : `已套用 CSV 變更（更新 ${applied} 筆物件）`;
+    const { added, applied, appliedPrefixes, conflicts, snapshot } = result;
+    const message = `已匯入：新增 ${added}、更新 ${applied}`;
+    const copyMessage = asCopy ? `，已另存「${currentSpaceName()}」` : '';
     const prefixMessage = appliedPrefixes ? `，更新 ${appliedPrefixes} 筆規格的箱號前綴` : '';
-    showToast(message + prefixMessage + parkedPegboardMessage(result.parkedPegboards), {
-      variant: 'success',
-      ...(asCopy || applied || appliedPrefixes ? { actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot() } : {}),
-      duration: 7000
-    });
     if (conflicts.length) {
-      body.replaceChildren(el('p', asCopy ? '以下物件無法依照 CSV 放置，已移到新場景的待整理。' : '以下位置未能更新。'));
+      body.replaceChildren(el('p', '以下物件未能放到指定位置。'));
       const list = el('ul');
       for (const conflict of conflicts) list.append(el('li', conflict));
       body.append(list);
-      dlg.showModal();
+    } else {
+      dlg.close();
     }
+    showToast(message + copyMessage + prefixMessage + parkedPegboardMessage(result.parkedPegboards), {
+      variant: 'success',
+      ...(snapshot ? { actionLabel: '復原', onAction: () => {
+        if (undoSnapshotStack.at(-1) === snapshot) {
+          if (dlg.open) dlg.close();
+          performUndo();
+        }
+      } } : {}),
+      duration: 10000
+    });
   };
   applyBtn.onclick = () => finish(false);
   copyBtn.onclick = () => finish(true);
@@ -41484,7 +42054,7 @@ function renderInventoryListView(root) {
   exportBtn.id = 'btn-inv-export-csv';
   exportBtn.type = 'button';
   const scopeSelect = el('select');
-  scopeSelect.setAttribute('aria-label', 'CSV 匯出範圍');
+  scopeSelect.setAttribute('aria-label', '匯出範圍');
   const exportRoom = roomObj || (space.rooms || []).find(r => r.id === ui.roomId);
   const roomOption = el('option', '目前房間');
   roomOption.value = 'room';
@@ -41493,52 +42063,70 @@ function renderInventoryListView(root) {
   wholeOption.value = 'whole';
   scopeSelect.append(roomOption, wholeOption);
   scopeSelect.value = exportRoom && listUi.scope !== 'space' ? 'room' : 'whole';
-  exportBtn.onclick = () => {
+  const exportInventory = async asExcel => {
     updateInventoryVersions(state);
+    const sceneId = state.mode;
     const room = scopeSelect.value === 'room' ? exportRoom : null;
-    const csv = buildScopedInventoryCsv(state.mode, room);
     const time = inventoryVersionTime(Date.parse((room || space).dataUpdatedAt));
     const fname = inventoryCsvFilename(room ? sanitizeDirSegment(room.name, room.id) : '整屋', time);
     try {
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fname;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`已匯出 ${fname}`);
-    } catch {
-      showToast('此瀏覽器無法直接下載 CSV', true);
+      if (asExcel) {
+        const entries = collectInventoryListEntries(space, room ? 'room' : 'space', { roomId: room?.id });
+        const rows = buildInventoryListRows(entries, { space, sceneId, room });
+        const xlsx = await loadInventoryExcelLibrary('XLSX');
+        downloadInventoryFile(buildInventoryExcelFile(xlsx, rows), fname.replace(/\.csv$/, '.xlsx'), INVENTORY_XLSX_TYPE);
+      } else {
+        downloadInventoryFile(buildScopedInventoryCsv(sceneId, room), fname, 'text/csv;charset=utf-8');
+      }
+    } catch (error) {
+      showToast(asExcel ? error.message : '此瀏覽器無法直接下載 CSV', true);
+    }
+  };
+  exportBtn.onclick = () => exportInventory(false);
+  const exportExcelBtn = el('button', '📤 匯出 Excel');
+  exportExcelBtn.id = 'btn-inv-export-excel';
+  exportExcelBtn.type = 'button';
+  exportExcelBtn.onclick = () => exportInventory(true);
+  const templateBtn = el('button', '📄 匯入範本');
+  templateBtn.id = 'btn-inv-import-template';
+  templateBtn.type = 'button';
+  templateBtn.onclick = async () => {
+    try {
+      await downloadInventoryImportTemplate(space, state.mode);
+    } catch (error) {
+      showToast(error.message, true);
     }
   };
   const fileInp = el('input');
   fileInp.type = 'file';
-  fileInp.accept = '.csv,text/csv';
+  fileInp.accept = `.csv,.xlsx,.xls,text/csv,${INVENTORY_XLSX_TYPE},application/vnd.ms-excel`;
   fileInp.hidden = true;
   fileInp.id = 'inv-csv-file-input';
-  fileInp.onchange = e => {
+  fileInp.onchange = async e => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const preview = previewInventoryCsvImport(currentSpace(), String(ev.target?.result ?? ''));
-      openInvCsvPreviewDialog(preview);
-    };
-    reader.readAsText(file, 'utf-8');
+    const sceneId = state.mode;
+    try {
+      const csv = await readInventoryImportFile(file);
+      if (sceneId !== state.mode) {
+        showToast('場景已切換，請重新選擇匯入檔案', true);
+        return;
+      }
+      openInvCsvPreviewDialog(previewInventoryCsvImport(currentSpace(), csv, sceneId));
+    } catch (error) {
+      showToast(error.message || '無法讀取匯入檔案', true);
+    }
   };
-  const importBtn = el('button', '📥 匯入 CSV');
+  const importBtn = el('button', '📥 匯入 CSV / Excel');
   importBtn.id = 'btn-inv-import-csv';
   importBtn.type = 'button';
   importBtn.onclick = () => {
     fileInp.value = '';
     fileInp.click();
   };
-  btnGrp.append(scopeSelect, exportBtn, importBtn, fileInp);
+  btnGrp.append(scopeSelect, exportBtn, exportExcelBtn, importBtn, templateBtn, fileInp);
   csvBtns.append(countSpan, btnGrp);
-  csvBar.append(csvBtns, el('div', '預設可更新分類、位置文字、數量、尺寸與備註。平面欄位可在另存新場景時套用。', 'inv-csv-hint'));
+  csvBar.append(csvBtns, el('div', '可用 Excel 或 CSV 批次新增物品（沒有 id 的列＝新增），或匯出後修改再匯回（依 id 更新）。匯入前會先預覽，完成後可一鍵復原。', 'inv-csv-hint'));
   page.append(csvBar);
 
   // 搜尋／篩選／排序列
