@@ -1629,9 +1629,9 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .inv-csv-btns select{width:auto;max-width:100%}
 .inv-csv-hint{font-size:11.5px;color:var(--muted);line-height:1.4}
 #inv-a4-dialog{max-width:440px;width:calc(100% - 24px);box-sizing:border-box;overflow-x:hidden}
-.inv-a4-form{display:grid;gap:10px;margin-top:8px}
-.inv-a4-field{display:grid;gap:4px;font-size:13px;font-weight:700}
-.inv-a4-field select{width:100%;max-width:100%;box-sizing:border-box}
+.inv-a4-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:8px}
+.inv-a4-field{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:4px;font-size:13px;font-weight:700}
+.inv-a4-field select{width:100%;max-width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis;overflow:hidden}
 .inv-a4-check{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
 .inv-a4-check input[type="checkbox"]{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent)}
 .inv-a4-tip{margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--soft) 70%,var(--panel));font-size:12px;line-height:1.5;color:var(--muted)}
@@ -1990,7 +1990,7 @@ body.map-fs-open #app-view > .split-map{z-index:1000}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v62</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v63</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -42171,6 +42171,39 @@ function getA4EntryRoomId(space, obj, kindKey) {
   return root ? (isBoxOnRoomFloor(root) ? root.parent?.roomId : getFurnitureRoomId(space, root)) || null : null;
 }
 
+function getA4ZoneTextColor(hex) {
+  const clean = normalizeHexColorOrNull(hex) || '#5b8fb9';
+  return contrastHexRatio(clean, '#ffffff') >= 3.0 ? '#ffffff' : '#111111';
+}
+
+function mixA4HexWithWhite(hex, ratio) {
+  const clean = normalizeHexColorOrNull(hex) || '#5b8fb9';
+  return mixHexColor('#ffffff', clean, ratio);
+}
+
+function a4HexToArgb(hex) {
+  const clean = normalizeHexColorOrNull(hex) || '#5b8fb9';
+  return 'FF' + clean.slice(1).toUpperCase();
+}
+
+function getA4ComponentZones(space, room, comp) {
+  if (!space || !comp || comp.inbox) return [];
+  const zones = (comp.groupId && room)
+    ? getZonesAtRect(room, getA4ComponentRoomRect(space, comp))
+    : getComponentZones(space, comp);
+  if (!Array.isArray(zones) || zones.length === 0) return [];
+  const roomZones = Array.isArray(room?.zones) ? room.zones : [];
+  return zones.map(z => {
+    const idx = roomZones.indexOf(z);
+    return {
+      id: z.id,
+      name: z.name || '未命名分區',
+      color: normalizeHexColorOrNull(z.color) || '#5b8fb9',
+      index: idx >= 0 ? idx : 0
+    };
+  });
+}
+
 function getA4ComponentRoomRect(space, comp) {
   const cellCm = getSpaceCellCm(space);
   const group = comp.groupId ? getFurnitureGroupById(space, comp.groupId) : null;
@@ -42292,7 +42325,9 @@ function buildA4PrintModel(space, opts = {}) {
   const scope = opts.scope || 'space';
   const roomId = opts.roomId || null;
   const furnId = opts.furnId || null;
-  const entries = collectInventoryListEntries(space, scope, { roomId, furnId });
+  const zoneId = opts.zoneId || null;
+  const entryScope = scope === 'zone' ? 'room' : scope;
+  const entries = collectInventoryListEntries(space, entryScope, { roomId, furnId });
 
   const targetFurnObj = scope === 'furniture' && furnId ? getComponent(space, furnId) : null;
   const targetRootFurn = targetFurnObj ? (getA4RootFurniture(space, targetFurnObj) || targetFurnObj) : null;
@@ -42300,17 +42335,18 @@ function buildA4PrintModel(space, opts = {}) {
 
   const roomsToScan = (space.rooms || []).filter(r => {
     if (!r) return false;
-    if (scope === 'room') return r.id === roomId;
+    if (scope === 'room' || scope === 'zone') return r.id === roomId;
     if (scope === 'furniture') return r.id === targetFurnRoomId;
     return true;
   });
 
-  const makeFurnRecord = (comp, num) => ({
+  const makeFurnRecord = (comp, num, room) => ({
     id: comp.id,
     num,
     comp,
     name: isBoxComponent(comp) ? formatA4BoxTitle(comp) : (comp.name || '未命名家具'),
     rect: getA4ComponentRoomRect(space, comp),
+    zones: getA4ComponentZones(space, room, comp),
     itemCount: 0,
     hasBox: isBoxComponent(comp),
     layersMap: new Map()
@@ -42337,7 +42373,7 @@ function buildA4PrintModel(space, opts = {}) {
     const furnList = [];
     const furnById = new Map();
     floorComps.forEach((c, idx) => {
-      const rec = makeFurnRecord(c, idx + 1);
+      const rec = makeFurnRecord(c, idx + 1, r);
       furnList.push(rec);
       furnById.set(c.id, rec);
     });
@@ -42437,7 +42473,7 @@ function buildA4PrintModel(space, opts = {}) {
 
     let furnRec = rBucket.furnById.get(rootFurn.id);
     if (!furnRec) {
-      furnRec = makeFurnRecord(rootFurn, rBucket.furnList.length + 1);
+      furnRec = makeFurnRecord(rootFurn, rBucket.furnList.length + 1, rBucket.room);
       rBucket.furnList.push(furnRec);
       rBucket.furnById.set(rootFurn.id, furnRec);
     }
@@ -42486,6 +42522,7 @@ function buildA4PrintModel(space, opts = {}) {
     const activeFurns = [];
     for (const f of rBucket.furnList) {
       if (f.itemCount === 0 && !f.hasBox) continue;
+      if (scope === 'zone' && (!Array.isArray(f.zones) || !f.zones.some(z => z.id === zoneId))) continue;
       const groups = [];
       const layers = [...f.layersMap.values()].sort((a, b) => compareA4Order(a.order, b.order));
       for (const ly of layers) {
@@ -42504,11 +42541,21 @@ function buildA4PrintModel(space, opts = {}) {
       }
     }
     if (activeFurns.length === 0) continue;
-    totalItems += rBucket.itemCount;
+    const roomItemCount = scope === 'zone'
+      ? activeFurns.reduce((sum, f) => sum + f.itemCount, 0)
+      : rBucket.itemCount;
+    totalItems += roomItemCount;
+    const roomName = rBucket.room.name || '未命名房間';
+    const targetZone = scope === 'zone'
+      ? (rBucket.room.zones || []).find(z => z && z.id === zoneId)
+      : null;
+    const zoneName = targetZone ? (targetZone.name || '未命名分區') : '';
     rooms.push({
       room: rBucket.room,
-      title: rBucket.room.name || '未命名房間',
-      itemCount: rBucket.itemCount,
+      title: targetZone ? `${roomName} › ${zoneName}` : roomName,
+      sheetTitle: targetZone ? `${roomName}-${zoneName}` : roomName,
+      focusZoneId: scope === 'zone' ? zoneId : null,
+      itemCount: roomItemCount,
       allFurnList: rBucket.furnList,
       activeFurns
     });
@@ -42537,7 +42584,18 @@ function buildA4PrintModel(space, opts = {}) {
 function buildA4SectionRows(furn) {
   const rows = [];
   const badge = formatA4BadgeNum(furn.num);
+  const hasZones = Array.isArray(furn.zones) && furn.zones.length > 0;
+  const zoneColor = hasZones ? furn.zones[0].color : null;
+  const lastZoneColor = hasZones ? furn.zones[furn.zones.length - 1].color : null;
+  const zoneNames = hasZones ? furn.zones.map(z => z.name).join('／') : '';
+  const furnNameWithCount = `${furn.name}（${furn.itemCount} 項）`;
   const furnTitle = `${badge} ${furn.name}　（${furn.itemCount} 項）`;
+  const furnUnits = hasZones
+    ? Math.max(
+        measureA4LineCount(furnNameWithCount, A4_PRINT_COL_PX[1], 'bold 10pt Arial', 20),
+        measureA4LineCount(zoneNames, A4_PRINT_COL_PX[2] + A4_PRINT_COL_PX[3], 'bold 8.5pt Arial', 18)
+      )
+    : measureA4FurnUnits(furnTitle);
   rows.push({
     type: 'furn',
     furnNum: furn.num,
@@ -42545,7 +42603,12 @@ function buildA4SectionRows(furn) {
     badge,
     text: `${badge} ${furn.name}`,
     itemCount: furn.itemCount,
-    units: measureA4FurnUnits(furnTitle)
+    zones: hasZones ? furn.zones : null,
+    zoneColor,
+    lastZoneColor,
+    zoneNames,
+    furnNameWithCount,
+    units: furnUnits
   });
   for (const grp of furn.groups) {
     rows.push({
@@ -42555,6 +42618,7 @@ function buildA4SectionRows(furn) {
       badge,
       subLabel: grp.subLabel,
       isEmpty: grp.isEmpty,
+      zoneColor,
       text: grp.subLabel,
       units: measureA4SubUnits(grp.subLabel)
     });
@@ -42565,6 +42629,7 @@ function buildA4SectionRows(furn) {
         furnName: furn.name,
         badge,
         subLabel: grp.subLabel,
+        zoneColor,
         name: it.name,
         qty: it.qty,
         note: it.note,
@@ -42606,7 +42671,7 @@ function paginateA4Column(stream, posRef, capUnits, leftRows) {
         : `${first.subLabel}（續）`;
       const contUnits = measureA4SubUnits(contText);
       if (calcA4PairedUnits(leftRows, colRows, [contUnits, first.units]) <= capUnits || !leftRows) {
-        colRows.push({ type: 'sub', text: contText, units: contUnits });
+        colRows.push({ type: 'sub', text: contText, zoneColor: first.zoneColor || null, units: contUnits });
       } else {
         return colRows;
       }
@@ -42699,9 +42764,10 @@ function paginateA4Print(model, opts = {}) {
   for (const rSec of model.rooms) {
     const planImg = includePlan ? (opts.renderPlan ? opts.renderPlan(rSec) : null) : null;
     if (splitByFurniture) {
+      const baseSheetTitle = rSec.sheetTitle || rSec.title;
       if (includePlan && planImg) {
         pages.push({
-          sheetTitle: `${rSec.title}-平面圖`,
+          sheetTitle: `${baseSheetTitle}-平面圖`,
           headerTitle: rSec.title,
           headerCount: rSec.itemCount,
           dateStr,
@@ -42715,7 +42781,7 @@ function paginateA4Print(model, opts = {}) {
       for (const furn of rSec.activeFurns) {
         const stream = buildA4SectionRows(furn);
         paginateStream(stream, {
-          sheetTitle: `${rSec.title}-${furn.name}`,
+          sheetTitle: `${baseSheetTitle}-${furn.name}`,
           headerTitle: `${rSec.title} › ${furn.name}`,
           headerCount: furn.itemCount,
           planImageBase64: null
@@ -42727,7 +42793,7 @@ function paginateA4Print(model, opts = {}) {
         stream.push(...buildA4SectionRows(furn));
       }
       paginateStream(stream, {
-        sheetTitle: rSec.title,
+        sheetTitle: rSec.sheetTitle || rSec.title,
         headerTitle: rSec.title,
         headerCount: rSec.itemCount,
         planImageBase64: planImg
@@ -42776,7 +42842,7 @@ function paginateA4Print(model, opts = {}) {
   return pages;
 }
 
-function drawA4PlanImage(space, room, furnList) {
+function drawA4PlanImage(space, room, furnList, opts = {}) {
   const W = Math.round(A4_PRINT_TOTAL_W_PX);
   const H = A4_PRINT_PLAN_H_PX;
   const DPR = 3;
@@ -42798,6 +42864,10 @@ function drawA4PlanImage(space, room, furnList) {
   const roomWcm = cols * cellCm;
   const roomHcm = rows * cellCm;
   const localRects = getRoomLocalRects(room, cols, rows);
+
+  const roomZones = Array.isArray(room?.zones) ? room.zones : [];
+  const hasZones = roomZones.length > 0;
+  const focusZoneId = hasZones && opts.focusZoneId ? opts.focusZoneId : null;
 
   const pad = 16;
   const scale = Math.min((planBox.w - pad * 2) / Math.max(1, roomWcm), (planBox.h - pad * 2) / Math.max(1, roomHcm));
@@ -42836,9 +42906,40 @@ function drawA4PlanImage(space, room, furnList) {
     ctx.lineTo(ox + roomWcm * scale, py);
   }
   ctx.stroke();
+
+  // 分區畫在格線之上、家具之下（含淡色填滿與可區分灰階的虛線外框）
+  const visibleZones = [];
+  if (hasZones) {
+    const dashPatterns = [[], [9, 4], [2, 3], [9, 3, 2, 3], [14, 4]];
+    roomZones.forEach((z, idx) => {
+      if (!z || (focusZoneId && z.id !== focusZoneId)) return;
+      const color = normalizeHexColorOrNull(z.color) || '#5b8fb9';
+      const dash = dashPatterns[idx % dashPatterns.length];
+      visibleZones.push({ z, color, dash });
+      for (const r of (z.rects || [])) {
+        if (!r || r.w <= 0 || r.h <= 0) continue;
+        const rx = toX(r.x);
+        const ry = toY(r.y);
+        const rw = r.w * cellCm * scale;
+        const rh = r.h * cellCm * scale;
+        const inset = (rw > 8 && rh > 8) ? 1.5 : 0;
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.2;
+        ctx.fillRect(rx + inset, ry + inset, Math.max(1, rw - inset * 2), Math.max(1, rh - inset * 2));
+        ctx.globalAlpha = 1;
+        // 很淺的分區色在白紙上看不見外框，外框改用加深的同色
+        ctx.strokeStyle = contrastHexRatio(color, '#ffffff') < 2 ? mixHexColor(color, '#000000', 0.35) : color;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash(dash);
+        ctx.strokeRect(rx + inset, ry + inset, Math.max(1, rw - inset * 2), Math.max(1, rh - inset * 2));
+        ctx.restore();
+      }
+    });
+  }
   ctx.restore();
 
-  // 家具矩形
+  // 家具矩形（有分區的房間改白底黑框；單一分區列印時非該分區家具變淡）
   const furnBoxes = [];
   for (const f of furnList) {
     const rect = f.rect || getA4ComponentRoomRect(space, f.comp);
@@ -42846,12 +42947,16 @@ function drawA4PlanImage(space, room, furnList) {
     const fy = toY(rect.y);
     const fw = Math.max(2, rect.w * cellCm * scale);
     const fh = Math.max(2, rect.h * cellCm * scale);
-    ctx.fillStyle = '#eeeeee';
+    const isDimmed = Boolean(focusZoneId) && !(Array.isArray(f.zones) && f.zones.some(z => z.id === focusZoneId));
+    ctx.save();
+    if (isDimmed) ctx.globalAlpha = 0.28;
+    ctx.fillStyle = hasZones ? '#ffffff' : '#eeeeee';
     ctx.strokeStyle = '#111111';
     ctx.lineWidth = 1.2;
     ctx.fillRect(fx, fy, fw, fh);
     ctx.strokeRect(fx, fy, fw, fh);
-    furnBoxes.push({ f, fx, fy, fw, fh, cx0: fx + fw / 2, cy0: fy + fh / 2 });
+    ctx.restore();
+    furnBoxes.push({ f, fx, fy, fw, fh, cx0: fx + fw / 2, cy0: fy + fh / 2, isDimmed });
   }
 
   // 計算黑圓白字編號位置（優先不落在其他家具內、也不蓋到其他編號）
@@ -42877,7 +42982,7 @@ function drawA4PlanImage(space, room, furnList) {
 
   const badgePlacements = [];
   for (let i = 0; i < furnBoxes.length; i++) {
-    const { f, fx, fy, fw, fh, cx0, cy0 } = furnBoxes[i];
+    const { f, fx, fy, fw, fh, cx0, cy0, isDimmed } = furnBoxes[i];
     const small = fw < rBadge * 2 + 2 || fh < rBadge * 2 + 2;
     const candidates = [];
     if (!small) {
@@ -42922,12 +43027,124 @@ function drawA4PlanImage(space, room, furnList) {
     placed.push(chosen);
     const distFromCenter = Math.hypot(chosen.x - cx0, chosen.y - cy0);
     const needLeader = distFromCenter > Math.max(4, Math.min(fw, fh) * 0.35);
-    badgePlacements.push({ f, x: chosen.x, y: chosen.y, cx0, cy0, needLeader });
+    badgePlacements.push({ f, x: chosen.x, y: chosen.y, cx0, cy0, needLeader, isDimmed });
+  }
+
+  // 分區名稱標籤（畫在家具之上、編號與導線之下，避開家具、編號與其他標籤）
+  if (hasZones && visibleZones.length > 0) {
+    const placedLabels = [];
+    const overlapArea = (ax, ay, aw, ah, bx, by, bw, bh) => {
+      const ox0 = Math.max(ax, bx);
+      const oy0 = Math.max(ay, by);
+      const ox1 = Math.min(ax + aw, bx + bw);
+      const oy1 = Math.min(ay + ah, by + bh);
+      return ox1 > ox0 && oy1 > oy0 ? (ox1 - ox0) * (oy1 - oy0) : 0;
+    };
+    const truncateLabel = (name, maxTextW) => {
+      ctx.font = 'bold 10.5px Arial, sans-serif';
+      let t = String(name || '未命名分區');
+      if (ctx.measureText(t).width <= maxTextW) return t;
+      while (t.length > 1 && ctx.measureText(t + '…').width > maxTextW) {
+        t = t.slice(0, -1);
+      }
+      return t + '…';
+    };
+
+    for (const { z, color } of visibleZones) {
+      for (const r of (z.rects || [])) {
+        if (!r || r.w <= 0 || r.h <= 0) continue;
+        const rx = toX(r.x);
+        const ry = toY(r.y);
+        const rw = r.w * cellCm * scale;
+        const rh = r.h * cellCm * scale;
+        const th = 15;
+        const maxTextW = rw >= 56 ? Math.min(108, rw - 18) : 84;
+        const labelText = truncateLabel(z.name, maxTextW);
+        ctx.font = 'bold 10.5px Arial, sans-serif';
+        const tw = Math.min(planBox.w - 4, Math.ceil(ctx.measureText(labelText).width) + 10);
+        const fitsInside = rw >= tw + 6 && rh >= th + 6;
+        const rawCands = fitsInside
+          ? [
+              [rx + 4, ry + rh - th - 4],
+              [rx + 4, ry + 4],
+              [rx + rw - tw - 4, ry + rh - th - 4],
+              [rx + rw - tw - 4, ry + 4],
+              [rx + (rw - tw) / 2, ry + (rh - th) / 2],
+              [rx, ry + rh + 3],
+              [rx, ry - th - 3]
+            ]
+          : [
+              [rx, ry + rh + 3],
+              [rx, ry - th - 3],
+              [rx + rw + 3, ry],
+              [rx - tw - 3, ry],
+              [rx + (rw - tw) / 2, ry + rh + 3],
+              [rx + (rw - tw) / 2, ry - th - 3]
+            ];
+
+        let best = null;
+        let bestScore = Infinity;
+        for (const [cxRaw, cyRaw] of rawCands) {
+          const lx = clamp(cxRaw, planBox.x + 2, planBox.x + planBox.w - tw - 2);
+          const ly = clamp(cyRaw, planBox.y + 2, planBox.y + planBox.h - th - 2);
+          let score = 0;
+          for (const bp of badgePlacements) {
+            const br = rBadge + 2;
+            score += overlapArea(lx, ly, tw, th, bp.x - br, bp.y - br, br * 2, br * 2) * 100;
+            if (bp.needLeader) {
+              for (let s = 1; s <= 4; s++) {
+                const px = bp.x + (bp.cx0 - bp.x) * (s / 5);
+                const py = bp.y + (bp.cy0 - bp.y) * (s / 5);
+                if (px >= lx && px <= lx + tw && py >= ly && py <= ly + th) score += 80;
+              }
+            }
+          }
+          for (const pl of placedLabels) {
+            score += overlapArea(lx, ly, tw, th, pl.x, pl.y, pl.w, pl.h) * 50;
+          }
+          for (const fb of furnBoxes) {
+            score += overlapArea(lx, ly, tw, th, fb.fx, fb.fy, fb.fw, fb.fh);
+          }
+          if (score < bestScore) {
+            bestScore = score;
+            best = { x: lx, y: ly, w: tw, h: th };
+            if (score === 0) break;
+          }
+        }
+        if (best) {
+          placedLabels.push(best);
+          ctx.save();
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          const rad = 2;
+          ctx.moveTo(best.x + rad, best.y);
+          ctx.lineTo(best.x + best.w - rad, best.y);
+          ctx.quadraticCurveTo(best.x + best.w, best.y, best.x + best.w, best.y + rad);
+          ctx.lineTo(best.x + best.w, best.y + best.h - rad);
+          ctx.quadraticCurveTo(best.x + best.w, best.y + best.h, best.x + best.w - rad, best.y + best.h);
+          ctx.lineTo(best.x + rad, best.y + best.h);
+          ctx.quadraticCurveTo(best.x, best.y + best.h, best.x, best.y + best.h - rad);
+          ctx.lineTo(best.x, best.y + rad);
+          ctx.quadraticCurveTo(best.x, best.y, best.x + rad, best.y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = getA4ZoneTextColor(color);
+          ctx.font = 'bold 10.5px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labelText, best.x + best.w / 2, best.y + best.h / 2 + 0.5);
+          ctx.restore();
+        }
+      }
+    }
   }
 
   // 先畫細線連到家具中心與小黑點
   for (const bp of badgePlacements) {
     if (!bp.needLeader) continue;
+    ctx.save();
+    if (bp.isDimmed) ctx.globalAlpha = 0.28;
     ctx.beginPath();
     ctx.moveTo(bp.x, bp.y);
     ctx.lineTo(bp.cx0, bp.cy0);
@@ -42939,10 +43156,13 @@ function drawA4PlanImage(space, room, furnList) {
     ctx.arc(bp.cx0, bp.cy0, 2.2, 0, Math.PI * 2);
     ctx.fillStyle = '#111111';
     ctx.fill();
+    ctx.restore();
   }
 
   // 編號疊在最上層
   for (const bp of badgePlacements) {
+    ctx.save();
+    if (bp.isDimmed) ctx.globalAlpha = 0.28;
     ctx.beginPath();
     ctx.arc(bp.x, bp.y, rBadge, 0, Math.PI * 2);
     ctx.fillStyle = '#111111';
@@ -42956,9 +43176,10 @@ function drawA4PlanImage(space, room, furnList) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(bp.f.num), bp.x, bp.y + 0.5);
+    ctx.restore();
   }
 
-  // 右側對照表（編號 家具 項數）與房間尺寸
+  // 右側對照表（編號 家具 [分區標籤] 項數）與房間尺寸
   const footerH = 22;
   const availH = legendBox.h - footerH;
   const count = furnList.length;
@@ -42976,6 +43197,11 @@ function drawA4PlanImage(space, room, furnList) {
     const rIdx = i % rowsPerCol;
     const x0 = legendBox.x + cIdx * (colW + colGap);
     const y0 = legendBox.y + rIdx * rowH;
+    const fZones = hasZones && Array.isArray(f.zones) ? f.zones : [];
+    const isDimmed = Boolean(focusZoneId) && !fZones.some(z => z.id === focusZoneId);
+
+    ctx.save();
+    if (isDimmed) ctx.globalAlpha = 0.3;
 
     ctx.strokeStyle = '#cccccc';
     ctx.lineWidth = 0.8;
@@ -43004,16 +43230,105 @@ function drawA4PlanImage(space, room, furnList) {
     ctx.textAlign = 'right';
     ctx.fillText(qtyLabel, x0 + colW - 2, by + 0.5);
 
-    const nameMaxW = Math.max(20, colW - badgeR * 2 - qtyW - 8);
-    let nameText = f.name;
-    ctx.font = `bold ${fontSize}px Arial, sans-serif`;
-    while (nameText.length > 1 && ctx.measureText(nameText).width > nameMaxW) {
-      nameText = nameText.slice(0, -1);
+    const startX = bx + badgeR + 5;
+    const midAvailW = Math.max(20, x0 + colW - qtyW - 4 - startX);
+    const truncText = (txt, maxW, fontStr) => {
+      ctx.font = fontStr;
+      let t = String(txt || '');
+      if (ctx.measureText(t).width <= maxW) return t;
+      while (t.length > 1 && ctx.measureText(t + '…').width > maxW) {
+        t = t.slice(0, -1);
+      }
+      return t + (t !== txt ? '…' : '');
+    };
+
+    if (!hasZones || fZones.length === 0) {
+      const nameMaxW = Math.max(20, colW - badgeR * 2 - qtyW - 8);
+      let nameText = f.name;
+      ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+      while (nameText.length > 1 && ctx.measureText(nameText).width > nameMaxW) {
+        nameText = nameText.slice(0, -1);
+      }
+      if (nameText !== f.name && nameText.length > 1) nameText = nameText.slice(0, -1) + '…';
+      ctx.fillStyle = '#111111';
+      ctx.textAlign = 'left';
+      ctx.fillText(nameText, startX, by + 0.5);
+    } else {
+      const nameFont = `bold ${fontSize}px Arial, sans-serif`;
+      const tagFontSize = Math.max(7, fontSize - 1.5);
+      const tagFont = `bold ${tagFontSize}px Arial, sans-serif`;
+      const tagH = Math.min(rowH - 4, tagFontSize + 5);
+      const tagPadX = 4;
+      const tagGap = 3;
+      const nameFullW = (() => { ctx.font = nameFont; return ctx.measureText(f.name).width; })();
+      const fullTagWidths = fZones.map(z => {
+        ctx.font = tagFont;
+        return ctx.measureText(z.name).width + tagPadX * 2;
+      });
+      const totalFullTagW = fullTagWidths.reduce((a, b) => a + b, 0) + tagGap * Math.max(0, fZones.length - 1);
+      const minNameW = Math.min(nameFullW, Math.max(26, midAvailW * 0.38));
+
+      let useSquares = false;
+      let dispName = f.name;
+      let dispTags = fZones.map((z, idx) => ({ color: z.color, text: z.name, w: fullTagWidths[idx] }));
+
+      if (nameFullW + 5 + totalFullTagW > midAvailW) {
+        // 先縮短家具名
+        const maxNameBudget = Math.max(minNameW, midAvailW - 5 - totalFullTagW);
+        dispName = truncText(f.name, maxNameBudget, nameFont);
+        ctx.font = nameFont;
+        let usedNameW = ctx.measureText(dispName).width;
+        if (usedNameW + 5 + totalFullTagW > midAvailW) {
+          // 家具名已縮到下限，改依序縮短區名
+          const remainForTags = midAvailW - usedNameW - 5 - tagGap * Math.max(0, fZones.length - 1);
+          const minPerTag = numCols >= 2 ? 22 : 16;
+          if (numCols >= 2 && remainForTags < minPerTag * fZones.length) {
+            useSquares = true;
+          } else if (remainForTags < 14 * fZones.length) {
+            useSquares = true;
+          } else {
+            const perTagBudget = Math.max(12, Math.floor(remainForTags / fZones.length));
+            dispTags = fZones.map(z => {
+              const t = truncText(z.name, Math.max(6, perTagBudget - tagPadX * 2), tagFont);
+              ctx.font = tagFont;
+              return { color: z.color, text: t, w: ctx.measureText(t).width + tagPadX * 2 };
+            });
+          }
+        }
+      }
+
+      if (useSquares) {
+        const sqSize = Math.min(9, Math.max(6, Math.floor(rowH * 0.45)));
+        const sqTotalW = fZones.length * sqSize + Math.max(0, fZones.length - 1) * 2;
+        dispName = truncText(f.name, Math.max(18, midAvailW - sqTotalW - 5), nameFont);
+        ctx.font = nameFont;
+        ctx.fillStyle = '#111111';
+        ctx.textAlign = 'left';
+        ctx.fillText(dispName, startX, by + 0.5);
+        let sx = startX + ctx.measureText(dispName).width + 5;
+        for (const z of fZones) {
+          ctx.fillStyle = z.color;
+          ctx.fillRect(sx, by - sqSize / 2, sqSize, sqSize);
+          sx += sqSize + 2;
+        }
+      } else {
+        ctx.font = nameFont;
+        ctx.fillStyle = '#111111';
+        ctx.textAlign = 'left';
+        ctx.fillText(dispName, startX, by + 0.5);
+        let tx = startX + ctx.measureText(dispName).width + 5;
+        for (const tg of dispTags) {
+          ctx.fillStyle = tg.color;
+          ctx.fillRect(tx, by - tagH / 2, tg.w, tagH);
+          ctx.fillStyle = getA4ZoneTextColor(tg.color);
+          ctx.font = tagFont;
+          ctx.textAlign = 'center';
+          ctx.fillText(tg.text, tx + tg.w / 2, by + 0.5);
+          tx += tg.w + tagGap;
+        }
+      }
     }
-    if (nameText !== f.name && nameText.length > 1) nameText = nameText.slice(0, -1) + '…';
-    ctx.fillStyle = '#111111';
-    ctx.textAlign = 'left';
-    ctx.fillText(nameText, bx + badgeR + 5, by + 0.5);
+    ctx.restore();
   }
 
   const roomWm = (roomWcm / 100).toFixed(2);
@@ -43119,15 +43434,44 @@ function buildA4PrintWorkbook(ExcelJS, pages) {
       const writeSide = (rowObj, excelRow, baseCol, rowNum) => {
         if (!rowObj) return;
         if (rowObj.type === 'furn') {
-          ws.mergeCells(rowNum, baseCol, rowNum, baseCol + 3);
-          const cell = excelRow.getCell(baseCol);
-          cell.value = `${rowObj.text}　（${rowObj.itemCount} 項）`;
-          cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF111111' } };
-          cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
-          for (let c = baseCol; c < baseCol + 4; c++) {
-            const cc = excelRow.getCell(c);
-            cc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD0D0D0' } };
-            cc.border = { top: { style: 'medium', color: { argb: 'FF111111' } }, left: thinBorder, right: thinBorder, bottom: thinBorder };
+          const furnTopBorder = { top: { style: 'medium', color: { argb: 'FF111111' } }, left: thinBorder, right: thinBorder, bottom: thinBorder };
+          if (Array.isArray(rowObj.zones) && rowObj.zones.length > 0) {
+            const cNum = excelRow.getCell(baseCol);
+            cNum.value = String(rowObj.furnNum);
+            cNum.font = { name: 'Arial', size: 10, bold: true, color: { argb: a4HexToArgb(getA4ZoneTextColor(rowObj.zoneColor)) } };
+            cNum.alignment = { vertical: 'middle', horizontal: 'center' };
+            cNum.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: a4HexToArgb(rowObj.zoneColor) } };
+            cNum.border = furnTopBorder;
+
+            const cName = excelRow.getCell(baseCol + 1);
+            cName.value = rowObj.furnNameWithCount;
+            cName.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF111111' } };
+            cName.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+            cName.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: a4HexToArgb(mixA4HexWithWhite(rowObj.zoneColor, 0.25)) } };
+            cName.border = furnTopBorder;
+
+            ws.mergeCells(rowNum, baseCol + 2, rowNum, baseCol + 3);
+            const cZones = excelRow.getCell(baseCol + 2);
+            cZones.value = rowObj.zoneNames;
+            cZones.font = { name: 'Arial', size: 8.5, bold: true, color: { argb: 'FF111111' } };
+            cZones.alignment = { vertical: 'middle', horizontal: 'right', wrapText: true };
+            const lastBg = a4HexToArgb(mixA4HexWithWhite(rowObj.lastZoneColor, 0.25));
+            for (let c = baseCol + 2; c <= baseCol + 3; c++) {
+              const cc = excelRow.getCell(c);
+              cc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: lastBg } };
+              cc.border = furnTopBorder;
+            }
+          } else {
+            ws.mergeCells(rowNum, baseCol, rowNum, baseCol + 3);
+            const cell = excelRow.getCell(baseCol);
+            cell.value = `${rowObj.text}　（${rowObj.itemCount} 項）`;
+            cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF111111' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+            for (let c = baseCol; c < baseCol + 4; c++) {
+              const cc = excelRow.getCell(c);
+              cc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD0D0D0' } };
+              cc.border = furnTopBorder;
+            }
           }
           return;
         }
@@ -43137,9 +43481,10 @@ function buildA4PrintWorkbook(ExcelJS, pages) {
           cell.value = rowObj.text;
           cell.font = { name: 'Arial', size: 8, bold: true, color: { argb: 'FF111111' } };
           cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+          const subBg = rowObj.zoneColor ? a4HexToArgb(mixA4HexWithWhite(rowObj.zoneColor, 0.08)) : 'FFF0F0F0';
           for (let c = baseCol; c < baseCol + 4; c++) {
             const cc = excelRow.getCell(c);
-            cc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F0F0' } };
+            cc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: subBg } };
             cc.border = dataBorder;
           }
           return;
@@ -43208,6 +43553,20 @@ function openA4PrintDialog(space, opts = {}) {
     o.value = 'room';
     scopeSel.append(o);
   }
+  const zoneOptMap = new Map();
+  const zoneRooms = exportRoom ? [exportRoom] : (space.rooms || []).filter(Boolean);
+  for (const r of zoneRooms) {
+    for (const z of (r.zones || [])) {
+      if (!z || !z.id) continue;
+      const val = `zone:${r.id}:${z.id}`;
+      const rName = r.name || '未命名房間';
+      const zName = z.name || '未命名分區';
+      const o = el('option', `分區：${rName} › ${zName}`);
+      o.value = val;
+      scopeSel.append(o);
+      zoneOptMap.set(val, { room: r, zone: z });
+    }
+  }
   const wholeOpt = el('option', `整屋（${currentSpaceName()}）`);
   wholeOpt.value = 'space';
   scopeSel.append(wholeOpt);
@@ -43230,7 +43589,7 @@ function openA4PrintDialog(space, opts = {}) {
   splitChk.checked = false;
   splitWrap.append(splitChk, document.createTextNode('每件家具換一頁'));
 
-  const tip = el('p', '在 Google 試算表開啟後，按 檔案 › 列印，選『工作簿』、A4、直向、縮放『符合頁寬』、邊界『窄』，並關掉格線。', 'inv-a4-tip');
+  const tip = el('p', '在 Google 試算表開啟後，按 檔案 › 列印，選『工作簿』、A4、直向、縮放『符合頁寬』、邊界『窄』，並關掉格線。預設是彩色，要黑白請在列印視窗選黑白。', 'inv-a4-tip');
 
   const actions = el('div', '', 'inv-a4-actions');
   const cancelBtn = el('button', '取消');
@@ -43243,11 +43602,10 @@ function openA4PrintDialog(space, opts = {}) {
     const chosenScope = scopeSel.value;
     const includePlan = planChk.checked;
     const splitByFurniture = splitChk.checked;
-    const model = buildA4PrintModel(space, {
-      scope: chosenScope,
-      roomId: exportRoom?.id || null,
-      furnId: furnObj?.id || null
-    });
+    const zoneChoice = zoneOptMap.get(chosenScope) || null;
+    const model = buildA4PrintModel(space, zoneChoice
+      ? { scope: 'zone', roomId: zoneChoice.room.id, zoneId: zoneChoice.zone.id }
+      : { scope: chosenScope, roomId: exportRoom?.id || null, furnId: furnObj?.id || null });
     if (model.rooms.length === 0 && (!model.inbox || model.inbox.groups.length === 0)) {
       showToast('這個範圍沒有物品可列印', true);
       return;
@@ -43264,7 +43622,7 @@ function openA4PrintDialog(space, opts = {}) {
         includePlan,
         splitByFurniture,
         dateStr,
-        renderPlan: rSec => drawA4PlanImage(space, rSec.room, rSec.allFurnList)
+        renderPlan: rSec => drawA4PlanImage(space, rSec.room, rSec.allFurnList, { focusZoneId: rSec.focusZoneId })
       });
       if (!pages.length) {
         showToast('這個範圍沒有物品可列印', true);
@@ -43272,11 +43630,13 @@ function openA4PrintDialog(space, opts = {}) {
       }
       const wb = buildA4PrintWorkbook(ExcelJS, pages);
       const buf = await wb.xlsx.writeBuffer();
-      const scopeName = chosenScope === 'furniture'
-        ? sanitizeDirSegment(furnObj?.name || furnObj?.code || '家具', '家具')
-        : chosenScope === 'room'
-          ? sanitizeDirSegment(exportRoom?.name || '房間', '房間')
-          : '整屋';
+      const scopeName = zoneChoice
+        ? sanitizeDirSegment(`${zoneChoice.room.name || '房間'}-${zoneChoice.zone.name || '分區'}`, '分區')
+        : chosenScope === 'furniture'
+          ? sanitizeDirSegment(furnObj?.name || furnObj?.code || '家具', '家具')
+          : chosenScope === 'room'
+            ? sanitizeDirSegment(exportRoom?.name || '房間', '房間')
+            : '整屋';
       const fname = `A4清單_${scopeName}_${dateFile}.xlsx`;
       downloadInventoryFile(buf, fname, INVENTORY_XLSX_TYPE);
       dlg.close();
