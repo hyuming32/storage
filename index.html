@@ -1628,6 +1628,14 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .inv-csv-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
 .inv-csv-btns select{width:auto;max-width:100%}
 .inv-csv-hint{font-size:11.5px;color:var(--muted);line-height:1.4}
+#inv-a4-dialog{max-width:440px;width:calc(100% - 24px);box-sizing:border-box;overflow-x:hidden}
+.inv-a4-form{display:grid;gap:10px;margin-top:8px}
+.inv-a4-field{display:grid;gap:4px;font-size:13px;font-weight:700}
+.inv-a4-field select{width:100%;max-width:100%;box-sizing:border-box}
+.inv-a4-check{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.inv-a4-check input[type="checkbox"]{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent)}
+.inv-a4-tip{margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--soft) 70%,var(--panel));font-size:12px;line-height:1.5;color:var(--muted)}
+.inv-a4-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px}
 .inv-list-cards{display:grid;gap:8px;min-width:0}
 .inv-card{display:grid;gap:6px;padding:9px 10px;border-radius:11px;border:1.5px solid color-mix(in srgb,var(--line) 60%,transparent);background:var(--panel);min-width:0;box-sizing:border-box}
 .inv-card.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
@@ -1982,7 +1990,7 @@ body.map-fs-open #app-view > .split-map{z-index:1000}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v61</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v62</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -3053,6 +3061,15 @@ body.map-fs-open #app-view > .split-map{z-index:1000}
     <form method="dialog"><button class="close">取消</button></form>
   </div>
   <div id="inv-csv-prev-body"></div>
+</dialog>
+
+<!-- v62：A4 列印清單對話框 -->
+<dialog id="inv-a4-dialog" aria-labelledby="inv-a4-title">
+  <div class="dialog-head">
+    <span id="inv-a4-title">🖨 A4 列印清單</span>
+    <form method="dialog"><button class="close">取消</button></form>
+  </div>
+  <div id="inv-a4-body"></div>
 </dialog>
 
 <!-- v30：房間／整屋配置存取對話框 -->
@@ -42000,6 +42017,1282 @@ function openInvCsvPreviewDialog(preview) {
   (preview.older ? cancelBtn : applyBtn).focus();
 }
 
+
+// === v62：A4 列印清單（雙欄排版 + 平面圖 + ExcelJS 匯出） ===
+const A4_PRINT_COL_WIDTHS = [2.43, 25.57, 4.14, 15.29, 1.29, 2.43, 25.57, 4.14, 15.29];
+const A4_PRINT_COL_PX = A4_PRINT_COL_WIDTHS.map(w => w * 7 + 5);
+const A4_PRINT_TOTAL_W_PX = A4_PRINT_COL_PX.reduce((a, b) => a + b, 0);
+const A4_PRINT_HALF_W_PX = A4_PRINT_COL_PX.slice(0, 4).reduce((a, b) => a + b, 0);
+const A4_PRINT_BASE_ROW_PT = 13.5;
+const A4_PRINT_HEAD_ROW_PT = 22;
+const A4_PRINT_TH_ROW_PT = 14;
+const A4_PRINT_PLAN_ROW_PT = 210;
+const A4_PRINT_PLAN_H_PX = 275;
+
+function formatA4BadgeNum(n) {
+  const num = Number(n) || 0;
+  if (num >= 1 && num <= 10) return String.fromCodePoint(0x2775 + num);
+  if (num >= 11 && num <= 20) return String.fromCodePoint(0x24EA + num - 10);
+  return `(${num})`;
+}
+
+let _a4MeasureCtx = null;
+function getA4MeasureCtx() {
+  if (_a4MeasureCtx) return _a4MeasureCtx;
+  if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+    const c = document.createElement('canvas');
+    _a4MeasureCtx = c.getContext('2d');
+  }
+  return _a4MeasureCtx;
+}
+
+function estimateA4TextUnits(text) {
+  let u = 0;
+  for (const ch of String(text || '')) {
+    u += ch.codePointAt(0) > 0xff ? 2 : 1;
+  }
+  return u;
+}
+
+function measureA4LineCount(text, colWidthPx, fontCss, fallbackHalfUnits) {
+  const ctx = getA4MeasureCtx();
+  const paras = String(text || '').split(/\r?\n/);
+  if (!ctx) {
+    const limit = Math.max(1, Number(fallbackHalfUnits) || 1);
+    let lines = 0;
+    for (const p of paras) {
+      lines += Math.max(1, Math.ceil(estimateA4TextUnits(p) / limit));
+    }
+    return Math.max(1, lines);
+  }
+  ctx.font = fontCss;
+  const availPx = Math.max(10, colWidthPx - 6);
+  let lines = 0;
+  for (const p of paras) {
+    if (!p) {
+      lines++;
+      continue;
+    }
+    let cur = '';
+    for (const ch of p) {
+      const next = cur + ch;
+      if (cur.length > 0 && ctx.measureText(next).width * 1.08 > availPx) {
+        lines++;
+        cur = ch;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur.length > 0) lines++;
+  }
+  return Math.max(1, lines);
+}
+
+function measureA4ItemUnits(name, qty, note) {
+  const qtyStr = qty === '' || qty === null || qty === undefined ? '' : String(qty);
+  return Math.max(
+    measureA4LineCount(name, A4_PRINT_COL_PX[1], '9pt Arial', 25),
+    measureA4LineCount(qtyStr, A4_PRINT_COL_PX[2], '9pt Arial', 5),
+    measureA4LineCount(note, A4_PRINT_COL_PX[3], '8pt Arial', 16)
+  );
+}
+
+function measureA4SubUnits(text) {
+  return measureA4LineCount(text, A4_PRINT_HALF_W_PX, 'bold 8pt Arial', 60);
+}
+
+function measureA4FurnUnits(text) {
+  return measureA4LineCount(text, A4_PRINT_HALF_W_PX, 'bold 10pt Arial', 44);
+}
+
+function formatA4BoxTitle(box) {
+  if (!box) return '箱子';
+  const code = String(box.code || '').trim();
+  const name = String(box.name || '').trim();
+  if (code && name && !name.startsWith(code)) return `${code} ${name}`;
+  return code || name || '箱子';
+}
+
+function getA4RootFurniture(space, comp) {
+  if (!space || !comp) return null;
+  let cur = comp;
+  const visited = new Set();
+  while (cur && !visited.has(cur.id)) {
+    if (cur.id) visited.add(cur.id);
+    if (cur.pegMount?.type === 'host' && cur.pegMount.hostId) {
+      const next = getComponent(space, cur.pegMount.hostId);
+      if (!next) break;
+      cur = next;
+      continue;
+    }
+    if (cur.stackOn || (cur.parent?.type === 'stack' && cur.parent.componentId)) {
+      const belowId = cur.stackOn || cur.parent.componentId;
+      const next = getComponent(space, belowId);
+      if (!next) break;
+      cur = next;
+      continue;
+    }
+    if (cur.parent && cur.parent.type === 'slot' && cur.parent.componentId) {
+      const next = getComponent(space, cur.parent.componentId);
+      if (!next) break;
+      cur = next;
+      continue;
+    }
+    if (cur.rackId) {
+      const next = getComponent(space, cur.rackId);
+      if (!next) break;
+      cur = next;
+      continue;
+    }
+    break;
+  }
+  return cur && (!isBoxComponent(cur) || isBoxOnRoomFloor(cur)) ? cur : null;
+}
+
+function getA4EntryRoomId(space, obj, kindKey) {
+  if (!space || !obj) return null;
+  if (kindKey === 'item') {
+    if (obj.inbox) return null;
+    const cid = obj.containerId || obj.boxId;
+    const host = cid ? getComponent(space, cid) : null;
+    if (!host || isComponentInInbox(host)) return null;
+    const root = getA4RootFurniture(space, host);
+    return root ? (isBoxOnRoomFloor(root) ? root.parent?.roomId : getFurnitureRoomId(space, root)) || null : null;
+  }
+  if (kindKey === 'book') {
+    const pile = obj.pileId ? getComponent(space, obj.pileId) : null;
+    if (!pile || isComponentInInbox(pile)) return null;
+    const root = getA4RootFurniture(space, pile);
+    return root ? (isBoxOnRoomFloor(root) ? root.parent?.roomId : getFurnitureRoomId(space, root)) || null : null;
+  }
+  if (isComponentInInbox(obj)) return null;
+  if (isBoxComponent(obj) && isBoxOnRoomFloor(obj)) return obj.parent?.roomId || null;
+  const root = getA4RootFurniture(space, obj);
+  return root ? (isBoxOnRoomFloor(root) ? root.parent?.roomId : getFurnitureRoomId(space, root)) || null : null;
+}
+
+function getA4ComponentRoomRect(space, comp) {
+  const cellCm = getSpaceCellCm(space);
+  const group = comp.groupId ? getFurnitureGroupById(space, comp.groupId) : null;
+  if (group) {
+    const mr = getGroupMemberRoomRectCm(group, comp, computeGroupBoundsCm(space, group), cellCm);
+    return { x: Number(mr.x) || 0, y: Number(mr.y) || 0, w: Number(mr.w) || 1, h: Number(mr.h) || 1 };
+  }
+  return { x: Number(comp.x) || 0, y: Number(comp.y) || 0, w: Number(comp.w) || 1, h: Number(comp.h) || 1 };
+}
+
+function resolveA4ItemHierarchy(space, obj, kindKey, rootFurn) {
+  const boxChain = [];
+  let cur = null;
+  let childRef = obj;
+  if (kindKey === 'item') {
+    cur = getComponent(space, obj.containerId || obj.boxId);
+  } else if (kindKey === 'book') {
+    cur = getComponent(space, obj.pileId);
+  } else {
+    cur = obj;
+  }
+  const visited = new Set();
+  while (cur && !visited.has(cur.id)) {
+    visited.add(cur.id);
+    if (rootFurn && (cur.id === rootFurn.id || getStackBottom(space, cur)?.id === rootFurn.id)) {
+      break;
+    }
+    if (isBoxComponent(cur)) {
+      boxChain.unshift(cur);
+    }
+    if (cur.pegMount?.type === 'host' && cur.pegMount.hostId) {
+      const host = getComponent(space, cur.pegMount.hostId);
+      if (host && rootFurn && (host.id === rootFurn.id || getStackBottom(space, host)?.id === rootFurn.id)) {
+        const z = PEG_ZONES[pegZone(childRef?.pegZone)] || '上';
+        const zOrder = { top: 0, mid: 1, bottom: 2 }[pegZone(childRef?.pegZone)] ?? 9;
+        return { layerKey: `peg:${cur.id}:${zOrder}`, layerOrder: [1, zOrder, cur.name || ''], layerLabel: `${cur.name || '洞洞板'} › ${z}`, boxChain };
+      }
+      childRef = cur;
+      cur = host;
+      continue;
+    }
+    if (cur.parent?.type === 'slot' && cur.parent.componentId) {
+      childRef = cur;
+      cur = getComponent(space, cur.parent.componentId);
+      continue;
+    }
+    if (cur.rackId) {
+      childRef = cur;
+      cur = getComponent(space, cur.rackId);
+      continue;
+    }
+    if (cur.stackOn || (cur.parent?.type === 'stack' && cur.parent.componentId)) {
+      cur = getComponent(space, cur.stackOn || cur.parent.componentId);
+      continue;
+    }
+    break;
+  }
+
+  if (!rootFurn) {
+    return { layerKey: 'unlayered', layerOrder: [9, 0, ''], layerLabel: '未分層', boxChain };
+  }
+
+  const hostNode = cur || rootFurn;
+  if (isPegboard(rootFurn)) {
+    const pz = pegZone(childRef?.pegZone);
+    const zOrder = { top: 0, mid: 1, bottom: 2 }[pz] ?? 9;
+    return { layerKey: `peg:${zOrder}`, layerOrder: [0, zOrder, ''], layerLabel: PEG_ZONES[pz] || '上', boxChain };
+  }
+  if (isBoxComponent(rootFurn)) {
+    return { layerKey: 'unlayered', layerOrder: [9, 0, ''], layerLabel: '未分層', boxChain };
+  }
+  if (isCustomCabinetView(hostNode)) {
+    const targetRef = childRef === obj ? obj : (childRef?.parent?.type === 'slot' ? childRef.parent : childRef);
+    const cab = normalizeCabinetTarget(hostNode, targetRef);
+    const cabKey = cab?.cabKey || cab?.label || '未分層';
+    const label = cab?.label || '未分層';
+    const targets = getAllCabinetTargets(hostNode, true);
+    const idx = targets.findIndex(t => t.key === cabKey);
+    return { layerKey: `cab:${cabKey}`, layerOrder: [2, idx >= 0 ? idx : 99999, label], layerLabel: label, boxChain };
+  }
+  if (isBedFurniture(hostNode) || childRef?.parent?.slot === 'underbed') {
+    return { layerKey: 'underbed', layerOrder: [3, 0, '床下'], layerLabel: '床下', boxChain };
+  }
+  let rawLvl = null;
+  if (childRef === obj && kindKey === 'item' && obj.level !== undefined && obj.level !== null && Number.isFinite(Number(obj.level))) {
+    rawLvl = Number(obj.level);
+  } else if (childRef?.parent?.type === 'slot' && childRef.parent.level !== undefined && childRef.parent.level !== null && Number.isFinite(Number(childRef.parent.level))) {
+    rawLvl = Number(childRef.parent.level);
+  } else if (childRef?.rackId && Number.isFinite(Number(childRef.layer))) {
+    rawLvl = Number(childRef.layer);
+  }
+  if (rawLvl !== null && rawLvl > 0) {
+    const mergedLvl = mapLocalToMergedLevel(space, hostNode, rawLvl);
+    const label = formatHostLevelDisplayLabel(rootFurn, mergedLvl);
+    const merged = getMergedStackLevels(space, rootFurn);
+    const total = merged?.levels?.length || ensureShelfLevels(rootFurn).length || 1;
+    const dispNum = Math.max(1, total - mergedLvl + 1);
+    return { layerKey: `lvl:${mergedLvl}`, layerOrder: [0, dispNum, label], layerLabel: label, boxChain };
+  }
+  if (childRef?.parent?.slot && childRef.parent.slot !== 'auto' && childRef.parent.slot !== 'floor') {
+    const lbl = getShelfSlotLabel(hostNode, childRef.parent.slot, childRef.parent.level) || String(childRef.parent.slot);
+    return { layerKey: `slot:${lbl}`, layerOrder: [4, 0, lbl], layerLabel: lbl, boxChain };
+  }
+  return { layerKey: 'unlayered', layerOrder: [9, 0, ''], layerLabel: '未分層', boxChain };
+}
+
+function compareA4Order(a, b) {
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const va = a[i];
+    const vb = b[i];
+    if (va === vb) continue;
+    if (typeof va === 'number' && typeof vb === 'number') return va - vb;
+    return String(va ?? '').localeCompare(String(vb ?? ''), 'zh-Hant', { numeric: true });
+  }
+  return 0;
+}
+
+function buildA4PrintModel(space, opts = {}) {
+  const scope = opts.scope || 'space';
+  const roomId = opts.roomId || null;
+  const furnId = opts.furnId || null;
+  const entries = collectInventoryListEntries(space, scope, { roomId, furnId });
+
+  const targetFurnObj = scope === 'furniture' && furnId ? getComponent(space, furnId) : null;
+  const targetRootFurn = targetFurnObj ? (getA4RootFurniture(space, targetFurnObj) || targetFurnObj) : null;
+  const targetFurnRoomId = targetRootFurn ? getA4EntryRoomId(space, targetRootFurn, isBoxComponent(targetRootFurn) ? 'box' : 'furniture') : null;
+
+  const roomsToScan = (space.rooms || []).filter(r => {
+    if (!r) return false;
+    if (scope === 'room') return r.id === roomId;
+    if (scope === 'furniture') return r.id === targetFurnRoomId;
+    return true;
+  });
+
+  const makeFurnRecord = (comp, num) => ({
+    id: comp.id,
+    num,
+    comp,
+    name: isBoxComponent(comp) ? formatA4BoxTitle(comp) : (comp.name || '未命名家具'),
+    rect: getA4ComponentRoomRect(space, comp),
+    itemCount: 0,
+    hasBox: isBoxComponent(comp),
+    layersMap: new Map()
+  });
+
+  const roomMap = new Map();
+  for (const r of roomsToScan) {
+    const floorComps = getRoomFloorComponents(space, r.id).filter(c => {
+      if (!c) return false;
+      if (c.pegMount?.type === 'host') return false;
+      if (c.stackOn || c.parent?.type === 'stack') return false;
+      if (scope === 'furniture' && targetRootFurn && c.id !== targetRootFurn.id) return false;
+      return true;
+    });
+    floorComps.sort((a, b) => {
+      const ra = getA4ComponentRoomRect(space, a);
+      const rb = getA4ComponentRoomRect(space, b);
+      const dy = Math.round(ra.y * 4) - Math.round(rb.y * 4);
+      if (dy !== 0) return dy;
+      const dx = Math.round(ra.x * 4) - Math.round(rb.x * 4);
+      if (dx !== 0) return dx;
+      return String(a.name || a.code || '').localeCompare(String(b.name || b.code || ''), 'zh-Hant', { numeric: true });
+    });
+    const furnList = [];
+    const furnById = new Map();
+    floorComps.forEach((c, idx) => {
+      const rec = makeFurnRecord(c, idx + 1);
+      furnList.push(rec);
+      furnById.set(c.id, rec);
+    });
+    roomMap.set(r.id, { room: r, furnList, furnById, itemCount: 0, hasContent: false });
+  }
+
+  const inboxNode = {
+    title: '待整理／未定位',
+    itemCount: 0,
+    directItems: [],
+    boxTree: new Map()
+  };
+
+  const ensureLayer = (furnRec, layerInfo) => {
+    let layer = furnRec.layersMap.get(layerInfo.layerKey);
+    if (!layer) {
+      layer = {
+        key: layerInfo.layerKey,
+        order: layerInfo.layerOrder,
+        label: layerInfo.layerLabel,
+        directItems: [],
+        boxTree: new Map()
+      };
+      furnRec.layersMap.set(layerInfo.layerKey, layer);
+    }
+    return layer;
+  };
+
+  const ensureBoxChainNode = (rootMap, boxChain) => {
+    let curMap = rootMap;
+    let node = null;
+    for (const bx of boxChain) {
+      node = curMap.get(bx.id);
+      if (!node) {
+        node = {
+          id: bx.id,
+          title: formatA4BoxTitle(bx),
+          sortKey: bx.code || bx.name || '',
+          items: [],
+          children: new Map()
+        };
+        curMap.set(bx.id, node);
+      }
+      curMap = node.children;
+    }
+    return node;
+  };
+
+  const normalizeItemRow = (obj, kindKey) => {
+    const name = kindKey === 'book' ? (obj.title || '未命名書籍') : (obj.name || '未命名物品');
+    let qty = '';
+    if (kindKey === 'item') {
+      const rawQ = String(obj.qty ?? '').trim();
+      if (/^\d+(\.\d+)?$/.test(rawQ)) qty = Number(rawQ);
+      else qty = rawQ;
+    }
+    return {
+      kind: 'item',
+      id: obj.id,
+      kindKey,
+      name,
+      qty,
+      note: String(obj.note ?? '')
+    };
+  };
+
+  for (const entry of entries) {
+    const { rawObj: obj, kindKey } = entry;
+    if (kindKey !== 'item' && kindKey !== 'book' && kindKey !== 'box') continue;
+    const rid = getA4EntryRoomId(space, obj, kindKey);
+
+    if (!rid) {
+      if (scope !== 'space') continue;
+      const hier = resolveA4ItemHierarchy(space, obj, kindKey, null);
+      if (kindKey === 'box') {
+        ensureBoxChainNode(inboxNode.boxTree, hier.boxChain);
+      } else {
+        const itemRow = normalizeItemRow(obj, kindKey);
+        if (hier.boxChain.length) {
+          const bNode = ensureBoxChainNode(inboxNode.boxTree, hier.boxChain);
+          bNode.items.push(itemRow);
+        } else {
+          inboxNode.directItems.push(itemRow);
+        }
+        inboxNode.itemCount++;
+      }
+      continue;
+    }
+
+    const rBucket = roomMap.get(rid);
+    if (!rBucket) continue;
+    const rootFurn = (kindKey === 'box' && isBoxOnRoomFloor(obj))
+      ? obj
+      : getA4RootFurniture(space, kindKey === 'item' ? getComponent(space, obj.containerId || obj.boxId)
+        : kindKey === 'book' ? getComponent(space, obj.pileId) : obj);
+    if (!rootFurn) continue;
+
+    let furnRec = rBucket.furnById.get(rootFurn.id);
+    if (!furnRec) {
+      furnRec = makeFurnRecord(rootFurn, rBucket.furnList.length + 1);
+      rBucket.furnList.push(furnRec);
+      rBucket.furnById.set(rootFurn.id, furnRec);
+    }
+
+    const hier = resolveA4ItemHierarchy(space, obj, kindKey, rootFurn);
+    const layer = ensureLayer(furnRec, hier);
+    if (kindKey === 'box') {
+      furnRec.hasBox = true;
+      rBucket.hasContent = true;
+      if (hier.boxChain.length) ensureBoxChainNode(layer.boxTree, hier.boxChain);
+    } else {
+      const itemRow = normalizeItemRow(obj, kindKey);
+      if (hier.boxChain.length) {
+        furnRec.hasBox = true;
+        ensureBoxChainNode(layer.boxTree, hier.boxChain).items.push(itemRow);
+      } else {
+        layer.directItems.push(itemRow);
+      }
+      furnRec.itemCount++;
+      rBucket.itemCount++;
+      rBucket.hasContent = true;
+    }
+  }
+
+  const flattenBoxTree = (prefix, boxMap, outGroups) => {
+    const sorted = [...boxMap.values()].sort((a, b) =>
+      String(a.sortKey).localeCompare(String(b.sortKey), 'zh-Hant', { numeric: true }));
+    for (const bx of sorted) {
+      const label = prefix ? `${prefix} › ${bx.title}` : bx.title;
+      const hasChildren = bx.children.size > 0;
+      if (bx.items.length > 0) {
+        outGroups.push({ subLabel: label, isEmpty: false, items: bx.items });
+      } else if (!hasChildren) {
+        outGroups.push({ subLabel: `${label}（空）`, isEmpty: true, items: [] });
+      }
+      if (hasChildren) {
+        flattenBoxTree(label, bx.children, outGroups);
+      }
+    }
+  };
+
+  const rooms = [];
+  let totalItems = 0;
+  for (const rBucket of roomMap.values()) {
+    if (!rBucket.hasContent) continue;
+    const activeFurns = [];
+    for (const f of rBucket.furnList) {
+      if (f.itemCount === 0 && !f.hasBox) continue;
+      const groups = [];
+      const layers = [...f.layersMap.values()].sort((a, b) => compareA4Order(a.order, b.order));
+      for (const ly of layers) {
+        if (ly.directItems.length > 0) {
+          groups.push({ subLabel: ly.label, isEmpty: false, items: ly.directItems });
+        }
+        if (ly.boxTree.size > 0) {
+          flattenBoxTree(ly.label, ly.boxTree, groups);
+        }
+      }
+      if (groups.length === 0 && isBoxComponent(f.comp)) {
+        groups.push({ subLabel: '未分層（空）', isEmpty: true, items: [] });
+      }
+      if (groups.length > 0) {
+        activeFurns.push({ ...f, groups });
+      }
+    }
+    if (activeFurns.length === 0) continue;
+    totalItems += rBucket.itemCount;
+    rooms.push({
+      room: rBucket.room,
+      title: rBucket.room.name || '未命名房間',
+      itemCount: rBucket.itemCount,
+      allFurnList: rBucket.furnList,
+      activeFurns
+    });
+  }
+
+  let inbox = null;
+  if (scope === 'space' && (inboxNode.itemCount > 0 || inboxNode.boxTree.size > 0)) {
+    const groups = [];
+    if (inboxNode.directItems.length > 0) {
+      groups.push({ subLabel: '未分層', isEmpty: false, items: inboxNode.directItems });
+    }
+    if (inboxNode.boxTree.size > 0) {
+      flattenBoxTree('', inboxNode.boxTree, groups);
+    }
+    totalItems += inboxNode.itemCount;
+    inbox = {
+      title: inboxNode.title,
+      itemCount: inboxNode.itemCount,
+      groups
+    };
+  }
+
+  return { scope, rooms, inbox, totalItems };
+}
+
+function buildA4SectionRows(furn) {
+  const rows = [];
+  const badge = formatA4BadgeNum(furn.num);
+  const furnTitle = `${badge} ${furn.name}　（${furn.itemCount} 項）`;
+  rows.push({
+    type: 'furn',
+    furnNum: furn.num,
+    furnName: furn.name,
+    badge,
+    text: `${badge} ${furn.name}`,
+    itemCount: furn.itemCount,
+    units: measureA4FurnUnits(furnTitle)
+  });
+  for (const grp of furn.groups) {
+    rows.push({
+      type: 'sub',
+      furnNum: furn.num,
+      furnName: furn.name,
+      badge,
+      subLabel: grp.subLabel,
+      isEmpty: grp.isEmpty,
+      text: grp.subLabel,
+      units: measureA4SubUnits(grp.subLabel)
+    });
+    for (const it of grp.items) {
+      rows.push({
+        type: 'item',
+        furnNum: furn.num,
+        furnName: furn.name,
+        badge,
+        subLabel: grp.subLabel,
+        name: it.name,
+        qty: it.qty,
+        note: it.note,
+        units: measureA4ItemUnits(it.name, it.qty, it.note)
+      });
+    }
+  }
+  return rows;
+}
+
+function calcA4PairedUnits(leftRows, colRows, extraUnits = []) {
+  if (!leftRows) {
+    let sum = 0;
+    for (const r of colRows) sum += r.units;
+    for (const u of extraUnits) sum += u;
+    return sum;
+  }
+  const rightLen = colRows.length + extraUnits.length;
+  const maxLen = Math.max(leftRows.length, rightLen);
+  let total = 0;
+  for (let i = 0; i < maxLen; i++) {
+    const lu = i < leftRows.length ? leftRows[i].units : 0;
+    let ru = 0;
+    if (i < colRows.length) ru = colRows[i].units;
+    else if (i - colRows.length < extraUnits.length) ru = extraUnits[i - colRows.length];
+    total += Math.max(lu, ru);
+  }
+  return total;
+}
+
+function paginateA4Column(stream, posRef, capUnits, leftRows) {
+  const colRows = [];
+
+  if (posRef.i < stream.length) {
+    const first = stream[posRef.i];
+    if (first.type === 'item') {
+      const contText = first.furnName
+        ? `${first.badge} ${first.furnName} › ${first.subLabel}（續）`
+        : `${first.subLabel}（續）`;
+      const contUnits = measureA4SubUnits(contText);
+      if (calcA4PairedUnits(leftRows, colRows, [contUnits, first.units]) <= capUnits || !leftRows) {
+        colRows.push({ type: 'sub', text: contText, units: contUnits });
+      } else {
+        return colRows;
+      }
+    } else if (first.type === 'sub') {
+      const contText = first.furnName
+        ? `${first.badge} ${first.furnName} › ${first.subLabel}`
+        : first.subLabel;
+      const modSub = { ...first, text: contText, units: measureA4SubUnits(contText) };
+      const nextItem = (!first.isEmpty && stream[posRef.i + 1]?.type === 'item') ? stream[posRef.i + 1] : null;
+      const needed = nextItem ? [modSub.units, nextItem.units] : [modSub.units];
+      if (calcA4PairedUnits(leftRows, colRows, needed) <= capUnits || !leftRows) {
+        colRows.push(modSub);
+        posRef.i++;
+      } else {
+        return colRows;
+      }
+    }
+  }
+
+  while (posRef.i < stream.length) {
+    const r = stream[posRef.i];
+    const extraUnits = [r.units];
+    if (r.type === 'furn') {
+      const next1 = stream[posRef.i + 1];
+      const next2 = stream[posRef.i + 2];
+      if (next1 && next1.type === 'sub') {
+        extraUnits.push(next1.units);
+        if (!next1.isEmpty && next2 && next2.type === 'item') {
+          extraUnits.push(next2.units);
+        }
+      }
+    } else if (r.type === 'sub' && !r.isEmpty) {
+      const next1 = stream[posRef.i + 1];
+      if (next1 && next1.type === 'item') {
+        extraUnits.push(next1.units);
+      }
+    }
+
+    if (calcA4PairedUnits(leftRows, colRows, extraUnits) > capUnits) {
+      if (colRows.length === 0 && !leftRows) {
+        colRows.push(r);
+        posRef.i++;
+        continue;
+      }
+      break;
+    }
+    colRows.push(r);
+    posRef.i++;
+  }
+
+  return colRows;
+}
+
+function paginateA4Print(model, opts = {}) {
+  const includePlan = Boolean(opts.includePlan) && model.scope !== 'furniture';
+  const splitByFurniture = Boolean(opts.splitByFurniture);
+  const now = new Date();
+  const localDate = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+  const dateStr = opts.dateStr || localDate;
+
+  const maxTotalPx = A4_PRINT_TOTAL_W_PX * 1.43;
+  const maxTotalPt = maxTotalPx * 0.75;
+  const capWithPlan = Math.floor((maxTotalPt - A4_PRINT_HEAD_ROW_PT - A4_PRINT_PLAN_ROW_PT - A4_PRINT_TH_ROW_PT) / A4_PRINT_BASE_ROW_PT);
+  const capNoPlan = Math.floor((maxTotalPt - A4_PRINT_HEAD_ROW_PT - A4_PRINT_TH_ROW_PT) / A4_PRINT_BASE_ROW_PT);
+
+  const pages = [];
+
+  const paginateStream = (stream, meta, firstPageHasPlan) => {
+    const posRef = { i: 0 };
+    let isFirst = true;
+    while (posRef.i < stream.length) {
+      const hasPlanHere = isFirst && firstPageHasPlan;
+      const cap = hasPlanHere ? capWithPlan : capNoPlan;
+      const leftRows = paginateA4Column(stream, posRef, cap, null);
+      const rightRows = paginateA4Column(stream, posRef, cap, leftRows);
+      pages.push({
+        sheetTitle: meta.sheetTitle,
+        headerTitle: meta.headerTitle,
+        headerCount: meta.headerCount,
+        dateStr,
+        hasPlan: hasPlanHere,
+        planImageBase64: hasPlanHere ? meta.planImageBase64 : null,
+        leftRows,
+        rightRows
+      });
+      isFirst = false;
+    }
+  };
+
+  for (const rSec of model.rooms) {
+    const planImg = includePlan ? (opts.renderPlan ? opts.renderPlan(rSec) : null) : null;
+    if (splitByFurniture) {
+      if (includePlan && planImg) {
+        pages.push({
+          sheetTitle: `${rSec.title}-平面圖`,
+          headerTitle: rSec.title,
+          headerCount: rSec.itemCount,
+          dateStr,
+          hasPlan: true,
+          planOnly: true,
+          planImageBase64: planImg,
+          leftRows: [],
+          rightRows: []
+        });
+      }
+      for (const furn of rSec.activeFurns) {
+        const stream = buildA4SectionRows(furn);
+        paginateStream(stream, {
+          sheetTitle: `${rSec.title}-${furn.name}`,
+          headerTitle: `${rSec.title} › ${furn.name}`,
+          headerCount: furn.itemCount,
+          planImageBase64: null
+        }, false);
+      }
+    } else {
+      const stream = [];
+      for (const furn of rSec.activeFurns) {
+        stream.push(...buildA4SectionRows(furn));
+      }
+      paginateStream(stream, {
+        sheetTitle: rSec.title,
+        headerTitle: rSec.title,
+        headerCount: rSec.itemCount,
+        planImageBase64: planImg
+      }, Boolean(includePlan && planImg));
+    }
+  }
+
+  if (model.inbox && model.inbox.groups.length > 0) {
+    const stream = [];
+    for (const grp of model.inbox.groups) {
+      stream.push({
+        type: 'sub',
+        furnName: '',
+        badge: '',
+        subLabel: grp.subLabel,
+        isEmpty: grp.isEmpty,
+        text: grp.subLabel,
+        units: measureA4SubUnits(grp.subLabel)
+      });
+      for (const it of grp.items) {
+        stream.push({
+          type: 'item',
+          furnName: '',
+          badge: '',
+          subLabel: grp.subLabel,
+          name: it.name,
+          qty: it.qty,
+          note: it.note,
+          units: measureA4ItemUnits(it.name, it.qty, it.note)
+        });
+      }
+    }
+    paginateStream(stream, {
+      sheetTitle: model.inbox.title,
+      headerTitle: model.inbox.title,
+      headerCount: model.inbox.itemCount,
+      planImageBase64: null
+    }, false);
+  }
+
+  const totalPages = pages.length;
+  pages.forEach((p, idx) => {
+    p.pageNum = idx + 1;
+    p.totalPages = totalPages;
+  });
+  return pages;
+}
+
+function drawA4PlanImage(space, room, furnList) {
+  const W = Math.round(A4_PRINT_TOTAL_W_PX);
+  const H = A4_PRINT_PLAN_H_PX;
+  const DPR = 3;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(DPR, DPR);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const planBox = { x: 4, y: 4, w: 410, h: H - 8 };
+  const legendBox = { x: 426, y: 4, w: W - 430, h: H - 8 };
+
+  const cols = room.cols || room.w || 12;
+  const rows = room.rows || room.h || 12;
+  const cellCm = getSpaceCellCm(space);
+  const roomWcm = cols * cellCm;
+  const roomHcm = rows * cellCm;
+  const localRects = getRoomLocalRects(room, cols, rows);
+
+  const pad = 16;
+  const scale = Math.min((planBox.w - pad * 2) / Math.max(1, roomWcm), (planBox.h - pad * 2) / Math.max(1, roomHcm));
+  const ox = planBox.x + (planBox.w - roomWcm * scale) / 2;
+  const oy = planBox.y + (planBox.h - roomHcm * scale) / 2;
+  const toX = gx => ox + gx * cellCm * scale;
+  const toY = gy => oy + gy * cellCm * scale;
+
+  // 房間外框（先畫粗外框再填白底，保留 L 形或多矩形外牆）
+  ctx.save();
+  ctx.strokeStyle = '#111111';
+  ctx.lineWidth = 6;
+  for (const r of localRects) {
+    ctx.strokeRect(toX(r.x), toY(r.y), r.w * cellCm * scale, r.h * cellCm * scale);
+  }
+  ctx.beginPath();
+  for (const r of localRects) {
+    ctx.rect(toX(r.x), toY(r.y), r.w * cellCm * scale, r.h * cellCm * scale);
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.clip();
+
+  // 50 cm 淺灰格線
+  ctx.strokeStyle = '#dddddd';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let cmX = 50; cmX < roomWcm; cmX += 50) {
+    const px = ox + cmX * scale;
+    ctx.moveTo(px, oy);
+    ctx.lineTo(px, oy + roomHcm * scale);
+  }
+  for (let cmY = 50; cmY < roomHcm; cmY += 50) {
+    const py = oy + cmY * scale;
+    ctx.moveTo(ox, py);
+    ctx.lineTo(ox + roomWcm * scale, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // 家具矩形
+  const furnBoxes = [];
+  for (const f of furnList) {
+    const rect = f.rect || getA4ComponentRoomRect(space, f.comp);
+    const fx = toX(rect.x);
+    const fy = toY(rect.y);
+    const fw = Math.max(2, rect.w * cellCm * scale);
+    const fh = Math.max(2, rect.h * cellCm * scale);
+    ctx.fillStyle = '#eeeeee';
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 1.2;
+    ctx.fillRect(fx, fy, fw, fh);
+    ctx.strokeRect(fx, fy, fw, fh);
+    furnBoxes.push({ f, fx, fy, fw, fh, cx0: fx + fw / 2, cy0: fy + fh / 2 });
+  }
+
+  // 計算黑圓白字編號位置（優先不落在其他家具內、也不蓋到其他編號）
+  const rBadge = furnList.length > 16 ? 7.5 : 9;
+  const placed = [];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const hitsOtherFurn = (cx, cy, selfIdx) => {
+    const padR = rBadge * 0.6;
+    for (let j = 0; j < furnBoxes.length; j++) {
+      if (j === selfIdx) continue;
+      const b = furnBoxes[j];
+      if (cx + padR > b.fx && cx - padR < b.fx + b.fw && cy + padR > b.fy && cy - padR < b.fy + b.fh) {
+        return true;
+      }
+    }
+    return false;
+  };
+  const minBadgeDist = (cx, cy) => {
+    let m = Infinity;
+    for (const p of placed) m = Math.min(m, Math.hypot(cx - p.x, cy - p.y));
+    return m;
+  };
+
+  const badgePlacements = [];
+  for (let i = 0; i < furnBoxes.length; i++) {
+    const { f, fx, fy, fw, fh, cx0, cy0 } = furnBoxes[i];
+    const small = fw < rBadge * 2 + 2 || fh < rBadge * 2 + 2;
+    const candidates = [];
+    if (!small) {
+      candidates.push([cx0, cy0]);
+      const inOff = rBadge + 2;
+      candidates.push([fx + inOff, cy0], [fx + fw - inOff, cy0], [cx0, fy + inOff], [cx0, fy + fh - inOff]);
+    }
+    for (let ring = 1; ring <= 4; ring++) {
+      const d = rBadge + 5 + (ring - 1) * (rBadge * 2 + 3);
+      candidates.push(
+        [fx - d, cy0], [fx + fw + d, cy0], [cx0, fy - d], [cx0, fy + fh + d],
+        [fx - d, fy - d], [fx + fw + d, fy - d], [fx - d, fy + fh + d], [fx + fw + d, fy + fh + d]
+      );
+    }
+    if (small) candidates.push([cx0, cy0]);
+
+    let bestTier1 = null;
+    let bestTier2 = null;
+    let bestTier2Score = -1;
+    let bestTier3 = null;
+    let bestTier3Score = -1;
+
+    for (const [rawX, rawY] of candidates) {
+      const cx = clamp(rawX, planBox.x + rBadge, planBox.x + planBox.w - rBadge);
+      const cy = clamp(rawY, planBox.y + rBadge, planBox.y + planBox.h - rBadge);
+      const d = minBadgeDist(cx, cy);
+      const inOther = hitsOtherFurn(cx, cy, i);
+      if (!inOther && d >= rBadge * 2 + 2) {
+        bestTier1 = { x: cx, y: cy };
+        break;
+      }
+      if (!inOther && d > bestTier2Score) {
+        bestTier2Score = d;
+        bestTier2 = { x: cx, y: cy };
+      }
+      if (d > bestTier3Score) {
+        bestTier3Score = d;
+        bestTier3 = { x: cx, y: cy };
+      }
+    }
+    const chosen = bestTier1 || bestTier2 || bestTier3 || { x: cx0, y: cy0 };
+    placed.push(chosen);
+    const distFromCenter = Math.hypot(chosen.x - cx0, chosen.y - cy0);
+    const needLeader = distFromCenter > Math.max(4, Math.min(fw, fh) * 0.35);
+    badgePlacements.push({ f, x: chosen.x, y: chosen.y, cx0, cy0, needLeader });
+  }
+
+  // 先畫細線連到家具中心與小黑點
+  for (const bp of badgePlacements) {
+    if (!bp.needLeader) continue;
+    ctx.beginPath();
+    ctx.moveTo(bp.x, bp.y);
+    ctx.lineTo(bp.cx0, bp.cy0);
+    ctx.strokeStyle = '#555555';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(bp.cx0, bp.cy0, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#111111';
+    ctx.fill();
+  }
+
+  // 編號疊在最上層
+  for (const bp of badgePlacements) {
+    ctx.beginPath();
+    ctx.arc(bp.x, bp.y, rBadge, 0, Math.PI * 2);
+    ctx.fillStyle = '#111111';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `bold ${furnList.length > 16 ? 9 : 11}px Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(bp.f.num), bp.x, bp.y + 0.5);
+  }
+
+  // 右側對照表（編號 家具 項數）與房間尺寸
+  const footerH = 22;
+  const availH = legendBox.h - footerH;
+  const count = furnList.length;
+  const numCols = count <= 9 ? 1 : (count <= 26 ? 2 : 3);
+  const rowsPerCol = Math.max(1, Math.ceil(count / numCols));
+  const rowH = Math.min(26, Math.max(11, Math.floor(availH / rowsPerCol)));
+  const colGap = 10;
+  const colW = (legendBox.w - colGap * (numCols - 1)) / numCols;
+  const fontSize = rowH >= 20 ? 11 : (rowH >= 15 ? 9.5 : 8.5);
+  const badgeR = Math.min(7.5, Math.max(5, Math.floor((rowH - 3) / 2)));
+
+  for (let i = 0; i < count; i++) {
+    const f = furnList[i];
+    const cIdx = Math.floor(i / rowsPerCol);
+    const rIdx = i % rowsPerCol;
+    const x0 = legendBox.x + cIdx * (colW + colGap);
+    const y0 = legendBox.y + rIdx * rowH;
+
+    ctx.strokeStyle = '#cccccc';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 + rowH);
+    ctx.lineTo(x0 + colW, y0 + rowH);
+    ctx.stroke();
+
+    const bx = x0 + badgeR + 2;
+    const by = y0 + rowH / 2;
+    ctx.beginPath();
+    ctx.arc(bx, by, badgeR, 0, Math.PI * 2);
+    ctx.fillStyle = '#111111';
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `bold ${Math.max(7.5, fontSize - 2)}px Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(f.num), bx, by + 0.5);
+
+    const qtyLabel = `${f.itemCount} 項`;
+    ctx.font = `${fontSize}px Arial, sans-serif`;
+    const qtyW = ctx.measureText(qtyLabel).width + 4;
+    ctx.fillStyle = '#333333';
+    ctx.textAlign = 'right';
+    ctx.fillText(qtyLabel, x0 + colW - 2, by + 0.5);
+
+    const nameMaxW = Math.max(20, colW - badgeR * 2 - qtyW - 8);
+    let nameText = f.name;
+    ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+    while (nameText.length > 1 && ctx.measureText(nameText).width > nameMaxW) {
+      nameText = nameText.slice(0, -1);
+    }
+    if (nameText !== f.name && nameText.length > 1) nameText = nameText.slice(0, -1) + '…';
+    ctx.fillStyle = '#111111';
+    ctx.textAlign = 'left';
+    ctx.fillText(nameText, bx + badgeR + 5, by + 0.5);
+  }
+
+  const roomWm = (roomWcm / 100).toFixed(2);
+  const roomHm = (roomHcm / 100).toFixed(2);
+  ctx.fillStyle = '#444444';
+  ctx.font = '10px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(`房間 ${roomWm} × ${roomHm} 公尺 · 每格 50 公分`, legendBox.x, legendBox.y + legendBox.h - 2);
+
+  return canvas.toDataURL('image/png');
+}
+
+function makeUniqueA4SheetName(rawName, usedNames) {
+  let clean = String(rawName || '清單').replace(/[\\/?*\[\]:]/g, '').trim() || '清單';
+  if (clean.length > 31) clean = clean.slice(0, 31);
+  if (!usedNames.has(clean)) {
+    usedNames.add(clean);
+    return clean;
+  }
+  let idx = 2;
+  while (true) {
+    const suffix = ` (${idx})`;
+    const candidate = clean.slice(0, Math.max(1, 31 - suffix.length)) + suffix;
+    if (!usedNames.has(candidate)) {
+      usedNames.add(candidate);
+      return candidate;
+    }
+    idx++;
+  }
+}
+
+function buildA4PrintWorkbook(ExcelJS, pages) {
+  const wb = new ExcelJS.Workbook();
+  const usedSheetNames = new Set();
+  const thinBorder = { style: 'thin', color: { argb: 'FF999999' } };
+  const medBottom = { style: 'medium', color: { argb: 'FF111111' } };
+  const thBorder = { top: thinBorder, left: thinBorder, right: thinBorder, bottom: medBottom };
+  const dataBorder = { top: thinBorder, left: thinBorder, right: thinBorder, bottom: thinBorder };
+
+  for (const page of pages) {
+    const baseName = page.totalPages > 1 ? `${page.sheetTitle} (${page.pageNum})` : page.sheetTitle;
+    const sheetName = makeUniqueA4SheetName(baseName, usedSheetNames);
+    const ws = wb.addWorksheet(sheetName, {
+      views: [{ showGridLines: false }],
+      pageSetup: {
+        paperSize: 9,
+        orientation: 'portrait',
+        fitToPage: true,
+        fitToWidth: 1,
+        fitToHeight: 1,
+        margins: { left: 0.25, right: 0.25, top: 0.3, bottom: 0.3, header: 0.15, footer: 0.15 }
+      }
+    });
+    ws.columns = A4_PRINT_COL_WIDTHS.map(width => ({ width }));
+
+    // Row 1: 頁首
+    const headRow = ws.getRow(1);
+    headRow.height = A4_PRINT_HEAD_ROW_PT;
+    ws.mergeCells(1, 1, 1, 5);
+    ws.mergeCells(1, 6, 1, 9);
+    const leftHead = headRow.getCell(1);
+    leftHead.value = `${page.headerTitle}　盤點清單，共 ${page.headerCount} 項`;
+    leftHead.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FF111111' } };
+    leftHead.alignment = { vertical: 'middle', horizontal: 'left' };
+    const rightHead = headRow.getCell(6);
+    rightHead.value = `盤點日期 ${page.dateStr}　盤點人 ＿＿＿＿＿　第 ${page.pageNum} 頁，共 ${page.totalPages} 頁`;
+    rightHead.font = { name: 'Arial', size: 9, color: { argb: 'FF111111' } };
+    rightHead.alignment = { vertical: 'middle', horizontal: 'right' };
+    for (let c = 1; c <= 9; c++) {
+      headRow.getCell(c).border = { bottom: medBottom };
+    }
+
+    let nextRowNum = 2;
+    if (page.hasPlan && page.planImageBase64) {
+      const planRow = ws.getRow(nextRowNum);
+      planRow.height = A4_PRINT_PLAN_ROW_PT;
+      const imgId = wb.addImage({ base64: page.planImageBase64, extension: 'png' });
+      ws.addImage(imgId, {
+        tl: { col: 0, row: nextRowNum - 1 },
+        ext: { width: A4_PRINT_TOTAL_W_PX, height: A4_PRINT_PLAN_H_PX }
+      });
+      nextRowNum++;
+    }
+
+    if (!page.planOnly) {
+      const thRow = ws.getRow(nextRowNum);
+      thRow.height = A4_PRINT_TH_ROW_PT;
+      const headers = ['✓', '物品名稱', '數量', '備註'];
+      const colBases = page.rightRows.length > 0 ? [1, 6] : [1];
+      for (const baseCol of colBases) {
+        headers.forEach((h, idx) => {
+          const cell = thRow.getCell(baseCol + idx);
+          cell.value = h;
+          cell.font = { name: 'Arial', size: 8.5, bold: true, color: { argb: 'FF111111' } };
+          cell.alignment = { vertical: 'middle', horizontal: idx === 0 || idx === 2 ? 'center' : 'left' };
+          cell.border = thBorder;
+        });
+      }
+      nextRowNum++;
+
+      const maxRows = Math.max(page.leftRows.length, page.rightRows.length);
+      const writeSide = (rowObj, excelRow, baseCol, rowNum) => {
+        if (!rowObj) return;
+        if (rowObj.type === 'furn') {
+          ws.mergeCells(rowNum, baseCol, rowNum, baseCol + 3);
+          const cell = excelRow.getCell(baseCol);
+          cell.value = `${rowObj.text}　（${rowObj.itemCount} 項）`;
+          cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF111111' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+          for (let c = baseCol; c < baseCol + 4; c++) {
+            const cc = excelRow.getCell(c);
+            cc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD0D0D0' } };
+            cc.border = { top: { style: 'medium', color: { argb: 'FF111111' } }, left: thinBorder, right: thinBorder, bottom: thinBorder };
+          }
+          return;
+        }
+        if (rowObj.type === 'sub') {
+          ws.mergeCells(rowNum, baseCol, rowNum, baseCol + 3);
+          const cell = excelRow.getCell(baseCol);
+          cell.value = rowObj.text;
+          cell.font = { name: 'Arial', size: 8, bold: true, color: { argb: 'FF111111' } };
+          cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+          for (let c = baseCol; c < baseCol + 4; c++) {
+            const cc = excelRow.getCell(c);
+            cc.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF0F0F0' } };
+            cc.border = dataBorder;
+          }
+          return;
+        }
+        const cCheck = excelRow.getCell(baseCol);
+        cCheck.value = '☐';
+        cCheck.font = { name: 'Arial', size: 9, color: { argb: 'FF111111' } };
+        cCheck.alignment = { vertical: 'middle', horizontal: 'center' };
+        cCheck.border = dataBorder;
+
+        const cName = excelRow.getCell(baseCol + 1);
+        cName.value = rowObj.name;
+        cName.font = { name: 'Arial', size: 9, color: { argb: 'FF111111' } };
+        cName.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+        cName.border = dataBorder;
+
+        const cQty = excelRow.getCell(baseCol + 2);
+        cQty.value = rowObj.qty === '' ? '' : rowObj.qty;
+        cQty.font = { name: 'Arial', size: 9, color: { argb: 'FF111111' } };
+        cQty.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        cQty.border = dataBorder;
+
+        const cNote = excelRow.getCell(baseCol + 3);
+        cNote.value = rowObj.note;
+        cNote.font = { name: 'Arial', size: 8, color: { argb: 'FF333333' } };
+        cNote.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+        cNote.border = dataBorder;
+      };
+
+      for (let i = 0; i < maxRows; i++) {
+        const lr = page.leftRows[i];
+        const rr = page.rightRows[i];
+        const rowUnits = Math.max(lr ? lr.units : 1, rr ? rr.units : 1);
+        const excelRow = ws.getRow(nextRowNum);
+        excelRow.height = rowUnits * A4_PRINT_BASE_ROW_PT;
+        writeSide(lr, excelRow, 1, nextRowNum);
+        writeSide(rr, excelRow, 6, nextRowNum);
+        nextRowNum++;
+      }
+    }
+
+    ws.pageSetup.printArea = `A1:I${Math.max(1, nextRowNum - 1)}`;
+  }
+
+  return wb;
+}
+
+function openA4PrintDialog(space, opts = {}) {
+  const dlg = byId('inv-a4-dialog');
+  const body = byId('inv-a4-body');
+  if (!dlg || !body || !space) return;
+  const { furnObj, exportRoom, defaultScope } = opts;
+  body.replaceChildren();
+
+  const form = el('div', '', 'inv-a4-form');
+  const scopeLabel = el('label', '列印範圍', 'inv-a4-field');
+  const scopeSel = el('select');
+  scopeSel.id = 'inv-a4-scope';
+  if (furnObj) {
+    const o = el('option', `這件家具（${furnObj.name || furnObj.code || '未命名'}）`);
+    o.value = 'furniture';
+    scopeSel.append(o);
+  }
+  if (exportRoom) {
+    const o = el('option', `目前房間（${exportRoom.name}）`);
+    o.value = 'room';
+    scopeSel.append(o);
+  }
+  const wholeOpt = el('option', `整屋（${currentSpaceName()}）`);
+  wholeOpt.value = 'space';
+  scopeSel.append(wholeOpt);
+  if ([...scopeSel.options].some(o => o.value === defaultScope)) {
+    scopeSel.value = defaultScope;
+  }
+  scopeLabel.append(scopeSel);
+
+  const planWrap = el('label', '', 'inv-a4-check');
+  const planChk = el('input');
+  planChk.type = 'checkbox';
+  planChk.id = 'inv-a4-plan';
+  planChk.checked = true;
+  planWrap.append(planChk, document.createTextNode('第一頁放平面圖'));
+
+  const splitWrap = el('label', '', 'inv-a4-check');
+  const splitChk = el('input');
+  splitChk.type = 'checkbox';
+  splitChk.id = 'inv-a4-split';
+  splitChk.checked = false;
+  splitWrap.append(splitChk, document.createTextNode('每件家具換一頁'));
+
+  const tip = el('p', '在 Google 試算表開啟後，按 檔案 › 列印，選『工作簿』、A4、直向、縮放『符合頁寬』、邊界『窄』，並關掉格線。', 'inv-a4-tip');
+
+  const actions = el('div', '', 'inv-a4-actions');
+  const cancelBtn = el('button', '取消');
+  cancelBtn.type = 'button';
+  cancelBtn.onclick = () => dlg.close();
+  const exportBtn = el('button', '匯出 A4 清單', 'btn-primary');
+  exportBtn.id = 'btn-inv-a4-export';
+  exportBtn.type = 'button';
+  exportBtn.onclick = async () => {
+    const chosenScope = scopeSel.value;
+    const includePlan = planChk.checked;
+    const splitByFurniture = splitChk.checked;
+    const model = buildA4PrintModel(space, {
+      scope: chosenScope,
+      roomId: exportRoom?.id || null,
+      furnId: furnObj?.id || null
+    });
+    if (model.rooms.length === 0 && (!model.inbox || model.inbox.groups.length === 0)) {
+      showToast('這個範圍沒有物品可列印', true);
+      return;
+    }
+    exportBtn.disabled = true;
+    const prevText = exportBtn.textContent;
+    exportBtn.textContent = '匯出中…';
+    try {
+      const ExcelJS = await loadInventoryExcelLibrary('ExcelJS');
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+      const dateFile = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const pages = paginateA4Print(model, {
+        includePlan,
+        splitByFurniture,
+        dateStr,
+        renderPlan: rSec => drawA4PlanImage(space, rSec.room, rSec.allFurnList)
+      });
+      if (!pages.length) {
+        showToast('這個範圍沒有物品可列印', true);
+        return;
+      }
+      const wb = buildA4PrintWorkbook(ExcelJS, pages);
+      const buf = await wb.xlsx.writeBuffer();
+      const scopeName = chosenScope === 'furniture'
+        ? sanitizeDirSegment(furnObj?.name || furnObj?.code || '家具', '家具')
+        : chosenScope === 'room'
+          ? sanitizeDirSegment(exportRoom?.name || '房間', '房間')
+          : '整屋';
+      const fname = `A4清單_${scopeName}_${dateFile}.xlsx`;
+      downloadInventoryFile(buf, fname, INVENTORY_XLSX_TYPE);
+      dlg.close();
+    } catch (error) {
+      showToast(error?.message || '匯出 A4 清單失敗', true);
+    } finally {
+      exportBtn.disabled = false;
+      exportBtn.textContent = prevText;
+    }
+  };
+  actions.append(cancelBtn, exportBtn);
+  form.append(scopeLabel, planWrap, splitWrap, tip, actions);
+  body.append(form);
+  dlg.showModal();
+}
+
 function renderInventoryListView(root) {
   const space = currentSpace();
   const listUi = getInvListUiState();
@@ -42124,7 +43417,16 @@ function renderInventoryListView(root) {
     fileInp.value = '';
     fileInp.click();
   };
-  btnGrp.append(scopeSelect, exportBtn, exportExcelBtn, importBtn, templateBtn, fileInp);
+  const printA4Btn = el('button', '🖨 A4 列印清單');
+  printA4Btn.id = 'btn-inv-print-a4';
+  printA4Btn.type = 'button';
+  printA4Btn.onclick = () => openA4PrintDialog(space, {
+    furnObj,
+    exportRoom,
+    defaultScope: listUi.scope === 'furniture' && furnObj ? 'furniture'
+      : (listUi.scope !== 'space' && exportRoom ? 'room' : 'space')
+  });
+  btnGrp.append(scopeSelect, exportBtn, exportExcelBtn, printA4Btn, importBtn, templateBtn, fileInp);
   csvBtns.append(countSpan, btnGrp);
   csvBar.append(csvBtns, el('div', '可用 Excel 或 CSV 批次新增物品（沒有 id 的列＝新增），或匯出後修改再匯回（依 id 更新）。匯入前會先預覽，完成後可一鍵復原。', 'inv-csv-hint'));
   page.append(csvBar);
