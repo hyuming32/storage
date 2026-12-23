@@ -1735,6 +1735,27 @@ main.is-inv-list{max-width:min(1180px,100%)}
 .furn-design-starter-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .furn-design-cta-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .furn-design-cta-row button{min-height:44px;font-size:14px;font-weight:850;border-radius:11px}
+/* v64 房間底圖 */
+.room-underlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.room-underlay.below{z-index:0}
+.room-underlay.above{z-index:10}
+.room-underlay path{fill:none;vector-effect:non-scaling-stroke}
+.room-underlay .u-outside{fill:color-mix(in srgb,var(--ink) 14%,transparent);fill-rule:evenodd}
+.room-underlay .u-pillar{fill:color-mix(in srgb,var(--ink) 45%,transparent)}
+.room-underlay .u-beam{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+.room-underlay .u-wall{stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.room-underlay .u-pillar-line{stroke:var(--ink);stroke-width:1.5}
+.room-underlay .u-beam-line{stroke:color-mix(in srgb,var(--ink) 60%,transparent);stroke-width:1.5;stroke-dasharray:7 5}
+.room-underlay .u-gap{stroke:var(--surface);stroke-width:5}
+.room-underlay .u-glass{stroke:#2b9cc4;stroke-width:4}
+.room-underlay .u-door{stroke:#5b6fc0;stroke-width:2}
+.room-underlay-panel{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.room-underlay-panel p{margin:0 0 8px}
+.room-underlay-panel .underlay-size{font-weight:700}
+.room-underlay-panel .underlay-show{display:flex;align-items:center;gap:8px;min-height:32px}
+.room-underlay-panel .underlay-show input{width:auto;margin:0}
+.room-underlay-panel .underlay-move{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
 /* v33 拍攝點、時間軸與照片檢視 */
 .photo-map{position:absolute;inset:0;z-index:79;pointer-events:none;overflow:hidden}
 .photo-map.placing{z-index:9999}
@@ -1990,7 +2011,7 @@ body.map-fs-open #app-view > .split-map{z-index:1000}
 <main>
   <div id="storage-warn" class="storage-warn" role="alert"></div>
   <div class="top-bar" id="top-bar">
-    <span class="app-version-tag" id="app-version-tag" title="目前版本">v63</span>
+    <span class="app-version-tag" id="app-version-tag" title="目前版本">v64</span>
     <button type="button" id="top-search-btn" hidden class="top-search-btn" aria-label="找東西" title="找東西"><span aria-hidden="true">🔍</span></button>
     <div class="top-scene-wrap" id="top-scene-wrap">
       <nav class="switch" id="top-scene-switch" aria-label="切換收納空間">
@@ -18144,6 +18165,252 @@ function placeZoneRectNode(node, rect, cols, rows) {
   });
 }
 
+// === v64：房間底圖（從畫圖工具匯入的實量外形，只供對照，不影響家具擺放） ===
+function parseRoomUnderlay(text) {
+  const data = JSON.parse(text);
+  const num = (v, lo, hi) => {
+    if (typeof v !== 'number' || !(v >= lo && v <= hi)) throw new Error('bad number');
+    return v;
+  };
+  const list = v => {
+    if (v === undefined) return [];
+    if (!Array.isArray(v) || v.length > 300) throw new Error('bad list');
+    return v;
+  };
+  const ring = pts => {
+    if (!Array.isArray(pts) || pts.length < 3 || pts.length > 200) throw new Error('bad shape');
+    return pts.map(p => [num(p[0], -3000, 3000), num(p[1], -3000, 3000)]);
+  };
+  const raw = ring(data.poly);
+  // 牆角一律改成同一個繞向，門才知道哪邊是室內
+  const area = raw.reduce((sum, p, i) => {
+    const q = raw[(i + 1) % raw.length];
+    return sum + p[0] * q[1] - q[0] * p[1];
+  }, 0);
+  if (area < 0) raw.reverse();
+  const minX = Math.min(...raw.map(p => p[0]));
+  const minY = Math.min(...raw.map(p => p[1]));
+  const shift = p => [p[0] - minX, p[1] - minY];
+  return {
+    H: num(data.H, 120, 1000),
+    poly: raw.map(shift),
+    parts: list(data.parts).filter(p => p?.k === 'pillar' || p?.k === 'beam')
+      .map(p => ({ k: p.k, pts: ring(p.pts).map(shift) })),
+    holes: list(data.holes).filter(h => h?.k === 'door' || h?.k === 'glass').map(h => ({
+      k: h.k,
+      x: num(h.x, -3000, 3000) - minX,
+      y: num(h.y, -3000, 3000) - minY,
+      w: num(h.w, 5, 3000),
+      ...(h.k === 'door' ? { side: !!h.side, pair: !!h.pair, out: !!h.out } : {})
+    }))
+  };
+}
+
+function getRoomUnderlaySize(underlay) {
+  const w = Math.max(...underlay.poly.map(p => p[0]));
+  const h = Math.max(...underlay.poly.map(p => p[1]));
+  return underlay.rot % 2 ? { w: h, h: w } : { w, h };
+}
+
+// 門窗貼到最近的牆段，回傳兩個端點和朝室外的方向
+function findUnderlayOpening(poly, hole) {
+  let best = null;
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 5) return;
+    const u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    const w = Math.min(hole.w, len);
+    const t = Math.max(w / 2, Math.min(len - w / 2, (hole.x - a[0]) * u[0] + (hole.y - a[1]) * u[1]));
+    const x = a[0] + u[0] * t;
+    const y = a[1] + u[1] * t;
+    const d = Math.hypot(x - hole.x, y - hole.y) + (len < hole.w ? 60 : 0);
+    if (best && d >= best.d) return;
+    best = {
+      d, w, out: [u[1], -u[0]],
+      a: [x - u[0] * w / 2, y - u[1] * w / 2],
+      b: [x + u[0] * w / 2, y + u[1] * w / 2]
+    };
+  });
+  return best;
+}
+
+function renderRoomUnderlay(canvas, room, cols, rows, cellCm) {
+  const underlay = room.underlay;
+  if (!underlay || underlay.show === false) return;
+  const width = cols * cellCm;
+  const height = rows * cellCm;
+  const base = getRoomUnderlaySize({ ...underlay, rot: 0 });
+  // 每次逆時針轉 90 度，轉完左上角仍在原點
+  const at = ([x, y]) => {
+    const p = [[x, y], [y, base.w - x], [base.w - x, base.h - y], [base.h - y, x]][underlay.rot];
+    return [p[0] + underlay.x, p[1] + underlay.y];
+  };
+  const line = (pts, close = false) => 'M' + pts.map(p => at(p).map(v => Math.round(v * 100) / 100).join(' ')).join('L') + (close ? 'Z' : '');
+  const makeLayer = cls => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', `room-underlay ${cls}`);
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    canvas.append(svg);
+    return (d, pathCls) => {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('class', pathCls);
+      svg.append(path);
+    };
+  };
+  const wall = line(underlay.poly, true);
+  const below = makeLayer('below');
+  below(`M0 0H${width}V${height}H0Z${wall}`, 'u-outside');
+  // 外框線疊在家具上面，重疊的地方才看得出來
+  const above = makeLayer('above');
+  above(wall, 'u-wall');
+  for (const part of underlay.parts) {
+    below(line(part.pts, true), `u-${part.k}`);
+    above(line(part.pts, true), `u-${part.k}-line`);
+  }
+  for (const hole of underlay.holes) {
+    const o = findUnderlayOpening(underlay.poly, hole);
+    if (!o) continue;
+    above(line([o.a, o.b]), 'u-gap');
+    if (hole.k === 'glass') {
+      above(line([o.a, o.b]), 'u-glass');
+      continue;
+    }
+    const mid = [(o.a[0] + o.b[0]) / 2, (o.a[1] + o.b[1]) / 2];
+    const leaves = hole.pair ? [[o.a, mid], [o.b, mid]] : hole.side ? [[o.b, o.a]] : [[o.a, o.b]];
+    const r = hole.pair ? o.w / 2 : o.w;
+    const dir = hole.out ? 1 : -1;
+    for (const [hinge, tip] of leaves) {
+      const open = [hinge[0] + o.out[0] * r * dir, hinge[1] + o.out[1] * r * dir];
+      const arc = Array.from({ length: 13 }, (_, i) => {
+        const k = i / 12 * Math.PI / 2;
+        return [0, 1].map(ax => hinge[ax] + (open[ax] - hinge[ax]) * Math.cos(k) + (tip[ax] - hinge[ax]) * Math.sin(k));
+      });
+      above(line([hinge, ...arc]), 'u-door');
+    }
+  }
+}
+
+function changeRoomUnderlay(room, label, update) {
+  const snapshot = captureUndoSnapshot(label);
+  const previous = room.underlay ? JSON.stringify(room.underlay) : null;
+  update();
+  if (saveState()) {
+    commitUndoSnapshot(snapshot);
+    render();
+    return true;
+  }
+  if (previous) room.underlay = JSON.parse(previous);
+  else delete room.underlay;
+  render();
+  showToast('無法儲存底圖，請檢查瀏覽器儲存空間。', true);
+  return false;
+}
+
+function pickRoomUnderlayFile(room) {
+  const input = el('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.hidden = true;
+  input.oncancel = () => input.remove();
+  input.onchange = async () => {
+    input.remove();
+    const file = input.files[0];
+    if (!file) return;
+    let shape;
+    try {
+      shape = parseRoomUnderlay(await file.text());
+    } catch {
+      showToast('讀不到這個檔案，請選畫圖工具存出來的房間 .json。', true);
+      return;
+    }
+    const space = currentSpace();
+    const target = space.rooms.find(r => r.id === room.id);
+    if (!target) return;
+    const cellCm = getSpaceCellCm(space);
+    const width = (target.cols || target.w || 12) * cellCm;
+    const height = (target.rows || target.h || 12) * cellCm;
+    const old = target.underlay;
+    const misfit = rot => {
+      const size = getRoomUnderlaySize({ ...shape, rot });
+      return Math.abs(size.w - width) + Math.abs(size.h - height);
+    };
+    // 換檔時沿用原本的方向和位置；第一次匯入就挑長寬比較接近的方向
+    const pose = old ? { rot: old.rot, x: old.x, y: old.y } : { rot: misfit(1) < misfit(0) ? 1 : 0, x: 0, y: 0 };
+    const ok = changeRoomUnderlay(target, `匯入「${target.name}」底圖`, () => {
+      target.underlay = { ...shape, ...pose, name: file.name.replace(/\.json$/i, '').slice(0, 60), show: true };
+    });
+    if (ok) showToast('已匯入底圖，家具位置沒有變動。');
+  };
+  document.body.append(input);
+  input.click();
+}
+
+function renderRoomUnderlayPanel(root, room, cellCm) {
+  const underlay = room.underlay;
+  const panel = el('section', '', 'room-underlay-panel');
+  panel.id = 'room-underlay-panel';
+  panel.setAttribute('aria-label', '房間底圖');
+  const row = el('div', '', 'btn-row');
+  const pick = photoButton(underlay ? '更換檔案' : '選擇房間檔', () => pickRoomUnderlayFile(room), underlay ? '' : 'btn-primary');
+  if (!underlay) {
+    panel.append(el('p', '選擇畫圖工具存出來的房間 .json，會畫出實量的牆、門窗、柱和樑。只供對照，不會移動家具。', 'muted'));
+    row.append(pick);
+    panel.append(row);
+    root.append(panel);
+    return;
+  }
+
+  const size = getRoomUnderlaySize(underlay);
+  const roomW = (room.cols || room.w || 12) * cellCm;
+  const roomH = (room.rows || room.h || 12) * cellCm;
+  const cm = v => String(Math.round(v * 10) / 10);
+  panel.append(el('p', `實量 ${cm(size.w)}×${cm(size.h)} cm，目前房間 ${cm(roomW)}×${cm(roomH)} cm`, 'underlay-size'));
+  if (underlay.x < 0 || underlay.y < 0 || underlay.x + size.w > roomW || underlay.y + size.h > roomH) {
+    panel.append(el('p', '底圖有一部分超出目前的房間，超出的地方看不到。', 'muted'));
+  }
+
+  const showLabel = el('label', '顯示底圖', 'underlay-show');
+  const show = el('input');
+  show.type = 'checkbox';
+  show.checked = underlay.show !== false;
+  show.onchange = () => changeRoomUnderlay(room, '顯示或隱藏底圖', () => { underlay.show = show.checked; });
+  showLabel.prepend(show);
+
+  const move = el('div', '', 'underlay-move');
+  for (const [axis, label] of [['x', '離左邊 (cm)'], ['y', '離上面 (cm)']]) {
+    const input = photoField(move, label, el('input'));
+    input.type = 'number';
+    input.step = '1';
+    input.min = '-1000';
+    input.max = '1000';
+    input.value = cm(underlay[axis]);
+    input.onchange = () => {
+      const v = input.valueAsNumber;
+      if (!(v >= -1000 && v <= 1000)) {
+        input.value = cm(underlay[axis]);
+        return;
+      }
+      changeRoomUnderlay(room, '移動底圖', () => { underlay[axis] = v; });
+    };
+  }
+
+  row.append(
+    photoButton('↺ 轉 90°', () => changeRoomUnderlay(room, '旋轉底圖', () => { underlay.rot = (underlay.rot + 1) % 4; })),
+    pick,
+    photoButton('移除底圖', () => {
+      if (changeRoomUnderlay(room, '移除底圖', () => { delete room.underlay; })) {
+        showToast('已移除底圖', { actionLabel: '復原', onAction: () => popAndRestoreUndoSnapshot() });
+      }
+    })
+  );
+  panel.append(showLabel, move, row);
+  root.append(panel);
+}
+
 function renderRoomZoneLayer(canvas, room, cols, rows) {
   const labels = el('div', '', 'map-zone-label-layer');
   for (const zone of room.zones || []) {
@@ -18565,6 +18832,7 @@ function renderGridBoard(root, opts) {
     canvas.append(vEl);
   }
 
+  if (zoneRoom) renderRoomUnderlay(canvas, zoneRoom, cols, rows, cellCm);
   if (zoneRoom && (zoneMode || getDisplayPrefs().showRoomZones)) renderRoomZoneLayer(canvas, zoneRoom, cols, rows);
 
   const snapGuideLayer = el('div', '', 'room-snap-guides');
@@ -25316,6 +25584,14 @@ function renderRoomView(root) {
   };
   toolbar.append(addFurnBtn, inboxBtn, storeBtn, listBtn, layoutBtn);
   photoMapToolbar(toolbar, room.id);
+  const underlayOpen = ui.underlayPanelRoomId === room.id;
+  const underlayBtn = photoButton(underlayOpen ? '✓ 底圖完成' : '🧱 底圖', () => {
+    ui.underlayPanelRoomId = underlayOpen ? null : room.id;
+    render();
+  }, underlayOpen ? 'active' : '');
+  underlayBtn.id = 'btn-room-underlay';
+  underlayBtn.setAttribute('aria-expanded', String(underlayOpen));
+  toolbar.append(underlayBtn);
   if (ui.roomEdit) {
     const mergeModeBtn = el('button', ui.roomMergeSelectMode ? '✓ 結束多選合併' : '🧲 框選／多選合併', ui.roomMergeSelectMode ? 'active' : '');
     mergeModeBtn.id = 'btn-toggle-merge-select';
@@ -25360,6 +25636,8 @@ function renderRoomView(root) {
     mBar.append(mBtns);
     root.append(mBar);
   }
+
+  if (underlayOpen) renderRoomUnderlayPanel(root, room, cellCm);
 
   if (ui.inboxOpen) {
     renderInboxTray(root, space, room);
